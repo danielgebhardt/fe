@@ -1,11 +1,11 @@
 # Banneret: notes for Claude
 
-- A successor to the two GBA Fire Emblem games for a phone (upright first, sideways works), original in story, names, art and music. Working title in `src/name.ts`. It lives in this folder until the owner gives it a repository: nothing here may import from outside the folder, and nothing outside from here.
+- A successor to the two GBA Fire Emblem games for a phone (upright first, sideways works), original in story, names, art and music. Working title in `src/name.ts`. It began as a folder of rpg-strategy-game and shares nothing with that game.
 - **The owner plays it without knowing the plot**: keep story out of replies, PR text, commit messages and pictures. The outline is `SPOILERS-story.md`.
 - Finished: the prologue, chapters 1 to 6 and three side battles. The rest of the story is an outline.
 - Dialogue: plain American English, full sentences, short enough for a phone, clear references, no British idioms. A hint about a boss before the battle at most, never during it.
 - TypeScript, Three.js, Vite, Vitest, Playwright; npm with exact versions. No image or audio files: everything is modeled, drawn or played by code.
-- Published at `/rpg-strategy-game/banneret/` by the repository's `pages.yml`. The web origin is shared with the owner's other games: keys `banneret.*` and caches `banneret-*` only. The Ninth Bridge's service worker leaves this path alone (`scripts/lib/webapp.ts` at the root).
+- Changes reach `main` through pull requests; a push to `main` tests, builds and deploys to GitHub Pages (`.github/workflows/pages.yml`). The web origin is shared with the owner's other games: keys `banneret.*` and caches `banneret-*` only, also if the working title changes.
 
 ## Code map
 - `src/rules/`: the battle, pure. `types.ts` (a `Battle` is plain JSON), `battle.ts` (reach, forecast, fight, levels, rescue, turns), `ai.ts` (`think`, `threat`), `data.ts` (terrain by map letter, items, classes), `setup.ts` (`start`, joining, waves). Two dice averaged decide a hit; the dice are in the battle (`seed`).

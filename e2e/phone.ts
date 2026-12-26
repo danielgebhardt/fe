@@ -8,7 +8,7 @@ import { extname, join, normalize } from 'node:path';
 import { chromium } from 'playwright';
 const must = (ok: unknown, what: string) => { if (!ok) throw new Error(`NOT: ${what}`); console.log(`ok  ${what}`); };
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
-const HOME = '/rpg-strategy-game/banneret/', site = createServer((req, res) => {
+const HOME = '/game/', site = createServer((req, res) => {
   const path = normalize(decodeURIComponent((req.url ?? '/').split('?')[0]!)), f = path.startsWith(HOME) ? join('dist', path.slice(HOME.length) || 'index.html') : '';
   if (!f || !existsSync(f) || !statSync(f).isFile()) { res.writeHead(404).end(); return; } res.writeHead(200, { 'Content-Type': TYPES[extname(f)] ?? 'application/octet-stream' }).end(readFileSync(f));
 });
