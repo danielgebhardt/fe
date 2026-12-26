@@ -26,6 +26,11 @@ describe('a kept game', () => {
       for (const part of ['before', 'after'] as const) expect(again({ ...g, next: { id: p.battle!, part, picked: null } }).next).toEqual({ id: p.battle!, part, picked: null });
     });
   }
+  it('keeps how the turn began beside the battle, and forgets it when it belongs to another turn or battle', () => {
+    const g = at(['p0', 'c1']), b = start('c2', g.co, null), round = structuredClone(b); b.units[0]!.done = true;
+    const h = again({ ...g, battle: b, round }); expect(plain(h.round)).toEqual(plain(round)); expect(h.battle!.units[0]!.done).toBe(true); expect(h.round!.units[0]!.done).toBe(false);
+    expect(again({ ...g, battle: { ...b, turn: 2 }, round }).round).toBeUndefined(); expect(again({ ...g, round }).round).toBeUndefined(); expect(again({ ...g, battle: b, round: { ...round, units: [] } }).round).toBeUndefined(); expect(again({ ...g, battle: b }).round).toBeUndefined();
+  });
   it('starts a new game with the prologue', () => { expect(again(fresh(1, true)).next?.id).toBe('p0'); });
   it('comes home with the same people even if the prologue was won a second time', () => {
     const g = at(['p0', 'c1']), who = g.co.units.map((u) => [u.id, u.level, u.items.map((i) => i.id).join()]); homecoming(g, start('p0', g.co, null)); g.next = { id: 'p0', part: 'after', picked: null };
