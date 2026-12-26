@@ -102,10 +102,10 @@ export class Stage {
     this.mLight = full(LIGHT_FRAG, {
       ...this.u, g0: { value: null }, g1: { value: null }, gd: { value: null }, h0: { value: null }, hd: { value: null }, ghosts: { value: 0 }, ramps: this.ramps, dusk: { value: 0 }, rampRows: { value: RAMPS.length }, shadow: { value: this.shadows[0]!.depthTexture }, shadow2: { value: this.shadow2.depthTexture }, marks: { value: null }, res: { value: new THREE.Vector2() },
       heaps: { value: cloudTexture() }, skyOn: { value: 0 }, skyTop: c(), skyMid: c(), skyLow: c(), skyCloud: c(), skyClouds: { value: 0 }, stars: { value: 0 }, hillA: c(), hillB: c(), hillsOn: { value: 0 }, horizon: { value: 0 },
-      sun: c(), sunTint: c(), shadeTint: c(), haze: c(), sunVP: { value: new THREE.Matrix4() }, sunVP2: { value: new THREE.Matrix4() }, shadowTexel: { value: 0 }, clouds: { value: 1 }, marksOn: { value: 0 }, gridOn: { value: 0 }, marksPulse: { value: 0 },
+      sun: c(), sunTint: c(), shadeTint: c(), haze: c(), sunVP: { value: new THREE.Matrix4() }, sunVP2: { value: new THREE.Matrix4() }, shadowTexel: { value: 0 }, clouds: { value: 1 }, bedY: { value: 0 }, marksOn: { value: 0 }, gridOn: { value: 0 }, marksPulse: { value: 0 },
       lightPos: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, lightCol: { value: Array.from({ length: 12 }, () => new THREE.Vector3()) }, lightN: { value: 0 },
     });
-    this.mWater = full(WATER_FRAG, { ...this.u, dusk: { value: 0 }, lit: { value: null }, g0: { value: null }, gd: { value: null }, res: { value: new THREE.Vector2() }, waterY: { value: 0 }, waterOn: { value: 0 }, wDeep: c(), wMid: c(), wShallow: c(), wFoam: c(), wGlint: c(), sunTint: c() });
+    this.mWater = full(WATER_FRAG, { ...this.u, dusk: { value: 0 }, lit: { value: null }, g0: { value: null }, gd: { value: null }, res: { value: new THREE.Vector2() }, waterY: { value: 0 }, waterOn: { value: 0 }, marks: { value: null }, marksOn: { value: 0 }, wDeep: c(), wMid: c(), wShallow: c(), wFoam: c(), wGlint: c(), sunTint: c() });
     this.mBright = full(BRIGHT_FRAG, { src: { value: null }, cut: { value: 0.86 } });
     this.mBlur = full(BLUR_FRAG, { src: { value: null }, dir: { value: new THREE.Vector2() } });
     this.mFinal = full(FINAL_FRAG, { src: { value: null }, bloom: { value: null }, res: { value: new THREE.Vector2() }, view: { value: new THREE.Vector2() }, shift: { value: new THREE.Vector2() }, zoom: { value: 3 }, bloomK: { value: 0.5 }, vignette: { value: 0.2 }, fade: { value: 0 }, fadeTo: c(), lift: c(), gain: c(), sat: { value: 1 } });
@@ -252,7 +252,7 @@ export class Stage {
 
     const L = this.mLight.uniforms;
     L.g0!.value = this.g.textures[0]; L.g1!.value = this.g.textures[1]; L.gd!.value = this.g.depthTexture; L.h0!.value = this.crowd.textures[0]; L.hd!.value = this.crowd.depthTexture; L.ghosts!.value = this.pitch > 0.5 ? 1 : 0; (L.res!.value as THREE.Vector2).set(this.w, this.h);
-    L.sunTint!.value = lin(m.sunTint); L.shadeTint!.value = lin(m.shadeTint); L.haze!.value = lin(m.haze); L.clouds!.value = m.clouds; L.marks!.value = this.marks; L.marksOn!.value = this.marks ? 1 : 0; L.gridOn!.value = this.grid;
+    L.sunTint!.value = lin(m.sunTint); L.shadeTint!.value = lin(m.shadeTint); L.haze!.value = lin(m.haze); L.clouds!.value = m.clouds; L.marks!.value = this.marks; L.marksOn!.value = this.marks ? 1 : 0; L.bedY!.value = this.water.on ? this.water.y : -99; L.gridOn!.value = this.grid;
     L.dusk!.value = this.dusk; L.lightN!.value = Math.min(12, this.lamps.length);
     this.lamps.slice(0, 12).forEach((l, i) => {
       const f = 1 + (l.flicker ?? 0) * (Math.sin(u.time.value * 11 + i * 9) * 0.5 + Math.sin(u.time.value * 17 + i * 5) * 0.5);
@@ -262,7 +262,7 @@ export class Stage {
     if (K) { L.skyTop!.value = lin(K.top); L.skyMid!.value = lin(K.mid); L.skyLow!.value = lin(K.low); L.skyCloud!.value = lin(K.cloud); L.skyClouds!.value = K.clouds; L.stars!.value = K.stars ?? 0; L.hillsOn!.value = K.hills ? 1 : 0; L.horizon!.value = K.rise ?? 0; if (K.hills) { L.hillA!.value = lin(K.hills[0]); L.hillB!.value = lin(K.hills[1]); } }
     this.pass(this.mLight, this.lit);
     const W = this.mWater.uniforms; W.dusk!.value = this.dusk;
-    W.lit!.value = this.lit.texture; W.g0!.value = this.g.textures[0]; W.gd!.value = this.g.depthTexture; (W.res!.value as THREE.Vector2).set(this.w, this.h); W.waterY!.value = this.water.y; W.waterOn!.value = this.water.on ? 1 : 0;
+    W.lit!.value = this.lit.texture; W.g0!.value = this.g.textures[0]; W.gd!.value = this.g.depthTexture; (W.res!.value as THREE.Vector2).set(this.w, this.h); W.waterY!.value = this.water.y; W.waterOn!.value = this.water.on ? 1 : 0; W.marks!.value = this.marks; W.marksOn!.value = this.marks ? 1 : 0;
     W.wDeep!.value = lin(m.water.deep); W.wMid!.value = lin(m.water.mid); W.wShallow!.value = lin(m.water.shallow); W.wFoam!.value = lin(m.water.foam); W.wGlint!.value = lin(m.water.glint); W.sunTint!.value = lin(m.sunTint);
     this.pass(this.mWater, this.wet);
     if (this.over.children.length) { gl.setRenderTarget(this.wet); gl.render(this.over, this.cam); }
