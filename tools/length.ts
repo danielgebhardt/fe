@@ -5,7 +5,7 @@
  */
 import { hero, type Company } from '../src/rules/setup.ts';
 import { BATTLES } from '../src/story/battles.ts';
-import { PLACES } from '../src/story/route.ts';
+import { COMES, PLACES, WHOLE } from '../src/story/route.ts';
 import { SCENES } from '../src/story/scenes.ts';
 import { carryOver, play } from '../tests/sim.ts';
 /** seconds for one of ours to be moved, for a foe's move, words read in a minute, minutes for shopping and choosing people, and how many more turns somebody takes than the player on paper */
@@ -20,7 +20,7 @@ const PLAN: Record<string, Plan> = {
 const SIDE: Plan = [8, 14, 6, 350], FLOOR: Plan = [6, 10, 5, 60], SIDES = 15, FLOORS = 12;
 const time = ([n, f, t, w]: Plan, between = BETWEEN) => (t * (n * OURS + f * AWAKE * THEIRS)) / 60 + w / READ + between;
 const words = (s?: string) => (s ? SCENES[s]!.split('\n').filter((l) => /^(>|[\w:]+(\(\w+\))?: )/.test(l.trim())).join(' ').split(/\s+/).length : 0);
-const ORDER = ['p0', 'c1', 's1', 'c2', 'c3', 's2', 'c4', 's3', 'c5', 'c6'], FIRST: Record<string, string[]> = { p0: ['tamsin', 'garrick', 'edda'], c1: ['hob', 'corbin', 'wystan'], c2: ['linnet', 'finch', 'magnus'], c3: ['nadira'], c4: ['lucan', 'signe'], c5: ['emeric'] };
+const ORDER = WHOLE, FIRST = COMES;
 const RUNS = 6, seen: Record<string, Plan> = {};
 for (let s = 1; s <= RUNS; s++) {
   let co: Company = { units: [], bonds: {}, ranks: {}, gold: 0, convoy: [], casual: false };
@@ -29,7 +29,7 @@ for (let s = 1; s <= RUNS; s++) {
     co.units = co.units.filter((u) => !PLACES.some((p) => p.leaves?.includes(u.id) && p.battle && ORDER.indexOf(p.battle) < ORDER.indexOf(id)));
     const d = BATTLES[id]!, r = play(id, co, s * 7919), side = (q: string) => r.b.units.filter((u) => u.side === q).length, q = (seen[id] ??= [0, 0, 0, 0]);
     // whoever must hold out for a number of turns takes exactly that many; and on paper nobody finds the way in a keep, so more than nine turns don't count
-    const turns = d.goal.kind === 'hold' ? d.goal.turns : Math.min(9, r.turns) * SLOWER;
+    const turns = d.goal.kind === 'hold' || d.goal.kind === 'guard' ? d.goal.turns : Math.min(9, r.turns) * SLOWER;
     q[0] += side('player') / RUNS; q[1] += side('enemy') / RUNS; q[2] += turns / RUNS;
     q[3] = words(d.before) + words(d.after) + words(d.opening) + [...(d.waves ?? []), ...(d.talks ?? [])].reduce((a, w) => a + words(w.scene), 0) + [...Object.values(d.houses ?? {}), ...Object.values(d.villages ?? {})].reduce((a, h) => a + h.text.join(' ').split(/\s+/).length + words(h.scene), 0);
     co = carryOver(co, r);

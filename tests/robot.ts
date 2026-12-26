@@ -18,7 +18,7 @@ export function step(bn: { app: import('../src/game/app.ts').App; game: import('
   if (F.state === 'aim') { const A = (f as unknown as { aim: { d: { id: string }; w: unknown } }).aim, w = want; if (w && w.act.k !== 'wait' && 'v' in w.act && A.d.id !== w.act.v.id) { const v = w.act.v; tile(v.x, v.y); } shown('#go')!.click(); return did('go'); }
   const act = (t: string) => [...document.querySelectorAll<HTMLElement>('.acts button')].find((e) => e.textContent!.trim() === t);
   if (F.state === 'menu') {
-    const w = want!; for (const t of ['Seize', 'Escape', 'Talk', 'Visit', 'Open']) { const e = act(t); if (e) { e.click(); return did(t); } }
+    const w = want!; for (const t of ['Seize', 'Escape', 'Leave', 'Talk', 'Visit', 'Open']) { const e = act(t); if (e) { e.click(); return did(t); } }
     const e = w.act.k === 'attack' ? act('Attack') : w.act.k === 'staff' ? act('Heal') : null; if (e) { e.click(); return did(w.act.k); } act('Wait')!.click(); return did(`wait ${who}`);
   }
   if (F.state === 'picked') { const b2 = shown('#back')!; b2.click(); return did('back'); }

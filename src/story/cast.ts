@@ -34,9 +34,12 @@ export const CAST: Record<string, Hero> = {
     look: { skin: 'skin', hair: 'hairsilver', style: 'short', female: true, main: 'ice', second: 'navy', trim: 'gold', metal: 'steel', armor: 1, skirt: 'tunic', boots: 'leather', gloves: 'leather', scarf: 'blue', tall: 0.98 } },
   emeric: { id: 'emeric', name: 'Emeric', full: 'Emeric Quill', cls: 'mage', level: 9, stats: s(22, 11, 9, 10, 5, 4, 9, 6), grow: s(55, 60, 45, 45, 25, 12, 40, 0), wexp: { anima: 71 }, items: [it('ember', 40), it('bolt', 35), it('vulnerary', 3)], text: 'A scholar of oaths. Talks when he is nervous, and is always nervous.', hurts: 'I\'m so sorry, I appear to be bleeding on everything...', plot: true,
     look: { skin: 'skin', hair: 'hairblack', style: 'long', main: 'mage', second: 'linen', trim: 'gold', skirt: 'robe', cape: 'mage', capeLen: 0.6, tall: 1.02, broad: 0.92 } },
+  rhosyn: { id: 'rhosyn', name: 'Rhosyn', full: 'Rhosyn Dacre', cls: 'wyvern', level: 11, stats: s(31, 13, 9, 9, 4, 14, 2, 10), grow: s(75, 50, 40, 40, 20, 35, 10, 0), wexp: { lance: 101 }, items: [it('steellance', 30), it('javelin', 20), it('vulnerary', 3)], text: 'Left her own wing the night before the oath, and told it too late.', hurts: 'Thimble is bleeding. We\'re done for today. Don\'t argue with me, I\'m arguing with him.', plot: true,
+    look: { skin: 'skin', hair: 'hairred', style: 'crop', female: true, main: 'orange', second: 'black', trim: 'bronze', metal: 'iron', armor: 2, scarf: 'linen', skirt: 'tassets', boots: 'black', gloves: 'leather', broad: 1.06, tall: 1.02 } },
 };
 /** how fast two people grow close: C, B and A at these numbers */
 export const BONDS: Record<string, [number, number, number]> = {};
 const bond = (a: string, b: string, at: [number, number, number] = [12, 32, 60]) => { BONDS[a < b ? `${a}+${b}` : `${b}+${a}`] = at; };
 bond('tamsin', 'edda', [8, 26, 52]); bond('tamsin', 'garrick', [8, 26, 52]); bond('tamsin', 'lucan'); bond('tamsin', 'hob'); bond('tamsin', 'nadira');
 bond('corbin', 'wystan', [8, 26, 52]); bond('linnet', 'finch', [8, 26, 52]); bond('hob', 'linnet'); bond('edda', 'wystan'); bond('magnus', 'hob'); bond('magnus', 'finch'); bond('nadira', 'corbin'); bond('nadira', 'emeric'); bond('lucan', 'signe', [8, 26, 52]); bond('emeric', 'linnet'); bond('signe', 'edda'); bond('garrick', 'magnus');
+bond('rhosyn', 'signe', [8, 26, 52]); bond('rhosyn', 'tamsin'); bond('rhosyn', 'hob');

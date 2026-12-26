@@ -45,13 +45,14 @@ export const BOSSES: Record<string, Look> = {
   vole: own('cavalier', { main: 'black', trim: 'gold', cape: 'crimson' }, { hat: 'none', female: true, skin: 'skin', hair: 'hairblack', style: 'bun', cape: 'crimson', mount: horse('horseblack', 'crimson', 'gold', 'hairblack', 'iron') }),
   joram: own('wyvern', { main: 'black', trim: 'steel', cape: 'slate' }, { hat: 'none', skin: 'skindark', hair: 'hairsilver', style: 'long', cape: 'slate', mount: { kind: 'wyvern', coat: 'scale', cloth: 'slate', trim: 'steel' } }),
   ferrers: own('warden', { main: 'navy', trim: 'steel', cape: 'slate', metal: 'iron' }, { hat: 'none', skin: 'skin', hair: 'hairsilver', style: 'swept', beard: 'full', cape: 'slate' }),
+  strand: own('warrior', { main: 'teal', trim: 'bronze', cape: 'slate' }, { hat: 'none', female: true, bare: false, skin: 'skintan', hair: 'hairsilver', style: 'braids', beard: 'none', fur: 'white', broad: 1.24, tall: 1.06, cape: 'slate', quiver: true }),
   bettany: own('fighter', { main: 'yellow', trim: 'crimson' }, { female: true, bare: false, skin: 'skintan', hair: 'hairred', style: 'bun', beard: 'none', hat: 'none', broad: 1.2, main: 'olive', sleeves: 'linen' }),
   percival: own('champion', TEAM.tourney!, { hat: 'plume', hatTrim: 'orange', skin: 'skin', hair: 'hairblond', style: 'swept', beard: 'mustache' }),
   philippa: own('champion', { main: 'teal', trim: 'gold', cape: 'teal' }, { hat: 'none', female: true, skin: 'skin', hair: 'hairsilver', style: 'bun', broad: 1.1, tall: 0.96 }),
 };
 /** a hero who rides rides something of their own */
 const MOUNTS: Record<string, Mount> = {
-  garrick: horse('horsewhite', 'navy', 'gold', 'hairsilver', 'iron'), corbin: horse('horsebay', 'red', 'gold', 'hairred'), wystan: horse('horseblack', 'green', 'gold', 'hairblack'), signe: { kind: 'gryphon', coat: 'horsebay', mane: 'white', cloth: 'blue', trim: 'gold' }, tamsin: horse('horsewhite', 'crimson', 'gold', 'hairred'),
+  garrick: horse('horsewhite', 'navy', 'gold', 'hairsilver', 'iron'), corbin: horse('horsebay', 'red', 'gold', 'hairred'), wystan: horse('horseblack', 'green', 'gold', 'hairblack'), rhosyn: { kind: 'wyvern', coat: 'scalegreen', cloth: 'orange', trim: 'bronze' }, signe: { kind: 'gryphon', coat: 'horsebay', mane: 'white', cloth: 'blue', trim: 'gold' }, tamsin: horse('horsewhite', 'crimson', 'gold', 'hairred'),
 };
 const RIDES = new Set(['cavalier', 'paladin', 'greatknight', 'banneret', 'gryphon', 'stormrider', 'wyvern', 'wyvernknight', 'wyvernlord', 'ranger', 'spellknight', 'almoner']);
 const seedOf = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };

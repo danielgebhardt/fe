@@ -29,7 +29,7 @@ export type Reach = Map<number, { cost: number; from: number | null }>;
 export const key = (b: Battle, x: number, y: number) => y * b.rows[0]!.length + x;
 export const unkey = (b: Battle, k: number): [number, number] => [k % b.rows[0]!.length, Math.floor(k / b.rows[0]!.length)];
 /** every tile a unit can get to, and how; tiles where a friend stands are in `through` only */
-export function reach(b: Battle, u: Unit, o: { steps?: number; ignore?: boolean } = {}): { stop: Reach; all: Reach } {
+export function reach(b: Battle, u: Unit, o: { steps?: number; ignore?: boolean; /** barricades count as slow ground, for somebody who would break them down */ smash?: boolean } = {}): { stop: Reach; all: Reach } {
   const type = cls(u).type, max = o.steps ?? movement(u) - u.spent, all: Reach = new Map([[key(b, u.x, u.y), { cost: 0, from: null }]]), open: [number, number, number][] = [[0, u.x, u.y]];
   const who = new Map<number, Unit>();
   for (const v of b.units) if (v.hp > 0 && !v.carriedBy) who.set(key(b, v.x, v.y), v);
@@ -43,7 +43,7 @@ export function reach(b: Battle, u: Unit, o: { steps?: number; ignore?: boolean 
       if (!inside(b, nx, ny)) continue;
       const k = key(b, nx, ny), v = who.get(k);
       if (v && foes(u, v) && !o.ignore) continue;
-      const nc = c + terrain(b, nx, ny).cost[type];
+      const L = o.smash ? letter(b, nx, ny) : '', nc = c + (L === 'B' ? 6 : L === 'b' ? 3 : terrain(b, nx, ny).cost[type]);
       if (nc > max || (all.get(k)?.cost ?? Infinity) <= nc) continue;
       all.set(k, { cost: nc, from: key(b, x, y) }); open.push([nc, nx, ny]);
     }
@@ -105,7 +105,7 @@ function odds(b: Battle, u: Unit, w: Carried | undefined, v: Unit, vw: Carried |
   const hit = i.hit! + stat(u, 'skl') * 2 + Math.floor(stat(u, 'lck') / 2) + tri * 15 + h.hit + (wrank ? 5 : 0), avo = vas * 2 + stat(v, 'lck') + t.avo + g.avo;
   const crit = i.crit! + Math.floor(stat(u, 'skl') / 2) + (cls(u).crit ?? 0) + h.crit + (wrank ? 5 : 0) - stat(v, 'lck') - g.dodge;
   const asleep = v.status?.some((s) => s.kind === 'sleep');
-  return { dmg: Math.max(0, atk - def), hit: asleep ? 100 : Math.min(100, Math.max(0, hit - avo)), crit: Math.min(100, Math.max(0, crit)), times: (as - vas >= 4 ? 2 : 1) * (i.brave ? 2 : 1), can, tri, eff, as, weapon: w };
+  return { dmg: v.iron ? 0 : Math.max(0, atk - def), hit: asleep ? 100 : Math.min(100, Math.max(0, hit - avo)), crit: Math.min(100, Math.max(0, crit)), times: (as - vas >= 4 ? 2 : 1) * (i.brave ? 2 : 1), can, tri, eff, as, weapon: w };
 }
 /** what a fight would look like, from a given tile */
 export function forecast(b: Battle, a: Unit, w: Carried, d: Unit, x = a.x, y = a.y): Forecast {
@@ -151,7 +151,7 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
   const learned: Record<string, number> = {};
   for (const by of order) {
     if (a.hp <= 0 || d.hp <= 0 || broken[by]) continue;
-    const [u, v, o] = by === 'a' ? [a, d, f.a] : [d, a, f.d], i = item(o.weapon!), hit = lands(b, o.hit), crit = hit && roll(b) < o.crit, dmg = hit ? Math.min(v.hp, o.dmg * (crit ? 3 : 1)) : 0;
+    const [u, v, o] = by === 'a' ? [a, d, f.a] : [d, a, f.d], i = item(o.weapon!), hit = lands(b, o.hit), crit = hit && roll(b) < o.crit, dmg = hit ? Math.min(u.mild && !v.lead ? v.hp - 1 : v.hp, o.dmg * (crit ? 3 : 1)) : 0;
     const blow: Blow = { by, hit, crit, dmg: hit ? o.dmg * (crit ? 3 : 1) : 0, hpA: 0, hpD: 0 };
     v.hp -= dmg;
     if (i.drain && dmg) { blow.heal = Math.min(dmg, u.stats.hp - u.hp); u.hp += blow.heal; }
@@ -280,8 +280,17 @@ export function verdict(b: Battle): 'won' | 'lost' | undefined {
   if (g.kind === 'rout' && !foesLeft.length && !b.flags.more) return 'won';
   if (g.kind === 'boss' && !foesLeft.some((u) => u.boss)) return 'won';
   if (g.kind === 'hold' && (b.turn > g.turns || (!foesLeft.length && !b.flags.more))) return 'won';
+  if (g.kind === 'leave' && !b.units.some((u) => u.side === 'player' && u.hp > 0 && !gone(b, u))) return 'won';
+  if (g.kind === 'bring') { const safe = b.units.filter((u) => u.to && u.side === 'ally' && u.carriedBy === OUT).length, there = b.units.filter((u) => u.to && u.side === 'ally' && u.hp > 0).length; if (there < g.need) return 'lost'; if (safe === there) return 'won'; }
+  if (g.kind === 'guard') { const v = unitAt(b, g.x, g.y); if (v?.side === 'enemy') return 'lost'; if (b.turn > g.turns || (!foesLeft.length && !b.flags.more)) return 'won'; }
   if (b.flags.seized || b.flags.escaped) return 'won';
   return;
 }
+/** whoever has left the field alive is carried by the road: out of reach for everybody, and still with the company afterwards */
+export const OUT = '*road';
+export function depart(b: Battle, u: Unit) { const c = u.carries && byId(b, u.carries); if (c) { c.carriedBy = OUT; u.carries = undefined; } u.carriedBy = OUT; u.done = true; }
+export const gone = (b: Battle, u: Unit): boolean => u.carriedBy === OUT || (!!u.carriedBy && byId(b, u.carriedBy)?.carriedBy === OUT);
+/** the tiles this battle is about */
+export const spots = (g: Battle['goal']): [number, number][] => ('x' in g ? [[g.x, g.y]] : g.kind === 'leave' ? g.tiles : []);
 /** where somebody has been already: houses, villages and chests, as "x,y" */
 export const seen = (b: Battle) => new Set(Object.keys(b.flags).filter((k) => k.startsWith('seen:')).map((k) => k.slice(5)));

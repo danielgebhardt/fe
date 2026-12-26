@@ -11,8 +11,10 @@ export function hero(id: string): Unit {
 }
 let n = 0;
 const small = (a: number) => { let t = (a + 0x6d2b79f5) >>> 0; t = Math.imul(t ^ (t >>> 15), 1 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+/** what only a few foes have; left out where there is none, so that a kept battle stays small */
+const own = (f: Foe): Partial<Unit> => ({ ...(f.to && { to: f.to }), ...(f.iron && { iron: true }), ...(f.mild && { mild: true }), ...(f.mov && { mov: f.mov }), ...(f.hero && f.sworn && { sworn: true }) });
 export function foe(f: Foe, x: number, y: number, key: string): Unit {
-  if (f.hero) { const h = hero(f.hero); return { ...h, side: f.side ?? 'enemy', x, y, ai: f.ai, sight: f.sight }; }
+  if (f.hero) { const h = hero(f.hero); return { ...h, side: f.side ?? 'enemy', x, y, ai: f.ai, sight: f.sight, ...(f.face && { face: f.face }), ...own(f) }; }
   const c = CLASSES[f.cls]; if (!c) throw new Error(`no class ${f.cls}`);
   const s = { ...c.base }, up = f.lv - 1 + (c.tier === 2 ? 0 : 0);
   // foes of one kind are not all the same: a little more of this, a little less of that
@@ -22,7 +24,7 @@ export function foe(f: Foe, x: number, y: number, key: string): Unit {
   const items = f.items.map(carried), wexp: Unit['wexp'] = {};
   for (const [k, v] of Object.entries(c.kinds) as [Kind, number][]) wexp[k] = v;
   for (const it of items) { const i = ITEMS[it.id]!; if (i.kind !== 'use' && i.kind !== 'key' && c.kinds[i.kind] !== undefined) wexp[i.kind] = Math.max(wexp[i.kind] ?? 0, { E: 1, D: 31, C: 71, B: 121, A: 181, S: 251 }[i.rank!]); }
-  return { id: f.id ?? `${key}${++n}`, name: f.name ?? c.name, cls: f.cls, level: f.lv, exp: 0, stats: s, hp: s.hp, items, wexp, side: f.side ?? 'enemy', x, y, done: false, spent: 0, ai: f.ai ?? 'charge', sight: f.sight, boss: f.boss, face: f.face, look: f.look, sworn: f.sworn };
+  return { id: f.id ?? `${key}${++n}`, name: f.name ?? c.name, cls: f.cls, level: f.lv, exp: 0, stats: s, hp: s.hp, items, wexp, side: f.side ?? 'enemy', x, y, done: false, spent: 0, ai: f.ai ?? 'charge', sight: f.sight, boss: f.boss, face: f.face, look: f.look, sworn: f.sworn, ...own(f) };
 }
 export type Company = { units: Unit[]; bonds: Record<string, number>; ranks: Record<string, number>; gold: number; convoy: Carried[]; casual: boolean };
 /** the places where people may stand at the start: the fixed ones and the free ones */
@@ -54,11 +56,13 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): { u
     if (w.turn !== b.turn || (w.side ?? 'enemy') !== side) continue;
     const units: Unit[] = [];
     for (const [k, x0, y0] of w.who) {
-      const free = (x: number, y: number) => y >= 0 && y < b.rows.length && x >= 0 && x < b.rows[0]!.length && !b.units.some((u) => u.hp > 0 && !u.carriedBy && u.x === x && u.y === y) && !'~^#Kvc'.includes(b.rows[y]![x]!);
+      const free = (x: number, y: number) => y >= 0 && y < b.rows.length && x >= 0 && x < b.rows[0]!.length && !b.units.some((u) => u.hp > 0 && !u.carriedBy && u.x === x && u.y === y) && !'~^#KvcGBb'.includes(b.rows[y]![x]!);
       let at: [number, number] | null = null;
       for (let r = 0; r < 4 && !at; r++) for (let dx = -r; dx <= r && !at; dx++) for (let dy = -(r - Math.abs(dx)); dy <= r - Math.abs(dx) && !at; dy++) if (free(x0 + dx, y0 + dy)) at = [x0 + dx, y0 + dy];
       if (!at && !'~^'.includes(b.rows[y0]![x0]!)) continue;
       const [x, y] = at ?? [x0, y0], u = side === 'player' ? { ...structuredClone(co?.units.find((q) => q.id === k) ?? hero(k)), x, y } : foe(d.foes[k]!, x, y, `${k}w${b.turn}`);
+      // nobody is struck by a hunter who wasn't there a moment ago
+      if (d.hunter === u.id) u.done = true;
       b.units.push(u); units.push(u);
     }
     out.push({ units, note: w.note, scene: w.scene });

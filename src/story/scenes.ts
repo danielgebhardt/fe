@@ -474,12 +474,12 @@ song grief
 > A man steps out of the first row. He wears a navy cape. He stands very straight.
 tamsin(shock): Garrick!
 > His eyes shine like tin.
-garrick(sad): My lady. The general has told me to bring her the banner.
-garrick(shut): She didn't... say when. I can give you... an hour. After that I will come, and I won't be able to... be slow about it.
+garricktin(sad): My lady. The general has told me to bring her the banner.
+garricktin(shut): She didn't... say when. I can give you... an hour. After that I will come, and I won't be able to... be slow about it.
 tamsin(shock): Garrick, come down from there! Untie it! You can untie it!
-garrick(sad): There is no ribbon on this one, my lady.
-garrick: ...Your collar is... straight. Look at that.
-out garrick
+garricktin(sad): There is no ribbon on this one, my lady.
+garricktin: ...Your collar is... straight. Look at that.
+out garricktin
 out crane
 left lucan
 lucan: The Salt Road. It leaves from the harbor side. We have to go now.
@@ -489,6 +489,144 @@ tamsin(shut): ...
 tamsin(angry): I'm going to get him back. And then I'm going to take that oath apart, thread by thread.
 right hob
 hob: ...One short. But I know where he is now.
+black
+`,
+  // ================================================================ Chapter 7
+  c7a: `
+bg : green night
+song pass
+> The Salt Road, a quarter of an hour later. The sea is on one side and the cliffs are on the other.
+left lucan
+right tamsin
+lucan: It runs along the coast for eleven miles, and then there's a wall with a gate. After the gate it's fishing villages all the way south.
+tamsin: Who holds the gate?
+lucan: Captain Strand. She taught me to sail when I was six. She'll have sworn by now. They all have.
+left edda
+edda: There's nobody behind us yet.
+tamsin: He said an hour.
+edda: He also said that he couldn't be slow about it. And he was talking slowly, Tamsin. Garrick never talks slowly.
+tamsin(shock): ...He was giving us time. Even that one sentence.
+left emeric
+emeric: He can choose the words, as long as they do what the order says. He can choose the pace, if nobody named one. It must cost him a great deal.
+right finch
+finch: What happens if we fight him?
+emeric(shut): He'll be told to win. And he'll do it. I have seen them walk on with... No. Please don't fight him.
+left tamsin
+tamsin: Nobody fights him. We walk. If he gets close, somebody stands in his way, and the rest of us keep walking.
+if hob
+right hob
+hob: That's a door, my lady. I can be a door.
+fi
+`,
+  c7b: `
+edda: I count two of them on the road, and more by the bridge. They don't even look this way. They're all looking at the sea.
+lucan: The gate goes up and down by itself, for the salt carts. If we stand in front of it at the right moment, we don't have to break anything.
+tamsin: Then everybody gets to the other side, and everybody goes on to the end of the road. I'm not leaving anyone on this beach.
+`,
+  c7d: `
+song grief
+garricktin(sad): My lady. The hour is over.
+tamsin(shock): Garrick...
+garricktin(shut): She said "Go and get it." She didn't say... "Gallop." So I'm walking. I can't... make it any slower than this.
+garricktin: You should know that nothing you have will stop me. And I can't tell you to run. I tried. The words won't... come out.
+tamsin(sad): You just told us.
+garricktin(sad): ...So I did. Don't stand near me, my lady. I still never miss.
+`,
+  c7e: `
+right rhosyn
+rhosyn(angry): Thimble, no. Left. The other left.
+> A wyvern comes in low over the water, and stops right above the surf. Its rider looks down at the banner for a long time.
+rhosyn: I have orders to keep you on this side of the gate. That's what the paper says. It's a very clear paper.
+rhosyn(shut): ...I haven't slept in four days. So I'm going to sit here and read it again.
+edda: Is she going to attack us?
+if signe
+signe: With her reins hanging like that? She doesn't want to be here. Somebody should go over and talk to her.
+else
+lucan: Not with her reins hanging like that. Somebody should go over and talk to her.
+fi
+`,
+  c7t: `
+left tamsin
+right rhosyn
+tamsin: Your eyes aren't tin.
+rhosyn: No. My wing's are. Eleven riders. We were supposed to swear in the morning, all of us together.
+rhosyn(shut): I left the night before. I told myself I would warn them. Then I was forty miles away, and it was morning.
+tamsin(sad): ...
+rhosyn: So I came back and put the helmet on, and nobody asked. You'd be surprised how long you can hide in that army. Nobody looks at anybody.
+tamsin: A man I love is walking down this road behind us, and I don't know how to get him back yet. But I'm going to find out.
+rhosyn: And if you do, you'll tell me how it's done?
+tamsin: I'll tell you first.
+rhosyn(glad): Hear that, Thimble? No, you don't get a say.
+> She tears the paper in half and ties one strip of it to the banner.
+`,
+  c7s: `
+left signe
+right rhosyn
+signe: Your wyvern's hungry.
+rhosyn(shock): What?
+signe: He's holding his head low and he keeps looking at my gryphon's saddlebag. When did he last eat?
+rhosyn(sad): ...Yesterday. No. What day is it?
+signe: Right. Here's a herring. Here's another. Now, are you going to fight us? Because I'd have to stop feeding him, and I'd feel awful.
+rhosyn: My whole wing swore. Eleven riders. I left the night before, and I told them too late.
+signe: Then you're on the wrong side of this beach. The people who left are over here. We've got a flag and everything.
+rhosyn: Is it always like this with you?
+signe(glad): No, usually Butter does the talking.
+> Rhosyn pulls a strip of leather off her reins and ties it to the banner.
+`,
+  c7v: `
+left tamsin
+right nia
+nia: Are you the lady with the ribbons? You have to whisper. The babies are asleep.
+tamsin: Where are your parents?
+nia: They went to swear. A man came with a list. Everybody who's fifteen or older had to go. So now I'm the oldest. I'm twelve.
+tamsin(shock): Everybody? How many of you are there?
+nia: Thirty-one. I can cook soup. Only soup.
+nia(sad): They said that it's just for one day. That was three weeks ago.
+> She holds out a white staff that is taller than she is.
+nia: This was our healer's. She said that somebody would need it. Do you need it?
+`,
+  c7c: `
+bg s green night
+song none
+> Behind them the big gate is up, and it stays up. Down on the wall the soldiers are sitting on the steps and rubbing their eyes.
+left edda
+right tamsin
+edda: He stopped. Look. He's standing at the gate, and he isn't coming through.
+tamsin(shock): Why not?
+left emeric
+emeric: What did she order, exactly? "Go down the road and get it." I believe this is... the end of the road.
+> Far away, a man in a navy cape stands in the open gate. After a while he raises one hand to his collar, and straightens it.
+tamsin(sad): ...
+edda: That clever old man.
+song home
+left rhosyn
+right lucan
+rhosyn: So this is all of you? I thought there would be more. The general talks about you as if you were an army.
+lucan: Why does the regent need every fisherman on the coast? He has thirty thousand soldiers.
+rhosyn: He doesn't need them. He's afraid for them. Have you ever seen him? He's a small man with ink on his sleeves.
+rhosyn: He rules because the king is ten years old and somebody has to. There was a war every five years, so he thought of something. No oath, no peace.
+left finch
+finch(angry): Everyone who's fifteen or older.
+right tamsin
+tamsin: Finch, how old are you?
+finch: I'm small for my age.
+left linnet
+linnet(sad): He's fifteen. Since April.
+song none
+sfx door
+> A row of lanterns comes down the beach. They are very close to the ground.
+if hob
+right hob
+hob(shock): Those are children. Those are... twenty-nine, thirty, thirty-one. They've got their blankets with them.
+else
+right edda
+edda(shock): Those are children. All of them. They've got their blankets with them.
+fi
+right nia
+nia: I'm sorry. I couldn't make them stay in bed. They heard that there's a lady who doesn't make anybody swear.
+nia(sad): Can we come with you?
+left tamsin
+tamsin: ...Can any of you drive a cart?
 black
 `,
   // ================================================================ on the side
@@ -903,5 +1041,124 @@ garrick: Every morning. Then somebody drops a spear, and I find that I am alread
 magnus: My wife would have called you a fool.
 garrick: She sounds like a wise woman.
 magnus(glad): She married me, so that's two of you I can't explain.
+`,
+  'rhosyn+signe:1': `
+bg L green dusk
+song home
+left signe
+right rhosyn
+signe: Butter and Thimble shared a fish today.
+rhosyn: Thimble took his half and then ate the other half.
+signe: That's sharing where I come from.
+rhosyn: He's never done that before. He doesn't like anybody. He bit a duke once.
+signe(glad): Good for him! Which one?
+rhosyn(glad): ...I wasn't allowed to laugh at the time. I've been saving it up for four years.
+`,
+  'rhosyn+signe:2': `
+bg L green night
+song home
+left rhosyn
+right signe
+rhosyn: You sleep like a rock. I walked past you three times.
+signe: And you walk past people instead of sleeping. Lie down, you giant fool.
+rhosyn: When I lie down I start to count them. Eleven names. I always stop at the same one. Her name is Mabyn, and she was nineteen.
+signe(sad): Tell me about her, then.
+rhosyn: ...She sang on patrol. Badly. The whole coast could hear us coming.
+signe: What did she sing?
+> Rhosyn has to think about it. Then she hums it, and Signe gets every note of it wrong on purpose. Rhosyn is asleep before the third verse.
+`,
+  'rhosyn+signe:3': `
+bg L green night
+song home
+left signe
+right rhosyn
+signe: I've been thinking. When this is over, you should see my mountains. There's a ledge that's big enough for two.
+rhosyn: Two riders?
+signe: Two riders, one gryphon, one wyvern. And ten more, if they'd like to come. We'd have to build a bigger ledge.
+rhosyn(shock): ...You counted my wing.
+signe: You said eleven names. One of them's yours, isn't it? You always leave yourself out.
+rhosyn(sad): I didn't think that anyone was listening.
+signe(glad): Butter was. He tells me everything.
+> Rhosyn doesn't walk around that night, or the night after it.
+`,
+  'rhosyn+tamsin:1': `
+bg L green dusk
+song home
+left rhosyn
+right tamsin
+rhosyn: You haven't given me an order all day.
+tamsin: I asked you to scout the road.
+rhosyn: You asked. I waited around for the order, and then you were already talking to somebody else.
+tamsin: That's how it works here. You can say no.
+rhosyn: I've been a soldier for ten years. I don't think I know how that word goes.
+tamsin: Try it. Rhosyn, would you like some more of the turnip soup?
+rhosyn: ...No.
+tamsin(glad): See? You're a natural.
+`,
+  'rhosyn+tamsin:2': `
+bg L green night
+song home
+left tamsin
+right rhosyn
+tamsin: You left the night before the oath. How did you know?
+rhosyn: I didn't know anything. We had a dress rehearsal. Three hundred of us said the words, and we all breathed in at the same time.
+rhosyn(shut): It was the most beautiful thing I'd ever heard. I went outside and was sick behind the stables.
+tamsin: And you never told anyone.
+rhosyn: I told Thimble. I said, "I'll wake the others in an hour." Then I said it again an hour later. That's the whole story. I was scared, and it got light.
+tamsin: I'm scared every morning. Edda says that it's how she can tell I'm awake.
+rhosyn(glad): ...I'll write that on my shield.
+`,
+  'rhosyn+tamsin:3': `
+bg L green dusk
+song home
+left rhosyn
+right tamsin
+rhosyn: I have a report. Then I have something that isn't a report.
+tamsin: Start with the second one.
+rhosyn: When my wing sees me again, they might not want to know me. I've decided that I'll go anyway, and stand there, and let them say it.
+tamsin: Do you want company?
+rhosyn: No.
+rhosyn(glad): ...That was a real one. Did you hear it? I wanted to say no, and I said it.
+tamsin(glad): I heard it. I'm coming anyway.
+rhosyn: You can't do that. I said no!
+tamsin: You can carry the banner that day, then. It's a law. I have to stand next to it.
+`,
+  'hob+rhosyn:1': `
+bg L green dusk
+song home
+left hob
+right rhosyn
+hob: Excuse me, Captain. How do I count him? Your wyvern, I mean.
+rhosyn: Count him?
+hob: I count everybody at night. I never know what to do about the horses, so I do them separately. But he looked at me as if he wanted to be on the main list.
+rhosyn: He looks at everyone like that. He's deciding what they taste like.
+hob: Oh. So... the main list?
+rhosyn(glad): The main list.
+`,
+  'hob+rhosyn:2': `
+bg L green night
+song home
+left rhosyn
+right hob
+rhosyn: You went out in the rain to count us again. You had already done it twice.
+hob: Somebody had moved. It was just Edda. She was getting a biscuit.
+rhosyn: I lost eleven people in one night, and I didn't count them once. I just didn't want to look.
+hob: ...I could count them for you. If you told me their names. They wouldn't be here, but they'd be on the list.
+rhosyn(sad): What good would that do?
+hob: I don't know, Captain. But when they come back, I'll be able to say that nobody's missing.
+`,
+  'hob+rhosyn:3': `
+bg L green night
+song home
+left hob
+right rhosyn
+hob: Twelve, thirteen, and Thimble. And then Mabyn, Cadoc, Ifan, both of the Pryces...
+rhosyn: You learned them by heart.
+hob: They come after the horses. It's a long list, but I've got a big head. My mother used to say that there's a lot of room in there.
+rhosyn: You left one out.
+hob(shock): Did I? Who?
+rhosyn(glad): Hob Tallow. You never count yourself. I've been listening for a week.
+hob: ...I always think that I'd notice.
+rhosyn: I'll do that one from now on. Every night. One Hob. Nobody's missing.
 `,
 };
