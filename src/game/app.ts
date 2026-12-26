@@ -1,5 +1,6 @@
 /** The clock, the fingers and the one thing that is on the screen. Scenes come and go; everything else asks the app for time. */
 import { Stage } from '../gfx/stage.ts';
+import { settings } from './settings.ts';
 
 export interface Scene {
   /** something moves that has to be smooth */
@@ -28,11 +29,13 @@ export class App {
   manual = false;
   /** extra texels per tile asked for with two fingers: whole numbers, so that pixels stay square */
   extra = 0;
-  private waits: Wait[] = []; private tweens: Tween[] = []; private g: CanvasRenderingContext2D; private last = 0; private due = 0; private stir = 0;
+  private waits: Wait[] = []; private tweens: Tween[] = []; private g: CanvasRenderingContext2D; private last = 0; private due = 0; private stir = 0; private touched = 0;
+  /** something to work on bit by bit while nobody needs the processor: returns true once it is done */
+  spare: (() => boolean) | null = null;
   constructor() {
     this.stage = new Stage(this.canvas); this.g = this.top.getContext('2d')!;
     this.fit(); addEventListener('resize', () => this.fit()); addEventListener('orientationchange', () => setTimeout(() => this.fit(), 200));
-    this.fingers();
+    this.fingers(); addEventListener('pointerdown', () => { this.touched = performance.now(); }, { capture: true });
     requestAnimationFrame(this.loop);
   }
   get base() { return Math.max(1, Math.round(devicePixelRatio * (Math.min(innerWidth, innerHeight) >= 700 ? 1.5 : 1.12))); }
@@ -45,13 +48,18 @@ export class App {
   private loop = (t: number) => {
     requestAnimationFrame(this.loop);
     if (this.manual || document.hidden) { this.last = t; return; }
-    const dt = Math.min(0.1, (t - this.last) / 1000);
-    // sixty pictures a second while something moves, far fewer while everybody only breathes
-    const busy = this.scene?.busy || this.tweens.length > 0 || this.stir > 0;
-    if (!busy && t < this.due - 4) return;
-    this.due = t + 1000 / 22; this.last = t; this.stir = Math.max(0, this.stir - dt);
-    this.frame(dt);
+    // sixty pictures a second while something moves, also on screens that could show more; far fewer while everybody only breathes, behind an open page, and once the phone has been lying there for a while
+    const busy = !!this.scene?.busy || this.tweens.length > 0 || this.stir > 0, page = !busy && !!this.ui.querySelector('.veil:not(.clear):not(.out)'), calm = t - this.touched > 30000, saver = settings.saver;
+    const gap = 1000 / (busy ? (saver ? 30 : 60) : page ? 6 : calm || saver ? 10 : 22);
+    if (this.due > t + gap) this.due = t;
+    if (t < this.due - 4) { if (!busy) this.work(); return; }
+    this.due = Math.max(this.due + gap, t + gap / 2);
+    this.stage.breeze = saver || page ? 0 : calm ? 4 : 10; this.stage.plain = saver;
+    const dt = Math.min(busy ? 0.1 : 0.2, (t - this.last) / 1000);
+    this.last = t; this.stir = Math.max(0, this.stir - dt);
+    this.frame(dt); if (!busy) this.work();
   };
+  private work() { const f = this.spare, t = performance.now(); if (!f) return; do { if (f()) { this.spare = null; return; } } while (performance.now() - t < 8); }
   /** one picture; `draw` = false only moves the clock on */
   frame(dt: number, draw = true) {
     for (const w of [...this.waits]) { w.left -= dt * this.haste; if (w.left <= 0) { this.waits.splice(this.waits.indexOf(w), 1); w.done(); } }

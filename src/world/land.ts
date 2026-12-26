@@ -7,6 +7,9 @@ import { DZ } from '../gfx/stage.ts';
 import { clamp, fbm2, noise2, smooth } from '../gfx/noise.ts';
 import { Mesh, type V3 } from '../gfx/mesh.ts';
 
+/** does a piece of work to its end that could also be done bit by bit */
+export function finish<T>(work: Generator<void, T>): T { for (;;) { const r = work.next(); if (r.done) return r.value; } }
+
 export const RES = 16; // samples of the fields on a tile
 const CELL = 8; // corners of the surface on a tile
 
@@ -31,13 +34,13 @@ class Field {
   w: number; h: number; d: Float32Array;
   constructor(public g: Grid, on: (x: number, y: number) => number, radius: number, public pad = 2) {
     this.w = (g.w + pad * 2) * RES; this.h = (g.h + pad * 2) * RES;
-    let a = new Float32Array(this.w * this.h);
+    let a = new Float32Array(this.w * this.h), any = false;
     const row = new Float32Array(this.w);
     for (let y = 0; y < this.h; y++) {
-      const ty = Math.floor(y / RES) - pad;
-      if (y % RES === 0) for (let x = 0; x < this.w; x++) row[x] = on(Math.floor(x / RES) - pad, ty);
+      if (y % RES === 0) for (let x = 0, ty = y / RES - pad; x < this.w; x += RES) { const v = on(x / RES - pad, ty); if (v) any = true; row.fill(v, x, x + RES); }
       a.set(row, y * this.w);
     }
+    this.d = a; if (!any) return; // nothing of the kind on this map
     // two box blurs in each direction are close to a round one
     const r = Math.max(1, Math.round(radius * RES));
     for (let k = 0; k < 2; k++) { a = blur(a, this.w, this.h, r, true); a = blur(a, this.w, this.h, r, false); }
@@ -49,13 +52,18 @@ class Field {
     return (d[q]! * (1 - f) + d[q + 1]! * f) * (1 - g) + (d[q + this.w]! * (1 - f) + d[q + this.w + 1]! * f) * g;
   }
 }
+/** each place becomes the middle of its neighbors, `r` to both sides; beyond the edge the edge goes on */
 function blur(a: Float32Array, w: number, h: number, r: number, across: boolean) {
-  const o = new Float32Array(a.length), n = across ? w : h, m = across ? h : w, s = across ? 1 : w, t = across ? w : 1;
-  for (let j = 0; j < m; j++) {
-    let sum = 0;
-    const at = (i: number) => a[j * t + clamp(i, 0, n - 1) * s]!;
-    for (let i = -r; i <= r; i++) sum += at(i);
-    for (let i = 0; i < n; i++) { o[j * t + i * s] = sum / (2 * r + 1); sum += at(i + r + 1) - at(i - r); }
+  const o = new Float32Array(a.length), k = 2 * r + 1;
+  if (across) for (let j = 0; j < h; j++) {
+    const t = j * w, end = t + w - 1; let sum = 0;
+    for (let i = -r; i <= r; i++) sum += a[t + clamp(i, 0, w - 1)]!;
+    for (let i = 0; i < w; i++) { o[t + i] = sum / k; const p = t + i + r + 1, q = t + i - r; sum += a[p > end ? end : p]! - a[q < t ? t : q]!; }
+  } else {
+    // all columns at once, row after row: the way it lies in memory
+    const sum = new Float64Array(w), last = (h - 1) * w;
+    for (let j = -r; j <= r; j++) { const t = clamp(j, 0, h - 1) * w; for (let i = 0; i < w; i++) sum[i]! += a[t + i]!; }
+    for (let j = 0; j < h; j++) { const t = j * w, p = Math.min(last, (j + r + 1) * w), q = Math.max(0, (j - r) * w); for (let i = 0; i < w; i++) { o[t + i] = sum[i]! / k; sum[i]! += a[p + i]! - a[q + i]!; } }
   }
   return o;
 }
@@ -104,27 +112,37 @@ export class Land {
     if (w > 0.3) h -= smooth(0.4, 0.62, w) * 0.3 + smooth(0.6, 1, w) * 0.42;
     return h;
   }
-  ground(m: Mesh) {
+  ground(m: Mesh) { finish(this.grounds(m)); }
+  /** the same, a row at a time */
+  *grounds(m: Mesh): Generator<void> {
     const g = this.g, [M, L] = this.margin, nx = (g.w + 2 * M) * CELL, ny = (g.h + 2 * L) * CELL, base = m.count;
     const hs = new Float32Array((nx + 3) * (ny + 3));
     const H = (i: number, j: number) => hs[(j + 1) * (nx + 3) + i + 1]!;
-    for (let j = -1; j <= ny + 1; j++) for (let i = -1; i <= nx + 1; i++) hs[(j + 1) * (nx + 3) + i + 1] = this.height(i / CELL - M, j / CELL - L);
-    for (let j = 0; j <= ny; j++)
+    for (let j = -1; j <= ny + 1; j++) { for (let i = -1; i <= nx + 1; i++) hs[(j + 1) * (nx + 3) + i + 1] = this.height(i / CELL - M, j / CELL - L); yield; }
+    for (let j = 0; j <= ny; j++) {
+      yield;
       for (let i = 0; i <= nx; i++) {
         const x = i / CELL - M, y = j / CELL - L;
         const n: V3 = [(H(i - 1, j) - H(i + 1, j)) * CELL * 0.5, 1, ((H(i, j - 1) - H(i, j + 1)) * CELL * 0.5) / DZ];
         m.vert([x, H(i, j), y * DZ], n, [x, y], { ramp: 'grass', pat: 'ground', id: 0 });
       }
+    }
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = base + j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; m.tri(a, c, d); m.tri(a, d, b); }
   }
   /** the fields as a picture for the shader: road, water, sand, shade */
-  splat(extra?: (x: number, y: number) => number): THREE.DataTexture {
+  splat(extra?: (x: number, y: number) => number): THREE.DataTexture { return finish(this.splats(extra)); }
+  /** the same, a row at a time */
+  *splats(extra?: (x: number, y: number) => number): Generator<void, THREE.DataTexture> {
     const w = this.g.w * RES, h = this.g.h * RES, data = new Uint8Array(w * h * 4);
-    for (let j = 0; j < h; j++)
+    for (let j = 0; j < h; j++) {
+      yield;
       for (let i = 0; i < w; i++) {
-        const x = (i + 0.5) / RES, y = (j + 0.5) / RES;
-        data.set([clamp(this.path(x, y)) * 255, clamp(this.wet(x, y)) * 255, clamp(this.beach(x, y)) * 255, clamp(this.shade.at(x, y) + (extra?.(x, y) ?? 0)) * 255], (j * w + i) * 4);
+        const x = (i + 0.5) / RES, y = (j + 0.5) / RES, q = (j * w + i) * 4;
+        // (path, wet and beach, with the nudge they share worked out once)
+        const a = noise2(x * 0.85, y * 0.85, 61) - 0.5, b = noise2(x * 2.3, y * 2.3, 63) - 0.5, c = noise2(x * 0.85, y * 0.85, 62) - 0.5, d = noise2(x * 2.3, y * 2.3, 64) - 0.5, u = x + a * 0.3 + b * 0.3 * 0.4, v = y + c * 0.3 + d * 0.3 * 0.4;
+        data[q] = clamp(this.road.at(x + a * 0.36 + b * 0.36 * 0.4, y + c * 0.36 + d * 0.36 * 0.4)) * 255; data[q + 1] = clamp(this.water.at(u, v) + (fbm2(x * 2.6, y * 2.6, 5) - 0.5) * 0.12) * 255; data[q + 2] = clamp(this.sand.at(u, v)) * 255; data[q + 3] = clamp(this.shade.at(x, y) + (extra?.(x, y) ?? 0)) * 255;
       }
+    }
     return tex(data, w, h);
   }
   /** which way the water runs and how far the bank is */

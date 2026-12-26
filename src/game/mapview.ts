@@ -5,7 +5,7 @@ import { Mesh, PAT } from '../gfx/mesh.ts';
 import { Prop } from '../figure/prop.ts';
 import { bush } from '../world/plants.ts';
 import { row, type Ramp } from '../gfx/palette.ts';
-import { deckAt, Field } from '../world/field.ts';
+import { deckAt, Field, type Groundwork, type MapPicture } from '../world/field.ts';
 import { rng } from '../gfx/noise.ts';
 import { Figure } from '../figure/figure.ts';
 import { march, styleOf, wait } from '../figure/motion.ts';
@@ -129,6 +129,14 @@ export class Flat {
   remove() { this.mesh.removeFromParent(); this.g.dispose(); (this.mesh.material as THREE.Material).dispose(); }
 }
 
+/** how much country has to be there around a map, so that no screen sees its edge */
+function around(s: Stage, def: Def, rows: string[], ppt: number): [number, number] {
+  const k = (ppt * s.zoom) / devicePixelRatio, vw = innerWidth / k, vh = innerHeight / k, wide = innerWidth > innerHeight;
+  return [Math.min(12, Math.max(3, Math.ceil((vw - rows[0]!.length) / 2) + 2)) + (wide ? Math.ceil(170 / k) + (def.inside ? 5 : 0) : 0), Math.min(13, Math.max(def.id === 'world' ? Math.ceil(214 / k) + 1 : 6, Math.ceil((vh - rows.length) / 2) + 3))];
+}
+/** what has to be built for a map */
+export const picture = (s: Stage, def: Def, rows: string[], ppt: number, seen?: Set<string>): MapPicture => ({ rows, seen, small: ppt < 28, levels: def.levels, ground: def.ground, seed: def.seed ?? def.id.charCodeAt(1) * 7 + 3, margin: around(s, def, rows, ppt) });
+
 export class MapView {
   field: Field; pieces = new Map<string, Piece>(); marks: THREE.DataTexture; private md: Uint8Array; w: number; h: number; haste = 1;
   cursor: Flat; arrow: Flat; goals: Flat[] = []; private hints: Flat | null = null; private hinted = ''; private aimed = '';
@@ -136,9 +144,9 @@ export class MapView {
   want: [number, number] | null = null; private glide = 7;
   /** room taken by bars and sheets, in CSS pixels */
   pad = { top: 60, bottom: 120 }; padRight = 0;
-  constructor(public stage: Stage, public def: Def, rows: string[], ppt = 32, seen?: Set<string>, slot = 0) {
+  constructor(public stage: Stage, public def: Def, rows: string[], ppt = 32, seen?: Set<string>, slot = 0, /** the land, if somebody has worked it out before */ ready?: (map: MapPicture) => Groundwork) {
     stage.fresh(slot); stage.pitch = Math.PI / 4; stage.ppt = ppt;
-    this.field = new Field(stage, { rows, seen, small: ppt < 28, levels: def.levels, ground: def.ground, seed: def.seed ?? def.id.charCodeAt(1) * 7 + 3, margin: this.need(rows) });
+    const map = picture(stage, def, rows, ppt, seen); this.field = new Field(stage, map, ready?.(map));
     stage.mood = MOODS[def.mood] ?? MOODS.day!;
     this.w = rows[0]!.length; this.h = rows.length; this.md = new Uint8Array(this.w * this.h * 8); this.heights();
     this.marks = new THREE.DataTexture(this.md as Uint8Array<ArrayBuffer>, this.w, this.h * 2, THREE.RGBAFormat); this.marks.needsUpdate = true; stage.marks = this.marks;
@@ -167,10 +175,9 @@ export class MapView {
   /** the ground itself is another one now: where water stands, what is sand */
   relay(rows: string[], land: boolean) { if (land) { this.field.reland(rows); this.heights(); this.marks.needsUpdate = true; } this.hinted = '-'; }
   /** enough country around the map that its end is never seen on this screen */
-  private need(rows: string[]): [number, number] { const m = this.wide(rows); return this.def.inside && innerWidth > innerHeight ? [m[0] + 5, m[1]] : m; }
+  private need(rows: string[]) { return around(this.stage, this.def, rows, this.stage.ppt); }
   /** a screen that has been turned sees further: more country is added, so that no black edge shows */
   private widen() { const f = this.field, [m, l] = f.map.margin ?? [6, 6], [a, b] = this.need(f.map.rows); if (a <= m && b <= l) return; f.map.margin = [Math.max(a, m), Math.max(b, l)]; f.reland(f.map.rows); f.change(f.map.rows); this.heights(); this.marks.needsUpdate = true; }
-  private wide(rows: string[]): [number, number] { const s = this.stage, k = (s.ppt * s.zoom) / devicePixelRatio, vw = innerWidth / k, vh = innerHeight / k; return [Math.min(12, Math.max(3, Math.ceil((vw - rows[0]!.length) / 2) + 2)) + (innerWidth > innerHeight ? Math.ceil(170 / k) : 0), Math.min(13, Math.max(this.def.id === 'world' ? Math.ceil(214 / k) + 1 : 6, Math.ceil((vh - rows.length) / 2) + 3))]; }
   /** bridges and floors lie a little above the ground */
   deck(x: number, y: number) { const f = (a: number, b: number) => { const c = this.field.g.at(a, b); return c === 'P' ? deckAt(this.field.g.tidal) - this.field.land.height(a + 0.5, b + FEET) : c === '|' || c === '=' ? 0.1 - this.field.land.height(a + 0.5, b + FEET) : 'iXxDpuS'.includes(c) ? 0.02 : 0; }; const x0 = Math.floor(x), y0 = Math.floor(y), u = x - x0, v = y - y0; return (f(x0, y0) * (1 - u) + f(Math.ceil(x), y0) * u) * (1 - v) + (f(x0, Math.ceil(y)) * (1 - u) + f(Math.ceil(x), Math.ceil(y)) * u) * v; }
   sync(units: Unit[]) {

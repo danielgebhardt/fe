@@ -15,6 +15,8 @@
   A hero who was promoted wears `RAISED` (`looks.ts`) over their own look: a new class needs a line there.
 - `src/gfx/`: the look. Everything is 3D, painted small and enlarged by whole pixels: materials first (`mesh.ts`, WORLD shader), then light in six tones per color (`palette.ts`, LIGHT shader), water, bloom. `stage.ts` keeps the standing land and paints it again only when the camera or the wind moves. A map is one mesh; every face names a color ramp, a pattern and an id (outlines run between ids).
 - `src/world/`: land and what stands on it: `field.ts` (a map), `arena.ts` + `rooms.ts` (the same places from the side, for fights and talks), `houses.ts`, `places.ts` (villages, castles, rooms), `plants.ts`, `standard.ts` (the banner).
+  `Groundwork` (`field.ts`) works a map out as numbers bit by bit (a generator; `finish` does it in one go) and needs no graphics card. The world map is worked out while the first page is open (`expectCountry`, `App.spare`) and kept. Nothing in between two `yield`s may leave something set for others (`leaves`).
+- How often it draws is decided in `App.loop` alone (60 while something moves, 22, 10 left alone, 6 behind a page; battery saver 30 and 10), so nothing may count pictures: go by time.
 - `src/figure/`: people and mounts built from shapes on a skeleton (`rig.ts`: a `Pose` says where hands and feet are; `motion.ts`: fighting moves). The same figure stands on the map with a bigger head.
 - `src/art/portrait/`: faces painted by code (`pen.ts` works in ramps, `head.ts`, `hair.ts`, `dress.ts`); a face is a row in `art/faces.ts` or `story/people.ts`.
 - `src/game/`: `app.ts` (clock, fingers), `fight.ts` (a battle as it is played), `mapview.ts`, `duel.ts` (a fight from the side), `fx.ts`, `talk.ts`, `atlas.ts` (world map), `campaign.ts` (title, order of things), `save.ts` (three slots; saved after every step; `repair`), `trial.ts` (a made-up game for looking at any part).
@@ -67,5 +69,6 @@
 - `npx tsx tools/speech.ts`: every line of the story measured in the speech box on four small screens; none may be cut off. After changing a map, read again every line that names a road, a bridge or a direction.
 - Heroes before and after a promotion: `/figures.html?set=map&zoom=2&ppt=64&heroes=hob,edda` (SPOILERS).
 - Pictures: `tools/maps.ts <dir> c1 …`, `tools/scenes.ts <dir> c1a …`, `tools/faces.ts out.png "who=…&moods=1"` (all SPOILERS), `tools/bout.ts` (one fight as a strip), `tools/walk.ts <dir> "<url>" "adv 3; tap 5,10; shot a; film f 12 .05"` (any script), `tools/cost.ts` (triangles and time per frame).
+- `npx tsx e2e/battery.ts`: pictures a second, sound that rests, the world map worked out beforehand.
 - `npx tsx tools/sound.ts`: the load of the music may not climb while it plays, and sound comes back after the phone took it away. Every sound made of nodes needs `until(...)` in `engine.ts`, or it goes on costing time after it is over.
 - Any part at once: `/?done=p0,c1` (world map), `/?map=c3&mid` (a battle), `/?map=p0&scene=p0a`. `window.__bn` is the hook.

@@ -17,7 +17,7 @@ export type Paint = { ramp: Ramp; tone?: number; pat?: Pat; id?: number; sway?: 
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 export const norm = (a: V3): V3 => {
-  const l = Math.hypot(...a) || 1;
+  const l = Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
 };
 export const add = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
@@ -28,19 +28,18 @@ let ids = 0;
 export const newId = () => (ids = (ids % 250) + 1);
 
 export class Mesh {
-  pos: number[] = [];
-  nor: number[] = [];
-  uv: number[] = [];
-  mat: number[] = [];
-  ext: number[] = [];
-  idx: number[] = [];
+  /** place, normal, pattern place, material and extras of every corner, one kind after the other, in arrays that double when they are full */
+  private room = 1024; private pos = new Float32Array(this.room * 3); private nor = new Float32Array(this.room * 3); private uv = new Float32Array(this.room * 2); private mat = new Float32Array(this.room * 4); private ext = new Float32Array(this.room * 4);
+  private idx = new Uint32Array(4096); private corners = 0;
+  count = 0;
   /** where shapes are put: a matrix on a stack */
   m = new THREE.Matrix4();
   private stack: THREE.Matrix4[] = [];
   private nm = new THREE.Matrix3();
-  private t = new THREE.Vector3();
-
-  get count() { return this.pos.length / 3; }
+  private more() {
+    const wide = (a: Float32Array) => { const b = new Float32Array(a.length * 2); b.set(a); return b; };
+    this.room *= 2; this.pos = wide(this.pos); this.nor = wide(this.nor); this.uv = wide(this.uv); this.mat = wide(this.mat); this.ext = wide(this.ext);
+  }
 
   at(x: number, y: number, z: number, turn = 0, scale: number | V3 = 1, body: () => void = () => {}) {
     this.push(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, turn, 0)), typeof scale === 'number' ? new THREE.Vector3(scale, scale, scale) : new THREE.Vector3(...scale)), body);
@@ -57,16 +56,20 @@ export class Mesh {
   /** how fine the patterns on a thing are: a thing that is made bigger keeps its tiles and stones the size they were */
   grain = 1;
   vert(p: V3, n: V3, uv: [number, number], pa: Paint, corner: [number, number] = [0, 0]): number {
-    this.t.set(...p).applyMatrix4(this.m);
-    this.pos.push(this.t.x, this.t.y, this.t.z);
-    this.t.set(...n).applyMatrix3(this.nm).normalize();
-    this.nor.push(this.t.x, this.t.y, this.t.z);
-    this.uv.push(uv[0] * this.grain, uv[1] * this.grain);
-    this.mat.push(row(pa.ramp), pa.tone ?? 0, PAT[pa.pat ?? 'none'], pa.id ?? 0);
-    this.ext.push(corner[0], corner[1], pa.sway ?? 0, pa.bone ?? 0);
-    return this.count - 1;
+    if (this.count === this.room) this.more();
+    const i = this.count++, e = this.m.elements, q = this.nm.elements, a = i * 3, b = i * 2, c = i * 4, [x, y, z] = p, [u, v, w] = n;
+    this.pos[a] = e[0]! * x + e[4]! * y + e[8]! * z + e[12]!; this.pos[a + 1] = e[1]! * x + e[5]! * y + e[9]! * z + e[13]!; this.pos[a + 2] = e[2]! * x + e[6]! * y + e[10]! * z + e[14]!;
+    const nx = q[0]! * u + q[3]! * v + q[6]! * w, ny = q[1]! * u + q[4]! * v + q[7]! * w, nz = q[2]! * u + q[5]! * v + q[8]! * w, l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+    this.nor[a] = nx / l; this.nor[a + 1] = ny / l; this.nor[a + 2] = nz / l;
+    this.uv[b] = uv[0] * this.grain; this.uv[b + 1] = uv[1] * this.grain;
+    this.mat[c] = row(pa.ramp); this.mat[c + 1] = pa.tone ?? 0; this.mat[c + 2] = PAT[pa.pat ?? 'none']; this.mat[c + 3] = pa.id ?? 0;
+    this.ext[c] = corner[0]; this.ext[c + 1] = corner[1]; this.ext[c + 2] = pa.sway ?? 0; this.ext[c + 3] = pa.bone ?? 0;
+    return i;
   }
-  tri(a: number, b: number, c: number) { this.idx.push(a, b, c); }
+  tri(a: number, b: number, c: number) {
+    if (this.corners + 3 > this.idx.length) { const w = new Uint32Array(this.idx.length * 2); w.set(this.idx); this.idx = w; }
+    this.idx[this.corners++] = a; this.idx[this.corners++] = b; this.idx[this.corners++] = c;
+  }
 
   /** a flat face through its corners, counter-clockwise as seen from outside */
   face(ps: V3[], pa: Paint, uvs?: [number, number][], n?: V3) {
@@ -182,12 +185,12 @@ export class Mesh {
 
   build(): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.pos), 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(this.nor), 3));
-    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(this.uv), 2));
-    g.setAttribute('mat', new THREE.BufferAttribute(new Float32Array(this.mat), 4));
-    g.setAttribute('ext', new THREE.BufferAttribute(new Float32Array(this.ext), 4));
-    g.setIndex(new THREE.BufferAttribute(new Uint32Array(this.idx), 1));
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos.slice(0, this.count * 3), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(this.nor.slice(0, this.count * 3), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(this.uv.slice(0, this.count * 2), 2));
+    g.setAttribute('mat', new THREE.BufferAttribute(this.mat.slice(0, this.count * 4), 4));
+    g.setAttribute('ext', new THREE.BufferAttribute(this.ext.slice(0, this.count * 4), 4));
+    g.setIndex(new THREE.BufferAttribute(this.idx.slice(0, this.corners), 1));
     return g;
   }
 }

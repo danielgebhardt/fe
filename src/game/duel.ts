@@ -82,7 +82,7 @@ class Actor {
     this.fig.wind.set(1.8 * this.dir, 0, 0); this.fig.update(dt); this.bend(dt);
     if (this.gone) { this.hidden += dt; this.fig.visible = Math.floor(this.hidden * 24) % 2 === 0 && this.hidden < 0.7; }
   }
-  remove() { this.fig.remove(); for (const p of [...(this.string ?? []), this.nocked]) p?.remove(); this.streak.mesh.removeFromParent(); }
+  remove() { this.fig.remove(); for (const p of [...(this.string ?? []), this.nocked]) p?.remove(); this.streak.remove(); }
 }
 const near = (T: Actor['trail'], s: number): [THREE.Vector3, THREE.Vector3] => {
   let i = 0; while (i < T.length - 2 && T[i + 1]!.s < s) i++; const p = T[Math.max(0, i - 1)]!, a = T[i]!, b = T[i + 1]!, n = T[Math.min(T.length - 1, i + 2)]!, k = Math.max(0, Math.min(1, (s - a.s) / Math.max(1e-5, b.s - a.s)));

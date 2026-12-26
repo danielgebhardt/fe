@@ -4,7 +4,7 @@ import { DZ, type Ground, type Lamp, type Stage } from '../gfx/stage.ts';
 import { Mesh } from '../gfx/mesh.ts';
 import type { Ramp } from '../gfx/palette.ts';
 import { hash2, noise2, rng } from '../gfx/noise.ts';
-import { grid, Land, type Grid } from './land.ts';
+import { finish, grid, Land, type Grid } from './land.ts';
 import { leaves, bush, flower, pine, reeds, tree, tuft } from './plants.ts';
 import * as B from './houses.ts';
 import * as P from './places.ts';
@@ -25,36 +25,25 @@ export const GROUNDS: Record<string, { g: Ground; leaf: Ramp[]; pine: Ramp; rock
 const shipAt = (dry: boolean) => (dry ? -0.12 : -0.42);
 export const deckAt = (dry: boolean) => shipAt(dry) + 0.44;
 
-export class Field {
-  g: Grid; land: Land; mesh: THREE.Mesh; smoke: [number, number, number][] = []; lamps: Lamp[] = [];
-  /** where the sails of a mill turn */
-  hubs: THREE.Object3D[] = [];
-  private paint: ReturnType<Stage['paint']>;
-  constructor(public stage: Stage, public map: MapPicture) {
-    const land = (this.land = new Land(grid(map.rows, map.levels), map.margin ?? [6, 6]));
-    this.g = land.g;
-    const k = GROUNDS[map.ground ?? 'green']!;
-    stage.mapSize.set(this.g.w, this.g.h); stage.bounds = [-2, -2, this.g.w + 2, this.g.h + 2];
-    stage.setGround(k.g);
-    stage.u.splat.value = land.splat(); stage.u.flow.value = land.flow(() => [0.15, 1]); stage.water.on = land.hasWater;
-    this.paint = stage.paint();
-    this.mesh = new THREE.Mesh(this.shape(), this.paint.main); this.mesh.frustumCulled = false; this.mesh.userData.shadow = this.paint.shadow; stage.world.add(this.mesh);
-    stage.lamps = this.lamps; stage.dirty();
+/** A map worked out as numbers, without the graphics card: this is what takes long, so it can be done bit by bit, and kept. */
+export class Groundwork {
+  land!: Land; g!: Grid; splat!: THREE.DataTexture; flow!: THREE.DataTexture; geo!: THREE.BufferGeometry;
+  smoke: [number, number, number][] = []; lamps: Lamp[] = []; sails: [number, number, number][] = [];
+  constructor(public map: MapPicture, /** the ground, if it keeps its shape */ land?: Land) { if (land) this.land = land; }
+  *work(): Generator<void, this> {
+    const { map } = this, kept = !!this.land; this.g = grid(map.rows, map.levels);
+    if (!kept) { this.land = new Land(this.g, map.margin ?? [6, 6]); yield; this.splat = yield* this.land.splats(); this.flow = this.land.flow(() => [0.15, 1]); yield; }
+    this.geo = yield* this.shape(); return this;
   }
-  /** a door has opened, a chest is empty: the things are put up again (the ground keeps its shape) */
-  change(rows: string[], seen = this.map.seen) { this.map.rows = rows; this.map.seen = seen; this.g = grid(rows, this.map.levels); this.mesh.geometry.dispose(); this.smoke = []; this.lamps.length = 0; for (const h of this.hubs) (h.userData.spin as Spinner).remove(); this.hubs = []; this.mesh.geometry = this.shape(); this.stage.dirty(); }
-  /** the ground has another shape now: the tide has come or gone */
-  reland(rows: string[]) {
-    const s = this.stage, was = [s.u.splat.value, s.u.flow.value] as THREE.Texture[]; this.map.rows = rows; this.land = new Land(grid(rows, this.map.levels), this.map.margin ?? [6, 6]); this.g = this.land.g;
-    s.u.splat.value = this.land.splat(); s.u.flow.value = this.land.flow(() => [0.15, 1]); s.water.on = this.land.hasWater; for (const t of was) t?.dispose();
-  }
-  private shape(): THREE.BufferGeometry {
+  /** everything that stands there, a few tiles at a time */
+  private *shape(): Generator<void, THREE.BufferGeometry> {
     const g = this.g, land = this.land, map = this.map, m = new Mesh(), rnd = rng(map.seed ?? 7), k = GROUNDS[map.ground ?? 'green']!, S = k.style, [M, L] = (map.margin ?? [6, 6]).map((n) => n - 1) as [number, number], inside = S.inside;
-    land.ground(m); leaves(map.small ? 0.5 : 1);
+    yield* land.grounds(m); const full = map.small ? 0.5 : 1;
     const up = (x: number, y: number) => land.height(x, y);
     const wood = (x: number, y: number, z: number, s0: number, pines: boolean, s = s0 * (map.far?.(z / DZ) ?? 1)) => (pines || k.snow ? pine(m, rnd, x, y, z, s, k.pine, k.snow) : tree(m, rnd, x, y, z, s, k.leaf[Math.floor(rnd() * k.leaf.length)]!));
     for (let y = -L; y < g.h + L; y++)
       for (let x = -M; x < g.w + M; x++) {
+        leaves(1); yield; leaves(full); // (something else may be built in between)
         const c = g.at(x, y), on = x >= 0 && y >= 0 && x < g.w && y < g.h;
         const put = (dx: number, dy: number) => [x + dx, up(x + dx, y + dy), (y + dy) * DZ] as const;
         const near = (s: string) => [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([i, j]) => s.includes(g.at(x + i!, y + j!)));
@@ -99,7 +88,7 @@ export class Field {
           else if (c === 'k') P.crops(m, rnd, up, x, y, g);
           else if (c === 'g') P.graves(m, rnd, ...put(0.5, 0.5));
           else if (c === 'L') P.tent(m, ...put(0.5, 0.45), 'crimson');
-          else if (c === 'M') { const [a, b, z] = put(0.5, 0.45); P.mill(m, a, b, z, this.smoke); const q = new Mesh(); P.sails(q); const s = new Spinner(this.stage, q.build()); s.at.set(a, b + 1.14, z + 0.54); this.hubs.push(s.root); }
+          else if (c === 'M') { const [a, b, z] = put(0.5, 0.45); P.mill(m, a, b, z, this.smoke); this.sails.push([a, b + 1.14, z + 0.54]); }
           // paved ground, and a carpet that runs from the throne to the door
           if ('iXxDpuSL'.includes(c) && !S.cave) { P.floor(m, x, y, up(x + 0.5, y + 0.5) + 0.012, S); if (inside && 'iu'.includes(c)) { let q = y - 1; while (q >= 0 && 'iD'.includes(g.at(x, q))) q--; if (g.at(x, q) === 'S') P.carpet(m, x, y, up(x + 0.5, y + 0.5) + 0.03); } }
           if (inside && !S.cave && !map.far && 'iX'.includes(c) && g.at(x, y - 1) === '#' && ((x * 5 + (y - 1) * 3) % 4 + 4) % 4 !== 1) { const q = Math.floor(hash2(x, y, 23) * 6.5); if (q < 4 && !(c === 'X' && q !== 2)) P.dressing(m, x, y, up(x + 0.5, y + 0.5), q, S, rnd); }
@@ -119,7 +108,37 @@ export class Field {
       }
     map.decor?.(m, { land, lamps: this.lamps, style: S, leaf: k.leaf, pine: k.pine, snow: !!k.snow, roof: k.roof });
     if (!inside && !map.far) B.mountains(m, g, land, [M, L], k.rock, k.snow, (x, y, s) => pine(m, rnd, x, up(x, y) + 0.05, y * DZ, s, k.pine, k.snow));
-    return m.build();
+    leaves(1); yield; return m.build();
+  }
+}
+
+export class Field {
+  g: Grid; land: Land; mesh: THREE.Mesh; smoke: [number, number, number][] = []; lamps: Lamp[] = [];
+  /** where the sails of a mill turn */
+  hubs: THREE.Object3D[] = [];
+  private paint: ReturnType<Stage['paint']>;
+  constructor(public stage: Stage, public map: MapPicture, ready?: Groundwork) {
+    const w = ready ?? finish(new Groundwork(map).work()), k = GROUNDS[map.ground ?? 'green']!; this.land = w.land; this.g = w.g;
+    stage.mapSize.set(this.g.w, this.g.h); stage.bounds = [-2, -2, this.g.w + 2, this.g.h + 2];
+    stage.setGround(k.g);
+    stage.u.splat.value = w.splat; stage.u.flow.value = w.flow; stage.water.on = this.land.hasWater;
+    this.paint = stage.paint();
+    this.mesh = new THREE.Mesh(w.geo, this.paint.main); this.mesh.frustumCulled = false; this.mesh.userData.shadow = this.paint.shadow; stage.world.add(this.mesh);
+    stage.lamps = this.lamps; this.stand(w); stage.dirty();
+  }
+  private stand(w: Groundwork) {
+    this.smoke = w.smoke; this.lamps.push(...w.lamps); this.mesh.geometry = w.geo;
+    for (const at of w.sails) { const q = new Mesh(); P.sails(q); const s = new Spinner(this.stage, q.build()); s.at.set(...at); this.hubs.push(s.root); }
+  }
+  /** a door has opened, a chest is empty: the things are put up again (the ground keeps its shape) */
+  change(rows: string[], seen = this.map.seen) {
+    this.map.rows = rows; this.map.seen = seen; const w = finish(new Groundwork(this.map, this.land).work()); this.g = w.g;
+    this.mesh.geometry.dispose(); this.lamps.length = 0; for (const h of this.hubs) (h.userData.spin as Spinner).remove(); this.hubs = []; this.stand(w); this.stage.dirty();
+  }
+  /** the ground has another shape now: the tide has come or gone */
+  reland(rows: string[]) {
+    const s = this.stage, was = [s.u.splat.value, s.u.flow.value] as THREE.Texture[]; this.map.rows = rows; this.land = new Land(grid(rows, this.map.levels), this.map.margin ?? [6, 6]); this.g = this.land.g;
+    s.u.splat.value = this.land.splat(); s.u.flow.value = this.land.flow(() => [0.15, 1]); s.water.on = this.land.hasWater; for (const t of was) t?.dispose();
   }
   /** sails turn with the wind */
   step(time: number) { this.hubs.forEach((h, i) => (h.userData.spin as Spinner).turn(time * 0.7 + i)); }

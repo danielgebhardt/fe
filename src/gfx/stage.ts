@@ -80,6 +80,10 @@ export class Stage {
   };
   /** the picture of the people alone, and all colors, for what is drawn over the scene */
   people = { value: null as THREE.Texture | null }; ramps = { value: rampTexture() as THREE.Texture };
+  /** how often a second the wind moves what stands still, which means painting all of it again */
+  breeze = 10;
+  /** saves the battery: no glow around what is bright */
+  plain = false;
   /** 0 to 1: how far everything but the people is darkened, so that a spell or a great blow stands out */
   dusk = 0;
   private rows: Record<string, number> = {};
@@ -95,7 +99,7 @@ export class Stage {
     this.gl.autoClear = false;
     this.gl.setPixelRatio(1);
     this.setGround({ ground: 'grass', road: 'dirt', sand: 'sand', bank: 'mud', cliff: 'rockwarm', floor: 'mud' });
-    const dark = (n: number) => new THREE.WebGLRenderTarget(n, n, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: new THREE.DepthTexture(n, n, THREE.UnsignedIntType) });
+    const dark = (n: number) => new THREE.WebGLRenderTarget(n, n, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, format: THREE.RedFormat /* nobody looks at the color, and it can't be left out: one byte of it */, depthTexture: new THREE.DepthTexture(n, n, THREE.UnsignedShortType) });
     this.shadows = [dark(4096), dark(2048)]; this.shadow2 = dark(1024);
     const full = (frag: string, uniforms: Record<string, THREE.IUniform>) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: FULL_VERT, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false });
     const c = () => ({ value: new THREE.Vector3() });
@@ -237,7 +241,7 @@ export class Stage {
     gl.setRenderTarget(this.shadow2); gl.setClearColor(0xffffff, 1); gl.clear(true, true, false);
     this.withShadows(this.folk, () => gl.render(this.folk, this.sunCam));
     // what stands still is painted again only when the camera or the wind has moved
-    const key = `${u.camPos.value.toArray().map((v) => v.toFixed(4)).join()} ${this.w}x${this.h} ${this.ppt} ${this.pitch} ${m.wind ? u.time.value : 0}`;
+    const key = `${u.camPos.value.toArray().map((v) => v.toFixed(4)).join()} ${this.w}x${this.h} ${this.ppt} ${this.pitch} ${m.wind && this.breeze ? Math.floor(this.time * this.breeze) : 0}`;
     if (key !== this.stillKey) {
       this.stillKey = key;
       gl.setRenderTarget(this.still); gl.setClearColor(0x000000, 0); gl.clear(true, true, false);
@@ -266,15 +270,15 @@ export class Stage {
     W.wDeep!.value = lin(m.water.deep); W.wMid!.value = lin(m.water.mid); W.wShallow!.value = lin(m.water.shallow); W.wFoam!.value = lin(m.water.foam); W.wGlint!.value = lin(m.water.glint); W.sunTint!.value = lin(m.sunTint);
     this.pass(this.mWater, this.wet);
     if (this.over.children.length) { gl.setRenderTarget(this.wet); gl.render(this.over, this.cam); }
-    this.mBright.uniforms.src!.value = this.wet.texture; this.pass(this.mBright, this.b1);
+    this.mBright.uniforms.src!.value = this.wet.texture; if (!this.plain) this.pass(this.mBright, this.b1);
     const B = this.mBlur.uniforms, dir = B.dir!.value as THREE.Vector2;
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < (this.plain ? 0 : 2); i++) {
       B.src!.value = this.b1.texture; dir.set((1 + i) / this.b1.width, 0); this.pass(this.mBlur, this.b2);
       B.src!.value = this.b2.texture; dir.set(0, (1 + i) / this.b1.height); this.pass(this.mBlur, this.b1);
     }
     const F = this.mFinal.uniforms;
     F.src!.value = this.wet.texture; F.bloom!.value = this.b1.texture; (F.res!.value as THREE.Vector2).set(this.w, this.h); (F.view!.value as THREE.Vector2).set(this.canvas.width, this.canvas.height); (F.shift!.value as THREE.Vector2).copy(this.shift);
-    F.zoom!.value = this.zoom; F.bloomK!.value = m.bloom; F.vignette!.value = m.vignette; F.fade!.value = this.fade; F.fadeTo!.value = lin(this.fadeTo); F.lift!.value = lin(m.lift); F.gain!.value = lin(m.gain); F.sat!.value = m.sat;
+    F.zoom!.value = this.zoom; F.bloomK!.value = this.plain ? 0 : m.bloom; F.vignette!.value = m.vignette; F.fade!.value = this.fade; F.fadeTo!.value = lin(this.fadeTo); F.lift!.value = lin(m.lift); F.gain!.value = lin(m.gain); F.sat!.value = m.sat;
     this.pass(this.mFinal, null);
   }
 

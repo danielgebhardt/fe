@@ -1,6 +1,8 @@
 /** The country between battles: a small landscape the company walks through, with a flag at every place that is open. */
 import type { App, Scene } from './app.ts';
-import { MapView } from './mapview.ts';
+import { MapView, picture } from './mapview.ts';
+import { finish } from '../world/land.ts';
+import { Groundwork, type MapPicture } from '../world/field.ts';
 import { LAND, open, place, PLACES, nextOf, type Place } from '../story/route.ts';
 import { BATTLES, type Def } from '../story/battles.ts';
 import type { Game } from './save.ts';
@@ -18,10 +20,24 @@ const LANDDEF: Def = { id: 'world', no: '', name: '', place: '', rows: LAND, mar
 const FLAG = ['.oooooo.', 'oaaaabbo', 'oaaaaabo', 'oaaaabo.', 'oaaaaabo', 'oaaaabbo', 'oooooo..', 'op......', 'op......', 'op......', 'op......', 'op......', 'op......', 'oo......'];
 const BAG = ['..oo...', '.obbo..', '..oo...', '.oaao..', 'oaaaao.', 'oabbao.', 'oaaaao.', '.oooo..'];
 type Pick = { go: string; picked: string[] | null } | 'title';
+/** The land takes long to work out, so that is done once, bit by bit while nobody is waiting (`expectCountry`), and kept as long as the game is open. */
+let kept: { ground: Groundwork; work: Generator<void, Groundwork> | null } | null = null;
+const fits = (m: MapPicture) => { const [a, b] = m.margin!, [x, y] = kept?.ground.map.margin ?? [0, 0]; return !!kept && a <= x && b <= y; };
+const begin = (map: MapPicture) => { const ground = new Groundwork({ ...map }); kept = { ground, work: ground.work() }; };
+function country(map: MapPicture): Groundwork {
+  if (!fits(map)) begin(map); const { ground, work } = kept!; if (work) finish(work); kept!.work = null;
+  // a phone with little memory is likelier to close a game that keeps a lot
+  if (((navigator as { deviceMemory?: number }).deviceMemory ?? 8) < 3) kept = null;
+  map.margin = ground.map.margin; return ground;
+}
+export function expectCountry(app: App) {
+  const map = picture(app.stage, LANDDEF, LAND, 22); if (!fits(map)) begin(map);
+  app.spare = () => { const k = kept; if (!k?.work) return true; if (!k.work.next().done) return false; k.work = null; return true; };
+}
 export class Atlas implements Scene {
   view: MapView; private at: Place; private sel: Place; private walking = false; private dock = el('div', 'dock'); private bar = el('div', 'bar'); private done!: (p: Pick) => void; busyNow = false;
   constructor(private app: App, private g: Game) {
-    app.haste = 1; this.view = new MapView(app.stage, LANDDEF, LAND, 22); this.at = this.sel = place(g.at);
+    app.haste = 1; this.view = new MapView(app.stage, LANDDEF, LAND, 22, undefined, 0, country); this.at = this.sel = place(g.at);
     const L = g.co.units.find((u) => u.lead)!; this.view.sync([{ ...L, x: this.at.at[0], y: this.at.at[1], done: false }]); const p = this.view.pieces.get(L.id)!; p.keen = false;
     app.scene = this; app.ui.replaceChildren(this.bar, this.dock); this.resize(); this.view.look(...this.at.at, true); play('road');
   }
