@@ -34,7 +34,10 @@ const open = async (url: string) => {
   await tap('.buyer[data-who=garrick]'); s = await state(); ok(s1.garrick!.length < 5 ? 'room for one more' : 'full hands buy nothing', s1.garrick!.length < 5 ? s.garrick!.length === s1.garrick!.length + 1 : s.gold === s1.gold);
   const s2 = await state(); await tap('.tocart'); s = await state(); ok('into the wagon', s.wagon!.length === s2.wagon!.length + 1);
   await tap('#tabsell'); const s3 = await state(); await tap('.team .cart [data-item=handaxe]'); await tap('#sell'); s = await state(); ok('selling out of the wagon', s.gold === s3.gold + 150 && s.wagon!.length === s3.wagon!.length - 1);
-  await tap('#undo'); ok('undo buys it back', JSON.stringify(await state()) === JSON.stringify(s3)); await p.close();
+  await tap('#undo'); ok('undo buys it back', JSON.stringify(await state()) === JSON.stringify(s3));
+  // kept in a real slot, closed with the shop still open, and picked up again from the title
+  await p.evaluate(() => { (window as never as { __bn: { game: { g: { slot: number } } } }).__bn.game.g.slot = 1; }); await tap('#tabbuy'); await tap('.good[data-item=vulnerary]'); await tap('.buyer[data-who=edda]'); const s4 = await state(); ok('bought for the slot', s4.edda!.length === s3.edda!.length + 1);
+  await p.goto('http://localhost:5210/'); await p.waitForSelector('#continue'); await adv(1.5); await tap('#continue'); await adv(3); ok('the map is there again', await p.locator('#company').isVisible()); ok('and everything is where it was', JSON.stringify(await state()) === JSON.stringify(s4)); await p.close();
 }
 {
   const { p, adv, tap } = await open('/?done=p0,c1'); await adv(1);
