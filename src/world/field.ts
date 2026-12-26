@@ -38,6 +38,11 @@ export class Field {
   }
   /** a door has opened, a chest is empty: the things are put up again (the ground keeps its shape) */
   change(rows: string[], seen = this.map.seen) { this.map.rows = rows; this.map.seen = seen; this.g = grid(rows, this.map.levels); this.mesh.geometry.dispose(); this.smoke = []; this.lamps.length = 0; for (const h of this.hubs) h.removeFromParent(); this.hubs = []; this.mesh.geometry = this.shape(); this.stage.dirty(); }
+  /** the ground has another shape now: the tide has come or gone */
+  reland(rows: string[]) {
+    const s = this.stage, was = [s.u.splat.value, s.u.flow.value] as THREE.Texture[]; this.map.rows = rows; this.land = new Land(grid(rows, this.map.levels), this.map.margin ?? [6, 6]); this.g = this.land.g;
+    s.u.splat.value = this.land.splat(); s.u.flow.value = this.land.flow(() => [0.15, 1]); s.water.on = this.land.hasWater; for (const t of was) t?.dispose();
+  }
   private shape(): THREE.BufferGeometry {
     const g = this.g, land = this.land, map = this.map, m = new Mesh(), rnd = rng(map.seed ?? 7), k = GROUNDS[map.ground ?? 'green']!, S = k.style, [M, L] = (map.margin ?? [6, 6]).map((n) => n - 1) as [number, number], inside = S.inside;
     land.ground(m);
@@ -74,6 +79,8 @@ export class Field {
           else if (c === 'c') P.castle(m, g, x, y, up(x + 0.5, y + 0.5), S, false);
           else if (c === 'C') { if ('cC'.includes(g.at(x - 1, y))) P.castle(m, g, x, y, up(x + 0.5, y + 0.5), S, true); else P.gatehouse(m, ...put(0.5, 0.4), S.wall, k.roof, S.banner); }
           else if (c === 'D') P.door(m, ...put(0.5, 0.5), '#D'.includes(g.at(x, y - 1)) && '#D'.includes(g.at(x, y + 1)) && !'#D'.includes(g.at(x - 1, y)), S);
+          else if (c === 'G' || c === 'O') P.portcullis(m, ...put(0.5, 0.5), c === 'O', S, [!'GO'.includes(g.at(x - 1, y)), !'GO'.includes(g.at(x + 1, y))]);
+          else if (c === 'B' || c === 'b') P.barricade(m, rnd, ...put(0.5, 0.5), c === 'b');
           else if (c === 'X' || c === 'x') P.chest(m, ...put(0.5, 0.5), c === 'x');
           else if (c === 'S') P.throne(m, ...put(0.5, 0.42), S);
           else if (c === 'p') P.pillar(m, ...put(0.5, 0.45), S);

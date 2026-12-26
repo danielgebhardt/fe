@@ -22,7 +22,7 @@ export function unitCard(u: Unit, o: { note?: Kid } = {}) {
   return el('div', `card unit ${u.side}`, el('div', 'mug', faceOf(u)), el('div', 'who',
     el('div', 'line', el('b', 'name', u.name), el('span', 'cls', `${cls(u).name} · Lv ${u.level}`)),
     el('div', 'line', el('span', 'hp', el('small', {}, 'HP'), el('b', {}, u.hp), el('small', {}, `/${u.stats.hp}`)), hpBar(u.hp, u.stats.hp)),
-    o.note ? el('div', 'line note', o.note) : el('div', 'line gear', w ? [itemIcon(w.id), el('span', {}, item(w).name), u.side !== 'enemy' && el('small', {}, String(w.uses))] : el('span', {}, 'Unarmed'), ...(u.status ?? []).map((s) => el('em', `st ${s.kind}`, { poison: 'Poisoned', sleep: 'Asleep', silence: 'Silenced', ward: 'Warded' }[s.kind])), u.carries && el('em', 'st', 'Carrying'))));
+    o.note ? el('div', 'line note', o.note) : el('div', 'line gear', w ? [itemIcon(w.id), el('span', {}, item(w).name), u.side !== 'enemy' && el('small', {}, String(w.uses))] : el('span', {}, 'Unarmed'), ...(u.status ?? []).map((s) => el('em', `st ${s.kind}`, { poison: 'Poisoned', sleep: 'Asleep', silence: 'Silenced', ward: 'Warded' }[s.kind])), u.carries && el('em', 'st', 'Carrying'), u.iron && el('em', 'st', 'Can\'t be hurt'))));
 }
 export function groundCard(b: Battle, x: number, y: number, far?: string | null) {
   const t = terrain(b, x, y), no = t.cost.foot >= 99, been = b.flags[`seen:${x},${y}`], door = 'HV'.includes(b.rows[y]![x]!), slow = slowness(t);
@@ -56,10 +56,10 @@ const arrow = (t: number) => (t ? el('i', { class: `tri ${t > 0 ? 'good' : 'bad'
 export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
   void b;
   const lossA = f.d.can ? f.d.dmg * f.d.times : 0, lossD = f.a.dmg * f.a.times;
-  const side = (u: Unit, o: Forecast['a'], loss: number, right: boolean) => { const w = o.weapon ?? armed(u); return el('div', `fc ${u.side}${right ? ' right' : ''}`, el('div', 'mug', faceOf(u)), el('div', 'names', el('b', {}, u.name), el('span', 'wp', w ? [itemIcon(w.id), item(w).name, arrow(o.can ? o.tri : triangle(item(w), undefined))] : 'Unarmed')), el('div', 'health', el('b', {}, u.hp), loss > 0 ? [el('span', 'to', '→'), el('b', { class: u.hp - loss <= 0 ? 'zero' : '' }, Math.max(0, u.hp - loss))] : null), hpBar(u.hp, u.stats.hp, { after: u.hp - loss })); };
+  const side = (u: Unit, o: Forecast['a'], loss: number, right: boolean) => { const w = o.weapon ?? armed(u); return el('div', `fc ${u.side}${right ? ' right' : ''}`, el('div', 'mug', faceOf(u)), el('div', 'names', el('b', {}, u.name), el('span', 'wp', w ? [itemIcon(w.id), item(w).name, arrow(o.can ? o.tri : triangle(item(w), undefined))] : 'Unarmed')), el('div', 'health', el('b', {}, u.hp), loss > 0 ? [el('span', 'to', '→'), el('b', { class: u.hp - loss <= 0 ? 'zero' : '' }, Math.max((u === a ? d : a).mild && !u.lead ? 1 : 0, u.hp - loss))] : null), hpBar(u.hp, u.stats.hp, { after: u.hp - loss })); };
   const num = (o: Forecast['a'], k: 'dmg' | 'hit' | 'crit') => (!o.can ? '–' : k === 'dmg' ? [String(o.dmg), o.times > 1 ? el('em', {}, `×${o.times}`) : null, o.eff ? el('em', 'eff', '!') : null] : `${o[k]}`);
   const r = (label: string, k: 'dmg' | 'hit' | 'crit') => el('div', 'cmp', el('b', { class: k }, num(f.a, k)), el('span', {}, label), el('b', { class: k }, num(f.d, k)));
-  return el('div', 'forecast', el('div', 'sides', side(a, f.a, lossA, false), side(d, f.d, lossD, true)), el('div', 'nums', r('Damage', 'dmg'), r('Hit %', 'hit'), r('Crit %', 'crit')));
+  return el('div', 'forecast', d.iron ? el('p', 'warn', 'No weapon does anything to him.') : null, el('div', 'sides', side(a, f.a, lossA, false), side(d, f.d, lossD, true)), el('div', 'nums', r('Damage', 'dmg'), r('Hit %', 'hit'), r('Crit %', 'crit')));
 }
 /** the long page: everything about one person */
 export function unitPage(b: Battle | null, u: Unit, extra?: Kid) {

@@ -3,14 +3,14 @@ export const LAND = [
   '^^^^^^^^^^^^^^ff~~~~',
   '^^^^^^^f..ccc..s~~~~',
   '^^^^^^f...cCc..s~~~~',
-  '^^^^^^.....:...fs~~~',
-  '^^^^^^^....:..ffs~~~',
-  '^^^^^^^^.:::.fff.s~~',
-  '^^^^^^^^^C^^^^ff.s~~',
-  '^^^^^^^^^:^^^^^f..s~',
-  '^^^^^^^.f:f^^^^^f.s~',
-  '^^^^^ff..:..f^^ff.s~',
-  '^^^^ff...::..fff..s~',
+  '^^^^^^.....:::::s~~~',
+  '^^^^^^^....:..f:s~~~',
+  '^^^^^^^^.:::.ff::s~~',
+  '^^^^^^^^^C^^^^f::s~~',
+  '^^^^^^^^^:^^^^^::.s~',
+  '^^^^^^^.f:f^^^^^::s~',
+  '^^^^^ff..:..f^^ff:s~',
+  '^^^^ff...::..fff.:s~',
   '^^^ff....T::::::::Hs',
   '^^^f......:....f..s~',
   '^^ff..f...:...ff.s~~',
@@ -47,9 +47,14 @@ export const PLACES: Place[] = [
   { id: 'pass', name: 'Crow Pass', at: [9, 7], battle: 'c5', needs: ['c4'], text: 'The way over the mountains. Snow lies here in June.' },
   { id: 'cove', name: 'Saltcellar Cove', at: [17, 11], battle: 's3', needs: ['c4'], side: true, goods: ['keensword', 'keenlance', 'keenaxe', 'shortbow', 'longbow', 'lancesword', 'gleam', 'bolt', 'mend', 'restore', 'elixir'], text: 'No ship has called here for years, and yet the inn never runs out of anything.' },
   { id: 'ferrers', name: 'Ferrers', at: [11, 3], battle: 'c6', needs: ['c5'], goods: ['steelsword', 'steellance', 'steelaxe', 'steelbow', 'blaze', 'dawnray', 'mend', 'elixir', 'crest'], text: 'Lucan\'s home, behind the highest walls in the north.' },
+  { id: 'salt', name: 'The Salt Road', at: [15, 7], battle: 'c7', needs: ['c6'], then: ['rhosyn'], text: 'The old road along the cliffs. Salt went north on it once. Now nobody uses it after dark.' },
 ];
 export const place = (id: string) => PLACES.find((p) => p.id === id)!;
 export const byBattle = (id: string) => PLACES.find((p) => p.battle === id)!;
 export const open = (p: Place, done: string[]) => p.needs.every((n) => done.includes(n));
 /** the story's next battle, if there is one */
 export const nextOf = (done: string[]) => PLACES.find((p) => p.battle && !p.side && !done.includes(p.battle) && open(p, done));
+/** everything there is to play, in the order somebody plays it who leaves nothing out */
+export const WHOLE = ['p0', 'c1', 's1', 'c2', 'c3', 's2', 'c4', 's3', 'c5', 'c6', 'c7'];
+/** who comes to the company in which battle */
+export const COMES: Record<string, string[]> = { p0: ['tamsin', 'garrick', 'edda'], c1: ['hob', 'corbin', 'wystan'], c2: ['linnet', 'finch', 'magnus'], c3: ['nadira'], c4: ['lucan', 'signe'], c5: ['emeric'], c7: ['rhosyn'] };

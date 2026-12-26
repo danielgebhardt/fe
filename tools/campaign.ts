@@ -1,9 +1,9 @@
 /** Plays the opening stretch on paper many times: `npx tsx tools/campaign.ts [runs] [with side battles 0|1]` */
 import { hero, type Company } from '../src/rules/setup.ts';
+import { COMES as JOIN, WHOLE } from '../src/story/route.ts';
 import { play, carryOver } from '../tests/sim.ts';
 const runs = Number(process.argv[2] ?? 12), side = process.argv[3] === '1', only = process.argv[4];
-const JOIN: Record<string, string[]> = { p0: ['tamsin', 'garrick', 'edda'], c1: ['hob', 'corbin', 'wystan'], c2: ['linnet', 'finch', 'magnus'], c3: ['nadira'], c4: ['lucan', 'signe'], c5: ['emeric'], c6: [] };
-const route = side ? ['p0', 'c1', 's1', 'c2', 'c3', 's2', 'c4', 's3', 'c5', 'c6'] : ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
+const route = WHOLE.filter((q) => side || !q.startsWith('s'));
 type Row = { won: number; turns: number; low: number; fallen: Record<string, number>; lv: Record<string, number[]> };
 const T: Record<string, Row> = {};
 for (let s = 1; s <= runs; s++) {

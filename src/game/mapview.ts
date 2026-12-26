@@ -12,7 +12,7 @@ import { march, styleOf, wait } from '../figure/motion.ts';
 import { lookOf, toolOf } from '../story/looks.ts';
 import type { Unit } from '../rules/types.ts';
 import type { Def } from '../story/battles.ts';
-import { isWeapon, item, canUse } from '../rules/battle.ts';
+import { isWeapon, item, canUse, spots } from '../rules/battle.ts';
 import { MOODS } from './moods.ts';
 import { sfx } from '../audio/sfx.ts';
 
@@ -112,6 +112,12 @@ export class Flat {
   }
   /** four corners around a tile */
   corners(r: Ramp, s = 0.5, w = 0.07, l = 0.2) { const t: [number, number][] = [], c: [Ramp, number][] = []; for (const [i, j] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) { const q = (x0: number, y0: number, x1: number, y1: number, k: number) => { const P = (x: number, y: number): [number, number] => [i * x, j * y]; t.push(P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y0), P(x1, y1), P(x0, y1)); c.push([r, k], [r, k]); }; q(s - l - 0.03, s - w - 0.03, s + 0.03, s + 0.03, -3.4); q(s - w - 0.03, s - l - 0.03, s + 0.03, s + 0.03, -3.4); q(s - l, s - w, s, s, 0.6); q(s - w, s - l, s, s, 0.6); } this.set(t, c); }
+  /** many small frames at once, each at a height of its own */
+  frames(at: [number, number, number][], r: Ramp, s = 0.44, l = 0.17, w = 0.055) {
+    const t: [number, number][] = [], c: [Ramp, number][] = [], ys: number[] = [];
+    for (const [x, h, y] of at) for (const [i, j] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) for (const [x0, y0, x1, y1] of [[s - l, s - w, s, s], [s - w, s - l, s, s]] as const) { const P = (a: number, b: number): [number, number] => [x + i * a, y + j * b]; t.push(P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y0), P(x1, y1), P(x0, y1)); c.push([r, 1.2], [r, 1.2]); for (let q = 0; q < 6; q++) ys.push(h); }
+    this.mesh.position.set(0, 0, 0); this.set(t, c); for (let i = 0; i < ys.length; i++) this.base[i * 3 + 1] = ys[i]!; this.last = ''; this.move();
+  }
   arrow(way: [number, number][]) {
     const t: [number, number][] = [], c: [Ramp, number][] = [], p = way.map(([x, y]) => [x + 0.5, y + 0.62] as [number, number]); if (p.length < 2) { this.mesh.visible = false; return; }
     this.mesh.visible = true;
@@ -123,7 +129,7 @@ export class Flat {
 
 export class MapView {
   field: Field; pieces = new Map<string, Piece>(); marks: THREE.DataTexture; private md: Uint8Array; w: number; h: number; haste = 1;
-  cursor: Flat; arrow: Flat; goal: Flat | null = null;
+  cursor: Flat; arrow: Flat; goals: Flat[] = []; private hints: Flat | null = null; private hinted = '';
   /** where the camera wants to be */
   want: [number, number] | null = null; private glide = 7;
   /** room taken by bars and sheets, in CSS pixels */
@@ -136,8 +142,17 @@ export class MapView {
     this.marks = new THREE.DataTexture(this.md as Uint8Array<ArrayBuffer>, this.w, this.h, THREE.RGBAFormat); this.marks.needsUpdate = true; stage.marks = this.marks;
     this.cursor = new Flat(stage, 0.06); this.cursor.corners('light'); this.cursor.mesh.visible = false;
     this.arrow = new Flat(stage, 0.07); this.arrow.mesh.visible = false;
-    if ('x' in def.goal) { this.goal = new Flat(stage, 0.05); this.goal.corners('gold', 0.46, 0.05, 0.92); this.goal.mesh.position.set(def.goal.x + 0.5, this.field.land.height(def.goal.x + 0.5, def.goal.y + 0.5) + 0.03, (def.goal.y + 0.5) * DZ); }
+    const top = (x: number, y: number) => this.field.land.height(x + 0.5, y + 0.5);
+    if (def.goal.kind === 'leave') { const f = new Flat(stage, 0.05); f.frames(def.goal.tiles.map(([x, y]) => [x + 0.5, top(x, y) + 0.06, y + 0.5]), 'gold', 0.45, 0.28, 0.085); this.goals.push(f); }
+    else for (const [x, y] of spots(def.goal)) { const f = new Flat(stage, 0.05); f.corners('gold', 0.46, 0.05, 0.92); f.mesh.position.set(x + 0.5, top(x, y) + 0.03, (y + 0.5) * DZ); this.goals.push(f); }
   }
+  /** tiles that will be different next turn wear blue corners */
+  hint(tiles: [number, number][]) {
+    const k = tiles.join(';'); if (k === this.hinted) return; this.hinted = k; if (!tiles.length) { if (this.hints) this.hints.mesh.visible = false; return; }
+    this.hints ??= new Flat(this.stage, 0.05); this.hints.mesh.visible = true; this.hints.frames(tiles.map(([x, y]) => [x + 0.5, Math.max(this.field.land.height(x + 0.5, y + 0.5), this.stage.water.on ? this.stage.water.y : -9) + this.deck(x, y) + 0.05, y + 0.5]), 'blue');
+  }
+  /** the ground itself is another one now: where water stands, what is sand */
+  relay(rows: string[], land: boolean) { if (land) this.field.reland(rows); this.hinted = '-'; }
   /** enough country around the map that its end is never seen on this screen */
   private need(rows: string[]): [number, number] { const m = this.wide(rows); return this.def.inside && innerWidth > innerHeight ? [m[0] + 5, m[1]] : m; }
   private wide(rows: string[]): [number, number] { const s = this.stage, k = (s.ppt * s.zoom) / devicePixelRatio, vw = innerWidth / k, vh = innerHeight / k; return [Math.min(12, Math.max(3, Math.ceil((vw - rows[0]!.length) / 2) + 2)) + (innerWidth > innerHeight ? Math.ceil(170 / k) : 0), Math.min(13, Math.max(this.def.id === 'world' ? Math.ceil(214 / k) + 1 : 6, Math.ceil((vh - rows.length) / 2) + 3))]; }
@@ -188,7 +203,7 @@ export class MapView {
     const s = this.stage;
     if (this.want) { const k = 1 - Math.exp(-dt * this.glide * this.haste), [x, y] = this.want; s.cx += (x - s.cx) * k; s.cy += (y - s.cy) * k; if (Math.hypot(x - s.cx, y - s.cy) < 0.03) { s.cx = x; s.cy = y; this.want = null; const r = this.arrived; this.arrived = null; r?.(); } }
     for (const p of this.pieces.values()) p.step(dt);
-    this.cursor.move(); this.arrow.move(); this.goal?.move();
+    this.cursor.move(); this.arrow.move(); for (const g of this.goals) g.move();
     this.field.step(s.time);
     if (this.cursor.mesh.visible) { const q = Math.floor(s.time * 2.4) % 2; if (q !== this.beat) { this.beat = q; const c = this.cursor.mesh.position.clone(); this.cursor.corners('light', q ? 0.5 : 0.46); this.cursor.mesh.position.copy(c); } }
   }

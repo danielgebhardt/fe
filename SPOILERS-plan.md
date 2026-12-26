@@ -1,5 +1,7 @@
 # The plan for chapters 7 to 26 (SPOILERS: Daniel plays without knowing any of this)
 
+> Built so far from part A: chapter 7 with its rules (`leave`, `iron`, `mild`, gates that open and shut, barricades; `walk`, `seek`, `bring`, `guard`, the mark and the tide are written and tested in `src/rules`, and wait for their battles).
+
 What happens and why stands in `SPOILERS-story.md`. This is the framework: battles, people, rewards, new rules, order of building.
 Asked for by Daniel on 2026-12-26: 15 to 20 hours, more variety in missions, bigger maps, a dozen side battles more, a challenge tower, **no split path**. Nothing after chapter 6 is built before Daniel has said yes to the structure.
 

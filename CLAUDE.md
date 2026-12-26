@@ -2,14 +2,14 @@
 
 - A successor to the two GBA Fire Emblem games for a phone (upright first, sideways works), original in story, names, art and music. Working title in `src/name.ts`. It began as a folder of rpg-strategy-game and shares nothing with that game.
 - **The owner plays it without knowing the plot**: keep story out of replies, PR text, commit messages and pictures. The outline is `SPOILERS-story.md` (what happens and why, what has already been told), the framework `SPOILERS-plan.md` (every battle to come, side battles, tower, people, new rules, order of building). Read both before building a chapter.
-- Finished: the prologue, chapters 1 to 6 and three side battles. Planned: 26 chapters, 15 side battles and an optional tower, about 15 hours for the story and 22 with everything; no split path (Daniel's picks, 2026-12-26).
+- Finished: the prologue, chapters 1 to 7 and three side battles. Planned: 26 chapters, 15 side battles and an optional tower, about 15 hours for the story and 22 with everything; no split path (Daniel's picks, 2026-12-26).
 - Dialogue: plain American English, full sentences, short enough for a phone, clear references, no British idioms. A hint about a boss before the battle at most, never during it.
 - TypeScript, Three.js, Vite, Vitest, Playwright; npm with exact versions. No image or audio files: everything is modeled, drawn or played by code.
 - Changes reach `main` through pull requests; a push to `main` tests, builds and deploys to https://danielgebhardt.github.io/fe/ (`.github/workflows/pages.yml`). The web origin is shared with the owner's other games: keys `banneret.*` and caches `banneret-*` only, also if the working title changes.
 
 ## Code map
-- `src/rules/`: the battle, pure. `types.ts` (a `Battle` is plain JSON), `battle.ts` (reach, forecast, fight, levels, rescue, turns), `ai.ts` (`think`, `threat`), `data.ts` (terrain by map letter, items, classes), `setup.ts` (`start`, joining, waves). Two dice averaged decide a hit; the dice are in the battle (`seed`).
-- `src/story/`: SPOILERS. `battles.ts` (maps as letters: `rows` = ground, `marks` = who stands where), `route.ts` (places on the world map), `scenes.ts` (small script language, read by `game/talk.ts`), `cast.ts`, `looks.ts` (what a class wears), `people.ts` (faces of townspeople and bosses).
+- `src/rules/`: the battle, pure. `types.ts` (a `Battle` is plain JSON), `battle.ts` (reach, forecast, fight, levels, rescue, turns), `ai.ts` (`think`, `threat`), `data.ts` (terrain by map letter, items, classes), `setup.ts` (`start`, joining, waves), `ground.ts` (ground that changes at the start of a turn: `flow` of a battle, a gate or a tide; barricades that are hit until they break). Two dice averaged decide a hit; the dice are in the battle (`seed`).
+- `src/story/`: SPOILERS. `battles.ts` (maps as letters: `rows` = ground, `marks` = who stands where), `route.ts` (places on the world map; `WHOLE` and `COMES`: the order of all battles and who comes along, for the tools: a new battle needs a line in both), `scenes.ts` (small script language, read by `game/talk.ts`), `cast.ts`, `looks.ts` (what a class wears), `people.ts` (faces of townspeople and bosses).
 - `src/gfx/`: the look. Everything is 3D, painted small and enlarged by whole pixels: materials first (`mesh.ts`, WORLD shader), then light in six tones per color (`palette.ts`, LIGHT shader), water, bloom. `stage.ts` keeps the standing land and paints it again only when the camera or the wind moves. A map is one mesh; every face names a color ramp, a pattern and an id (outlines run between ids).
 - `src/world/`: land and what stands on it: `field.ts` (a map), `arena.ts` + `rooms.ts` (the same places from the side, for fights and talks), `houses.ts`, `places.ts` (villages, castles, rooms), `plants.ts`, `standard.ts` (the banner).
 - `src/figure/`: people and mounts built from shapes on a skeleton (`rig.ts`: a `Pose` says where hands and feet are; `motion.ts`: fighting moves). The same figure stands on the map with a bigger head.
@@ -17,6 +17,11 @@
 - `src/game/`: `app.ts` (clock, fingers), `fight.ts` (a battle as it is played), `mapview.ts`, `duel.ts` (a fight from the side), `fx.ts`, `talk.ts`, `atlas.ts` (world map), `campaign.ts` (title, order of things), `save.ts` (three slots; saved after every step; `repair`), `trial.ts` (a made-up game for looking at any part).
 - `src/ui/`: panels in HTML. `supplies.ts`: who has what (Company), trading in a battle and the shop, all worked alike: tap an item, then whoever gets it, with an Undo; the rules behind it are in `rules/supplies.ts`. With more than seven people their small faces stand above the list (`rail`), and a wagon with many things opens up. `style.css` is one sheet for everything: look whether a class name is taken before using it. `phone.ts`: Back button, full screen, a lost graphics context.
 - `src/audio/`: songs as notes, sounds.
+
+## Goals and foes with rules of their own
+- Goals (`Goal` in `types.ts`, judged by `verdict`): besides beating everyone or a boss there are `leave` (everybody walks off at the gold tiles; who has left is `carriedBy: '*road'`, so everything that skips the carried skips them too), `bring` (so many allies get out) and `guard` (nobody may take a tile for some turns). `tests/sim.ts` plays all of them.
+- A foe or ally can have `to` (where it walks), `iron` (nothing hurts it; the card says so), `mild` (never takes the last health of anybody but the lead). `ai`: `walk` goes to `to` and keeps away from foes, `seek` goes for a tile and breaks barricades. `Battle.mark` = whom the foes have been told to go for.
+- What the ground will do next turn is shown beforehand: blue corners on the tiles and a line under the goal.
 
 ## Rules to keep
 - Never rename a shipped battle, hero, item, place or scene id. A new field in `Game` needs a default in `fresh()`.

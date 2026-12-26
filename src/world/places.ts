@@ -61,7 +61,7 @@ export function shop(m: Mesh, x: number, y: number, z: number, kind: 'a' | 'o', 
   for (const [bx, bz] of [[-0.33, 0.36], [-0.2, 0.4]] as const) m.lathe(x + bx, y, z + bz, [[0.05, 0], [0.064, 0.06], [0.05, 0.13]], { ramp: 'wood', id }, { seg: 8 });
 }
 
-const WALL = '#cCD';
+const WALL = '#cCDGO';
 export type Style = { wall: Ramp; top: Ramp; floor: Ramp; inside: boolean; cave: boolean; banner: Ramp };
 /** a tower stands where a wall turns, and where one ends unless a corner is right beside it */
 function towerAt(g: Grid, tx: number, ty: number) {
@@ -146,6 +146,25 @@ export function door(m: Mesh, x: number, y: number, z: number, side: boolean, s:
   if (side) { m.box(x, y + 0.72, z, 0.34, 0.12, D, { ramp: 'wood', pat: 'planks', tone: 0.2, id }); for (const q of [-0.38, 0, 0.38]) m.box(x, y + 0.72, z + q * D, 0.38, 0.14, 0.07, { ramp: 'iron', tone: 0.2, id }); m.ball(x, y + 0.86, z, 0.05, 0.04, 0.05, { ramp: 'gold', tone: 0.6, id }, 7, 4); }
   else m.box(x, y + 0.72, z, 1, 0.14, 0.34, { ramp: s.wall, tone: 0.4, id });
   if (!side) { for (const h of [0.14, 0.52]) m.box(x, y + h, z + 0.12, 0.96, 0.06, 0.03, { ramp: 'iron', tone: 0.3, id }); m.box(x, y, z + 0.115, 0.03, 0.72, 0.03, { ramp: 'black', id }); for (const q of [-0.09, 0.09]) m.ball(x + q, y + 0.36, z + 0.14, 0.03, 0.03, 0.02, { ramp: 'gold', tone: 0.6, id }, 6, 4); }
+}
+/** a portcullis between the walls: down it is a grid of iron, raised only its spikes show under the arch */
+export function portcullis(m: Mesh, x: number, y: number, z: number, open: boolean, s: Style, ends: [boolean, boolean]) {
+  const id = newId(), st: Paint = { ramp: s.wall, pat: 'masonry', id }, ir = (tone: number): Paint => ({ ramp: 'steel', tone, id: id + 1 }), low = open ? 0.6 : 0, f = z + D * 0.36;
+  // the arch is thin and stands at the back, so that the bars in front of it are seen from above
+  m.box(x, y + 0.72, z + D * 0.1, 1.004, 0.2, D * 0.3, st, { top: { ramp: s.wall, tone: 0.7, id } }); teeth(m, x - 0.5, x + 0.5, y + 0.92, z + D * 0.18, s.wall, id, 4);
+  // posts only where the opening ends, so that two tiles make one wide gate
+  for (const [on, q] of [[ends[0], -0.46], [ends[1], 0.46]] as const) if (on) { m.box(x + q, y - 0.3, z, 0.16, 1.3, D * 0.9, st); m.box(x + q, y + 1, z, 0.22, 0.08, D, { ramp: s.wall, tone: 0.8, id }); }
+  for (let i = 0; i < 5; i++) { const q = x - 0.4 + i * 0.2; m.box(q, y + low, f, 0.06, 0.74 - low, 0.05, ir(i % 2 ? -0.1 : 0.3)); if (open) m.lathe(q, y + low - 0.09, f, [[0.004, 0], [0.04, 0.1]], ir(1), { seg: 4, cap: false }); }
+  if (!open) { m.box(x, y + 0.02, z, 1, 0.02, D * 0.6, { ramp: 'black', tone: 0.4, id: id + 2 }); for (const h of [0.1, 0.33, 0.56]) m.box(x, y + h, f + 0.03, 1, 0.055, 0.04, ir(0.9)); }
+}
+/** carts, benches and sharpened poles piled up across a way; cracked, half of it lies on the ground */
+export function barricade(m: Mesh, rnd: Rnd, x: number, y: number, z: number, cracked: boolean) {
+  const id = newId(), w = (tone: number): Paint => ({ ramp: 'wood', pat: 'planks', tone, id }), t = (tone: number): Paint => ({ ramp: 'timber', tone, id: id + 1 }), h = cracked ? 0.2 : 0.42;
+  m.box(x - 0.2, y - 0.04, z + 0.02, 0.46, h * 0.9, 0.3, w(-0.2), { top: w(0.5) }); m.box(x + 0.26, y - 0.04, z - 0.04, 0.4, h * 0.7, 0.34, w(0.2), { top: w(0.8) });
+  if (!cracked) m.box(x + 0.05, y + h * 0.8, z, 0.5, 0.2, 0.24, w(0), { top: w(0.7) });
+  for (let i = 0; i < 6; i++) { const q = x - 0.42 + i * 0.168, a = (rnd() - 0.5) * 0.14, len = cracked && i % 2 ? 0.12 : 0.5 + rnd() * 0.14; m.tube([[q, y - 0.04, z - 0.06], [q + a, y + len, z + 0.3]], [0.034, 0.03], t(i % 2 ? 0.3 : -0.1), { seg: 5 }); if (!(cracked && i % 2)) m.lathe(q + a, y + len - 0.02, z + 0.3, [[0.032, 0], [0.003, 0.11]], { ramp: 'linen', tone: -0.2, id: id + 1 }, { seg: 5, cap: false }); }
+  m.tube([[x - 0.46, y + h * 0.55, z + 0.2], [x + 0.46, y + h * (cracked ? 0.2 : 0.7), z + 0.22]], [0.03, 0.03], t(0.6), { seg: 5 });
+  if (cracked) for (let i = 0; i < 5; i++) m.box(x - 0.4 + rnd() * 0.8, y, z + 0.3 + rnd() * 0.12, 0.16, 0.035, 0.05, w(rnd() - 0.3));
 }
 export function chest(m: Mesh, x: number, y: number, z: number, open: boolean) {
   const id = newId(), wd: Paint = { ramp: 'wood', id, tone: 0.1 }, gd: Paint = { ramp: 'gold', id, tone: 0.4 };

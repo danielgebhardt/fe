@@ -1,9 +1,10 @@
 /** Every battle (SPOILERS): the ground, who stands where, and what is hidden there. Maps are pictures in letters (`TERRAIN` in rules/data.ts). */
 import type { Goal } from '../rules/types.ts';
 import type { Ai } from '../rules/types.ts';
+import type { Flow } from '../rules/ground.ts';
 
 /** a foe: class, level, what it carries (`!` in front = falls to whoever beats it) */
-export type Foe = { cls: string; lv: number; items: string[]; ai?: Ai; sight?: number; name?: string; id?: string; boss?: boolean; face?: string; look?: string; plus?: Partial<Record<'hp' | 'pow' | 'skl' | 'spd' | 'lck' | 'def' | 'res' | 'con', number>>; side?: 'ally' | 'enemy'; sworn?: boolean; hero?: string };
+export type Foe = { cls: string; lv: number; items: string[]; ai?: Ai; sight?: number; name?: string; id?: string; boss?: boolean; face?: string; look?: string; plus?: Partial<Record<'hp' | 'pow' | 'skl' | 'spd' | 'lck' | 'def' | 'res' | 'con', number>>; side?: 'ally' | 'enemy'; sworn?: boolean; hero?: string; /** where it is going, for those who walk or make for a tile */ to?: [number, number]; iron?: boolean; mild?: boolean; mov?: number };
 export type Wave = { turn: number; who: [foe: string, x: number, y: number][]; note?: string; scene?: string; side?: 'enemy' | 'player' };
 export type Gift = { text: string[]; item?: string; gold?: number; join?: string; scene?: string };
 export type Def = {
@@ -12,10 +13,13 @@ export type Def = {
   start: Record<string, string>; slots?: number; waves?: Wave[]; houses?: Record<string, Gift>; villages?: Record<string, Gift>; chests?: Record<string, string>; shops?: Record<string, string[]>;
   talks?: { a: string; b: string; scene: string; join?: boolean }[]; quotes?: Record<string, { fight?: string; dies?: string }>;
   mood: string; ground?: string; song: string; foeSong?: string; before?: string; after?: string; opening?: string; gold?: number; friendly?: boolean; side?: boolean; seed?: number; inside?: boolean; events?: { turn: number; scene: string }[];
+  /** ground that changes from turn to turn */ flow?: Flow; /** one foe that comes on and can't be stopped: the tiles it reaches next turn always show */ hunter?: string;
 };
 const brig = (lv: number, o: Partial<Foe> = {}): Foe => ({ cls: 'brigand', lv, items: ['ironaxe'], ...o });
 export const BATTLES: Record<string, Def> = {};
 const add = (d: Def) => { BATTLES[d.id] = d; };
+/** the same map with some letters turned into others */
+const turned = (id: string, to: Record<string, string>) => BATTLES[id]!.rows.map((r) => [...r].map((c) => to[c] ?? c).join(''));
 
 add({
   id: 'p0', no: 'Prologue', name: 'A Banner of Her Own', place: 'Larkmoor',
@@ -379,6 +383,90 @@ add({
   quotes: { ferrers: { fight: 'Lucan... I can\'t stop my hands. Don\'t you dare hold back.', dies: 'Thank you. That is... much quieter...' } },
 });
 
+add({
+  id: 'c7', no: 'Chapter 7', name: 'The Salt Road', place: 'The Salt Road',
+  rows: [
+    '^^^ff.:..s~~~~',
+    '^^ff..:..ss~~~',
+    '^^f...::..s~~~',
+    '^^.....:..s~~~',
+    '^ff....:.ss~~~',
+    '^^f..:::.s~~~~',
+    '^^^..:..fs~~~~',
+    '^^h..:f.ss~~~~',
+    '^^...:ff.s~~~~',
+    '^^.H.:...ss~~~',
+    '^....::...ss~~',
+    '~~w~~~|~~w~~~~',
+    '~~w~~~|~~w~~~~',
+    '^....::..ss~~~',
+    '^.vv.:..H.s~~~',
+    '^.vV::....s~~~',
+    '^f...::...ss~~',
+    '^ff...:.fT.s~~',
+    '^^f...:.ff.s~~',
+    '^^h.H.::...s~~',
+    '^^^....:..ss~~',
+    '^^T....:...s~~',
+    '^^.....:.f..s~',
+    '^......::...s~',
+    '##D####GG####~',
+    '^....#.::.#.s~',
+    '^f.....::...s~',
+    '^^f...::.H.ss~',
+    '^^....:..ff.s~',
+    '^^f...:.fff.s~'],
+  marks: [
+    '              ',
+    '    ++1++     ',
+    '    ++++      ',
+    '     ++       ',
+    '              ',
+    '              ',
+    '              ',
+    '     l        ',
+    '         a    ',
+    '              ',
+    '              ',
+    '              ',
+    '              ',
+    '    x  x      ',
+    '              ',
+    '        a     ',
+    '  l           ',
+    '              ',
+    '     c        ',
+    '              ',
+    '         m    ',
+    '              ',
+    '       k      ',
+    '              ',
+    '              ',
+    '      aB      ',
+    '    l    p    ',
+    '              ',
+    '              ',
+    '              '],
+  start: { 1: 'tamsin' }, slots: 10,
+  foes: {
+    l: { cls: 'soldier', lv: 9, items: ['ironlance'], ai: 'wait', sight: 6, sworn: true }, x: { cls: 'fighter', lv: 8, items: ['steelaxe'], ai: 'wait', sight: 5 }, a: { cls: 'archer', lv: 8, items: ['ironbow'], ai: 'wait', sight: 6, sworn: true },
+    c: { cls: 'cavalier', lv: 8, items: ['ironlance', 'ironsword'], ai: 'wait', sight: 7 }, m: { cls: 'mage', lv: 8, items: ['ember'], ai: 'wait', sight: 6 }, k: { cls: 'knight', lv: 9, items: ['steellance'], ai: 'wait', sight: 3, sworn: true }, p: { cls: 'cleric', lv: 9, items: ['mend'], ai: 'heal' },
+    B: { cls: 'warrior', lv: 2, items: ['handaxe', 'steelbow', '!crest'], ai: 'hold', name: 'Captain Strand', id: 'strand', boss: true, face: 'strand', sworn: true, plus: { hp: 2 } },
+    G: { cls: 'paladin', lv: 3, items: [], hero: 'garrick', face: 'garricktin', ai: 'charge', sworn: true, iron: true, mild: true, mov: -4 },
+    R: { cls: 'wyvern', lv: 11, items: [], hero: 'rhosyn', ai: 'none' }, w: { cls: 'mercenary', lv: 8, items: ['ironsword'] },
+  },
+  waves: [{ turn: 4, who: [['G', 6, 0]], note: 'The hour is over.', scene: 'c7d' }, { turn: 5, who: [['R', 11, 14]], scene: 'c7e' }, { turn: 6, who: [['w', 5, 0], ['w', 7, 0]] }],
+  goal: { kind: 'leave', tiles: [[5, 29], [6, 29], [7, 29]] }, goalText: 'Bring everyone to the end of the road', how: 'Everyone who still stands has to reach one of the three gold tiles at the southern end and choose Leave. They go one after the other. The portcullis rises every third turn, and it stays up once the captain has fallen.',
+  flow: { kind: 'gate', first: 3, stay: [2, 1], names: ['Gate closed', 'Gate open'], until: 'strand', rows: [] }, hunter: 'garrick',
+  mood: 'night', song: 'pass', before: 'c7a', opening: 'c7b', after: 'c7c', gold: 3000,
+  talks: [{ a: 'tamsin', b: 'rhosyn', scene: 'c7t', join: true }, { a: 'signe', b: 'rhosyn', scene: 'c7s', join: true }],
+  villages: { '3,15': { text: [], scene: 'c7v', item: 'physic' } },
+  houses: { '3,9': { text: ['Not so loud, please! My little brothers are asleep. I\'m the oldest one here. I\'m eleven.', 'The big gate goes up every third turn, for the salt carts. There are no carts anymore, but nobody told the men at the winch to stop.'], item: 'elixir' }, '8,14': { text: ['Grandfather was the ferryman. He\'s eighty, and he went to swear, too. He left a note that we should feed the cat.', 'The horses that come behind you can only cross where the bridge is, and at the two fords. I used to block the bridge with my sled.'] }, '4,19': { text: ['Mom had the key to the little door in the wall, for the days when the gate was stuck. She won\'t need it now.'], item: 'doorkey' }, '9,27': { text: ['You came through the gate? Then the captain can go home. She always said that she only had to stay until somebody got through.'], gold: 1000 } },
+  quotes: { strand: { fight: 'The gate is closed. The gate... is always... closed.', dies: 'Up... Leave it up. Let them all... go home...' } },
+});
+
+BATTLES.c7!.flow!.rows = turned('c7', { G: 'O' });
+
 // ------------------------------------------------------------------ on the side
 add({
   id: 's1', no: 'Side battle', name: 'The Mill at Thorley', place: 'Thorley Mill', side: true,
@@ -503,4 +591,4 @@ add({
   chests: { '1,1': 'boots', '12,1': 'silverbow', '1,9': 'physic', '12,9': 'longbow' },
   quotes: { philippa: { fight: 'Wipe your feet, dears. This is a family business.', dies: 'Not on... the good rug...' } },
 });
-export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
+export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'];

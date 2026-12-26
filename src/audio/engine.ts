@@ -601,6 +601,7 @@ const SFX: Record<Sound, () => unknown> = {
   // a voice without words: short, soft, never the same twice
   talk: () => tone('triangle', near(330, 0.12), near(300, 0.12), 0.034, 0.045),
   join: () => { for (const [f, at, len] of [[147, 0, 0.22], [220, 0.15, 0.5]]) tone('triangle', f, f, len, 0.24, at), tone('sawtooth', f, f, len, 0.045, at); },
+  wash: () => { hiss('lowpass', 300, 1500, 0.5, 0.3); hiss('bandpass', 900, 380, 0.9, 0.22, 0.35); hiss('highpass', 2600, 4200, 0.5, 0.06, 0.55); },
   burn: () => { hiss('lowpass', 400, 2600, 0.18, 0.36); hiss('lowpass', 2300, 160, 0.65, 0.36, 0.12); tone('sine', 110, 45, 0.4, 0.3, 0.08); for (let i = 0; i < 6; i++) hiss('highpass', 3000, 2500, 0.02, 0.12, 0.2 + Math.random() * 0.4); },
   wing: () => (hiss('bandpass', near(260), 620, 0.13, 0.3, 0, 1.4), hiss('bandpass', 560, 200, 0.13, 0.2, 0.11, 1.4)),
   leap: () => (hiss('bandpass', 420, 1900, 0.24, 0.2, 0, 1.5), tone('sine', 150, 300, 0.12, 0.09)),
