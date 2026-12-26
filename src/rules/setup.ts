@@ -262,6 +262,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): { u
     }
     out.push({ units, note: w.note, scene: w.scene });
   }
-  if (!(d.waves ?? []).some((w) => (w.side ?? 'enemy') === 'enemy' && w.turn > b.turn)) b.flags.more = false;
+  // the foes of this turn come after the player's part of it: until then more are on the way
+  if (!(d.waves ?? []).some((w) => (w.side ?? 'enemy') === 'enemy' && (side === 'enemy' ? w.turn > b.turn : w.turn >= b.turn))) b.flags.more = false;
   return out;
 }

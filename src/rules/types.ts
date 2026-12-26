@@ -91,6 +91,7 @@ export type Battle = {
   /** whom every foe is after this turn */ mark?: string;
   /** the sign on this floor of the tower, and everything people brought there */ rule?: Rule;
   aside?: Record<string, Carried[]>;
+  /** the others are finished, and the player's next turn has yet to begin (their report may still be on the screen) */ dawn?: boolean;
   /** what the others' turn brought, told in one go before the company's next one */ report?: News[];
 };
 /** a line of that report: somebody grew, or something broke or was won */

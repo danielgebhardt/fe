@@ -4,7 +4,24 @@ import { chance } from './odds.ts';
 import { sfx } from '../audio/sfx.ts';
 import { itemIcon, kindIcon, sign } from '../art/icons.ts';
 import { face } from '../art/faces.ts';
-import { aid, armed, canUse, cls, doorLeft, isWeapon, item, key, landing, movement, reach, speed, stat, terrain, type Forecast } from '../rules/battle.ts';
+import {
+  aid,
+  armed,
+  canUse,
+  cls,
+  doorLeft,
+  isWeapon,
+  item,
+  key,
+  landing,
+  movement,
+  reach,
+  speed,
+  stat,
+  terrain,
+  toll,
+  type Forecast,
+} from '../rules/battle.ts';
 import { CLASSES, rankOf, STATS, type Kind, type Stat, type Terrain } from '../rules/data.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 
@@ -188,8 +205,7 @@ export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
   // a weapon that breaks doesn't strike again, whatever the speed
   const most = landing,
     breaks = f.a.can && !item(f.a.weapon!).lasting && f.a.weapon!.uses <= f.a.times;
-  const lossA = f.d.can ? f.d.dmg * most(f.d) : 0,
-    lossD = f.a.dmg * most(f.a);
+  const { a: lossA, d: lossD } = toll(f, a, d);
   const side = (u: Unit, o: Forecast['a'], loss: number, right: boolean) => {
     const w = o.weapon ?? armed(u);
     return el(

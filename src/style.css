@@ -1509,13 +1509,18 @@ b.max {
   letter-spacing: -0.03em;
 }
 @media (max-width: 380px) {
-  .man .slot .long {
-    font-size: 10px;
-    letter-spacing: -0.05em;
+  /* a long name takes two lines instead of smaller letters */
+  .man .slot {
+    height: 52px;
+    grid-template-rows: 25px 26px;
   }
+  .man .slot .long,
   .man .slot .longer {
-    font-size: 9px;
-    letter-spacing: -0.06em;
+    font-size: 11px;
+    line-height: 12px;
+    letter-spacing: -0.04em;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 @media (max-height: 700px) {

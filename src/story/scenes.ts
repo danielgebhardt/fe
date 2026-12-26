@@ -445,8 +445,13 @@ if signe
 right signe
 signe: I think he's telling them he's sorry.
 else
+if edda
 right edda
 edda: I think he's telling them he's sorry.
+else
+right lucan
+lucan: He's telling them he's sorry.
+fi
 fi
 `,
   c5b: `

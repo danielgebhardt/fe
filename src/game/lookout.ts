@@ -77,7 +77,7 @@ class Lookout implements Scene {
     });
   }
 }
-export function fieldView(app: App, d: Def, co: Company, back: () => void) {
+export function fieldView(app: App, d: Def, co: Company, who: { picked: string[] | null; lost: string[] }, back: () => void) {
   const before = app.scene,
     s = app.stage;
   let here: Lookout | null = null,
@@ -87,7 +87,7 @@ export function fieldView(app: App, d: Def, co: Company, back: () => void) {
     await app.fade(1, 0.2);
     was = s.leave();
     app.ui.append(box);
-    here = new Lookout(app, start(d.id, co, null), d, box, () => void end());
+    here = new Lookout(app, start(d.id, co, who.picked, 1, undefined, who.lost), d, box, () => void end());
     app.scene = here;
     await app.fade(0, 0.3);
   })();

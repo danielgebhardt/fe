@@ -6,28 +6,33 @@ import type { Carried, Unit } from './types.ts';
 
 const tool = (c: Carried) => isWeapon(item(c)) || item(c).kind === 'staff';
 const FEW = { weapon: 6, staff: 3 };
-const uses = (l: Carried[]) => l.reduce((n, c) => n + c.uses, 0);
+const uses = (l: Carried[]) => l.reduce((n, c) => n + (item(c).lasting ? 999 : c.uses), 0);
 const left = (u: Unit, l: Carried[]) => {
   const n = uses(l),
     what = l.length > 1 ? (item(l[0]!).kind === 'staff' ? 'staves have' : 'weapons have') : `${item(l[0]!).name} has`;
   return `${u.name}'s ${what} ${n} ${n === 1 ? 'use' : 'uses'} left.`;
 };
 /** what is wrong, in a sentence; nothing if they are ready */
-export function worry(u: Unit, rule?: Rule): string | null {
+export const worry = (u: Unit, rule?: Rule): string | null => worries(u, rule)[0] ?? null;
+/** everything that is wrong, a sentence each */
+function worries(u: Unit, rule?: Rule): string[] {
   const own = u.items.filter((c) => tool(c) && canUse(u, item(c))),
     l = rule ? brings(rule, u).filter(tool) : own;
   if (!l.length)
-    return own.length
-      ? `${u.name} has nothing that is allowed up there.`
-      : cls(u).kinds.staff && Object.keys(cls(u).kinds).length === 1
-        ? `${u.name} has no staff.`
-        : `${u.name} has nothing to fight with.`;
+    return [
+      own.length
+        ? `${u.name} has nothing that is allowed up there.`
+        : cls(u).kinds.staff && Object.keys(cls(u).kinds).length === 1
+          ? `${u.name} has no staff.`
+          : `${u.name} has nothing to fight with.`,
+    ];
   const w = l.filter((c) => isWeapon(item(c))),
     s = l.filter((c) => item(c).kind === 'staff');
-  if (rule) return null; // nothing is used up in the tower
-  if (w.length && uses(w) <= FEW.weapon) return left(u, w);
-  if (s.length && uses(s) <= FEW.staff) return left(u, s);
-  return null;
+  if (rule) return []; // nothing is used up in the tower
+  const out: string[] = [];
+  if (w.length && uses(w) <= FEW.weapon) out.push(left(u, w));
+  if (s.length && uses(s) <= FEW.staff) out.push(left(u, s));
+  return out;
 }
 /** the same person with this in hand */
 function holding(u: Unit, c: Carried, out: Carried | null): Unit {
@@ -39,14 +44,15 @@ export function makesRoom(u: Unit): Carried | null {
   const can = u.items.filter((c) => !item(c).only);
   return [...can].filter((c) => tool(c)).sort((p, q) => p.uses - q.uses)[0] ?? can.at(-1) ?? null;
 }
-/** what in the wagon would help, the strongest first, one of each kind */
+/** what in the wagon would help with at least one thing that is wrong, the strongest first, one of each kind */
 export function remedies(u: Unit, wagon: Carried[], rule?: Rule): Carried[] {
   const out = makesRoom(u);
   if (full(u) && !out) return [];
-  const was = new Set(weapons(u).map((c) => item(c).kind)),
+  const now = worries(u, rule).length,
+    was = new Set(weapons(u).map((c) => item(c).kind)),
     seen = new Set<string>();
   return wagon
-    .filter((c) => tool(c) && canUse(u, item(c)) && !worry(holding(u, c, out), rule))
+    .filter((c) => tool(c) && canUse(u, item(c)) && worries(holding(u, c, out), rule).length < now)
     .sort((p, q) => Number(was.has(item(q).kind)) - Number(was.has(item(p).kind)) || (item(q).mt ?? 0) - (item(p).mt ?? 0) || q.uses - p.uses)
     .filter((c) => !seen.has(c.id) && !!seen.add(c.id));
 }

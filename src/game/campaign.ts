@@ -5,8 +5,8 @@ import { Fight, type Outcome } from './fight.ts';
 import { frame } from './duel.ts';
 import { MOODS } from './moods.ts';
 import { talk } from './talk.ts';
-import { aside, damaged, erase, fresh, homecoming, keep, load, newest, settle, SLOTS, type Game } from './save.ts';
-import { bringIn, sendOut } from '../ui/transfer.ts';
+import { aside, damaged, erase, fresh, homecoming, keep, load, mended, newest, raw, settle, SLOTS, type Game } from './save.ts';
+import { bringIn, sendOut, sendRaw } from '../ui/transfer.ts';
 import { recall } from './said.ts';
 import { recapPage } from '../ui/help.ts';
 import { atHome } from '../story/script.ts';
@@ -199,12 +199,13 @@ export class Campaign {
                 return;
               page.close();
               if (!bring) return this.mode(n, go);
-              settle(bring, n);
+              if (!settle(bring, n)) void this.full();
               changed();
               this.books('load', go, changed);
             })(),
         );
         const row = el('div', 'bookrow', e);
+        if (bad && why === 'load' && !bring) row.append(button(sign('save'), () => sendRaw(app, raw(n)!), { class: 'x', id: `send${n}` }));
         if (g && why === 'load' && !bring)
           row.append(
             button(sign('save'), () => void sendOut(app, g), { class: 'x', id: `send${n}` }),
@@ -228,7 +229,8 @@ export class Campaign {
       this.books('load', go, changed, g);
     };
     const paint = () => {
-      const old = why === 'load' && !bring ? aside() : null;
+      const old = why === 'load' && !bring ? aside() : null,
+        found = why === 'load' && !bring ? mended() : [];
       body.replaceChildren(
         ...SLOTS.map(row1),
         ...(why === 'load' && !bring
@@ -244,6 +246,12 @@ export class Campaign {
                       class: 'two',
                     })
                   : null,
+                ...found.map((q, i) =>
+                  button(el('span', {}, el('b', {}, "Bring back a game that couldn't be read"), el('small', {}, about(q))), () => place(q), {
+                    id: `mended${i}`,
+                    class: 'two',
+                  }),
+                ),
               ),
             ]
           : []),
@@ -252,12 +260,19 @@ export class Campaign {
     const page = sheet(app, bring ? 'Which slot should it go to?' : why === 'new' ? 'Choose a slot' : 'Load a game', body, () => {});
     paint();
   }
+  /** nothing is replaced as long as the old game can't be set aside */
+  private full() {
+    return notice(
+      this.app,
+      "There is no room on this device to set the old game aside, so nothing was replaced. Erase a game you don't need, or copy it as text first.",
+    );
+  }
   private mode(slot: number, go: (g: Game) => void) {
     const pick = (casual: boolean) => {
       page.close();
       const g = fresh(slot, casual);
-      settle(g, slot);
-      go(g);
+      if (settle(g, slot)) go(g);
+      else void this.full();
     };
     const way = (name: string, text: string, casual: boolean, id: string) => {
       const e = el('button', { class: 'path', type: 'button', id }, el('h3', {}, name), el('p', {}, text));
@@ -399,15 +414,17 @@ export class Campaign {
       g.picked = who;
       g.next = g.defeat = undefined;
       if (!resume) g.round = g.before = undefined;
+      // what to do now is asked again if the game is closed after this
+      const fell = (q: Battle) => {
+        g.battle = g.next = undefined;
+        g.defeat = { id, picked: who, why: q.units.some((u) => u.lead && u.hp <= 0) ? undefined : BATTLES[id]!.lostText };
+        keep(g);
+      };
       const over = async (o: Outcome) => {
         this.fight = null;
         g.battle = undefined;
-        const why = o.b.units.some((u) => u.lead && u.hp <= 0) ? undefined : BATTLES[id]!.lostText;
-        // what to do now is asked again if the game is closed here
         if (!o.won) {
-          g.next = undefined;
-          g.defeat = { id, picked: who, why };
-          keep(g);
+          fell(o.b);
           done('on');
           return;
         }
@@ -431,7 +448,7 @@ export class Campaign {
               g.round = structuredClone(q);
             }
             keep(g);
-          }
+          } else fell(b);
         },
       ));
       f.dawn = () => g.round;
