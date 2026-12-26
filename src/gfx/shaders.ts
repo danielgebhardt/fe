@@ -308,10 +308,12 @@ void main(){
   if (kind != 3. && dusk > 0.) { vec3 lit2 = col * min(glow, vec3(1.1)) * .85; col = dim(col) + lit2 * dusk; }
   if (kind != 4.) col += col * min(glow, vec3(1.1)) * .85 + glow * .035 * step(.12, max(col.r, max(col.g, col.b)));
   // where units can go, drawn into the ground itself
-  if (marksOn > 0. && kind <= 1.) {
+  if (marksOn > 0. && (kind <= 1. || (id == 251. && n.y > .6))) { // 251: the planks of a bridge
     vec2 q = vec2(p.x, p.z / DZ); vec2 tile = floor(q); vec4 m = texelFetch(marks, ivec2(tile), 0);
     if (m.a > 0. && tile.x >= 0. && tile.y >= 0. && tile.x < mapSize.x && tile.y < mapSize.y) {
       vec2 f = fract(q); vec2 e = min(f, 1. - f); float edge = min(e.x, e.y) * 32.;
+      // somebody may stand here and the foes reach it too: danger is laid over the tile in stripes and as its frame
+      if (m.a > .85 && m.a < .95) { vec2 g = floor(f * 32.); vec3 pink = vec3(.886, .204, .588); m = vec4(mod(g.x + g.y, 16.) < 6. || edge < 2. ? pink : mix(m.rgb, pink, .06), 1.); }
       float sheen = smoothstep(.0, 1., 1. - abs(fract((q.x + q.y) * .16 - time * .32) - .5) * 5.);
       float al = edge < 1. ? .12 : edge < 2. ? .92 : edge < 3. ? .66 : .54 + .07 * sheen;
       float lum = dot(col, vec3(.3, .55, .15)); lum = lum < .42 ? lum : .42 + (lum - .42) * .45; col = mix(col, vec3(lum) * 1.12, (edge < 1. ? .25 : .72) * m.a); // the ground loses its own color first, or red on green turns to mud

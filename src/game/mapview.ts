@@ -149,7 +149,12 @@ export class MapView {
     for (const [id, p] of this.pieces) if (!live.has(id)) { p.remove(); this.pieces.delete(id); }
   }
   /** lights tiles: a map from tile number to its colour, and those that are only a hint */
-  light(tiles: Map<number, Tint>, soft?: Set<number>, softTint: Tint = 'danger') { this.md.fill(0); if (soft) for (const k of soft) this.md.set([...TINTS[softTint], 205], k * 4); for (const [k, t] of tiles) this.md.set([...TINTS[t], 255], k * 4); this.marks.needsUpdate = true; }
+  /** `soft`: tiles the foes can reach. Where somebody of ours may also stand, both show: the alpha 230 tells the shader to lay danger over it (`both`). */
+  light(tiles: Map<number, Tint>, soft?: Set<number>, both = true) {
+    this.md.fill(0); if (soft) for (const k of soft) this.md.set([...TINTS.danger, 205], k * 4);
+    for (const [k, t] of tiles) this.md.set([...TINTS[t], both && t !== 'hit' && soft?.has(k) ? 230 : 255], k * 4);
+    this.marks.needsUpdate = true;
+  }
   dark() { this.light(new Map()); }
   point(x: number, y: number) { this.cursor.mesh.visible = true; this.cursor.mesh.position.set(x + 0.5, this.field.land.height(x + 0.5, y + 0.5) + this.deck(x, y), (y + 0.5) * DZ); }
   unpoint() { this.cursor.mesh.visible = false; }

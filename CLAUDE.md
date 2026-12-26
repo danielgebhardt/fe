@@ -22,7 +22,7 @@
 - Never rename a shipped battle, hero, item, place or scene id. A new field in `Game` needs a default in `fresh()`.
 - Whatever fixed places a battle gives, `start(…, lost)` leaves out who fell for good.
 - Tap once to look, again to do. Nothing is final before the big button. Hidden changes must be visible.
-- Numbers on the ground tiles: danger pink, walk blue, attack red; the ground loses its own color first, or red on green turns to mud.
+- Colors of the ground tiles: danger pink, walk blue, attack red, blue with pink stripes where one can walk but the foes reach (`light` in `mapview.ts`; bridges are marked too); the ground loses its own color first, or red on green turns to mud.
 
 ## Checks
 - `npm test` (rules, maps, story, songs, battles played by a simple player), `npm run build`, then `npx tsx e2e/phone.ts` (installing, offline, Back, lost context). Everything below needs `npm run dev` (port 5210).
