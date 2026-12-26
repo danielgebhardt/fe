@@ -320,7 +320,7 @@ add({
   start: { 1: 'tamsin', E: 'emeric' }, slots: 9,
   foes: {
     z: { cls: 'soldier', lv: 6, items: ['ironlance'], ai: 'wait', sight: 6, sworn: true }, a: { cls: 'archer', lv: 5, items: ['ironbow'], ai: 'wait', sight: 7, sworn: true }, w: { cls: 'wyvern', lv: 5, items: ['ironlance'], ai: 'wait', sight: 8 }, b: { cls: 'fighter', lv: 6, items: ['handaxe'], ai: 'charge' }, m: { cls: 'mercenary', lv: 6, items: ['ironsword'], sworn: true },
-    B: { cls: 'wyvern', lv: 11, items: ['javelin', '!keenlance'], ai: 'hold', name: 'Joram', id: 'joram', boss: true, face: 'joram', plus: { hp: 5, skl: 4, res: 3 } },
+    B: { cls: 'wyvern', lv: 11, items: ['javelin', '!keenlance'], ai: 'hold', name: 'Joram', id: 'joram', boss: true, face: 'joram', sworn: true, plus: { hp: 5, skl: 4, res: 3 } },
   },
   waves: [{ turn: 5, who: [['m', 5, 0], ['m', 6, 2]], note: 'More of them march down from the gate.' }, { turn: 7, who: [['w', 0, 12], ['w', 12, 13]], note: 'Wyverns circle back over the ridge.' }],
   goal: { kind: 'seize', x: 5, y: 1 }, goalText: 'Seize the pass gate', how: 'Beat Joram, then move Tamsin onto the gate and choose Seize.', mood: 'snow', song: 'pass', before: 'c5a', opening: 'c5b', after: 'c5c', gold: 2500,

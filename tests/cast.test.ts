@@ -1,0 +1,61 @@
+/** Whoever has fallen, stayed behind or left the field says nothing, and nobody answers them. */
+import { describe, expect, it } from 'vitest';
+import { fight, byId, verdict } from '../src/rules/battle.ts';
+import { threat } from '../src/rules/ai.ts';
+import { arrivals, hero, start, type Company } from '../src/rules/setup.ts';
+import { BATTLES } from '../src/story/battles.ts';
+import { CAST } from '../src/story/cast.ts';
+import { SCENES } from '../src/story/scenes.ts';
+import { atHome, company, linesFor, onField } from '../src/story/script.ts';
+
+const all = Object.keys(CAST), co = (ids = all): Company => ({ units: ids.map(hero), bonds: {}, ranks: {}, gold: 0, convoy: [], casual: false });
+/** scenes in the middle of a battle, and who is there for certain: those the scene is about */
+const during = new Map<string, Set<string>>();
+for (const d of Object.values(BATTLES)) {
+  const put = (s: string | undefined, ...who: string[]) => { if (s) during.set(s, new Set(['tamsin', ...who])); };
+  put(d.opening, ...(d.id === 'p0' ? ['garrick', 'edda'] : d.id === 'c5' ? ['emeric'] : d.id === 'c9' ? ['perpetua'] : [])); for (const w of d.waves ?? []) put(w.scene, ...w.who.map(([k]) => d.foes[k]?.hero ?? k)); for (const t of d.talks ?? []) put(t.scene, t.a, t.b); for (const g of [...Object.values(d.houses ?? {}), ...Object.values(d.villages ?? {})]) put(g.scene, ...(g.join ? [g.join] : []));
+}
+/** every line with a speaker who may be missing there, by the text alone */
+export function loose(text: string, sure: Set<string>): string[] {
+  const out: string[] = [], open: { ids: string[]; on: boolean }[] = [];
+  for (const l of text.split('\n')) {
+    const [k, a] = l.split(' ') as [string, string?];
+    if (k === 'if') { open.push({ ids: a!.includes('|') ? [] : [a!.replace('new:', '')], on: true }); continue; } if (k === 'else') { open.at(-1)!.on = false; continue; } if (k === 'fi') { open.pop(); continue; }
+    const here = new Set([...sure, ...open.filter((o) => o.on).flatMap((o) => o.ids)]), said = /^([\w|]+)(?:\(\w+\))?: /.exec(l); if (!said) continue;
+    if (!said[1]!.split('|').some((q) => !CAST[q] || here.has(q))) out.push(l);
+  }
+  return out;
+}
+
+describe('who speaks', () => {
+  for (const [id, sure] of during) it(`${id}: every line has somebody to say it`, () => expect(loose(SCENES[id]!, sure)).toEqual([]));
+  it('the first who can says a line meant for several, and nobody says it if none can', () => {
+    const t = 'if hob\nhob: Here.\nelse\nedda: He was here.\nfi\nhob|edda(sad): One of us.\nleft hob|edda\nhob: Alone.', who = (gone: string[]) => ({ here: new Set(all.filter((q) => !gone.includes(q))), gone: new Set(gone) });
+    expect(linesFor(t, who([]))).toEqual(['hob: Here.', 'hob(sad): One of us.', 'left hob', 'hob: Alone.']);
+    expect(linesFor(t, who(['hob']))).toEqual(['edda: He was here.', 'edda(sad): One of us.', 'left edda']);
+    expect(linesFor('hob|edda: Hello.', who(['hob', 'edda']))).toEqual([]);
+  });
+  it('the fallen and those who stayed in camp are silent during a battle, and back afterwards', () => {
+    atHome(all, []); const b = start('c7', co(), ['edda', 'signe', 'hob'], 1); byId(b, 'edda')!.hp = 0; onField(b, all);
+    expect(company.gone.has('edda')).toBe(true); expect(company.gone.has('lucan')).toBe(true); expect(company.here.has('hob')).toBe(true); expect(company.gone.has('hob')).toBe(false);
+    byId(b, 'signe')!.carriedBy = 'hob'; onField(b, all); expect(company.here.has('signe')).toBe(true); byId(b, 'signe')!.carriedBy = '*road'; onField(b, all); expect(company.here.has('signe')).toBe(false);
+    atHome(all, ['wystan']); expect(company.here.has('edda')).toBe(true); expect([...company.gone]).toEqual(['wystan']);
+  });
+  it('somebody who isn\'t with the company yet may speak', () => { atHome([], []); const b = start('c2', co(['tamsin', 'edda']), null, 1); onField(b, ['tamsin', 'edda']); expect(company.gone.has('magnus')).toBe(false); });
+});
+
+describe('when the captain of the Sworn falls', () => {
+  const fell = (id: string, boss: string) => { const b = start(id, co(), null, 2), v = byId(b, boss)!, u = byId(b, 'tamsin')!; v.hp = 1; v.stats.def = v.stats.spd = v.stats.lck = 0; u.stats.skl = 60; [u.x, u.y] = [v.x, v.y + 1]; const f = fight(b, u, u.items[0]!, v); return { b, f }; };
+  it('the others stop fighting and are out of the way', () => {
+    for (const [id, boss] of [['c5', 'joram'], ['c6', 'ferrers'], ['c7', 'strand']] as const) {
+      const { b, f } = fell(id, boss), sworn = b.units.filter((u) => u.sworn && u.id !== boss); expect(f.dead).toEqual([boss]); expect(f.woke!.length).toBe(sworn.length); expect(sworn.length).toBeGreaterThan(3);
+      for (const u of sworn) { expect(u.carriedBy).toBe('*road'); expect(threat(b, u).size).toBe(0); }
+      expect(b.units.some((u) => u.side === 'enemy' && !u.sworn && u.hp > 0 && !u.carriedBy)).toBe(true); expect(verdict(b)).toBeUndefined();
+    }
+  });
+  it('nobody new comes under that oath, except the hunter', () => {
+    const { b } = fell('c5', 'joram'); b.turn = 5; expect(arrivals(b, 'enemy').flatMap((a) => a.units)).toEqual([]);
+    const c = fell('c7', 'strand').b; c.turn = 4; expect(arrivals(c, 'enemy').flatMap((a) => a.units.map((u) => u.id))).toEqual(['garrick']);
+  });
+  it('other leaders hold nobody', () => { const { f } = fell('c2', 'rusk'); expect(f.dead).toEqual(['rusk']); expect(f.woke).toBeUndefined(); });
+});

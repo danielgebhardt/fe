@@ -120,7 +120,7 @@ export function forecast(b: Battle, a: Unit, w: Carried, d: Unit, x = a.x, y = a
 
 export type Blow = { by: 'a' | 'd'; hit: boolean; crit: boolean; dmg: number; hpA: number; hpD: number; broke?: string; heal?: number };
 export type LevelUp = { id: string; level: number; gains: Partial<Record<Stat, number>> };
-export type Fight = { a: string; d: string; blows: Blow[]; exp: { id: string; n: number }[]; ups: LevelUp[]; dead: string[]; far: boolean; dist: number; wa?: string; wd?: string; hpA0: number; hpD0: number; ranks: { id: string; kind: Kind; rank: string }[]; drop?: { to: string; item: string; /** the hands were full, and this went to the wagon instead */ wagon?: string } };
+export type Fight = { a: string; d: string; blows: Blow[]; exp: { id: string; n: number }[]; ups: LevelUp[]; dead: string[]; far: boolean; dist: number; wa?: string; wd?: string; hpA0: number; hpD0: number; ranks: { id: string; kind: Kind; rank: string }[]; /** the Sworn who woke up because their captain fell */ woke?: string[]; drop?: { to: string; item: string; /** the hands were full, and this went to the wagon instead */ wagon?: string } };
 
 /** two dice averaged: what is likely gets likelier, as in the old games */
 const lands = (b: Battle, chance: number) => (roll(b) + roll(b)) / 2 < chance;
@@ -176,7 +176,7 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
     out.dead.push(u.id);
     const by = u === a ? d : a, loot = u.items.find((c) => c.drop);
     if (loot && by.side === 'player') out.drop = { to: by.id, item: loot.id, wagon: take(b, by, { id: loot.id, uses: loot.uses }) };
-    fell(b, u);
+    fell(b, u); const w = wake(b, u); if (w.length) out.woke = w;
   }
   if (a.side === 'player' && d.side !== 'player') for (const v of b.units) if (v !== a && v.side === 'player' && v.hp > 0 && !v.carriedBy && dist(v, a) <= 1) grow(b, a.id, v.id, 1);
   return out;
@@ -200,6 +200,13 @@ export function fell(b: Battle, u: Unit) {
   const c = u.carries ? byId(b, u.carries) : undefined; u.carries = undefined;
   if (c) { [c.x, c.y] = ashore(b, c, u) ?? [u.x, u.y]; c.carriedBy = undefined; }
   b.gone.push(u.id);
+}
+
+/** once the captain has fallen who holds them, the Sworn on this field are free: they put down their weapons and go. Not somebody who has their orders from elsewhere (`iron`). */
+export function wake(b: Battle, u: Unit): string[] {
+  if (!u.boss || !u.sworn || u.side !== 'enemy') return [];
+  b.flags.awake = true; const free = b.units.filter((v) => v.sworn && v.side === 'enemy' && v.hp > 0 && !v.iron && !v.carriedBy);
+  for (const v of free) depart(b, v); return free.map((v) => v.id);
 }
 
 const tierUp = (u: Unit) => (cls(u).tier === 2 ? 20 : 0);
@@ -315,7 +322,7 @@ export function endTurn(b: Battle) {
 }
 export function verdict(b: Battle): 'won' | 'lost' | undefined {
   if (b.units.some((u) => u.lead && u.hp <= 0) || b.flags.lost) return 'lost';
-  const g = b.goal, foesLeft = b.units.filter((u) => u.side === 'enemy' && u.hp > 0);
+  const g = b.goal, foesLeft = b.units.filter((u) => u.side === 'enemy' && u.hp > 0 && !u.carriedBy);
   if (g.kind === 'rout' && !foesLeft.length && !b.flags.more) return 'won';
   if (g.kind === 'boss' && !foesLeft.some((u) => u.boss)) return 'won';
   if (g.kind === 'hold' && (b.turn > g.turns || (!foesLeft.length && !b.flags.more))) return 'won';

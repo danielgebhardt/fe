@@ -123,6 +123,7 @@ export function think(b: Battle, u: Unit): Order {
 }
 /** the tiles a unit could hit next turn */
 export function threat(b: Battle, u: Unit): Set<number> {
+  if (u.carriedBy) return new Set();
   const out = new Set<number>(), r = u.ai === 'hold' || u.ai === 'none' ? [key(b, u.x, u.y)] : [...reach(b, { ...u, spent: 0 }).stop.keys()], W = b.rows[0]!.length;
   if (u.ai !== 'hold' && u.ai !== 'none') { const full = reach(b, Object.assign(Object.create(null), u, { spent: 0 })); void full; }
   for (const w of weapons(u)) { const [lo, hi] = item(w).range!; for (const k of r) { const x = k % W, y = Math.floor(k / W); for (let dx = -hi; dx <= hi; dx++) for (let dy = -(hi - Math.abs(dx)); dy <= hi - Math.abs(dx); dy++) { const d = Math.abs(dx) + Math.abs(dy); if (d >= lo && x + dx >= 0 && y + dy >= 0 && x + dx < W && y + dy < b.rows.length) out.add((y + dy) * W + x + dx); } } }
