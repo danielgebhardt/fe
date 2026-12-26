@@ -576,6 +576,8 @@ const SFX: Record<Sound, () => unknown> = {
   pick: () => (pluck(587, 0.2), pluck(880, 0.2, 0.055)),
   back: () => (pluck(587, 0.16), pluck(440, 0.17, 0.055)),
   warn: () => (tone('triangle', 156, 140, 0.09, 0.2), tone('triangle', 147, 131, 0.13, 0.2, 0.09)),
+  // a church bell from not far away: a hum an octave down, a minor third in it, and the high ones dying first
+  bell: () => { for (const at of [0, 1.5]) { for (const [k, q, d] of [[0.5, 0.35, 4], [1, 1, 3.2], [1.19, 0.4, 2.2], [1.5, 0.25, 1.7], [2, 0.5, 1.4], [2.74, 0.25, 0.8], [4.1, 0.14, 0.4]]) tone('sine', 294 * k!, 294 * k!, d!, 0.16 * q!, at); hiss('bandpass', 2400, 1200, 0.04, 0.12, at, 2); } },
   open: () => (hiss('bandpass', near(1100), 3600, 0.16, 0.15, 0, 1.2), hiss('bandpass', 3000, 1300, 0.1, 0.08, 0.13, 1.2)),
   step: () => (hiss('bandpass', near(520, 0.25), 260, 0.06, 0.14), tone('sine', near(95, 0.1), 60, 0.05, 0.09)),
   hoof: () => { for (const k of [0, 0.07]) hiss('bandpass', near(700, 0.2), 320, 0.05, 0.16, k, 1.6), tone('sine', near(130, 0.1), 70, 0.05, 0.13, k); },

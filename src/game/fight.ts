@@ -163,7 +163,7 @@ export class Fight implements Scene {
       if (named) { const by = R.byId(b, this.def.names!.by)!; sfx('open'); await notice(this.app, `${by.name} reads out a name: ${named.name}.`); if (b.turn === 1) await teach(this.app, 'names'); }
       this.keep(b, true); if (b.turn === 1 && this.def.goal.kind === 'leave') await teach(this.app, 'leave'); if (b.turn === 1 && this.def.goal.kind === 'bring') await teach(this.app, 'bring'); if (b.turn === 1 && R.views(b).size) await teach(this.app, 'views'); if (b.turn === 1 && this.def.flow) await teach(this.app, this.def.flow.kind); if (this.def.hunter && R.byId(b, this.def.hunter)) await teach(this.app, 'hunter'); if (b.turn === 2) await teach(this.app, 'danger'); else if (b.turn === 3) await teach(this.app, 'ground');
       this.idle();
-    } else { if (calm && b.flags.alarm) { this.light(new Map()); sfx('turn'); await notice(this.app, 'The guards have seen somebody. They all come now.'); } for (const a of side === 'enemy' ? arrivals(b, 'enemy') : []) await this.arrive(a); await this.others(); }
+    } else { if (calm && b.flags.alarm) { this.top(); this.light(new Map()); sfx('turn'); await notice(this.app, 'The guards have seen somebody. They all come now.'); } for (const a of side === 'enemy' ? arrivals(b, 'enemy') : []) await this.arrive(a); await this.others(); }
   }
   private async arrive(a: { units: Unit[]; note?: string; scene?: string }) {
     if (!a.units.length) return;

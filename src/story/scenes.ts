@@ -720,7 +720,7 @@ linnet(sad): Mother Perpetua rings the bell at noon. She has rung it every day o
 black
 `,
   c9a: `
-bg : green gold
+bg n green gold
 song road
 > Saint Avis, six hours after noon. Three grey ships lie in the harbor. The gate is shut, and somebody has pushed a cow against it from the inside.
 left finch
@@ -808,7 +808,7 @@ emeric: Nobody knows. I asked the college for permission to read it, and they th
 right perpetua
 perpetua: Then it must be good.
 black
-bg : green morning
+bg n green morning
 song home
 left linnet
 right perpetua

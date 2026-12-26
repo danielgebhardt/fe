@@ -794,7 +794,7 @@ add({
     '~~~|~~~~~~~~~~~~'],
   marks: [
     '                ',
-    '             W  ',
+    ' W              ',
     '                ',
     '                ',
     '   l     m      ',
@@ -818,7 +818,7 @@ add({
     l: { cls: 'soldier', lv: 11, items: ['steellance'], ai: 'watch', sight: 3 }, m: { cls: 'mercenary', lv: 11, items: ['steelsword'], ai: 'watch', sight: 3 }, a: { cls: 'archer', lv: 10, items: ['steelbow'], ai: 'watch', sight: 4 }, k: { cls: 'knight', lv: 11, items: ['steellance'] }, x: { cls: 'fighter', lv: 11, items: ['steelaxe'] },
   },
   goal: { kind: 'catch', id: 'wren' }, goalText: 'Finch or Linnet has to talk to the thief', how: 'She runs for the boat at the end of the pier, and she goes around everybody in her way. Stand in the streets to slow her down. Only Finch and Linnet can talk to her. No weapon can hit her.',
-  lose: 'Lost if she reaches the boat, or if Tamsin falls.', lostText: 'The boat is already out on the black water. She doesn\'t look back. She never did.', prize: { item: 'boots', text: 'She didn\'t come with empty hands. There is a pair of Seven-League Boots in the wagon now, and nobody asks.' },
+  lose: 'Lost if she reaches the boat, or if Tamsin falls.', lostText: 'The boat is already out on the black water. She doesn\'t look back. She never did.', prize: { item: 'boots', text: 'She didn\'t come with empty hands. There is a pair of Seven-League Boots in the wagon now, and nobody asks.' }, extra: { text: 'No guard saw a thing. The man at the tax house still thinks that the cat did it, and a bag of his gold is in the wagon.', gold: 1500 },
   mood: 'night', song: 'night', before: 's5a', opening: 's5b', after: 's5c', gold: 1500,
   houses: { '7,9': { text: ['Shh! They have been watching the streets all week, because somebody keeps robbing the tax house. Good for her, I say.', 'They look very hard at whatever is right in front of them. But not one of them can see through a wall.'], item: 'elixir' } },
   talks: [{ a: 'finch', b: 'wren', scene: 's5t', join: true }, { a: 'linnet', b: 'wren', scene: 's5l', join: true }],
