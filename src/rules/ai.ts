@@ -1,6 +1,6 @@
 /** What the other side does: one unit at a time, one order at a time. */
-import { byId, canHelp, cls, dist, foes, forecast, inRange, item, key, path, reach, staves, stat, terrain, unitAt, unkey, weapons, letter, type Reach } from './battle.ts';
-import { coming } from './ground.ts';
+import { byId, canHelp, cls, dist, foes, forecast, inRange, item, key, movement, path, reach, staves, stat, terrain, unitAt, unkey, weapons, letter, type Reach } from './battle.ts';
+import { ebb, floods, lasts } from './ground.ts';
 import type { Battle, Carried, Unit } from './types.ts';
 
 export type Order = { id: string; path: [number, number][]; act: { kind: 'attack'; target: string; weapon: Carried } | { kind: 'staff'; target: string; staff: Carried } | { kind: 'raze'; x: number; y: number } | { kind: 'loot'; x: number; y: number } | { kind: 'smash'; x: number; y: number } | { kind: 'leave' } | { kind: 'wait' } };
@@ -46,14 +46,17 @@ function toward(b: Battle, u: Unit, stop: Reach, goals: [number, number][], near
   return null;
 }
 
-/** somebody who only wants to get somewhere: goes on as long as no foe is close by, and doesn't stop where the water is about to be */
+/** somebody who only wants to get somewhere: goes on as long as no foe is close by, and never starts across the sands without being sure to reach the other side dry */
 function stroll(b: Battle, u: Unit, wait: Order): Order {
   if (!u.to) return wait;
-  const stop = reach(b, u).stop, far = reach(b, u, { steps: 98, ignore: true }).all; if (!far.has(key(b, ...u.to))) return wait;
-  const way = path(b, far, ...u.to), wet = new Set(coming(b).map(([x, y]) => key(b, x, y))), feared = b.units.filter((v) => v.hp > 0 && !v.carriedBy && foes(u, v) && weapons(v).length);
-  const near = (x: number, y: number) => feared.reduce((n, v) => Math.min(n, dist(v, { x, y })), 99), now = near(u.x, u.y);
-  if (stop.has(key(b, ...u.to))) return { id: u.id, path: path(b, stop, ...u.to), act: { kind: 'leave' } };
-  for (let i = way.length - 1; i > 0; i--) { const [x, y] = way[i]!, k = key(b, x, y); if (stop.has(k) && !wet.has(k) && (near(x, y) > 3 || near(x, y) > now)) return { id: u.id, path: path(b, stop, x, y), act: { kind: 'wait' } }; }
+  // (the way is planned over the sands even while they are under water, and keeps to dry ground where it can)
+  const stop = reach(b, u).stop, low = ebb(b), sands = floods({ ...b, rows: low }), bare = { ...b, rows: low.map((r, y) => [...r].map((c, x) => (sands.has(`${x},${y}`) ? 'w' : c === 'P' ? '#' : c)).join('')) }, far = reach(bare, u, { steps: 98, ignore: true }).all; if (!far.has(key(b, ...u.to))) return wait;
+  const way = path(bare, far, ...u.to), wet = (x: number, y: number) => b.rows[y]![x] !== '~' && sands.has(`${x},${y}`), steps = movement(u) * Math.max(0, lasts(b) - 1), feared = b.units.filter((v) => v.hp > 0 && !v.carriedBy && foes(u, v) && weapons(v).length);
+  const near = (x: number, y: number) => feared.reduce((n, v) => Math.min(n, dist(v, { x, y })), 99), now = near(u.x, u.y), cost = (i: number, k: number) => way.slice(i + 1, k + 1).reduce((n, [x, y]) => n + terrain({ ...b, rows: low }, x, y).cost[cls(u).type], 0);
+  // from here to the next dry tile, before the sea is back
+  const dry = (i: number) => { let k = i; while (k < way.length - 1 && wet(...way[k]!)) k++; return k === i || cost(i, k) <= steps; };
+  const out = [u.to, ...(b.goal.kind === 'bring' ? b.goal.tiles : [])].find(([x, y]) => stop.has(key(b, x, y))); if (out) return { id: u.id, path: path(b, stop, ...out), act: { kind: 'leave' } };
+  for (let i = way.length - 1; i > 0; i--) { const [x, y] = way[i]!; if (stop.has(key(b, x, y)) && dry(i) && (near(x, y) > 3 || near(x, y) > now)) return { id: u.id, path: path(b, stop, x, y), act: { kind: 'wait' } }; }
   return wait;
 }
 /** makes for a tile: walks on if there is a way, breaks a barricade that is in it, and hits whoever is beside the road */
@@ -85,8 +88,8 @@ export function think(b: Battle, u: Unit): Order {
   const hit = bestHit(b, u, stop);
   if (ai === 'seek' && u.to) return seek(b, u, stop, hit?.o ?? null, wait);
   if (ai === 'loot' || ai === 'raze') {
-    const want = ai === 'loot' ? 'X' : 'V', spots: [number, number][] = [];
-    b.rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === want && !b.flags[`seen:${x},${y}`]) spots.push([x, y]); }));
+    const want = ai === 'loot' ? 'X' : 'VQ', spots: [number, number][] = [];
+    b.rows.forEach((r, y) => [...r].forEach((c, x) => { if (want.includes(c) && !b.flags[`seen:${x},${y}`]) spots.push([x, y]); }));
     const on = spots.find(([x, y]) => stop.has(key(b, x, y)));
     if (on) return { id: u.id, path: path(b, stop, ...on), act: { kind: ai === 'loot' ? 'loot' : 'raze', x: on[0], y: on[1] } };
     if (spots.length && !(hit && hit.s > 20)) { const p = toward(b, u, stop, spots, 0); if (p) { const [x, y] = p[p.length - 1]!, h = bestHit(b, u, new Map([[key(b, x, y), { cost: 0, from: null }]])); return h ? { ...h.o, path: p } : { id: u.id, path: p, act: { kind: 'wait' } }; } }

@@ -19,6 +19,10 @@ function changes(b: Battle, d: Def, turn: number): [number, number, string][] {
 }
 /** what will be different when the next turn begins */
 export const coming = (b: Battle): [number, number][] => (BATTLES[b.id]?.flow ? changes(b, BATTLES[b.id]!, b.turn + 1).map(([x, y]) => [x, y]) : []);
+/** the tiles one can't stay on for long: dry now, and under water as soon as the tide turns */
+export function floods(b: Battle): Set<string> { const d = BATTLES[b.id], f = d?.flow, out = new Set<string>(); if (f?.kind !== 'tide') return out; d!.rows.forEach((r, y) => [...r].forEach((c, x) => { if (c !== f.rows[y]![x] && b.rows[y]![x] === c) out.add(`${x},${y}`); })); return out; }
+/** the map as it is when the water is out */
+export const ebb = (b: Battle): string[] => { const d = BATTLES[b.id], f = d?.flow; return f?.kind !== 'tide' ? b.rows : b.rows.map((r, y) => [...r].map((c, x) => (c === f.rows[y]![x] ? d!.rows[y]![x]! : c)).join('')); };
 /** how many turns it stays as it is, this one included; 0 = for good */
 export function lasts(b: Battle): number { const f = BATTLES[b.id]?.flow; if (!f || (f.until && (byId(b, f.until)?.hp ?? 0) <= 0)) return 0; const s = stateOn(f, b.turn); let n = 1; while (n < 40 && stateOn(f, b.turn + n) === s) n++; return n; }
 export const flowName = (b: Battle): string => { const f = BATTLES[b.id]?.flow; return f ? f.names[wanted(b, f, b.turn)] : ''; };

@@ -5,7 +5,7 @@ import type { Ramp } from '../gfx/palette.ts';
 import { lock } from './parts.ts';
 import { BEAST, type Rig } from './rig.ts';
 
-export type Mount = { kind: 'horse' | 'gryphon' | 'wyvern'; coat: Ramp; mane?: Ramp; cloth: Ramp; trim: Ramp; barding?: Ramp };
+export type Mount = { kind: 'horse' | 'gryphon' | 'wyvern'; coat: Ramp; mane?: Ramp; cloth: Ramp; trim: Ramp; barding?: Ramp; /** pulls a cart with a hood of linen; this is the paint of its box */ cart?: Ramp };
 /** how a beast is stretched for the small figures of the map */
 export type Shape = { X: number; Y: number; Z: number; R: number; H: number; L: number };
 export const BIG: Shape = { X: 1, Y: 1, Z: 1, R: 1, H: 1, L: 1 };
@@ -114,7 +114,22 @@ export function beast(m: Mesh, M: Mount, S: Shape) {
   drape(-0.2, 0.14, 0.47, cl, tr, 0.02);
   m.ball(...P(0, 0.835, -0.02), 0.1 * R, 0.035 * R, 0.13 * S.Z, { ramp: 'leather', bone: bx, tone: 0.3 }, 9, 5); m.ball(...P(0, 0.87, -0.13), 0.085 * R, 0.045 * R, 0.028 * R, { ramp: 'leather', bone: bx, tone: 0.5 }, 8, 4); m.ball(...P(0, 0.865, 0.1), 0.045 * R, 0.04 * R, 0.026 * R, { ramp: 'leather', bone: bx, tone: 0.5 }, 8, 4);
   if (M.kind === 'horse') m.tube(Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (i / 8); return P(Math.cos(a) * 0.166, 0.74 - Math.sin(a) * 0.05, 0.1 + Math.sin(a) * 0.318); }), Array(9).fill(0.009 * R), { ramp: M.trim, bone: bx, tone: -0.4 }, { seg: 5 });
+  if (M.cart) cart(m, S, M.cart);
   void dark;
+}
+/** a two-wheeled cart behind the pony, with a hood over hoops and two heads that look out of it */
+function cart(m: Mesh, S: Shape, paint: Ramp) {
+  const small = S !== BIG, k = small ? 1.5 : 1.25, b = BEAST.body, at = (x: number, y: number, z: number): V3 => [x * k, y * k * (small ? 0.62 : 0.8), -0.5 * S.Z + z * k], wd = (tone: number): Paint => ({ ramp: 'wood', tone, bone: b }), box = (x: number, y: number, z: number, w: number, h: number, d: number, p: Paint) => { const c = at(x, y, z); m.box(c[0], c[1], c[2], w * k, h * k * (small ? 0.62 : 0.8), d * k, p); };
+  for (const s of [-1, 1]) m.tube([at(s * 0.13, 0.52, 0.45), at(s * 0.2, 0.4, -0.05)], [0.018 * k, 0.018 * k], wd(0.2), { seg: 5 });
+  box(0, 0.34, -0.32, 0.48, 0.05, 0.6, wd(0.3)); for (const s of [-1, 1]) box(s * 0.24, 0.38, -0.32, 0.03, 0.18, 0.6, { ramp: paint, tone: 0.2, bone: b }); for (const z of [-0.03, -0.62]) box(0, 0.38, z, 0.48, 0.16, 0.03, { ramp: paint, tone: 0.4, bone: b });
+  // wheels stand upright beside the box
+  for (const s of [-1, 1]) { const n = 12, r = 0.27, rim = Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * 6.283; return at(s * 0.29, r + 0.01 + Math.sin(a) * r, -0.32 + Math.cos(a) * r); }); m.tube(rim, Array(n + 1).fill(0.028 * k), { ramp: 'timber', tone: 0.2, bone: b }, { seg: 5 }); for (let i = 0; i < 4; i++) { const a = (i / 4) * 3.1416; m.tube([at(s * 0.29, r + Math.sin(a) * r, -0.32 + Math.cos(a) * r), at(s * 0.29, r - Math.sin(a) * r, -0.32 - Math.cos(a) * r)], [0.014 * k, 0.014 * k], wd(0.4), { seg: 4 }); } m.ball(...at(s * 0.31, r, -0.32), 0.05 * k, 0.05 * k, 0.05 * k, { ramp: 'iron', bone: b }, 6, 4); }
+  // the hood, open in front
+  const arch = (z: number, q: number, sag: number): V3 => { const a = Math.PI * q; return at(Math.cos(a) * 0.25, 0.54 + Math.sin(a) * (0.36 - sag), z); }, zs = [-0.08, -0.2, -0.33, -0.46, -0.6], sags = [0, 0.03, 0, 0.03, 0.01], N = 8;
+  const ix = zs.map((z, i) => Array.from({ length: N + 1 }, (_, j) => m.vert(arch(z, j / N, sags[i]!), norm([Math.cos((Math.PI * j) / N), Math.sin((Math.PI * j) / N) + 0.15, 0.1]), [0, 0], { ramp: 'linen', tone: i % 2 ? -0.35 : 0.25, bone: b })));
+  for (let i = 0; i < zs.length - 1; i++) for (let j = 0; j < N; j++) { const p = ix[i]![j]!, q = ix[i]![j + 1]!, r = ix[i + 1]![j + 1]!, t = ix[i + 1]![j]!; m.tri(p, q, r); m.tri(p, r, t); }
+  m.face([...Array.from({ length: N + 1 }, (_, j) => arch(-0.6, j / N, 0.01))], { ramp: 'linen', tone: -0.6, bone: b }, undefined, [0, 0, -1]); m.face([...Array.from({ length: N + 1 }, (_, j) => arch(-0.2, j / N, 0.05))], { ramp: 'black', tone: 0.8, bone: b }, undefined, [0, 0.2, 1]);
+  for (const [x, hair, skin] of [[-0.12, 'hairblond', 'skin'], [0.12, 'hairblack', 'skintan']] as const) { m.ball(...at(x, 0.62, -0.06), 0.08 * k, 0.085 * k, 0.08 * k, { ramp: skin, bone: b, tone: 0.2 }, 8, 6); m.ball(...at(x, 0.67, -0.09), 0.09 * k, 0.08 * k, 0.085 * k, { ramp: hair, bone: b }, 8, 6); }
 }
 
 function wing(m: Mesh, M: Mount, S: Shape, k: 'wl' | 'wr', s: 1 | -1) {

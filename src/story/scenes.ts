@@ -629,6 +629,96 @@ left tamsin
 tamsin: ...Can any of you drive a cart?
 black
 `,
+  c8a: `
+bg s green morning
+song road
+> Low Water, at the end of the coast road. The road goes straight into the sea.
+left lucan
+right tamsin
+lucan: It comes out again on the other side. That's four miles of wet sand, twice a day. The rest of the time it's the bottom of the sea.
+left linnet
+linnet(glad): And over there is Saint Avis. You can see the bell tower when it's clear. They have forty beds and a big kitchen, and nobody there ever asks for a list.
+right nia
+nia: Do they have anything besides soup?
+linnet: On Sundays.
+left rhosyn
+right tamsin
+rhosyn: I've been over it twice this morning. There are soldiers on both of the dry humps, and a ship right beside the way across. That's Commodore Pask.
+tamsin: Is he dangerous?
+rhosyn: He's tidy. He writes down everything that happens to him, and he doesn't like it when things happen to him.
+tamsin(sad): He won't shoot at a cart full of children.
+rhosyn: No. He'll tell them to aim at the wheels. He's very correct. And then the children can walk home, to nobody.
+if magnus
+left magnus
+magnus: The sea stays out for about as long as a slow lunch, and it comes back faster than a horse. So we go from one hump to the next, and nobody stops to look at shells.
+else
+left lucan
+lucan: The sea stays out for about as long as a slow lunch, and it comes back faster than a horse. So we go from one hump to the next, and nobody stops to look at shells.
+fi
+left finch
+finch: Three carts. Nia has eleven kids in hers, the twins have ten, and Joss has the ten littlest ones. The ponies know the way. They've carried fish across here all their lives.
+song home
+if hob
+left hob
+right nia
+nia: Mr. Hob? Is somebody counting us?
+hob: Thirty-one. I counted you at breakfast, and once more when you washed your faces.
+nia: You have to count the ones who are asleep, too. People forget those.
+hob: I counted those first.
+nia(sad): ...All right. I did it every night. I'm only asking because I'm so tired.
+hob(glad): Then you can sleep now, Nia. I've got it.
+else
+left edda
+right nia
+nia: Miss Edda? Is somebody counting us?
+edda: ...Somebody used to. He was very good at it.
+nia: You have to count the ones who are asleep, too. People forget those.
+edda(sad): Thirty-one. I've got thirty-one. I'll do it again tonight, and you can sleep.
+fi
+`,
+  c8b: `
+lucan: There. The sea is out.
+rhosyn: Those ponies won't walk past somebody with an axe. If we clear the way in front of them, they'll do the rest by themselves.
+tamsin: Then we go first. And nobody stays on the wet sand when the water comes back.
+`,
+  c8c: `
+bg s green day
+song home
+> By noon the sea is back, and the road is gone. Thimble has flown across four more times, for everybody who missed a cart, and for one boot and a cat.
+if hob
+left hob
+right nia
+hob: Twenty-nine, thirty, thirty-one.
+nia: And the cat.
+hob(glad): And the cat. I'll count them once more. The second time is just because it's nice.
+else
+left edda
+right nia
+edda: Twenty-nine, thirty, thirty-one.
+nia: And the cat.
+edda: And the cat. ...Again?
+nia: Again.
+fi
+left rhosyn
+right tamsin
+rhosyn(shut): The ships are leaving. All three of them, with every sail they have. They aren't even looking at us.
+tamsin: Isn't that good?
+rhosyn: They're sailing south, to the abbey harbor. You don't send three ships for one flag. You send three ships if you want to carry a lot of people.
+song none
+left nia
+right finch
+nia: How old are you?
+finch: Fifteen. Why?
+nia: Then you should hide. When the man with the list came, he looked at our teeth. He said that you can always tell by the teeth.
+finch(shock): ...
+left linnet
+linnet: What time is it?
+right lucan
+lucan: Past noon. Why?
+linnet(sad): Mother Perpetua rings the bell at noon. She has rung it every day of my life. She rang it when she had two broken fingers.
+> Everybody stands still and listens. There is only the sea.
+black
+`,
   // ================================================================ on the side
   s1a: `
 bg k green gold
@@ -718,6 +808,61 @@ left tamsin
 tamsin: What do they do when they're wounded?
 philippa(sad): They keep walking, dear. I've stopped selling rope to those people. There are some things that even I don't like to see.
 philippa: The shop is open to you from now on. You'll get the family price. It's the same price, but I'll smile.
+`,
+  s4a: `
+bg h green gold
+song road
+> A cliff above the coast road, white with old feathers. High up on the rocks somebody is screaming, and doesn't seem to mean it.
+left signe
+right tamsin
+signe(glad): That's them! They learn to fly here, every summer. Third ledge from the left. That's where he hatched, in my hat.
+tamsin: In your hat?
+signe: It was a bet. I was supposed to climb up and come back with an egg. I came back with Butter, so I lost.
+left edda
+edda: Have you ever won a bet, Signe?
+right signe
+signe: I don't see it that way.
+> Then she sees the pens. There are four of them, made of new wood, and something brown is lying in each one.
+signe(shock): ...No. No, no, no.
+left crake
+crake(glad): Good morning, dears! Please don't pet the merchandise. The regent pays six hundred a head. He has so many riders now, and they fall off so rarely.
+signe(angry): They're two months old! They can't even fly!
+crake: That's why they are so easy to pack. The haulers will be here any minute. What do you want for the fat one?
+> Butter puts his head under his wing.
+signe(angry): Tamsin. May I?
+right tamsin
+tamsin(angry): Please do.
+`,
+  s4p1: `
+> The gate swings open. The young gryphon looks at the sky, and then at its own feet. Then it jumps, and forgets to come down again.
+`,
+  s4p2: `
+> The young gryphon bites through the rope, bites the gate, and bites the banner. Then it is gone, and it is still holding a ribbon end that nobody needed.
+`,
+  s4p3: `
+> The young gryphon doesn't want to come out. It takes a boot, a push, and a very rude noise from Butter. Then it is over the trees and doesn't look back.
+`,
+  s4p4: `
+> The young gryphon runs three times around the pen and once into the fence. At the edge of the cliff it closes its eyes. A moment later it comes up again on the other side.
+`,
+  s4c: `
+bg h green gold
+song home
+> The young gryphons sit on the cliff in a row and shout at each other. Every now and then one of them falls off, and remembers in the middle.
+left signe
+right tamsin
+signe(glad): He learned it like that, too. He fell off the stable roof for eleven days.
+> A very big, very old gryphon lands next to Butter. She looks at the saddle, and at the braids in his feathers, and for a long time at his belly.
+signe(shock): Oh. That's her. That's his mother. Butter, sit up straight!
+tamsin: What is she doing?
+signe: I think she's deciding if he eats enough.
+> The old gryphon straightens one feather on his neck. Then she spreads her wings, and the grass lies flat, and she is gone.
+signe(sad): ...I always thought that she would want him back.
+tamsin: What would you have done?
+signe: I don't know. Asked him, I guess. He isn't tied to anything. I never could get him to wear a rope.
+tamsin: And he stays?
+signe(glad): It's the butter. I've never told him that other people have it, too.
+> In the poachers' tent there is a rider's lance, long and light. Somebody has carved words into the shaft: "Coast Riders. If you find this, look up."
 `,
   // ================================================================ Friends
   'edda+tamsin:1': `

@@ -2,7 +2,7 @@
 
 - A successor to the two GBA Fire Emblem games for a phone (upright first, sideways works), original in story, names, art and music. Working title in `src/name.ts`. It began as a folder of rpg-strategy-game and shares nothing with that game.
 - **The owner plays it without knowing the plot**: keep story out of replies, PR text, commit messages and pictures. The outline is `SPOILERS-story.md` (what happens and why, what has already been told), the framework `SPOILERS-plan.md` (every battle to come, side battles, tower, people, new rules, order of building). Read both before building a chapter.
-- Finished: the prologue, chapters 1 to 7 and three side battles. Planned: 26 chapters, 15 side battles and an optional tower, about 15 hours for the story and 22 with everything; no split path (Daniel's picks, 2026-12-26).
+- Finished: the prologue, chapters 1 to 8 and four side battles. Planned: 26 chapters, 15 side battles and an optional tower, about 15 hours for the story and 22 with everything; no split path (Daniel's picks, 2026-12-26).
 - Dialogue: plain American English, full sentences, short enough for a phone, clear references, no British idioms. A hint about a boss before the battle at most, never during it.
 - TypeScript, Three.js, Vite, Vitest, Playwright; npm with exact versions. No image or audio files: everything is modeled, drawn or played by code.
 - Changes reach `main` through pull requests; a push to `main` tests, builds and deploys to https://danielgebhardt.github.io/fe/ (`.github/workflows/pages.yml`). The web origin is shared with the owner's other games: keys `banneret.*` and caches `banneret-*` only, also if the working title changes.
@@ -19,8 +19,10 @@
 - `src/audio/`: songs as notes, sounds.
 
 ## Goals and foes with rules of their own
-- Goals (`Goal` in `types.ts`, judged by `verdict`): besides beating everyone or a boss there are `leave` (everybody walks off at the gold tiles; who has left is `carriedBy: '*road'`, so everything that skips the carried skips them too), `bring` (so many allies get out) and `guard` (nobody may take a tile for some turns). `tests/sim.ts` plays all of them.
+- Goals (`Goal` in `types.ts`, judged by `verdict`): besides beating everyone or a boss there are `leave` (everybody walks off at the gold tiles; who has left is `carriedBy: '*road'`, so everything that skips the carried skips them too), `bring` (so many allies get out at `tiles`), `free` (so many pens, letter `Q`, opened by standing on them before the foes empty them: `pens`, `shut`) and `guard` (nobody may take a tile for some turns). `tests/sim.ts` plays all of them.
 - A foe or ally can have `to` (where it walks), `iron` (nothing hurts it; the card says so), `mild` (never takes the last health of anybody but the lead). `ai`: `walk` goes to `to` and keeps away from foes, `seek` goes for a tile and breaks barricades. `Battle.mark` = whom the foes have been told to go for.
+- `Def.prize` is given for winning, `extra` only when nothing was lost (`perfect`); `lose` says what loses the battle, `lostText` what went wrong; `tally` is the count under the goal. `Place.who`: the place stays shut when this person fell for good.
+- A tide (`flow` with `kind: 'tide'`): `z` is wet sand; `ebb` = the map at low water, `floods` = what will be under water. Whoever has a place to go to (`stroll`) plans over the sands at low water and never sets out if the sea would be back first.
 - What the ground will do next turn is shown beforehand: blue corners on the tiles and a line under the goal.
 
 ## Rules to keep

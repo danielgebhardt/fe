@@ -5,7 +5,7 @@ import { Mesh, PAT } from '../gfx/mesh.ts';
 import { Prop } from '../figure/prop.ts';
 import { bush } from '../world/plants.ts';
 import { row, type Ramp } from '../gfx/palette.ts';
-import { Field } from '../world/field.ts';
+import { deckAt, Field } from '../world/field.ts';
 import { rng } from '../gfx/noise.ts';
 import { Figure } from '../figure/figure.ts';
 import { march, styleOf, wait } from '../figure/motion.ts';
@@ -71,7 +71,7 @@ export class Piece {
   /** in a gate or a fort people stand at its door, not inside its walls */
   private foot = NaN;
   private stand(dt: number) {
-    const x = Math.round(this.x), y = Math.round(this.y), g = this.view.field.g, c = g.at(x, y), to = 'THVMao'.includes(c) || (c === 'C' && 'cC'.includes(g.at(x - 1, y))) ? 0.98 : FEET;
+    const x = Math.round(this.x), y = Math.round(this.y), g = this.view.field.g, c = g.at(x, y), to = 'THVMaoQq'.includes(c) || (c === 'C' && 'cC'.includes(g.at(x - 1, y))) ? 0.98 : FEET;
     this.foot = Number.isNaN(this.foot) ? to : this.foot + Math.max(-dt * 1.6, Math.min(dt * 1.6, to - this.foot)); return this.foot;
   }
   /** a wood or a throne would hide whoever is in it: they are drawn in front of it, with some green about their feet */
@@ -129,7 +129,7 @@ export class Flat {
 
 export class MapView {
   field: Field; pieces = new Map<string, Piece>(); marks: THREE.DataTexture; private md: Uint8Array; w: number; h: number; haste = 1;
-  cursor: Flat; arrow: Flat; goals: Flat[] = []; private hints: Flat | null = null; private hinted = '';
+  cursor: Flat; arrow: Flat; goals: Flat[] = []; private hints: Flat | null = null; private hinted = ''; private aimed = '';
   /** where the camera wants to be */
   want: [number, number] | null = null; private glide = 7;
   /** room taken by bars and sheets, in CSS pixels */
@@ -143,8 +143,13 @@ export class MapView {
     this.cursor = new Flat(stage, 0.06); this.cursor.corners('light'); this.cursor.mesh.visible = false;
     this.arrow = new Flat(stage, 0.07); this.arrow.mesh.visible = false;
     const top = (x: number, y: number) => this.field.land.height(x + 0.5, y + 0.5);
-    if (def.goal.kind === 'leave') { const f = new Flat(stage, 0.05); f.frames(def.goal.tiles.map(([x, y]) => [x + 0.5, top(x, y) + 0.06, y + 0.5]), 'gold', 0.45, 0.28, 0.085); this.goals.push(f); }
+    if (def.goal.kind === 'leave' || def.goal.kind === 'bring') { const f = new Flat(stage, 0.05); f.frames(def.goal.tiles.map(([x, y]) => [x + 0.5, top(x, y) + 0.06, y + 0.5]), 'gold', 0.45, 0.28, 0.085); this.goals.push(f); }
     else for (const [x, y] of spots(def.goal)) { const f = new Flat(stage, 0.05); f.corners('gold', 0.46, 0.05, 0.92); f.mesh.position.set(x + 0.5, top(x, y) + 0.03, (y + 0.5) * DZ); this.goals.push(f); }
+  }
+  /** what is still to be done stands in gold corners, and loses them once it is done */
+  aims(tiles: [number, number][]) {
+    const k = tiles.join(';'); if (k === this.aimed) return; this.aimed = k; if (!tiles.length) { if (this.goals[0]) this.goals[0].mesh.visible = false; return; }
+    this.goals[0] ??= new Flat(this.stage, 0.05); this.goals[0].frames(tiles.map(([x, y]) => [x + 0.5, this.field.land.height(x + 0.5, y + 0.5) + 0.06, y + 0.5]), 'gold', 0.5, 0.28, 0.085);
   }
   /** tiles that will be different next turn wear blue corners */
   hint(tiles: [number, number][]) {
@@ -157,7 +162,7 @@ export class MapView {
   private need(rows: string[]): [number, number] { const m = this.wide(rows); return this.def.inside && innerWidth > innerHeight ? [m[0] + 5, m[1]] : m; }
   private wide(rows: string[]): [number, number] { const s = this.stage, k = (s.ppt * s.zoom) / devicePixelRatio, vw = innerWidth / k, vh = innerHeight / k; return [Math.min(12, Math.max(3, Math.ceil((vw - rows[0]!.length) / 2) + 2)) + (innerWidth > innerHeight ? Math.ceil(170 / k) : 0), Math.min(13, Math.max(this.def.id === 'world' ? Math.ceil(214 / k) + 1 : 6, Math.ceil((vh - rows.length) / 2) + 3))]; }
   /** bridges and floors lie a little above the ground */
-  deck(x: number, y: number) { const f = (a: number, b: number) => { const c = this.field.g.at(a, b); return c === '|' || c === '=' ? 0.1 - this.field.land.height(a + 0.5, b + FEET) : 'iXxDpuS'.includes(c) ? 0.02 : 0; }; const x0 = Math.floor(x), y0 = Math.floor(y), u = x - x0, v = y - y0; return (f(x0, y0) * (1 - u) + f(Math.ceil(x), y0) * u) * (1 - v) + (f(x0, Math.ceil(y)) * (1 - u) + f(Math.ceil(x), Math.ceil(y)) * u) * v; }
+  deck(x: number, y: number) { const f = (a: number, b: number) => { const c = this.field.g.at(a, b); return c === 'P' ? deckAt(this.field.g.tidal) - this.field.land.height(a + 0.5, b + FEET) : c === '|' || c === '=' ? 0.1 - this.field.land.height(a + 0.5, b + FEET) : 'iXxDpuS'.includes(c) ? 0.02 : 0; }; const x0 = Math.floor(x), y0 = Math.floor(y), u = x - x0, v = y - y0; return (f(x0, y0) * (1 - u) + f(Math.ceil(x), y0) * u) * (1 - v) + (f(x0, Math.ceil(y)) * (1 - u) + f(Math.ceil(x), Math.ceil(y)) * u) * v; }
   sync(units: Unit[]) {
     const live = new Set<string>();
     for (const u of units) { if (u.hp <= 0) continue; live.add(u.id); let p = this.pieces.get(u.id); if (p && p.u.side !== u.side) { p.remove(); this.pieces.delete(u.id); p = undefined; } if (p) { if (p.u !== u && p.u.cls !== u.cls) { p.remove(); p = undefined; } else p.u = u; } if (!p) { p = new Piece(this, u); this.pieces.set(u.id, p); } if (!p.moving) p.place(u.x, u.y); p.hidden = !!u.carriedBy; p.fig.tired = u.done && u.side === 'player' && !u.carriedBy; p.arm(); }

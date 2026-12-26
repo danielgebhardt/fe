@@ -36,4 +36,10 @@ describe('a kept game', () => {
     const g = at(['p0', 'c1']), who = g.co.units.map((u) => [u.id, u.level, u.items.map((i) => i.id).join()]); homecoming(g, start('p0', g.co, null)); g.next = { id: 'p0', part: 'after', picked: null };
     const h = again(g); expect(h.next).toBeUndefined(); expect(h.co.units.map((u) => [u.id, u.level, u.items.map((i) => i.id).join()])).toEqual(who);
   });
+  it('brings home what a battle promises, and more if everyone got through', () => {
+    const won = (lost: number) => { const g = at(['p0', 'c1']), b = start('c8', g.co, null), gold = g.co.gold; b.units.filter((u) => u.cls === 'cart').forEach((u, i) => { if (i < lost) u.hp = 0; else u.carriedBy = '*road'; }); homecoming(g, b); return [g.co.gold - gold, g.seen.includes('all:c8')]; };
+    const [all, one] = [won(0), won(1)]; expect(all[1]).toBe(true); expect(one[1]).toBe(false); expect((all[0] as number) - (one[0] as number)).toBe(2000);
+    const g = at(['p0', 'c1']), b = start('s4', g.co, null); b.rows = b.rows.map((r) => r.replace('Q', 'q')); homecoming(g, b); expect(g.co.convoy.some((c) => c.id === 'clifflance')).toBe(true); expect(g.co.convoy.some((c) => c.id === 'bluegem')).toBe(false);
+  });
+  it('closes a place that is about somebody who is gone', () => { const p = PLACES.find((q) => q.who)!; expect([open(p, p.needs), open(p, p.needs, [p.who!]), open(p, [...p.needs, p.battle!], [p.who!])]).toEqual([true, false, true]); });
 });

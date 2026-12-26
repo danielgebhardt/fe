@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { begin, byId, depart, dist, fight, forecast, gone, reach, rescue, unitAt, verdict } from '../src/rules/battle.ts';
+import { begin, byId, depart, dist, fight, forecast, gone, pens, perfect, reach, rescue, shut, tally, unitAt, verdict } from '../src/rules/battle.ts';
 import { think } from '../src/rules/ai.ts';
-import { coming, lasts, shift, smash, stateOn } from '../src/rules/ground.ts';
+import { coming, ebb, floods, lasts, shift, smash, stateOn } from '../src/rules/ground.ts';
 import { foe, hero, start } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES, type Def } from '../src/story/battles.ts';
@@ -50,12 +50,12 @@ describe('ground that changes', () => {
 describe('those who have a place to go to', () => {
   const cart = (x: number, y: number, to: [number, number]) => bad('soldier', [], x, y, { side: 'ally', ai: 'walk', to });
   it('walk there, and wait while a foe is close', () => {
-    const c = cart(0, 0, [8, 0]), f = bad('fighter', ['ironaxe'], 7, 3), b = field([c, f]); b.goal = { kind: 'bring', need: 1 };
+    const c = cart(0, 0, [8, 0]), f = bad('fighter', ['ironaxe'], 7, 3), b = field([c, f]); b.goal = { kind: 'bring', need: 1, tiles: [[8, 0]] };
     const o = think(b, c); expect(o.path.at(-1)![0]).toBeGreaterThan(2); expect(o.act.kind).toBe('wait');
     f.x = 3; f.y = 1; expect(dist(at(c, think(b, c).path.at(-1)![0], 0), f)).toBeGreaterThan(2);
     f.hp = 0; at(c, 5, 0); expect(think(b, c).act.kind).toBe('leave'); depart(b, c); expect(verdict(b)).toBe('won');
   });
-  it('count as lost when too few are left', () => { const a = cart(0, 0, [8, 0]), c = cart(0, 1, [8, 0]), b = field([a, c]); b.goal = { kind: 'bring', need: 2 }; expect(verdict(b)).toBeUndefined(); a.hp = 0; expect(verdict(b)).toBe('lost'); });
+  it('count as lost when too few are left', () => { const a = cart(0, 0, [8, 0]), c = cart(0, 1, [8, 0]), b = field([a, c]); b.goal = { kind: 'bring', need: 2, tiles: [[8, 0]] }; expect(verdict(b)).toBeUndefined(); a.hp = 0; expect(verdict(b)).toBe('lost'); });
   it('break down what is in the way, in two blows', () => lend({ rows: ['....#', '....#', '....#'] }, () => {
     const s = bad('fighter', ['ironaxe'], 0, 1, { ai: 'seek', to: [3, 1] }), b = { ...field([s], ['.#...', '.B...', '.#...']), id: 'zz' }; b.goal = { kind: 'guard', x: 3, y: 1, turns: 5 };
     expect(think(b, s).act).toMatchObject({ kind: 'smash', x: 1, y: 1 }); expect(smash(b, 1, 1)).toBe('cracked'); expect(think(b, s).act.kind).toBe('smash'); expect(smash(b, 1, 1)).toBe('broken'); expect(b.rows[1]).toBe('.....');
@@ -69,4 +69,19 @@ describe('those who have a place to go to', () => {
 it('a named one is whom every foe goes for', () => { const f = bad('fighter', ['ironaxe'], 4, 4), h = at(hero('hob'), 4, 3), l = at(hero('linnet'), 4, 5), b = field([f, h, l]); b.mark = 'hob'; expect(think(b, f).act).toMatchObject({ target: 'hob' }); b.mark = 'linnet'; expect(think(b, f).act).toMatchObject({ target: 'linnet' }); });
 it('the hunter comes on the fourth turn and follows', () => {
   const b = start('c7', { units: Object.keys(CAST).map(hero), bonds: {}, ranks: {}, gold: 0, convoy: [], casual: false }, null); expect(byId(b, 'garrick')).toBeUndefined(); expect(byId(b, 'rhosyn')).toBeUndefined(); b.turn = 3; shift(b); expect(b.rows[24]).toContain('O'); begin(b, 'enemy');
+});
+describe('pens to be opened', () => {
+  const pen = (open: number, lost: number) => { const b = field([at(hero('tamsin'), 1, 1), bad('fighter', ['ironaxe'], 8, 8)], ['.........', '.........', 'QQQQ.....']); b.goal = { kind: 'free', need: 3 }; b.rows[2] = 'q'.repeat(lost) + 'Q'.repeat(4 - lost) + '.....'; for (let i = 0; i < open; i++) b.flags[`seen:${3 - i},2`] = true; return b; };
+  it('are counted, and only the shut ones are marked', () => { const b = pen(1, 1); expect(pens(b)).toEqual({ open: 1, lost: 1, left: 2 }); expect(shut(b)).toEqual([[1, 2], [2, 2]]); expect(tally(b)).toBe('1 open, 2 to go, 1 lost'); });
+  it('are won once none is shut, and lost as soon as too few can be opened', () => { expect(verdict(pen(1, 1))).toBeUndefined(); expect(verdict(pen(3, 1))).toBe('won'); expect(verdict(pen(1, 2))).toBe('lost'); expect(verdict(pen(4, 0))).toBe('won'); expect([perfect(pen(4, 0)), perfect(pen(3, 1))]).toEqual([true, false]); });
+});
+describe('the sands', () => {
+  const sands: Partial<Def> = { rows: ['..zzzzzzz.', '..zzzzzzz.'], flow: { kind: 'tide', first: 4, stay: [3, 2], rows: ['..~~~~~~~.', '..~~~~~~~.'], names: ['Low water', 'High water'] }, goal: { kind: 'bring', need: 1, tiles: [[9, 0]] } };
+  const cart = (x: number, y: number) => Object.assign(foe({ cls: 'cart', lv: 1, items: [] } as never, x, y, 'cart'), { side: 'ally', ai: 'walk', to: [9, 0] }) as Unit;
+  const here = (u: Unit[], turn: number, wet = false): Battle => ({ ...field(u, wet ? sands.flow!.rows : sands.rows), id: 'zz', turn, goal: sands.goal! });
+  it('are known as ground that floods only while they are dry', () => lend(sands, () => { expect(floods(here([], 1)).size).toBe(14); expect(floods(here([], 4, true)).size).toBe(0); expect(ebb(here([], 4, true))).toEqual(sands.rows); }));
+  it('are not walked on when the water would be back too soon', () => lend(sands, () => {
+    const c = cart(1, 0), ends = (turn: number, wet = false) => { const o = think(here([c], turn, wet), c); return o.path.at(-1)![0]; };
+    expect(ends(1)).toBeGreaterThan(1); expect(ends(3)).toBe(1); expect(ends(4, true)).toBe(1);
+  }));
 });

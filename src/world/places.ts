@@ -166,6 +166,46 @@ export function barricade(m: Mesh, rnd: Rnd, x: number, y: number, z: number, cr
   m.tube([[x - 0.46, y + h * 0.55, z + 0.2], [x + 0.46, y + h * (cracked ? 0.2 : 0.7), z + 0.22]], [0.03, 0.03], t(0.6), { seg: 5 });
   if (cracked) for (let i = 0; i < 5; i++) m.box(x - 0.4 + rnd() * 0.8, y, z + 0.3 + rnd() * 0.12, 0.16, 0.035, 0.05, w(rnd() - 0.3));
 }
+/** a pen of poles for one young gryphon: shut with something brown in it, open and empty, or with its gate torn off */
+export function pen(m: Mesh, rnd: Rnd, x: number, y: number, z: number, how: 'shut' | 'open' | 'gone') {
+  const id = newId(), w = (tone: number): Paint => ({ ramp: 'wood', tone, id }), back = z - D * 0.4, front = z + D * 0.16, L = 0.44;
+  m.face([[x - L, y + 0.014, front], [x + L, y + 0.014, front], [x + L, y + 0.014, back], [x - L, y + 0.014, back]], { ramp: 'thatch', tone: -0.4, id: 0 }, undefined, [0, 1, 0]);
+  for (let i = 0; i < 5; i++) m.tube([[x - L + i * 0.22, y - 0.04, back], [x - L + i * 0.22, y + 0.52, back]], [0.03, 0.026], w(i % 2 ? 0.2 : -0.1), { seg: 5 });
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) m.tube([[x + s * L, y - 0.04, back + ((front - back) * i) / 2], [x + s * L, y + 0.5, back + ((front - back) * i) / 2]], [0.03, 0.026], w(0.1), { seg: 5 });
+  for (const h of [0.2, 0.42]) { m.tube([[x - L, y + h, back], [x + L, y + h, back]], [0.022, 0.022], w(0.5), { seg: 5 }); for (const s of [-1, 1]) m.tube([[x + s * L, y + h, back], [x + s * L, y + h, front]], [0.022, 0.022], w(0.5), { seg: 5 }); }
+  if (how === 'shut') {
+    const g = newId(), f: Paint = { ramp: 'horsebay', id: g }, wh: Paint = { ramp: 'white', id: g }; m.ball(x + 0.04, y + 0.16, z - 0.14, 0.2, 0.17, 0.17, f, 10, 7); for (const s of [-1, 1]) m.ball(x + 0.04 + s * 0.16, y + 0.2, z - 0.16, 0.07, 0.13, 0.15, { ...f, tone: 0.5 }, 7, 5); m.ball(x - 0.02, y + 0.39, z - 0.04, 0.12, 0.12, 0.11, wh, 9, 6); m.ball(x - 0.02, y + 0.36, z + 0.08, 0.045, 0.04, 0.06, { ramp: 'gold', tone: 0.4, id: g }, 6, 4); for (const s of [-1, 1]) m.ball(x - 0.02 + s * 0.06, y + 0.42, z + 0.055, 0.02, 0.026, 0.014, { ramp: 'black', id: g }, 5, 3);
+    for (const h of [0.08, 0.26]) m.box(x, y + h, front, 0.88, 0.05, 0.035, w(0.4)); for (let i = 0; i < 4; i++) m.box(x - 0.33 + i * 0.22, y, front + 0.01, 0.045, 0.34, 0.035, w(0)); m.ball(x + 0.38, y + 0.22, front + 0.04, 0.045, 0.05, 0.03, { ramp: 'iron', tone: 0.6, id }, 6, 4);
+  } else if (how === 'open') {
+    // the gate stands wide open, and the company's banner says who did it
+    for (const h of [0.08, 0.26]) m.tube([[x - L, y + h, front], [x - L - 0.12, y + h, front + 0.4]], [0.024, 0.024], w(0.4), { seg: 5 }); for (let i = 0; i < 3; i++) m.box(x - L - 0.03 - i * 0.04, y, front + 0.1 + i * 0.13, 0.04, 0.34, 0.045, w(0)); visited(m, x + L, y + 0.4, front + 0.04, 0.3, 0.9);
+    for (let i = 0; i < 4; i++) m.ball(x - 0.25 + rnd() * 0.5, y + 0.02, z - 0.2 + rnd() * 0.3, 0.05, 0.008, 0.02, { ramp: i % 2 ? 'white' : 'horsebay', id: id + 1 }, 5, 3);
+  } else { for (let i = 0; i < 3; i++) m.tube([[x - 0.4 + rnd() * 0.3, y + 0.03, front + 0.1 + rnd() * 0.15], [x + 0.1 + rnd() * 0.3, y + 0.04, front + rnd() * 0.2]], [0.024, 0.02], w(-0.6), { seg: 5 }); for (const s of [-0.16, 0.16]) m.face([[x + s - 0.03, y + 0.016, front + 0.42], [x + s + 0.03, y + 0.016, front + 0.42], [x + s + 0.03, y + 0.016, z - 0.1], [x + s - 0.03, y + 0.016, z - 0.1]], { ramp: 'dirt', tone: -0.9, id: 0 }, undefined, [0, 1, 0]); }
+}
+/** what the sea leaves behind: pools, weed, shells and stones */
+export function strand(m: Mesh, rnd: Rnd, tx: number, ty: number, up: (x: number, y: number) => number, edge: boolean) {
+  const r = rnd(), x = tx + 0.25 + rnd() * 0.5, y = ty + 0.25 + rnd() * 0.5, h = up(x, y);
+  if (r < (edge ? 0.34 : 0.2)) { const n = 11, a = 0.24 + rnd() * 0.2, b = 0.12 + rnd() * 0.1, ph = rnd() * 6; const ring = (k: number, l: number): V3[] => Array.from({ length: n }, (_, i) => { const t = -(i / n) * 6.283, q = k * (1 + 0.22 * Math.sin(t * 2 + ph) + 0.1 * Math.sin(t * 3)); return [x + Math.cos(t) * a * q, h + l, (y + Math.sin(t) * b * q) * D]; }); m.face(ring(1.14, 0.02), { ramp: 'sand', tone: -1.3, id: 0 }, undefined, [0, 1, 0]); m.face(ring(1, 0.026), { ramp: 'blue', tone: 0.3, id: 0 }, undefined, [0, 1, 0]); m.face(ring(0.5, 0.03).map(([u, v, w]) => [u - a * 0.2, v, w - 0.02] as V3), { ramp: 'ice', tone: 0.6, id: 0 }, undefined, [0, 1, 0]); }
+  else if (r < 0.4) for (let i = 0; i < 4; i++) { const u = x + (rnd() - 0.5) * 0.4, v = y + (rnd() - 0.5) * 0.3; m.ball(u, h + 0.012, v * D, 0.07 + rnd() * 0.05, 0.018, 0.03, { ramp: 'olive', tone: rnd() - 0.8, id: 0 }, 6, 3); }
+  else if (r < 0.5) { const id = newId(); m.ball(x, h + 0.02, y * D, 0.11, 0.08, 0.09, { ramp: 'rock', pat: 'rock', tone: -0.3, id }, 7, 5); m.ball(x + 0.14, h + 0.01, (y + 0.08) * D, 0.06, 0.04, 0.05, { ramp: 'rock', tone: 0, id }, 6, 4); }
+  else if (r < 0.6) for (let i = 0; i < 2; i++) m.ball(x + i * 0.2, h + 0.014, (y + i * 0.1) * D, 0.03, 0.02, 0.026, { ramp: i ? 'white' : 'linen', tone: 0.6, id: 0 }, 5, 3);
+}
+/** a warship with one mast, its bow towards the viewer; `x`, `z` = its middle, `w`, `l` = how wide and long the deck is */
+export function sloop(m: Mesh, x: number, y: number, z: number, w: number, l: number, afloat: boolean) {
+  const id = newId(), W: Paint = { ramp: 'wood', pat: 'planks', id }, dk = 0.42, N = 12, half = (t: number) => (w / 2 + 0.06) * (t < 0.72 ? 0.9 + 0.1 * Math.sin(Math.min(1, t / 0.5) * 1.57) : Math.cos(((t - 0.72) / 0.28) * 1.45) ** 0.7), Z = (t: number) => z - l / 2 - 0.12 + t * (l + 0.75);
+  // the hull in strakes: dark below, a white stripe, a red rail
+  const lv: [number, number, Ramp, number][] = [[0, 0.62, 'timber', -0.6], [0.16, 0.86, 'timber', 0], [0.3, 0.97, 'navy', 0.2], [0.4, 1, 'white', 0], [0.46, 1.01, 'crimson', 0.2], [0.58, 1.03, 'crimson', 0.6]];
+  for (let k = 0; k < lv.length - 1; k++) { const [h0, b0] = lv[k]!, [h1, b1, rp, tn] = lv[k + 1]!; for (const s of [-1, 1]) for (let i = 0; i < N; i++) { const t0 = i / N, t1 = (i + 1) / N, P = (t: number, h: number, b: number): V3 => [x + s * half(t) * b, y + h + (t > 0.8 ? (t - 0.8) * 0.9 * h : 0), Z(t)]; m.face([P(t0, h0, b0), P(t1, h0, b0), P(t1, h1, b1), P(t0, h1, b1)], { ramp: rp, tone: tn, id, pat: k < 2 ? 'planks' : 'none' }, undefined, [s, 0.1, t0 > 0.7 ? 1 : 0.15]); } m.box(x, y + h0, Z(0), half(0) * 2 * b1, h1 - h0, 0.05, { ramp: rp, tone: tn, id }); }
+  m.face([...Array.from({ length: N + 1 }, (_, i): V3 => [x - half(i / N) * 0.98, y + dk, Z(i / N)]), ...Array.from({ length: N + 1 }, (_, i): V3 => [x + half(1 - i / N) * 0.98, y + dk, Z(1 - i / N)])], { ...W, tone: 0.5 }, undefined, [0, 1, 0]);
+  for (const s of [-1, 1]) for (let i = 0; i < N - 2; i++) { const a = i / N, b = (i + 1) / N; m.tube([[x + s * half(a) * 1.03, y + 0.59, Z(a)], [x + s * half(b) * 1.03, y + 0.59, Z(b)]], [0.035, 0.035], { ramp: 'wood', tone: 0.9, id }, { seg: 5 }); }
+  // the bowsprit, the mast with its sail furled, stays, a pennant and the regent's grey flag at the stern
+  m.tube([[x, y + 0.55, Z(0.94)], [x, y + 0.85, Z(1) + 0.55]], [0.035, 0.018], { ramp: 'timber', tone: 0.3, id }, { seg: 6 });
+  const mz = z - l * 0.06, q = newId(); m.tube([[x, y + dk - 0.05, mz], [x, y + 2.3, mz]], [0.06, 0.035], { ramp: 'timber', tone: 0.4, id: q }, { seg: 7 }); m.tube([[x - 0.8, y + 1.72, mz + 0.04], [x + 0.8, y + 1.72, mz + 0.04]], [0.03, 0.03], { ramp: 'timber', tone: 0.5, id: q }, { seg: 6 });
+  for (let i = 0; i < 7; i++) m.ball(x - 0.66 + i * 0.22, y + 1.63, mz + 0.06, 0.13, 0.085, 0.08, { ramp: 'linen', tone: i % 2 ? 0.2 : -0.2, id: q }, 7, 5);
+  for (const s of [-1, 1]) { m.tube([[x + s * 0.76, y + 1.72, mz], [x + s * half(0.4), y + 0.6, mz + 0.1]], [0.008, 0.008], { ramp: 'timber', id: q }, { seg: 4 }); m.tube([[x, y + 2.2, mz], [x + s * half(0.3), y + 0.6, mz - 0.2]], [0.008, 0.008], { ramp: 'timber', id: q }, { seg: 4 }); }
+  flag(m, x, y + 2.25, mz, 'slate', newId(), 1); flag(m, x, y + 0.6, Z(0) + 0.03, 'slate', newId(), 1.2);
+  if (!afloat) for (const s of [-1, 1]) for (const t of [0.25, 0.6]) m.tube([[x + s * (half(t) + 0.4), y - 0.05, Z(t)], [x + s * half(t), y + 0.42, Z(t)]], [0.03, 0.03], { ramp: 'timber', tone: -0.3, id }, { seg: 5 });
+}
 export function chest(m: Mesh, x: number, y: number, z: number, open: boolean) {
   const id = newId(), wd: Paint = { ramp: 'wood', id, tone: 0.1 }, gd: Paint = { ramp: 'gold', id, tone: 0.4 };
   m.box(x, y, z, 0.52, 0.22, 0.34, wd, { top: { ramp: 'black', id } }); for (const q of [-0.2, 0.2]) m.box(x + q, y, z + 0.005, 0.06, 0.225, 0.35, gd); m.box(x, y + 0.19, z + 0.005, 0.53, 0.035, 0.35, gd, { noTop: true });

@@ -52,7 +52,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
   const later = joins(d), all = g.co.units.filter((u) => !later.has(u.id)), fixed = Object.values(d.start), mine = new Set(all.map((u) => u.id)), must = new Set(fixed.filter((id) => mine.has(id))), slots = (d.slots ?? 99) - (fixed.length - must.size), few = all.length > slots;
   const free = slots - [...must].length, on = new Set(all.filter((u) => must.has(u.id)).map((u) => u.id)); for (const u of all) if (!on.has(u.id) && on.size < slots && [...on].filter((x) => !must.has(x)).length < free) on.add(u.id);
   const body = el('div', 'prep'), paint = () => {
-    body.replaceChildren(el('div', 'goalbox', el('b', {}, d.goalText), el('span', {}, quotes(d.how ?? 'Lost if Tamsin falls.'))),
+    body.replaceChildren(el('div', 'goalbox', el('b', {}, d.goalText), el('span', {}, quotes(d.how ?? d.lose ?? 'Lost if Tamsin falls.'))),
       el('h3', {}, few ? `Who comes along? ${on.size} of ${slots}` : 'Everybody comes along'),
       el('div', 'crowd', ...all.map((u) => { const e = el('button', { type: 'button', class: `head${on.has(u.id) ? ' on' : ''}${must.has(u.id) ? ' must' : ''}` }, el('div', 'mug', face(u.id)), el('b', {}, u.name), el('small', {}, `Lv ${u.level}`)); e.addEventListener('click', () => { if (!few || must.has(u.id)) { sfx('warn'); return; } if (on.has(u.id)) on.delete(u.id); else if (on.size < slots) on.add(u.id); else { sfx('warn'); return; } sfx('tap'); paint(); }); return e; })));
   };

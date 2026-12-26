@@ -28,7 +28,7 @@ export class Atlas implements Scene {
   resize() { const wide = innerWidth > innerHeight * 1.05; this.view.pad = wide ? { top: 40, bottom: 12 } : { top: 50, bottom: 210 }; this.view.padRight = wide ? 330 : 0; this.view.settle(); }
   step(dt: number) { this.view.haste = 1; this.view.step(dt); const p = [...this.view.pieces.values()][0]; if (this.walking && p) this.view.look(p.x, p.y); }
   drag(dx: number, dy: number) { if (!this.walking) this.view.drag(dx, dy); }
-  private flags() { return PLACES.filter((p) => open(p, this.g.done)); }
+  private flags() { return PLACES.filter((p) => open(p, this.g.done, this.g.lost)); }
   tap(sx: number, sy: number) {
     if (this.walking) return; const [x, y] = this.view.tile(sx, sy); let best: Place | null = null, d = 2.4;
     for (const p of this.flags()) { const q = Math.min(Math.hypot(p.at[0] - x, p.at[1] - y), Math.hypot(p.at[0] - x, p.at[1] - 1 - y)); if (q < d) { d = q; best = p; } }

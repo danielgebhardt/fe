@@ -24,7 +24,7 @@ describe('maps', () => {
     // open every door: the leader must be able to get to everything
     const open = { ...b, rows: b.rows.map((r) => r.replaceAll('D', 'i')), units: [lead] }, r = reach(open, { ...lead }, { steps: 98 }).all, get = (at: string) => { const [x, y] = at.split(',').map(Number) as [number, number]; expect(r.has(key(b, x, y)), `${at} out of reach`).toBe(true); return d.rows[y]![x]!; };
     if ('x' in d.goal) get(`${d.goal.x},${d.goal.y}`);
-    for (const k of Object.keys(d.houses ?? {})) expect(get(k)).toBe('H');
+    for (const k of Object.keys(d.houses ?? {})) expect('HQ').toContain(get(k));
     for (const k of Object.keys(d.villages ?? {})) expect(get(k)).toBe('V');
     for (const k of Object.keys(d.chests ?? {})) expect(get(k)).toBe('X');
     for (const k of Object.keys(d.shops ?? {})) expect('ao').toContain(get(k));
