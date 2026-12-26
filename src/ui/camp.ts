@@ -9,8 +9,9 @@ import { BONDS, CAST } from '../story/cast.ts';
 import { SCENES } from '../story/scenes.ts';
 import { joins } from '../rules/setup.ts';
 import { button, el, hide, quotes, show } from './dom.ts';
-import { itemRow, unitCard, unitPage } from './cards.ts';
-import { itemsPage, sheet, tradePage } from './pages.ts';
+import { unitPage } from './cards.ts';
+import { sheet } from './pages.ts';
+import { suppliesPage } from './supplies.ts';
 import { settingsList } from './settings.ts';
 import { notice } from './notes.ts';
 import { sign } from '../art/icons.ts';
@@ -41,22 +42,10 @@ export function friendsPage(app: App, g: Game, back: () => void) {
   };
   const page = sheet(app, 'Friends', body, back); paint();
 }
-/** what stays in the wagon, and what one person carries */
-function wagonPage(app: App, g: Game, u: Unit, back: () => void) {
-  const body = el('div', {}), paint = () => {
-    const w = [...g.co.convoy].sort((a, b) => a.id.localeCompare(b.id) || b.uses - a.uses);
-    body.replaceChildren(el('h3', {}, `${u.name} carries`), el('div', 'list', ...(u.items.length ? u.items.map((c) => itemRow(c, { u, on: () => { u.items.splice(u.items.indexOf(c), 1); g.co.convoy.push(c); sfx('pick'); paint(); } })) : [el('p', 'dim', 'Nothing')])),
-      el('h3', {}, 'In the wagon'), el('div', 'list tall', ...(w.length ? w.map((c) => itemRow(c, { u, off: u.items.length >= 5, on: () => { if (u.items.length >= 5) { sfx('warn'); return; } g.co.convoy.splice(g.co.convoy.indexOf(c), 1); u.items.push(c); sfx('pick'); paint(); } })) : [el('p', 'dim', 'The wagon is empty.')])), el('p', 'dim', 'Tap an item to move it to the other side.'));
-  };
-  sheet(app, 'Wagon', body, back); paint();
-}
+/** everybody and what they carry, and the wagon; a tap on a face opens the page about that person */
 export function companyPage(app: App, g: Game, back: () => void) {
-  const body = el('div', {}), paint = () => { body.replaceChildren(el('div', 'list cards', ...g.co.units.map((u) => { const c = unitCard(u); c.addEventListener('click', () => { sfx('open'); one(u); }); return c; }))); };
-  const page = sheet(app, 'Company', body, () => { keep(g); back(); }); paint(); void page;
-  const one = (u: Unit) => {
-    const v = show(app.ui, el('div', 'veil')), end = () => { hide(v); keep(g); paint(); }, again = () => { hide(v, true); one(u); }, e = unitPage(asBattle(g), u, el('div', 'keys', button('Items', () => itemsPage(app, asBattle(g), u, { used: (s) => { keep(g); void (s.text ? notice(app, s.text) : Promise.resolve()).then(again); }, back: again }), { id: 'things' }), button('Trade', () => { const m = g.co.units.filter((q) => q !== u); if (m.length) tradePage(app, u, m, again); }, { id: 'trade' }), button('Wagon', () => wagonPage(app, g, u, again), { id: 'wagon' })));
-    v.append(e); e.append(button(sign('close'), end, { class: 'x', sound: 'back', id: 'close' })); v.addEventListener('click', (q) => { if (q.target === v) end(); });
-  };
+  const about = (u: Unit) => { const v = show(app.ui, el('div', 'veil')), end = () => hide(v), e = unitPage(asBattle(g), u); e.append(button(sign('close'), end, { class: 'x', sound: 'back', id: 'close' })); v.append(e); v.addEventListener('click', (q) => { if (q.target === v) end(); }); };
+  suppliesPage(app, { title: 'Company', units: g.co.units, wagon: g.co.convoy, battle: asBattle(g), about, changed: () => keep(g), back: () => { keep(g); back(); } });
 }
 /** who goes into a battle */
 export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null) => void, back: () => void) {
