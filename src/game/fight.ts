@@ -238,8 +238,19 @@ export class Fight implements Scene {
     if (!open.length && settings.autoEnd) { void this.finishTurn(true); return; }
     this.quiet(el('div', 'card tip', el('b', 'name', open.length === mine.length ? 'Your turn' : `${open.length} left to move`), el('span', {}, 'Tap one of your people, or hold a finger on anyone to read about them.')), !open.length);
   }
+  private toMove() { return this.b.units.filter((u) => u.side === 'player' && u.hp > 0 && !u.carriedBy && !u.done); }
+  /** who was looked at last, so that the button for the next person goes round instead of back to the first */
+  private looked: string | null = null;
+  private nextOne() {
+    const all = this.b.units, open = this.toMove(); if (!open.length || (this.state !== 'idle' && this.state !== 'picked')) return;
+    const from = all.findIndex((u) => u.id === this.looked), u = [...all.slice(from + 1), ...all.slice(0, from + 1)].find((v) => open.includes(v))!;
+    this.talkTo.clear(); this.pick(u); void this.view.show(u.x, u.y);
+  }
+  /** a card with that button at its side */
+  private withNext(card: HTMLElement): HTMLElement { card.classList.add('nexty'); card.append(button([sign('next'), el('small', {}, 'Next')], () => this.nextOne(), { class: 'nextone', id: 'nextone' })); return card; }
   /** the bottom of the screen while nobody is picked */
-  private quiet(card: HTMLElement, all = !this.b.units.some((u) => u.side === 'player' && u.hp > 0 && !u.carriedBy && !u.done)) {
+  private quiet(card: HTMLElement, all = !this.toMove().length) {
+    if (!all && !card.classList.contains('unit')) this.withNext(card);
     this.panel(card, el('div', 'keys', button([sign('danger'), 'Danger'], () => this.toggleDanger(), { class: this.danger ? 'on' : '', id: 'danger' }), button([sign('end'), 'End turn'], () => void this.finishTurn(), { class: all ? 'main pulse' : 'main', id: 'end' })));
   }
   private async finishTurn(sure = false) {
@@ -281,7 +292,7 @@ export class Fight implements Scene {
   /** what somebody could do next turn */
   private reachOf(u: Unit) { const m = new Map<number, Tint>(); for (const k of threat(this.b, u)) m.set(k, 'hit'); if (u.ai !== 'hold' && u.ai !== 'none') for (const k of R.reach(this.b, { ...u, spent: 0 } as Unit).stop.keys()) m.set(k, 'move'); this.light(m, true); }
   private pick(u: Unit, canto = false) {
-    sfx('pick'); this.state = 'picked'; if (!canto) void teach(this.app, 'move');
+    sfx('pick'); this.state = 'picked'; this.looked = u.id; if (!canto) void teach(this.app, 'move');
     const { stop, all } = R.reach(this.b, u), foes = new Set<string>(), friends = new Set<string>(), m = new Map<number, Tint>(), ws = canto ? [] : R.weapons(u), st = canto ? [] : R.staves(u);
     for (const k of stop.keys()) { const [x, y] = R.unkey(this.b, k); for (const w of ws) this.around(x, y, R.item(w).range!, (q) => { if (!stop.has(q)) m.set(q, 'hit'); }); if (!ws.length) for (const s of st) this.around(x, y, R.item(s).range!, (q) => { if (!stop.has(q) && !m.has(q)) m.set(q, 'help'); }); }
     for (const v of this.b.units) { if (v.hp <= 0 || v.carriedBy) continue; const at = (r: [number, number]) => [...stop.keys()].some((k) => { const [x, y] = R.unkey(this.b, k), n = R.dist({ x, y }, v); return n >= r[0] && n <= r[1]; }); if (R.foes(u, v) && ws.some((w) => at(R.item(w).range!))) foes.add(v.id); if (v !== u && !R.foes(u, v) && st.some((s) => R.canHelp(s, v) && at(R.item(s).range!))) friends.add(v.id); }
@@ -289,7 +300,8 @@ export class Fight implements Scene {
     for (const id of friends) { const v = R.byId(this.b, id)!; m.set(R.key(this.b, v.x, v.y), 'help'); }
     this.plan = { u, reach: stop, from: [u.x, u.y], spent: u.spent, canto, foes, friends }; for (const p of this.view.pieces.values()) p.keen = p.u.id === u.id;
     this.watched = u.id; this.view.point(u.x, u.y); this.light(m); this.view.arrow.mesh.visible = false;
-    this.panel(unitCard(u), el('div', 'keys', button([sign('back'), canto ? 'Stay' : 'Back'], () => (canto ? this.rest() : this.unpick()), { sound: 'back', id: 'back' }), !canto && button([sign('menu'), 'Act here'], () => this.toMenu(), { id: 'here' })));
+    const card = unitCard(u); if (!canto && this.toMove().length > 1) this.withNext(card);
+    this.panel(card, el('div', 'keys', button([sign('back'), canto ? 'Stay' : 'Back'], () => (canto ? this.rest() : this.unpick()), { sound: 'back', id: 'back' }), !canto && button([sign('menu'), 'Act here'], () => this.toMenu(), { id: 'here' })));
     this.talkTo = new Set(canto ? [] : (this.def.talks ?? []).filter((t) => t.a === u.id && !this.b.flags[t.scene]).map((t) => t.b));
   }
   private unpick() { sfx('back'); this.talkTo.clear(); this.idle(); }
