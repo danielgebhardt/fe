@@ -8,7 +8,7 @@ import { button, el } from '../ui/dom.ts';
 import { sign } from '../art/icons.ts';
 import { sfx } from '../audio/sfx.ts';
 import { play } from '../audio/music.ts';
-import { shopPage } from '../ui/pages.ts';
+import { shopPage } from '../ui/supplies.ts';
 import { campMenu, companyPage, friendsPage, prepare, talksOpen } from '../ui/camp.ts';
 import { quotes } from '../ui/dom.ts';
 import { keep } from './save.ts';
@@ -60,7 +60,7 @@ export class Atlas implements Scene {
     if (shut) { this.dock.replaceChildren(); this.dock.classList.add('empty'); return; } this.dock.classList.remove('empty');
     const here = p === this.at, keys: HTMLElement[] = [];
     if (d) keys.push(button([sign('attack'), 'March'], () => void this.travel(p).then(() => { this.paint(); prepare(this.app, g, d, (picked) => this.end({ go: d.id, picked }), () => this.paint()); }), { class: 'red go', id: 'march' }));
-    else if (p.goods) keys.push(button([sign('shop'), here ? 'Shop' : 'Go and shop'], () => void this.travel(p).then(() => { this.paint(); shopPage(this.app, g.co, null, p.goods!, () => { keep(g); this.paint(); }); }), { class: 'main go', id: 'shop' }));
+    else if (p.goods) keys.push(button([sign('shop'), here ? 'Shop' : 'Go and shop'], () => void this.travel(p).then(() => { this.paint(); shopPage(this.app, g.co, g.co.units, p.goods!, () => { keep(g); this.paint(); }, () => keep(g)); }), { class: 'main go', id: 'shop' }));
     else if (!here) keys.push(button('Go there', () => void this.travel(p).then(() => this.paint()), { class: 'go', id: 'walk' }));
     this.dock.replaceChildren(el('div', 'card spot', el('div', 'line', el('b', 'name', quotes(d ? d.name : p.name)), el('span', 'cls', d ? d.no : 'Safe')), el('span', {}, quotes(p.text)), d ? el('div', 'line facts', el('span', {}, el('b', {}, d.goalText)), d.friendly ? el('span', {}, 'Nobody gets hurt for good') : null) : null),
       ...(keys.length ? [el('div', 'keys', ...keys)] : []), el('div', 'keys', button('Company', () => companyPage(this.app, g, () => this.paint()), { id: 'company' }), button(['Friends', talks ? el('em', 'count', talks) : null], () => friendsPage(this.app, g, () => this.paint()), { id: 'friends', class: talks ? 'pulse' : '' })));

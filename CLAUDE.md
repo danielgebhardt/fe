@@ -15,7 +15,7 @@
 - `src/figure/`: people and mounts built from shapes on a skeleton (`rig.ts`: a `Pose` says where hands and feet are; `motion.ts`: fighting moves). The same figure stands on the map with a bigger head.
 - `src/art/portrait/`: faces painted by code (`pen.ts` works in ramps, `head.ts`, `hair.ts`, `dress.ts`); a face is a row in `art/faces.ts` or `story/people.ts`.
 - `src/game/`: `app.ts` (clock, fingers), `fight.ts` (a battle as it is played), `mapview.ts`, `duel.ts` (a fight from the side), `fx.ts`, `talk.ts`, `atlas.ts` (world map), `campaign.ts` (title, order of things), `save.ts` (three slots; saved after every step; `repair`), `trial.ts` (a made-up game for looking at any part).
-- `src/ui/`: panels in HTML. `phone.ts`: Back button, full screen, a lost graphics context.
+- `src/ui/`: panels in HTML. `supplies.ts`: who has what (Company), trading in a battle and the shop, all worked alike: tap an item, then whoever gets it, with an Undo; the rules behind it are in `rules/supplies.ts`. `phone.ts`: Back button, full screen, a lost graphics context.
 - `src/audio/`: songs as notes, sounds.
 
 ## Rules to keep
@@ -28,6 +28,7 @@
 ## Checks
 - `npm test` (rules, maps, story, songs, battles played by a simple player), `npm run build`, then `npx tsx e2e/phone.ts` (installing, offline, Back, lost context). Everything below needs `npm run dev` (port 5210).
 - `npx tsx tools/through.ts "/?done=p0,c1&next=c2" --to=c2 [--scenes]` plays battles in a browser by tapping. `npx tsx tools/campaign.ts 24 [0|1]` plays the whole route on paper (1 = with side battles); a battle should be won about 90 to 100% by that simple player. `tools/first.ts`: who can be hurt before the player has moved.
+- `npx tsx e2e/supplies.ts [--size=360x640] [--shots=<dir>]`: giving, swapping, buying and selling by taps.
 - Pictures: `tools/maps.ts <dir> c1 …`, `tools/scenes.ts <dir> c1a …`, `tools/faces.ts out.png "who=…&moods=1"` (all SPOILERS), `tools/bout.ts` (one fight as a strip), `tools/walk.ts <dir> "<url>" "adv 3; tap 5,10; shot a; film f 12 .05"` (any script), `tools/cost.ts` (triangles and time per frame).
 - `npx tsx tools/sound.ts`: the load of the music may not climb while it plays, and sound comes back after the phone took it away. Every sound made of nodes needs `until(...)` in `engine.ts`, or it goes on costing time after it is over.
 - Any part at once: `/?done=p0,c1` (world map), `/?map=c3&mid` (a battle), `/?map=p0&scene=p0a`. `window.__bn` is the hook.

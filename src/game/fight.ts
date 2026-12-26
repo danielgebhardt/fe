@@ -19,7 +19,8 @@ import { Fx } from './fx.ts';
 import { talk } from './talk.ts';
 import { teach } from '../ui/teach.ts';
 import { gained, levelUp, notice } from '../ui/notes.ts';
-import { itemsPage, shopPage, tradePage } from '../ui/pages.ts';
+import { itemsPage } from '../ui/pages.ts';
+import { shopPage, tradePage } from '../ui/supplies.ts';
 
 type State = 'busy' | 'idle' | 'picked' | 'menu' | 'aim' | 'place' | 'drop';
 export type Outcome = { won: boolean; b: Battle };
