@@ -11,7 +11,7 @@ Asked for by Daniel on 2026-12-26: 15 to 20 hours, more variety in missions, big
 |---|---|
 | Prologue to chapter 6 | 3.1 |
 | Chapters 7 to 26 | 12.2 |
-| 15 side battles (3 live) | 4.7 |
+| 15 side battles (5 live) | 4.7 |
 | Tower, 12 floors once each | 2.1 |
 | **Story alone / everything** | **15 / 22** |
 
@@ -68,7 +68,7 @@ A hint before the battle, none during it, and a visible sign when something chan
 | 25 | nobody | |
 | 26 | The First Banner and four captains of cloth | A captain comes back unless all four corners are held; then the pole has three turns bare |
 
-## Side battles (3 live, 12 new)
+## Side battles (5 live, 10 new)
 Each belongs to one of the company, tells something about them, and gives a person or a weapon. Open until chapter 24, and never needed. If the person it belongs to has fallen, it stays closed (6, 8 and 13 can always be played).
 | Id | After | Name | Whose | Mission | Reward |
 |---|---|---|---|---|---|

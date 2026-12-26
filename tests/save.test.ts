@@ -1,6 +1,9 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { fresh, homecoming, repair, type Game } from '../src/game/save.ts';
 import { trial } from '../src/game/trial.ts';
+import { enemyTurn } from './sim.ts';
+import { begin } from '../src/rules/battle.ts';
 import { start } from '../src/rules/setup.ts';
 import { PLACES, nextOf, open, type Place } from '../src/story/route.ts';
 
@@ -42,4 +45,10 @@ describe('a kept game', () => {
     const g = at(['p0', 'c1']), b = start('s4', g.co, null); b.rows = b.rows.map((r) => r.replace('Q', 'q')); homecoming(g, b); expect(g.co.convoy.some((c) => c.id === 'clifflance')).toBe(true); expect(g.co.convoy.some((c) => c.id === 'bluegem')).toBe(false);
   });
   it('closes a place that is about somebody who is gone', () => { const p = PLACES.find((q) => q.who)!; expect([open(p, p.needs), open(p, p.needs, [p.who!]), open(p, [...p.needs, p.battle!], [p.who!])]).toEqual([true, false, true]); });
+  // written by the versions that were live before a new part came: `tests/kept/`, never changed afterwards
+  for (const f of readdirSync(new URL('kept/', import.meta.url))) it(`opens a game kept by an older version (${f})`, () => {
+    const old = JSON.parse(readFileSync(new URL(`kept/${f}`, import.meta.url), 'utf8')) as Game, h = repair(structuredClone(old), 1)!;
+    expect(h.done).toEqual(old.done); expect(h.battle!.units.map((u) => [u.id, u.x, u.y, u.hp, u.done])).toEqual(old.battle!.units.map((u) => [u.id, u.x, u.y, u.hp, u.done])); expect(h.battle!.rows).toEqual(old.battle!.rows); expect(h.round!.turn).toBe(2);
+    begin(h.battle!, 'enemy'); enemyTurn(h.battle!); expect(homecoming(h, h.battle!)).toBeTruthy(); expect(nextOf([...h.done, h.battle?.id ?? old.battle!.id])).toBeTruthy();
+  });
 });

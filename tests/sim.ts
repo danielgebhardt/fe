@@ -1,13 +1,13 @@
 /** A player on paper: careful, not brilliant. Used to see whether a battle can be won, how close it is, and what the company looks like afterwards. */
-import { armed, begin, byId, canDrink, canHelp, cls, depart, dist, drink, endTurn, fight, foes, forecast, heals, inRange, item, key, letter, path, reach, setLetter, spots, staves, terrain, unitAt, unkey, verdict, weapons, type Reach } from '../src/rules/battle.ts';
+import { armed, begin, byId, canDrink, canHelp, cls, depart, dist, drink, endTurn, fight, foes, forecast, heals, inRange, item, key, letter, path, reach, setLetter, spots, staves, terrain, unitAt, unkey, verdict, views, weapons, type Reach } from '../src/rules/battle.ts';
 declare const process: { env: Record<string, string | undefined> };
 import { think, threat } from '../src/rules/ai.ts';
-import { coming, shift, smash } from '../src/rules/ground.ts';
+import { call, coming, shift, smash } from '../src/rules/ground.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { arrivals, carried, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Carried, Unit } from '../src/rules/types.ts';
 
-export type Deed = { k: 'seize' } | { k: 'leave' } | { k: 'free' } | { k: 'attack'; w: Carried; v: Unit } | { k: 'staff'; c: Carried; v: Unit } | { k: 'drink'; c: Carried } | { k: 'wait' };
+export type Deed = { k: 'talk'; v: Unit } | { k: 'seize' } | { k: 'leave' } | { k: 'free' } | { k: 'attack'; w: Carried; v: Unit } | { k: 'staff'; c: Carried; v: Unit } | { k: 'drink'; c: Carried } | { k: 'wait' };
 export type Plan = { s: number; x: number; y: number; act: Deed };
 export type Result = { won: boolean; turns: number; fallen: string[]; low: number; b: Battle; hits: Record<string, number> };
 const danger = (b: Battle) => { const list = b.units.filter((u) => u.side === 'enemy' && u.hp > 0 && u.ai !== 'none').map((u) => ({ u, t: threat(b, u) })); return (v: Unit, x: number, y: number) => { const k = key(b, x, y); let s = 0; for (const { u, t } of list) if (u.hp > 0 && t.has(k)) { const w = armed(u); if (!w) continue; const px = v.x, py = v.y; v.x = x; v.y = y; const f = forecast(b, u, w, v, ...spot(u, w.id, x, y)); v.x = px; v.y = py; s += (f.a.dmg * f.a.times * f.a.hit) / 100; } return s; }; };
@@ -33,17 +33,19 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
   const d = BATTLES[b.id]!;
   const risk = danger(b), r = reach(b, u), hold = d.goal.kind === 'hold' || d.goal.kind === 'guard', wet = new Set(coming(b).filter(([x, y]) => terrain(b, x, y).cost.foot < 90).map(([x, y]) => key(b, x, y))), way = d.goal.kind === 'leave' ? wayOut(b) : null, exits = new Set(way ? spots(d.goal).map(([x, y]) => key(b, x, y)) : []);
   const carts = d.goal.kind === 'bring' ? b.units.filter((v) => v.side === 'ally' && v.hp > 0 && !v.carriedBy) : [];
+  const prey = d.goal.kind === 'catch' ? byId(b, d.goal.id) : undefined, seen = d.goal.kind === 'catch' ? views(b) : new Set<number>(), ahead = prey ? runs(b, prey) : [], door = d.goal.kind === 'guard' ? d.goal : null;
   let best: Plan = { s: -Infinity, x: u.x, y: u.y, act: { k: 'wait' } };
   const put = (s: number, x: number, y: number, act: Deed) => { if (s > best.s) best = { s, x, y, act }; };
   const fear = (x: number, y: number, extra = 0) => { const e = risk(u, x, y) + extra, k = u.lead ? 2.2 : 1; return e >= u.hp * 0.85 ? 60 * k + (e - u.hp * 0.85) * 2 : e * 0.8 * k * (0.5 + 0.8 * (1 - (u.hp - e) / u.stats.hp)); };
   const near = b.units.filter((v) => v.side === 'player' && v.hp > 0 && !v.carriedBy).filter((v) => v !== u);
   const base = (x: number, y: number) => { const t = terrain(b, x, y), c = near.length ? Math.min(...near.map((v) => dist(v, { x, y }))) : 0; return t.avo * 0.05 + t.def * 0.6 - Math.max(0, c - 3) * 2 - (carts.length ? Math.min(...carts.map((v) => dist(v, { x, y }))) * 0.5 : 0); };
-  const seize = 'x' in d.goal ? d.goal : null, bossDead = !b.units.some((v) => v.boss && v.hp > 0);
+  const seize = 'x' in d.goal && d.goal.kind !== 'guard' ? d.goal : null, bossDead = !b.units.some((v) => v.boss && v.hp > 0);
   for (const k of r.stop.keys()) {
     if (wet.has(k) && u.hp < 99) { if (d.flow!.kind === 'tide') continue; }
-    const [x, y] = unkey(b, k), f = base(x, y) - (way ? (way.get(k) ?? 40) * 0.8 : 0) - (seize && !u.lead && bossDead && x === seize.x && y === seize.y ? 500 : 0);
+    const [x, y] = unkey(b, k), f = base(x, y) - (seen.has(k) ? 45 : 0) - (door ? Math.max(0, dist(door, { x, y }) - 3) * 2.5 : 0) - (way ? (way.get(k) ?? 40) * 0.8 : 0) - (seize && !u.lead && bossDead && x === seize.x && y === seize.y ? 500 : 0);
     if (seize && u.lead && bossDead && x === seize.x && y === seize.y) put(1000, x, y, { k: 'seize' });
     if (d.goal.kind === 'free' && letter(b, x, y) === 'Q' && !b.flags[`seen:${x},${y}`]) put(70 - fear(x, y) * 0.6, x, y, { k: 'free' });
+    if (prey && dist(prey, { x, y }) === 1 && (d.talks ?? []).some((t) => t.a === u.id && t.b === prey.id)) put(900, x, y, { k: 'talk', v: prey });
     if (exits.has(k)) put(90 - (u.lead ? near.length * 30 : 0), x, y, { k: 'leave' });
     for (const v of b.units) {
       if (v.hp <= 0 || v.carriedBy || !foes(u, v) || v.id === 'nadira') continue;
@@ -52,11 +54,13 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
     for (const c of staves(u)) for (const v of near) if (canHelp(c, v) && inRange(item(c), dist({ x, y }, v)) && v.hp < v.stats.hp * 0.75) put((v.stats.hp - v.hp) * 1.6 + 8 - fear(x, y), x, y, { k: 'staff', c, v });
     const pot = u.items.find((c) => item(c).use === 'heal'); if (pot && u.hp < u.stats.hp * 0.5 && canDrink(u, item(pot))) put(20 - fear(x, y) + f, x, y, { k: 'drink', c: pot });
     // otherwise come closer, but only as far as is wise
-    const goal: { x: number; y: number }[] = seize && u.lead && bossDead ? [seize] : hold ? [] : d.goal.kind === 'free' && shut(b).length && pass === 2 ? shut(b) : b.units.filter((v) => v.side === 'enemy' && v.hp > 0);
+    const goal: { x: number; y: number }[] = prey ? ahead : seize && u.lead && bossDead ? [seize] : hold ? [] : d.goal.kind === 'free' && shut(b).length && pass === 2 ? shut(b) : b.units.filter((v) => v.side === 'enemy' && v.hp > 0);
     if (way) { if (pass === 2) put(-fear(x, y) * 0.9 + f - (way.get(k) ?? 40) * 3, x, y, { k: 'wait' }); } else if (pass === 2 || !goal.length) put(-fear(x, y) * 1.1 + f - (goal.length ? Math.min(...goal.map((g) => dist(g, { x, y }))) * (b.turn > 12 ? 2.4 : 1.2) : 0), x, y, { k: 'wait' });
   }
   return best;
 }
+/** the stretch of road somebody who runs away is about to take */
+function runs(b: Battle, u: Unit) { const all = reach(b, u, { steps: 98, ignore: true }).all; return u.to && all.has(key(b, ...u.to)) ? path(b, all, ...u.to).slice(3, 12).map(([x, y]) => ({ x, y })) : [{ x: u.x, y: u.y }]; }
 /** the pens nobody has opened yet */
 const shut = (b: Battle) => b.rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === 'Q' && !b.flags[`seen:${x},${y}`] ? [{ x, y }] : [])));
 /** how far it is on foot to the way out, whoever stands about, with every gate open */
@@ -70,11 +74,11 @@ export const inTurn = (p: Unit, q: Unit) => (staves(p).length ? 1 : 0) - (staves
 export function play(id: string, co: Company, seed = 1, max = 40): Result {
   const d = BATTLES[id]!, b = start(id, co, null, seed), low = { v: 1 }, hits: Record<string, number> = {};
   const team = () => b.units.filter((u) => u.side === 'player' && u.hp > 0 && !u.carriedBy);
-  const talk = () => { for (const t of d.talks ?? []) { const v = byId(b, t.b); if (v && v.side === 'enemy' && v.hp > 0 && byId(b, t.a) && dist(byId(b, t.a)!, v) <= 6) { v.side = 'player'; v.ai = undefined; } } };
+  const talk = () => { if (d.goal.kind !== 'catch') for (const t of d.talks ?? []) { const v = byId(b, t.b); if (v && v.side === 'enemy' && v.hp > 0 && byId(b, t.a) && dist(byId(b, t.a)!, v) <= 6) { v.side = 'player'; v.ai = undefined; } } };
   for (const g of Object.values(d.houses ?? {})) if (g.join) { /* joins once somebody has been there */ }
   while (b.turn <= max) {
     if (b.turn === 3) b.rows = b.rows.map((r) => r.replaceAll('D', 'i'));
-    shift(b); begin(b, 'player'); arrivals(b, 'player', co);
+    shift(b); call(b); begin(b, 'player'); arrivals(b, 'player', co);
     for (const [k, g] of Object.entries(d.houses ?? {})) if (g.join && !b.flags[k]) { const [x, y] = k.split(',').map(Number) as [number, number]; const who = team().find((u) => dist(u, { x, y }) <= 6); if (who && !unitAt(b, x, y)) { b.flags[k] = true; const h = co.units.find((u) => u.id === g.join); if (h && !byId(b, h.id)) b.units.push({ ...structuredClone(h), x, y, side: 'player', done: false }); } }
     talk();
     for (let pass = 0; pass < 3; pass++) for (const u of [...team()].sort(inTurn)) {
@@ -83,7 +87,7 @@ export function play(id: string, co: Company, seed = 1, max = 40): Result {
       if (pass < 2 && best.s < 0) continue;
       u.x = best.x; u.y = best.y; const A = best.act;
       if (process.env.TRACE) console.log(b.turn, u.id, `${u.hp}/${u.stats.hp}`, `${best.x},${best.y}`, A.k, A.k === 'attack' ? `${A.v.id} ${A.v.hp}` : '', best.s.toFixed(0));
-      if (A.k === 'seize') b.flags.seized = true; else if (A.k === 'leave') depart(b, u); else if (A.k === 'free') b.flags[`seen:${u.x},${u.y}`] = true; else if (A.k === 'attack') { fight(b, u, A.w, A.v); hits[u.id] = (hits[u.id] ?? 0) + 1; } else if (A.k === 'staff') heals(b, u, A.c, A.v); else if (A.k === 'drink') drink(b, u, A.c);
+      if (A.k === 'talk') { A.v.side = 'player'; A.v.ai = undefined; } else if (A.k === 'seize') b.flags.seized = true; else if (A.k === 'leave') depart(b, u); else if (A.k === 'free') b.flags[`seen:${u.x},${u.y}`] = true; else if (A.k === 'attack') { fight(b, u, A.w, A.v); hits[u.id] = (hits[u.id] ?? 0) + 1; } else if (A.k === 'staff') heals(b, u, A.c, A.v); else if (A.k === 'drink') drink(b, u, A.c);
       u.done = true;
       const v = verdict(b); if (v) return { won: v === 'won', turns: b.turn, fallen: b.gone.filter((g) => co.units.some((q) => q.id === g)), low: low.v, b, hits };
     }

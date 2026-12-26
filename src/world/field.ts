@@ -89,8 +89,10 @@ export class Field {
           else if (c === 'S') P.throne(m, ...put(0.5, 0.42), S);
           else if (c === 'p') P.pillar(m, ...put(0.5, 0.45), S);
           else if (c === 'u') P.stairs(m, ...put(0.5, 0.5), S);
+          else if (c === 'A') { if (g.at(x - 1, y) !== 'A' && g.at(x, y - 1) !== 'A') P.chapel(m, x, up(x + 0.5, y + 2.5), y * DZ); }
+          else if (c === 'j') P.townhouse(m, rnd, g, x, y, up(x + 0.5, y + 0.5), this.smoke);
           else if (c === 'Q' || c === 'q') P.pen(m, rnd, ...put(0.5, 0.5), c === 'q' ? 'gone' : map.seen?.has(`${x},${y}`) ? 'open' : 'shut');
-          else if (c === 'P') { if (g.at(x - 1, y) !== 'P' && g.at(x, y - 1) !== 'P') { let w = 1, h = 1; while (g.at(x + w, y) === 'P') w++; while (g.at(x, y + h) === 'P') h++; P.sloop(m, x + w / 2, shipAt(g.tidal), (y + h / 2) * DZ, w, h * DZ, !g.tidal); } }
+          else if (c === 'P') { if (g.at(x - 1, y) !== 'P' && g.at(x, y - 1) !== 'P') { let w = 1, h = 1; while (x + w < g.w && g.at(x + w, y) === 'P') w++; while (y + h < g.h && g.at(x, y + h) === 'P') h++; P.sloop(m, x + w / 2, shipAt(g.tidal), (y + h / 2) * DZ, w, h * DZ, !g.tidal); } }
           else if (c === 'z') P.strand(m, rnd, x, y, up, near('~P'));
           else if (c === 'e') P.fence(m, g, x, y, up(x + 0.5, y + 0.5));
           else if (c === 'k') P.crops(m, rnd, up, x, y, g);

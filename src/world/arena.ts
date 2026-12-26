@@ -5,6 +5,7 @@ import { Field, type MapPicture } from './field.ts';
 import { noise2, rng } from '../gfx/noise.ts';
 import { bush, pine, tree } from './plants.ts';
 import { camp, cave, crags, goods, hall, hay, home, pavilion, rampart } from './rooms.ts';
+import { chapel } from './places.ts';
 
 const W = 19, H = 21;
 /** the row the fighters stand on */
@@ -40,8 +41,9 @@ export function backdrop(c: string, ground: string, seed: number): MapPicture {
   else if (c === 's') { line(0.3); for (let y = 1; y < 4; y++) put(y, '~'); for (let y = 4; y < 9; y++) put(y, 's'); }
   else if (c === 'k') { put(1, 'k'); put(2, 'k'); put(3, 'k'); put(4, 'k'); line(0.4); deco.push((q, a) => { for (const x of [3.4, 14.8]) hay(q, x, up(a, x, 4.6), 4.6 * DZ, 0.9); }); }
   else if (c === 'g') { some(3, 'g', 0.5); some(4, 'g', 0.4); some(1, 'f', 0.4); line(0.3); }
-  else if ('HVaorMQq'.includes(c)) { put(5, ':'); put(6, ':'); line(0.35); some(0, 'f', 0.3); const smoke = seed < 0; deco.push((q, a) => { const n = rng(Math.abs(seed)); [[-1.2, 1.1, 0.9], [2.4, 1.7, 1], [6.2, 1.0, 0.86], [9.7, 1.9, 1], [13.2, 1.1, 0.9], [16.8, 1.7, 1], [20.4, 1.1, 0.9]].forEach(([x, y, k], i) => home(q, x!, up(a, x!, y!), y! * DZ, k!, (['roofred', a.roof === 'roofred' ? 'roofblue' : a.roof, 'thatch'] as const)[(i + Math.abs(seed)) % 3]!, smoke && i % 2 === 1, n, a.lamps, i + Math.abs(seed))); for (const x of [4.6, 11.6]) goods(q, x, up(a, x, 3.1), 3.1 * DZ, n); }); }
+  else if ('HVaorMQqj'.includes(c)) { put(5, ':'); put(6, ':'); line(0.35); some(0, 'f', 0.3); const smoke = seed < 0; deco.push((q, a) => { const n = rng(Math.abs(seed)); [[-1.2, 1.1, 0.9], [2.4, 1.7, 1], [6.2, 1.0, 0.86], [9.7, 1.9, 1], [13.2, 1.1, 0.9], [16.8, 1.7, 1], [20.4, 1.1, 0.9]].forEach(([x, y, k], i) => home(q, x!, up(a, x!, y!), y! * DZ, k!, (['roofred', a.roof === 'roofred' ? 'roofblue' : a.roof, 'thatch'] as const)[(i + Math.abs(seed)) % 3]!, smoke && i % 2 === 1, n, a.lamps, i + Math.abs(seed))); for (const x of [4.6, 11.6]) goods(q, x, up(a, x, 3.1), 3.1 * DZ, n); }); }
   else if ('TCc#iXxSuD'.includes(c)) { put(5, ':'); put(6, ':'); deco.push((q, a) => rampart(q, 1.9 * DZ, a.style.wall, a.style.banner === 'slate' ? 'violet' : a.style.banner, up(a, 9.5, 2))); }
+  else if (c === 'n' || c === 'A') { put(5, ':'); for (let y = 2; y < 5; y++) m[y]![10] = ':'; line(0.4); some(0, 'f', 0.4); put(3, (x) => (x % 5 === 2 && Math.abs(x - 10) > 3 ? 'f' : m[3]![x]!)); deco.push((q, a) => chapel(q, 7.25, up(a, 10, 1.6), -0.6 * DZ)); }
   else if (c === 'L') { line(0.3); some(1, 'f', 0.2); deco.push((q, a) => { const n = rng(seed); for (const [x, y, k, b] of [[3.2, 2, 1, 'blue'], [7.2, 1.2, 0.8, 'crimson'], [12.3, 1.5, 0.86, 'teal'], [16, 2.1, 1, 'blue']] as const) pavilion(q, x, up(a, x, y), y * DZ, b, k * 0.95); camp(q, 9.6, up(a, 9.6, 4), 4 * DZ, a.lamps); goods(q, 5.6, up(a, 5.6, 3.4), 3.4 * DZ, n); goods(q, 13.6, up(a, 13.6, 3.2), 3.2 * DZ, n); }); }
   else if (pick % 4 === 0) { line(0.32); some(1, 'f', 0.3); some(2, 'f', 0.1); }
   else if (pick % 4 === 1) { line(0.45); some(2, 'h', 0.4); some(1, 'f', 0.14); deco.push((q, a) => crags(q, a.snow ? 'rock' : 'rockwarm', a.snow, seed, 0.2, 1.1)); }

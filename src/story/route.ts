@@ -15,14 +15,14 @@ export const LAND = [
   '^^^f......:....f.:s~',
   '^^ff..f...:...ff.:~~',
   '^^f.......:..ccc.:~~',
-  '^ff..f....:..cCc..s~',
-  '^f........:::::...s~',
-  'ff..ff....:......fs~',
-  'f....f....:...f..ffs',
-  '~~~~~~~~~~|~~~~~~~~~',
-  '~~~~~~~~~~|~~~~~~~~~',
-  'f..ff.....:..H...f..',
-  '..f.....H.::::...f..',
+  '^ff..f....:..cCc.:s~',
+  '^f........:::::..:s~',
+  'ff..ff....:......:s~',
+  'f....f....:...f..:fs',
+  '~~~~~~~~~~|~~~~~~z~~',
+  '~~~~~~~~~~|~~~~~~z~~',
+  'f..ff.....:..H::::H~',
+  '..f.....H.::::...f.s',
   '..........:..:..LL..',
   '.k.M......:..:::....',
   '.kk::::::::..f.....f',
@@ -50,6 +50,8 @@ export const PLACES: Place[] = [
   { id: 'salt', name: 'The Salt Road', at: [15, 7], battle: 'c7', needs: ['c6'], then: ['rhosyn'], text: 'The old road along the cliffs. Salt went north on it once. Now nobody uses it after dark.' },
   { id: 'cliff', name: 'Butter\'s Cliff', at: [14, 8], battle: 's4', needs: ['c7'], side: true, who: 'signe', text: 'Wild gryphons raise their young here every summer. This summer somebody has built pens.' },
   { id: 'sands', name: 'Low Water', at: [17, 14], battle: 'c8', needs: ['c7'], goods: ['steelsword', 'steellance', 'steelaxe', 'steelbow', 'horsesword', 'horselance', 'hammer', 'shortbow', 'blaze', 'gleam', 'mend', 'restore', 'vulnerary', 'elixir', 'chestkey'], text: 'The coast road goes into the sea here and comes out on the other side. Twice a day one can walk.' },
+  { id: 'avis', name: 'Saint Avis', at: [13, 21], battle: 'c9', needs: ['c8'], then: ['perpetua'], goods: ['heal', 'mend', 'physic', 'restore', 'gleam', 'dawnray', 'vulnerary', 'elixir', 'antitoxin', 'crest'], text: 'An abbey above the river mouth, with forty beds and a bell. Finch and Linnet grew up here.' },
+  { id: 'quay', name: 'Lantern Quay', at: [18, 21], battle: 's5', needs: ['c9'], side: true, goods: ['keensword', 'keenlance', 'keenaxe', 'longbow', 'horsesword', 'armorsword', 'lancesword', 'lockpick', 'doorkey', 'chestkey', 'elixir'], text: 'A small harbor with a big tax house. Somebody has robbed it four times this month.' },
 ];
 export const place = (id: string) => PLACES.find((p) => p.id === id)!;
 export const byBattle = (id: string) => PLACES.find((p) => p.battle === id)!;
@@ -57,6 +59,6 @@ export const open = (p: Place, done: string[], lost: string[] = []) => p.needs.e
 /** the story's next battle, if there is one */
 export const nextOf = (done: string[]) => PLACES.find((p) => p.battle && !p.side && !done.includes(p.battle) && open(p, done));
 /** everything there is to play, in the order somebody plays it who leaves nothing out */
-export const WHOLE = ['p0', 'c1', 's1', 'c2', 'c3', 's2', 'c4', 's3', 'c5', 'c6', 'c7', 's4', 'c8'];
+export const WHOLE = ['p0', 'c1', 's1', 'c2', 'c3', 's2', 'c4', 's3', 'c5', 'c6', 'c7', 's4', 'c8', 'c9', 's5'];
 /** who comes to the company in which battle */
-export const COMES: Record<string, string[]> = { p0: ['tamsin', 'garrick', 'edda'], c1: ['hob', 'corbin', 'wystan'], c2: ['linnet', 'finch', 'magnus'], c3: ['nadira'], c4: ['lucan', 'signe'], c5: ['emeric'], c7: ['rhosyn'] };
+export const COMES: Record<string, string[]> = { p0: ['tamsin', 'garrick', 'edda'], c1: ['hob', 'corbin', 'wystan'], c2: ['linnet', 'finch', 'magnus'], c3: ['nadira'], c4: ['lucan', 'signe'], c5: ['emeric'], c7: ['rhosyn'], c9: ['perpetua'], s5: ['wren'] };

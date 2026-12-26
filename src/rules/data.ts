@@ -11,6 +11,7 @@ export const TERRAIN: Record<string, Terrain> = {
   'T': T('Fort', 2, 20, 1, 2, 2, 1, 1, { heal: 20 }), 'C': T('Gate', 3, 20, 1, 1, 1, 1, 1, { heal: 10 }), 'c': T('Castle', 0, 0, X, X, X, X, X, { see: true }), 'a': T('Armory', 0, 10, 1, 1, 1, 1, 1), 'o': T('Shop', 0, 10, 1, 1, 1, 1, 1),
   '#': T('Wall', 0, 0, X, X, X, X, X), 'i': T('Floor', 0, 0, 1, 1, 1, 1, 1), 'p': T('Pillar', 1, 20, 2, 3, 3, 2, 2), 'D': T('Door', 0, 0, X, X, X, X, X), 'X': T('Chest', 0, 0, 1, 1, 1, 1, 1), 'x': T('Opened chest', 0, 0, 1, 1, 1, 1, 1), 'S': T('Throne', 3, 30, 1, 1, 1, 1, 1, { heal: 10 }),
   'u': T('Stairs', 0, 0, 1, 1, 1, 1, 1), 'K': T('Cliff', 0, 0, X, X, X, X, X, { see: true }), 'e': T('Fence', 0, 0, X, X, X, X, X, { see: true }), 'm': T('Marsh', 0, 10, 2, 3, 3, 2, 2), 'g': T('Graves', 1, 10, 1, 1, 2, 1, 1), 'k': T('Crops', 0, 10, 1, 2, 2, 1, 1), 'M': T('Mill', 0, 0, X, X, X, X, X, { see: true }), 'B': T('Barricade', 0, 0, X, X, X, X, X, { see: true }), 'b': T('Cracked barricade', 0, 0, X, X, X, X, X, { see: true }), 'G': T('Portcullis', 0, 0, X, X, X, X, X, { see: true }), 'O': T('Raised portcullis', 1, 10, 1, 1, 1, 1, 1), 'z': T('Tidal sand', 0, 0, 1, 2, 2, 1, 1), 'P': T('Deck', 0, 10, 1, 1, 1, 1, 1), 'Q': T('Gryphon pen', 0, 10, 1, 1, 1, 1, 1), 'q': T('Empty pen', 0, 10, 1, 1, 1, 1, 1),
+  'A': T('Chapel', 0, 0, X, X, X, X, X, { see: true }), 'n': T('Chapel steps', 1, 10, 1, 1, 2, 1, 1), 'j': T('House', 0, 0, X, X, X, X, X, { see: true }),
   'L': T('Lord\'s tent', 2, 10, 1, 1, 1, 1, 1, { heal: 10 }),
 };
 

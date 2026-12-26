@@ -719,6 +719,107 @@ linnet(sad): Mother Perpetua rings the bell at noon. She has rung it every day o
 > Everybody stands still and listens. There is only the sea.
 black
 `,
+  c9a: `
+bg n green gold
+song road
+> Saint Avis, six hours after noon. Three grey ships lie in the harbor. The gate is shut, and somebody has pushed a cow against it from the inside.
+left finch
+right perpetua
+finch: Mother! Mother Perpetua! It's me!
+perpetua: We don't want any.
+finch: It's *Finch*!
+perpetua: I know who it is. I named you. Wipe your feet.
+> The cow moves over.
+left linnet
+linnet(sad): You didn't ring the bell. I thought...
+perpetua(glad): There you are, my girl. No, I didn't. I'm rather proud of that.
+right tamsin
+left perpetua
+perpetua: A woman came off the ship this morning, with a list. She was very polite. It says that everybody over fifteen has to gather in the yard when the noon bell rings.
+tamsin: So you didn't ring it.
+perpetua: So it isn't noon.
+right lucan
+lucan: And she just... accepted that?
+perpetua: She checked the wording. She's a justiciar, dear. They're lost without the wording.
+right locke
+left tamsin
+locke: Good evening. Justiciar Locke, of the regent's court. I'm sorry to talk through a fence.
+locke: The harbor falls dry when it gets dark, and my ships have to be gone by then. I can't wait for a bell any longer. I have forty-four names. I'd like them to come out by themselves.
+tamsin(angry): They're *children*.
+locke: Eleven of them are fifteen or older. The others may stay and eat their supper. I'm not a monster. I have it in writing.
+left finch
+locke: Finch, of Saint Avis. Fifteen in April. Is that you?
+finch(shock): ...
+left linnet
+linnet(angry): He's not here.
+locke: He's standing next to you.
+linnet(angry): He's *not here*.
+locke: ...I see. I'll make a note of that.
+black
+`,
+  c9b: `
+perpetua: Everybody is in the chapel. The little ones think that it's a game. That door has to stay shut until dark, and then the sea will send those ships home for me.
+tamsin: We need something to block the ways in.
+perpetua: Take the benches. They're ugly benches, and I've sat on them for fifty years.
+finch(sad): Linnet? If she reads out my name again...
+linnet: Then you stay behind me. That's how it works. I'm older.
+`,
+  c9c: `
+bg n green dusk
+song home
+> It gets dark. The water runs out of the harbor, and the grey ships go with it, because they have to.
+sfx bell
+> Up in the tower, somebody rings the noon bell. It is a quarter past nine.
+left perpetua
+right lucan
+lucan: Isn't it a little late for that?
+perpetua(glad): It's noon when I ring it.
+left finch
+right perpetua
+finch: She dropped her list. I'm on page two. It even has my birthday in it. "The ninth of April." How does she know that? *I* didn't know that.
+perpetua: Because I wrote it into the book, dear. Every one of you came without a birthday, and it seemed unkind. So I gave you some.
+finch(shock): You made it up?
+perpetua: You came in a bread basket. You had two teeth. I did my best.
+finch: Then maybe I'm not fifteen.
+perpetua: Maybe not. How old would you like to be?
+finch: ...
+finch(glad): Fifteen. I've told everybody.
+black
+bg n green night
+song grief
+> Later. The children sleep in their own beds, and thirty-one others sleep in between. Tamsin sits on the chapel steps with the banner across her knees.
+left perpetua
+right tamsin
+perpetua: Somebody sat there before you, with the same flag, and with the same look on her face. That was twelve years ago.
+tamsin(shock): My mother was *here*?
+perpetua: She came straight from Harrow Field. She didn't want any soup. She asked me how a person gets rid of a banner. I told her to burn it, and she said that she had tried.
+tamsin(sad): She never told me that she wanted to.
+perpetua: No. She told me why, too. But she told me that in there, on her knees, and what I hear in there isn't mine to give away. Not even to you.
+tamsin: Was it something bad?
+perpetua: It was something sad, dear. People often mix those up.
+tamsin: What did you say to her? About the banner?
+perpetua: That I didn't know. I've thought about it for twelve years, and I still don't. But I would ask the man who wore the first one.
+tamsin: He has been dead for nine hundred years.
+perpetua: Most of the people I ask for advice are dead. It's very restful.
+left emeric
+emeric: I... couldn't help listening. I'm sorry. The first king has a tomb. It's under a lake, four days from here, and there's a wall in it that is covered with writing. Hale's own writing.
+tamsin: What does it say?
+emeric: Nobody knows. I asked the college for permission to read it, and they threw me out for it.
+right perpetua
+perpetua: Then it must be good.
+black
+bg n green morning
+song home
+left linnet
+right perpetua
+linnet: Mother, why do you have a stick and a bag?
+perpetua: I'm coming along. Sister Agnes can ring the bell. She has always wanted to.
+linnet: You're sixty-seven!
+perpetua: You'll have to speak up, dear.
+linnet: You *heard* me!
+perpetua(glad): Not a word.
+black
+`,
   // ================================================================ on the side
   s1a: `
 bg k green gold
@@ -864,6 +965,84 @@ tamsin: And he stays?
 signe(glad): It's the butter. I've never told him that other people have it, too.
 > In the poachers' tent there is a rider's lance, long and light. Somebody has carved words into the shaft: "Coast Riders. If you find this, look up."
 `,
+  s5a: `
+bg n green dusk
+song home
+left perpetua
+right linnet
+perpetua: Before we go, I want to show you two something. It's in the flour. Nobody ever looks in the flour.
+> A big jar, full of small purses. There are thirty-six of them.
+perpetua: One comes every month. There is never a letter. But look at the knot.
+left finch
+finch(shock): That's a double hitch, tied left-handed. You only taught that to one person who was left-handed.
+linnet: ...Wren.
+finch: She said that she'd write! She climbed out of the window, and she said that she'd write!
+right perpetua
+perpetua: She can't spell, dear. She was ashamed of it. I should have noticed sooner.
+left linnet
+linnet: There's a stamp on this purse. "Tax house, Lantern Quay." Mother, this is *stolen*.
+perpetua: Yes. She has robbed the regent every month for three years and sent it all home. And now there are forty guards in that town, and she's going to try it again tonight. I can count, too.
+finch: Then we'll go and get her.
+black
+bg H green night
+song night
+left tamsin
+right lucan
+lucan: Guards on every corner, and they aren't even marching. They're just looking.
+tamsin: Then nobody gets looked at. Finch, how will she run?
+left finch
+finch: To the water. She always runs to the water. There'll be a boat at the end of the pier.
+black
+`,
+  s5b: `
+finch: There! On the roof... no, she's down. She's on the high street already.
+linnet: She won't stop for a stranger. It has to be one of us two.
+tamsin: Then the rest of us will stand in her way. And stay out of sight. If one guard sees us, all of them will come.
+`,
+  s5t: `
+finch: You still run with your elbows out.
+wren(shock): ...
+wren(angry): Get out of my way, whoever you... Finch? You were *this* tall!
+finch(glad): I'm fifteen. It's official. It was on a list.
+wren(sad): I can't stop, Finch. I've got the whole tax house behind me.
+finch: They aren't behind you. They're behind us. Come on. I know a woman with a cow in front of her gate.
+wren: ...Is she still angry about the window?
+finch: She had it fixed. Then she left it open.
+`,
+  s5l: `
+linnet: Wren.
+wren(shock): No. No, no. Not you. I had it all worked out, and you weren't in it.
+linnet: You sent thirty-six purses.
+wren: I don't know what you're talking about.
+linnet: She never spent any of them. Not one coin. She says that it's yours, for when you come home.
+wren(sad): ...It was for shoes. It was for the *little ones*. Do you know what I had to climb for that?
+linnet: I do. I'm still angry with you. I'm going to be angry with you for at least a week. But you'll have to be there for it.
+wren(sad): ...All right. A week.
+`,
+  s5c: `
+bg s green night
+song home
+> Two hours later, on the beach. Far away the guards of Lantern Quay are arresting a barrel.
+left wren
+right perpetua
+wren(sad): Mother Perpetua. I, um. I took the window.
+perpetua: I noticed the draft.
+wren: You should have spent it. All of it was for you.
+perpetua: I raised a hundred and nine children on turnips, dear. I didn't need money. I needed to know that you weren't dead.
+perpetua: So once a month I looked at the knot, and put it in the flour, and had a good evening.
+wren(sad): ...
+right finch
+finch: You could have written "alive" on it. That's five letters.
+wren: How many of them are "l"?
+finch(glad): One. I'll show you.
+left tamsin
+right wren
+tamsin: We're four days from a lake that I don't like the sound of. I could use somebody who can get into places.
+wren: What does it pay?
+tamsin: Soup.
+wren(glad): ...I'll take it. But I'm keeping the boots.
+black
+`,
   // ================================================================ Friends
   'edda+tamsin:1': `
 bg L green dusk
@@ -1007,6 +1186,174 @@ corbin: No. I never did.
 wystan: Twenty yards, Corbin. That's all I'm asking for.
 corbin: Ten. I'll give you ten, and my half of the blanket.
 wystan(glad): ...It smells of you. Fine. Ten.
+`,
+  'linnet+perpetua:1': `
+bg L green dusk
+song home
+left perpetua
+right linnet
+perpetua: You're holding the staff like a broom.
+linnet: You taught me on a broom, Mother.
+perpetua: Did I? We must have been short of staffs.
+linnet(glad): We were short of brooms, too. We had one. I healed with it in the morning and swept with it in the afternoon.
+perpetua: And look at you now. You've got two sticks and a horse to carry them.
+linnet: It isn't my horse.
+perpetua: Everything is somebody's, dear. Sit. Show me your hands. ...When did you last sleep?
+linnet: I sleep.
+perpetua: I'm deaf, not blind.
+`,
+  'linnet+perpetua:2': `
+bg L green night
+song home
+left linnet
+right perpetua
+linnet: Can I ask you something? Did you know who I was? When I came?
+perpetua: You were a wet blanket with a loud voice.
+linnet: I mean, was there a note? Did somebody leave a name?
+perpetua: ...There was a woman. She stood at the wall until I had picked you up. She was still there an hour later, in the rain.
+linnet(shock): You never told me that.
+perpetua(sad): You never asked. And I was afraid that you would go and look for her, and that you would find her. I'm a selfish old woman.
+linnet: ...Was she crying?
+perpetua: She was counting, I think. How long it took you to stop.
+linnet(sad): How long did it take?
+perpetua: Not long, dear. I'm sorry. You liked me right away.
+`,
+  'linnet+perpetua:3': `
+bg L green dusk
+song home
+left perpetua
+right linnet
+perpetua: When this is over, I'd like you to have the bell.
+linnet(shock): Mother! Don't talk like that!
+perpetua: Like what? I'm not dying. My shoulder hurts. It's a heavy bell.
+linnet: ...I don't know if I want it. I thought that I did, my whole life. And now I've seen that there are towns without anybody who can bandage a hand.
+perpetua: Good.
+linnet: Good?
+perpetua(glad): I rang that bell so that people would know where to come back to. Not so that they would stay. Somebody else can pull a rope. Go and find your towns.
+linnet(sad): You'll be alone.
+perpetua: With forty children? I haven't been alone since I was twenty-two. I'd love to try it.
+`,
+  'magnus+perpetua:1': `
+bg L green dusk
+song home
+left magnus
+right perpetua
+magnus: I owe you an apology, Mother. I sang a song at supper, and I forgot that you were sitting there.
+perpetua: What song, dear?
+magnus: ...The one about the bishop and the eel.
+perpetua: I didn't hear a thing.
+magnus(glad): Oh, thank goodness.
+perpetua: The third verse is wrong, though. The eel gets married first.
+`,
+  'magnus+perpetua:2': `
+bg L green night
+song home
+left perpetua
+right magnus
+perpetua: You sing when there's going to be a fight. You don't sing when there isn't.
+magnus: You noticed that? I thought that you were deaf.
+perpetua: One hears more that way. People stop being careful.
+magnus(sad): It started when I was a boy. Fog on the river. If you sing, the other boats know where you are.
+perpetua: And are there other boats?
+magnus: ...Not for a long time. I still sing, though. Just in case.
+perpetua: Hm. Well, I'm here. I'm a small boat. But I'm here.
+`,
+  'magnus+perpetua:3': `
+bg L green dusk
+song home
+left magnus
+right perpetua
+magnus: I tried to pray yesterday. I got as far as "Hello."
+perpetua: That's further than most.
+magnus: I didn't know what to say next. I've got no ferry, no house, and a song about an eel.
+perpetua: Then say that.
+magnus(glad): You think that anybody up there wants to hear about the eel?
+perpetua(glad): I've bored them with turnips for forty years. They'll weep with joy.
+> They sing it together, all nine verses. By the fourth one, half of the camp has stopped pretending to sleep.
+`,
+  'finch+wren:1': `
+bg L green dusk
+song home
+left wren
+right finch
+wren: Show me what you do with a lock.
+finch: I push the pin up, and then I turn it.
+wren: Which one first?
+finch: ...The first one?
+wren: You break a lot of picks, don't you?
+finch: That's normal!
+wren: It isn't. I've had this one for three years. Give me your hand. Close your eyes. No, really close them. ...Now. Do you feel that?
+finch(shock): It *clicked*!
+wren: That's what it says when you're nice to it.
+`,
+  'finch+wren:2': `
+bg L green night
+song home
+left finch
+right wren
+finch: Why didn't you take me along?
+wren: Out of the window?
+finch: I was awake. I saw you put your boots on. I thought that you'd say something.
+wren(sad): You were twelve.
+finch: You were fourteen!
+wren: Exactly. I was fourteen, it was raining, and I had half a loaf of bread. I looked at you, and I thought: if he comes along, I'll have to eat a quarter of it.
+finch: ...That's a terrible reason.
+wren: I left you the other half. It was under your pillow.
+finch(sad): That was *you*? I thought that was Linnet!
+`,
+  'finch+wren:3': `
+bg L green dusk
+song home
+left wren
+right finch
+wren: I've got something for you. It's in your left boot.
+finch: How did you know about my... Everybody knows about my left boot!
+wren: Read it.
+finch: "Dear Finch. I am alife. The soup is good. Your sister Wren."
+wren: I wrote it by myself. It took me the whole evening.
+finch(shock): ...You spelled "alive" wrong.
+wren(angry): Oh, come *on*!
+finch(glad): Don't change it. Don't you dare change it. I'm keeping it.
+`,
+  'linnet+wren:1': `
+bg L green dusk
+song home
+left linnet
+right wren
+wren: Is it over yet? The week?
+linnet: It's day two.
+wren: You've washed my shirts. You've mended my cloak. You gave me your second blanket.
+linnet: Yes.
+wren: You're very bad at being angry.
+linnet(angry): I put *salt* in your tea!
+wren: ...I thought that was how you make it here.
+`,
+  'linnet+wren:2': `
+bg L green night
+song home
+left wren
+right linnet
+wren: I looked in once, you know. Two winters ago. Through the kitchen window.
+linnet(shock): You were *there*?
+wren: It was snowing. You were cutting bread, and Finch was stealing it off the board as fast as you cut it. It was so warm in there that the glass was wet.
+linnet(sad): Why didn't you knock?
+wren: My hands were full.
+linnet: Of what?
+wren: ...That month's purse. I put it on the step. And then I couldn't think of anything else to say.
+linnet(sad): You could have said "Is there any bread left?"
+`,
+  'linnet+wren:3': `
+bg L green dusk
+song home
+left linnet
+right wren
+linnet: Wren? The week is over. It has been over for a while. I forgot to tell you.
+wren(glad): I noticed. The tea got better.
+linnet: I wasn't really angry about the window. I was angry because I was nineteen, and I was supposed to look after everybody, and I counted the beds in the morning.
+wren(sad): ...I'm sorry, Linnet.
+linnet: I know. Listen. If you ever have to go again, then go. I won't stop you. But use the door. And wake me up.
+wren: You'll make me take a sandwich.
+linnet: I'll make you take two.
 `,
   'finch+linnet:1': `
 bg L green dusk

@@ -1,6 +1,6 @@
 /** Ground that changes from turn to turn: a tide that comes and goes, a gate that opens and shuts. What comes next is always known a turn ahead. */
 import { BATTLES, type Def } from '../story/battles.ts';
-import { byId, cls, dist, inside, setLetter, terrain, unitAt } from './battle.ts';
+import { byId, cls, dist, inside, roll, setLetter, terrain, unitAt } from './battle.ts';
 import type { Battle, Unit } from './types.ts';
 
 /** `rows` is the map in its other state, which begins on turn `first`, lasts `stay[1]` turns, and then the first state comes back for `stay[0]` */
@@ -44,6 +44,18 @@ function dry(b: Battle, u: Unit): [number, number] | null {
   for (let y = 0; y < b.rows.length; y++) for (let x = 0; x < b.rows[0]!.length; x++) { const q = dist(u, { x, y }); if (q < n && inside(b, x, y) && !unitAt(b, x, y) && terrain(b, x, y).cost[cls(u).type] < 90) { n = q; best = [x, y]; } }
   return best;
 }
+/** Somebody who doesn't fight reads out a name at the start of each of the company's turns, and every foe goes for that person. Never the same one twice in a row; nobody any more once the reader has fallen. */
+export function call(b: Battle): Unit | undefined {
+  const d = BATTLES[b.id]?.names; if (!d) return; const by = byId(b, d.by); if (!by || by.hp <= 0) { b.mark = undefined; return; }
+  const all = b.units.filter((u) => u.side === 'player' && u.hp > 0 && !u.carriedBy), can = all.length > 1 ? all.filter((u) => u.id !== b.mark) : all; if (!can.length) return;
+  const u = (b.turn === 1 && can.find((q) => q.id === d.first)) || can[roll(b, can.length)]!; b.mark = u.id; return u;
+}
+/** whom the foes are after, as long as the reader stands and the person can be got at */
+export function marked(b: Battle): string | undefined { if (!b.mark) return; const by = BATTLES[b.id]?.names?.by, u = byId(b, b.mark); return (by && (byId(b, by)?.hp ?? 0) <= 0) || !u || u.hp <= 0 || u.carriedBy ? undefined : b.mark; }
+/** where barricades can stand (`-` in `marks`) and where they stand if nobody moves them (`=`) */
+export function bars(d: Def): { all: [number, number][]; first: [number, number][] } { const all: [number, number][] = [], first: [number, number][] = []; d.marks.forEach((r, y) => [...r].forEach((c, x) => { if (c === '=' || c === '-') all.push([x, y]); if (c === '=') first.push([x, y]); })); return { all, first }; }
+/** carries a barricade to another place, before the battle */
+export function carryBar(b: Battle, from: [number, number], to: [number, number]) { setLetter(b, ...from, BATTLES[b.id]!.rows[from[1]]![from[0]]!); setLetter(b, ...to, 'B'); }
 /** a barricade takes two blows: it cracks, then it is gone and the ground under it is as it was */
 export function smash(b: Battle, x: number, y: number): 'cracked' | 'broken' {
   if (b.rows[y]![x] === 'B') { setLetter(b, x, y, 'b'); return 'cracked'; }

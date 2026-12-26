@@ -250,10 +250,25 @@ export const canSteal = (u: Unit, v: Unit) => !!cls(u).steal && foes(u, v) && st
 
 // ------------------------------------------------------------------ turns
 export type Dawn = { id: string; heal?: number; hurt?: number }[];
-/** a side's turn begins: forts heal, poison bites, sleepers wake */
+/** the tiles the guards see from where they stand; walls and houses are in their way. Nobody is watched any more once the alarm is up. */
+export function views(b: Battle): Set<number> {
+  const out = new Set<number>(); if (b.flags.alarm) return out;
+  const blind = (x: number, y: number) => 'vVHM#DjA'.includes(b.rows[y]![x]!) || terrain(b, x, y).cost.fly >= 99;
+  for (const u of b.units) {
+    if (u.ai !== 'watch' || u.hp <= 0 || u.status?.some((s) => s.kind === 'sleep')) continue; const n = u.sight ?? 3;
+    for (let dy = -n; dy <= n; dy++) for (let dx = -(n - Math.abs(dy)); dx <= n - Math.abs(dy); dx++) {
+      const x = u.x + dx, y = u.y + dy, k = Math.max(Math.abs(dx), Math.abs(dy)); if (!inside(b, x, y) || blind(x, y)) continue;
+      let clear = true; for (let i = 1; i < k && clear; i++) clear = !blind(Math.round(u.x + (dx * i) / k), Math.round(u.y + (dy * i) / k));
+      if (clear) out.add(key(b, x, y));
+    }
+  }
+  return out;
+}
+/** a side's turn begins: forts heal, poison bites, sleepers wake, and guards notice who stands before them */
 export function begin(b: Battle, side: Side): Dawn {
   const out: Dawn = [];
   b.phase = side;
+  if (side === 'enemy' && !b.flags.alarm && b.units.some((u) => u.ai === 'watch' && u.hp > 0)) { const seen = views(b); if (b.units.some((u) => (u.side === 'player' && u.hp > 0 && !u.carriedBy && seen.has(key(b, u.x, u.y))) || (u.ai === 'watch' && u.hp > 0 && u.hp < u.stats.hp))) b.flags.alarm = true; }
   for (const u of b.units) {
     if (u.side !== side || u.hp <= 0) continue;
     u.done = false; u.spent = 0;
@@ -284,6 +299,7 @@ export function verdict(b: Battle): 'won' | 'lost' | undefined {
   if (g.kind === 'bring') { const safe = b.units.filter((u) => u.to && u.side === 'ally' && u.carriedBy === OUT).length, there = b.units.filter((u) => u.to && u.side === 'ally' && u.hp > 0).length; if (there < g.need) return 'lost'; if (safe === there) return 'won'; }
   if (g.kind === 'free') { const { open, left } = pens(b); if (open + left < g.need) return 'lost'; if (!left) return 'won'; }
   if (g.kind === 'guard') { const v = unitAt(b, g.x, g.y); if (v?.side === 'enemy') return 'lost'; if (b.turn > g.turns || (!foesLeft.length && !b.flags.more)) return 'won'; }
+  if (g.kind === 'catch') { const v = byId(b, g.id); if (v?.side === 'player') return 'won'; if (!v || v.hp <= 0) return 'lost'; }
   if (b.flags.seized || b.flags.escaped) return 'won';
   return;
 }
@@ -291,10 +307,10 @@ export function verdict(b: Battle): 'won' | 'lost' | undefined {
 export const shut = (b: Battle): [number, number][] => b.rows.flatMap((r, y) => [...r].flatMap((c, x): [number, number][] => (c === 'Q' && !b.flags[`seen:${x},${y}`] ? [[x, y]] : [])));
 /** the pens of a battle about them: opened, hauled away, still shut */
 export function pens(b: Battle): { open: number; lost: number; left: number } { let open = 0, lost = 0, left = 0; b.rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === 'q') lost++; else if (c === 'Q') { if (b.flags[`seen:${x},${y}`]) open++; else left++; } })); return { open, lost, left }; }
-/** nothing was lost that could have been: every cart across, every pen opened */
-export function perfect(b: Battle): boolean { const g = b.goal; return g.kind === 'bring' ? !b.units.some((u) => u.to && u.side === 'ally' && u.carriedBy !== OUT) : g.kind === 'free' ? !pens(b).lost : false; }
+/** nothing was lost that could have been: every cart across, every pen opened, no guard any the wiser */
+export function perfect(b: Battle): boolean { const g = b.goal; return g.kind === 'bring' ? !b.units.some((u) => u.to && u.side === 'ally' && u.carriedBy !== OUT) : g.kind === 'free' ? !pens(b).lost : g.kind === 'catch' ? !b.flags.alarm && b.units.some((u) => u.ai === 'watch') : false; }
 /** how it stands in a battle where something is counted */
-export function tally(b: Battle): string { const g = b.goal; if (g.kind === 'bring') { const all = b.units.filter((u) => u.to && u.side === 'ally'), over = all.filter((u) => u.carriedBy === OUT).length, on = all.filter((u) => u.hp > 0).length - over; return `${over} across, ${on} on the way`; } if (g.kind === 'free') { const p = pens(b); return `${p.open} open, ${p.left} to go${p.lost ? `, ${p.lost} lost` : ''}`; } return ''; }
+export function tally(b: Battle): string { const g = b.goal; if (g.kind === 'bring') { const all = b.units.filter((u) => u.to && u.side === 'ally'), over = all.filter((u) => u.carriedBy === OUT).length, on = all.filter((u) => u.hp > 0).length - over; return `${over} across, ${on} on the way`; } if (g.kind === 'free') { const p = pens(b); return `${p.open} open, ${p.left} to go${p.lost ? `, ${p.lost} lost` : ''}`; } if (g.kind === 'catch' && b.units.some((u) => u.ai === 'watch')) return b.flags.alarm ? 'The guards are after you' : 'Nobody has seen you yet'; return ''; }
 /** whoever has left the field alive is carried by the road: out of reach for everybody, and still with the company afterwards */
 export const OUT = '*road';
 export function depart(b: Battle, u: Unit) { const c = u.carries && byId(b, u.carries); if (c) { c.carriedBy = OUT; u.carries = undefined; } u.carriedBy = OUT; u.done = true; }
