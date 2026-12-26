@@ -27,7 +27,7 @@ Every chapter has a goal or a rule that the one before it didn't have. "New" = h
 | 9 | Saint Avis | Let nobody reach the chapel door for 8 turns | **New:** place four barricades before the battle; foes who make for a tile and not for you | 18 x 20, abbey | 11 / 24 / 8 |
 | 10 | The Drowned Tomb | Reach the king's chair, then get out | **New:** levers raise and lower the water; dark rooms, sight of 4 tiles, torches | 20 x 24, inside | 10 / 20 / 9 |
 | 11 | The Column | Reach the far side unseen | **New:** sleepers who wake if one fights beside them, sentries whose view is drawn on the ground; fighting is the worse way | 22 x 24, night | 8 / 20 / 8 |
-| 12 | Two Banks | Defeat Vane's two sergeants | The company is split in two by the player, a river between; what one bank opens helps the other | 22 x 22 | 12 / 24 / 8 |
+| 12 | Two Banks | Defeat Trent's two sergeants | The company is split in two by the player, a river between; what one bank opens helps the other | 22 x 22 | 12 / 24 / 8 |
 | 13 | Nine Ribbons | Hold the hill for 7 turns | A small company without half of its people, who come back on turn 5 | 14 x 16 | 7 / 18 / 7 |
 | 14 | Three Bells | Silence three bell towers | **New:** three places to seize in any order; each bell still ringing calls foes every second turn | 24 x 24, night, town | 12 / 26 / 9 |
 | 15 | The Purser's Barges | Stop three barges | **New:** the goal moves: barges go down the river each turn, and one must jump aboard from the landings | 28 x 14, towpath | 10 / 22 / 7 |
@@ -52,15 +52,15 @@ A hint before the battle, none during it, and a visible sign when something chan
 | 9 | Justiciar Wenna Locke | Doesn't fight. Reads out a name each turn: that person is everybody's target |
 | 10 | Provost Aldith Kerr, hexer | Stands in the light, strikes whoever stands in the dark |
 | 11 | Captain Sorrel (may be left alone) | If he falls, everyone near him wakes, on nobody's side |
-| 12 | Vane's sergeants, twins of a kind | Whoever is alone on a bank gets stronger by the turn |
+| 12 | Trent's sergeants, twins of a kind | Whoever is alone on a bank gets stronger by the turn |
 | 13 | Brannoc, a hunter with dogs | Marks one person and follows the trail through forest |
 | 14 | Three bell captains: First, Second, Third | Lance, magic, bow; each falls easily to what the other two are strong against |
 | 15 | Purser Grool | Buys back his guards: throws gold, and foes nearby act twice. A thief can take his purse |
-| 16 | Vane | Hits lords, not us. Leaves at half health |
+| 16 | Trent | Hits lords, not us. Leaves at half health |
 | 17 | Garrick | Holds the gate, swaps lance and sword by who comes, gets a wall of two men back every other turn |
-| 18 | Sir Joss Maule | Rushes the chair, never looks at anybody else |
+| 18 | Sir Alban Maule | Rushes the chair, never looks at anybody else |
 | 19 | Crane | Comes on slowly over the whole field and stops whenever somebody of ours stands between her and those who run |
-| 20 | Vane | Commands: each turn two of his people act a second time. Alone he is nothing |
+| 20 | Trent | Commands: each turn two of his people act a second time. Alone he is nothing |
 | 21 | Pask again | Cuts planks |
 | 22 | Captain Fennimore of Larkmoor, Sworn | Can't be beaten for good: the baker of Larkmoor has to reach him |
 | 23 | Chamberlain Thrale, hexer | Puts out lamps; is where the light went out last |
@@ -86,7 +86,7 @@ Each belongs to one of the company, tells something about them, and gives a pers
 | s15 | 21 | The Burning College | Emeric, Ambrose | Carry six crates of books out of the fire | Two rare spells, and Hale's own page |
 
 ## Sir Percival's Tower
-Percival is "too ill" for an oath and lives in a ruined tower behind Ashby, with everybody else who would rather not go to Calloway. They have nothing to do, so they fight each other for pie. He greets the company as strangers if side battle 2 wasn't played.
+Percival is "too ill" for an oath and lives in a ruined tower behind Fairlawn, with everybody else who would rather not go to Calloway. They have nothing to do, so they fight each other for pie. He greets the company as strangers if side battle 2 wasn't played.
 - Floors 1 to 4 are live (`src/story/tower.ts`): only far weapons, no healing, the triangle turned round, one weapon each. Whatever is taken up is given back unused.
 - Twelve small floors (6 people, 10 foes, about 10 minutes): 1 to 4 open after chapter 9, 5 to 8 after 15, 9 to 12 after 21. Blunted weapons (`friendly`): nobody is lost, in Classic either.
 - Each floor has a rule of its own, on a sign at the door: only bows and magic; no healing; the triangle turned round; everybody has one weapon; the floor falls away; fight your own copies; and so on.

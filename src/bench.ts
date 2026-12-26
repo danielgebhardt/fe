@@ -1,4 +1,4 @@
-/** A bench for looking at people: `/figures.html?set=battle` or `map`. Not part of the game. */
+/** A bench for looking at people: `/figures.html?set=battle` or `map`; `&heroes=hob,edda` shows heroes before and after each promotion (SPOILERS). Not part of the game. */
 import { Stage } from './gfx/stage.ts';
 import { Field } from './world/field.ts';
 import { Figure } from './figure/figure.ts';
@@ -27,12 +27,16 @@ if (q.has('mounts')) people.splice(0, 9,
   { L: { ...base, hair: 'hairsilver', style: 'crop', beard: 'full', main: 'navy', second: 'black', trim: 'gold', metal: 'iron', armor: 3, skirt: 'tabard', cape: 'navy', mount: H('horse', 'horsewhite', 'navy', 'hairsilver', 'iron') }, t: 'lance', p: { rh: [-0.55, -0.6, 0.35], dir: [0, 1, 0.3], lh: [0.2, -0.6, 0.7] } },
   { L: { ...base, female: true, hair: 'hairsilver', style: 'short', main: 'ice', second: 'navy', trim: 'gold', metal: 'steel', armor: 1, skirt: 'tunic', scarf: 'blue', mount: H('gryphon', 'horsebay', 'blue', 'white') }, t: 'lance', p: { rh: [-0.55, -0.6, 0.35], dir: [0, 1, 0.3], lh: [0.2, -0.6, 0.7] } },
   { L: { ...base, hair: 'hairblack', style: 'short', main: 'black', second: 'crimson', trim: 'gold', metal: 'iron', armor: 3, hat: 'full', skirt: 'tassets', mount: H('wyvern', 'scalegreen', 'crimson') }, t: 'lance', p: { rh: [-0.55, -0.6, 0.35], dir: [0, 1, 0.3], lh: [0.2, -0.6, 0.7] } });
+if (q.has('heroes')) {
+  const { lookOf, toolOf } = await import('./story/looks.ts'), { CAST } = await import('./story/cast.ts'), { CLASSES } = await import('./rules/data.ts'), hand: Record<string, string> = { sword: 'ironsword', lance: 'ironlance', axe: 'ironaxe', bow: 'ironbow', staff: 'heal', anima: 'ember', light: 'gleam' };
+  people.splice(0, 99, ...q.get('heroes')!.split(',').flatMap((id) => [CAST[id]!.cls, ...(CLASSES[CAST[id]!.cls]!.to ?? [])].map((cls) => { const [t, tl] = toolOf(hand[Object.keys(CLASSES[cls]!.kinds)[0]!], cls); return { L: lookOf({ id, cls, side: 'player' }), t, tl, p: { rh: [-0.55, -0.65, 0.35], dir: [0, 1, 0.3], lh: [0.35, -0.7, 0.4] } } as P; })));
+}
 s.ppt = Number(q.get('ppt') ?? (small ? 32 : 64)); s.pitch = small ? Math.PI / 4 : 0.32;
 const yaw = Number(q.get('yaw') ?? (small ? 0 : -0.85));
-const figs = people.map((x, i) => { const f = new Figure(s, x.L, small, small ? 1.28 : 1.62); f.hold(x.t, x.tl); f.pose = pose(x.p); const cols = small ? 7 : q.has('mounts') ? 2 : 4, w = small ? 1.4 : q.has('mounts') ? 2.4 : 1.35; if (x.L.mount && x.L.mount.kind !== 'horse') f.gait.wings = 1; f.at.set(3.2 + (i % cols) * w, 0, (3.4 + Math.floor(i / cols) * (small ? 1.7 : 2.1)) * 1.4142); f.yaw = yaw; f.tip = small ? 0.42 : 0; return f; });
+const figs = people.map((x, i) => { const f = new Figure(s, x.L, small, small ? 1.28 : 1.62); f.hold(x.t, x.tl); f.pose = pose(x.p); const cols = q.has('heroes') ? 6 : small ? 7 : q.has('mounts') ? 2 : 4, w = q.has('heroes') ? 1.7 : small ? 1.4 : q.has('mounts') ? 2.4 : 1.35; if (x.L.mount && x.L.mount.kind !== 'horse') f.gait.wings = 1; f.at.set(3.2 + (i % cols) * w, 0, (3.4 + Math.floor(i / cols) * (small ? 1.7 : 2.1)) * 1.4142); f.yaw = yaw; f.tip = small ? 0.42 : 0; return f; });
 if (small) { s.cx = 7.4; s.cy = 4; } else { s.cx = 5.3; s.cy = 0; }
-const mid = () => { if (!small) { s.cy = figs[3]!.at.z * Math.sin(s.pitch) + 0.1; s.height = 0; } };
-mid();
+const mid = () => { if (!small && figs[3]) { s.cy = figs[3]!.at.z * Math.sin(s.pitch) + 0.1; s.height = 0; } };
+mid(); if (q.has('heroes')) { s.cx = 7.4; s.cy = small ? 4 : 2.6; }
 (window as any).__s = s; (window as any).__f = figs; (window as any).__pose = pose;
 let t = performance.now();
 const loop = (n: number) => { if (q.has("strip")) return; const dt = Math.min(0.1, (n - t) / 1000); t = n; s.time += dt; for (const f of figs) { f.gait.flap += dt * 1.6; f.gait.phase += dt * 1.6; f.gait.run = q.has('run') ? 1 : 0; f.wind.set(2.5, 0, 0); f.update(dt); } s.render(); requestAnimationFrame(loop); };

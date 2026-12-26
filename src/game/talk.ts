@@ -1,10 +1,10 @@
 /**
  * People talking: over the map, or in a place of their own. A scene is a small play in lines:
  * `bg H green morning` (a place: letter of the ground, kind of country, light), `left edda` / `right garrick sad` (somebody comes in), `out edda` / `out all`,
- * `> text` (told, not said), `edda(angry): text`, `hob|edda: text` (the first of them who is there), `song night`, `sfx door`, `wait 1`, `shake`, `black`.
+ * `> text` (told, not said), `edda(angry): text` (`*so*` is stressed), `hob|edda: text` (the first of them who is there), `song night`, `sfx door`, `wait 1`, `shake`, `black`.
  */
 import type { App, Scene } from './app.ts';
-import { button, el, hide, quotes, show } from '../ui/dom.ts';
+import { button, el, hide, show, spoken } from '../ui/dom.ts';
 import { picture, type Mood } from '../art/faces.ts';
 import { nameOf } from '../story/people.ts';
 import { SCENES } from '../story/scenes.ts';
@@ -56,10 +56,10 @@ export async function talk(app: App, what: string | Line[], over?: Scene): Promi
   const pause = (t: number) => (skip ? Promise.resolve() : app.wait(t));
   const say = async (p: Speaker | null, text: string) => {
     saying = p; seats(); for (const q of here.values()) q.box.classList.toggle('on', q === p); if (p) { p.box.classList.remove('hop'); void p.box.offsetWidth; p.box.classList.add('hop'); }
-    const t = quotes(text), on = document.createTextNode(''), rest = el('span', 'rest', t), sp = el('div', `speech${p ? '' : ' note'}`, p && el('div', `tag ${p.side}`, nameOf(p.id)), el('p', {}, on, rest), el('i', 'more')); box.append(sp); void sp.offsetWidth; sp.classList.add('in');
+    const { text: t, nodes, upto } = spoken(text), sp = el('div', `speech${p ? '' : ' note'}`, p && el('div', `tag ${p.side}`, nameOf(p.id)), el('p', {}, ...nodes), el('i', 'more')); box.append(sp); void sp.offsetWidth; sp.classList.add('in');
     let n = 0, full = false; const all = tap().then(() => { full = true; });
-    while (n < t.length && !full && !skip) { const c = t[n]!; n++; on.data = t.slice(0, n); rest.textContent = t.slice(n); if (n % 3 === 1 && /\w/.test(c)) sfx('talk'); await app.wait((/[.?!\u2026]/.test(c) && n < t.length && t[n] === ' ' ? 0.2 : c === ',' ? 0.09 : 0.019) / settings.text); }
-    on.data = t; rest.textContent = ''; saying = null; sp.classList.add('done'); if (full) await tap(); else await all; if (!skip) sfx('tap'); sp.remove();
+    while (n < t.length && !full && !skip) { const c = t[n]!; n++; upto(n); if (n % 3 === 1 && /\w/.test(c)) sfx('talk'); await app.wait((/[.?!\u2026]/.test(c) && n < t.length && t[n] === ' ' ? 0.2 : c === ',' ? 0.09 : 0.019) / settings.text); }
+    upto(t.length); saying = null; sp.classList.add('done'); if (full) await tap(); else await all; if (!skip) sfx('tap'); sp.remove();
   };
   let field: Field | null = null;
   for (const l of list) {

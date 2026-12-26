@@ -42,13 +42,13 @@ export const FLOORS: Def[] = [
       '            '],
     foes: {
       a: f('archer', 10, ['steelbow']), j: f('soldier', 10, ['javelin']), g: f('fighter', 9, ['handaxe']), m: f('mage', 9, ['ember']), h: f('monk', 8, ['gleam']),
-      B: f('marksman', 1, ['steelbow'], { ai: 'hold', name: 'Barnaby Quill', id: 'quill', boss: true, face: 'quill', plus: { hp: 4 } }),
+      B: f('marksman', 1, ['steelbow'], { ai: 'hold', name: 'Barnaby Tuck', id: 'quill', boss: true, face: 'quill', plus: { hp: 4 } }),
     },
     quotes: { quill: { fight: 'Would you hold still, please? My eyes aren\'t what they used to be.', dies: 'What a shot! At least, I think so. I didn\'t see a thing.' } },
   }),
   floor(2, {
     name: 'The Doctor Is Out', rule: 'bare', goal: { kind: 'rout' }, goalText: 'Beat the other team', how: 'Nobody can heal, on either side. Take turns at the front, and choose your fights.', before: 't2a', after: 't2c', gold: 1500,
-    prize: { item: 'talisman', text: 'The prize of the second floor: a Talisman. The doctor says that it does more than most medicine.' },
+    prize: { item: 'talisman', text: 'The prize of the second floor: a Talisman. The doctor says it does more than most medicine.' },
     rows: [
       '#############',
       '#iiiiiiiiiii#',
@@ -83,7 +83,7 @@ export const FLOORS: Def[] = [
       '             '],
     foes: {
       k: f('knight', 10, ['steellance'], { sight: 5 }), d: f('duelist', 10, ['ironsword']), s: f('soldier', 11, ['steellance']), f: f('fighter', 11, ['steelaxe']), a: f('archer', 10, ['ironbow']), c: f('mercenary', 11, ['steelsword']),
-      B: f('bishop', 2, ['gleam'], { ai: 'hold', name: 'Doctor Wick', id: 'wick', boss: true, face: 'wick', plus: { hp: 7, def: 3 } }),
+      B: f('bishop', 2, ['gleam'], { ai: 'hold', name: 'Doctor Lint', id: 'wick', boss: true, face: 'wick', plus: { hp: 7, def: 3 } }),
     },
     quotes: { wick: { fight: 'I\'ve patched people up for thirty years. Today is my day off.', dies: 'Ow. Does anybody have a bandage? No? ...I made that rule myself.' } },
   }),
@@ -122,13 +122,13 @@ export const FLOORS: Def[] = [
       '             '],
     foes: {
       s: f('mercenary', 11, ['steelsword']), l: f('soldier', 12, ['steellance']), f: f('fighter', 11, ['steelaxe']),
-      B: f('swordmaster', 2, ['steelsword'], { sight: 5, name: 'Ebba Lund', id: 'ebba', boss: true, face: 'ebba', plus: { hp: 3 } }),
+      B: f('swordmaster', 2, ['steelsword'], { sight: 5, name: 'Hulda Lund', id: 'ebba', boss: true, face: 'ebba', plus: { hp: 3 } }),
     },
     quotes: { ebba: { fight: 'Does everything feel wrong today? Welcome to being left-handed.', dies: 'Beaten by somebody with two right hands. How embarrassing.' } },
   }),
   floor(4, {
     name: 'One Thing Each', rule: 'one', goal: { kind: 'boss' }, goalText: 'Defeat Dobbs', how: 'Only the first weapon or staff in everybody\'s bag comes along. You can change the order under Company before you go up.', before: 't4a', after: 't4c', gold: 1500,
-    prize: { item: 'windsword', text: 'The prize of the fourth floor: a Gale Sword. Dobbs has polished it every day for forty years.' },
+    prize: { item: 'windsword', text: 'The prize of the fourth floor: a Gale Sword. Dobbs has polished it every day since he was a boy.' },
     rows: [
       '#############',
       '#iiiiiiiiiii#',

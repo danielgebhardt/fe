@@ -91,7 +91,7 @@ export class Campaign {
 
   // ------------------------------------------------------------------ from battle to battle
   /** tells the scenes who is there and who is gone */
-  private tell(g: Game) { atHome([...g.co.units.map((u) => u.id), ...g.lost.filter((id) => CAST[id]?.plot), ...Object.keys(CAST).filter((id) => !g.lost.includes(id) && !g.co.units.some((u) => u.id === id)).map((id) => `new:${id}`), ...g.done.map((id) => `won:${id}`)], g.lost.filter((id) => !CAST[id]?.plot)); }
+  private tell(g: Game) { atHome([...g.co.units.map((u) => u.id), ...g.lost.filter((id) => CAST[id]?.plot), ...Object.keys(CAST).filter((id) => !g.lost.includes(id) && !g.co.units.some((u) => u.id === id)).map((id) => `new:${id}`), ...g.done.map((id) => `won:${id}`), ...(g.next?.saw ?? []).map((q) => `saw:${q}`)], g.lost.filter((id) => !CAST[id]?.plot)); }
   private async play(g: Game) {
     for (;;) {
       if (g.defeat) { const d = g.defeat; if ((await this.lost(g, d.id, d.picked, g.round, d.why)) === 'title') return; continue; }
@@ -134,7 +134,7 @@ export class Campaign {
         this.fight = null; g.battle = undefined; const why = o.b.units.some((u) => u.lead && u.hp <= 0) ? undefined : BATTLES[id]!.lostText;
         // what to do now is asked again if the game is closed here
         if (!o.won) { g.next = undefined; g.defeat = { id, picked: who, why }; keep(g); done('on'); return; }
-        g.round = g.before = undefined; const { came } = homecoming(g, o.b); g.next = { id, part: 'after', picked: null }; keep(g); void came; done('on');
+        g.round = g.before = undefined; const { came } = homecoming(g, o.b); g.next = { id, part: 'after', picked: null, saw: SAW.filter((q) => o.b.flags[q]) }; keep(g); void came; done('on');
       };
       const f = (this.fight = new Fight(this.app, b, g.co, (o) => void over(o), (q, dawn) => { if (q) { g.battle = q; if (dawn) { g.before = g.round?.id === q.id && g.round.turn === q.turn - 1 ? g.round : undefined; g.round = structuredClone(q); } keep(g); } }));
       f.dawn = () => g.round; f.eve = () => g.before;
@@ -149,6 +149,8 @@ export class Campaign {
       v.append(el('div', 'ask', el('p', {}, quotes(why)), el('div', 'keys col', round ? button(`Back to the start of turn ${round.turn}`, () => end(() => void this.again(g, round).then(done)), { class: 'main', id: 'round' }) : null as never, button('Start the battle over', () => end(() => { g.next = { id, part: 'before', picked }; void this.battle(g, false, picked).then(done); }), { class: round ? '' : 'main', id: 'retry' }), g.done.length ? button('Back to the map', () => end(() => { g.defeat = g.round = g.before = undefined; keep(g); done('on'); }), { id: 'tomap' }) : null as never, button('Title', () => end(() => done('title')), { id: 'totitle' })))); });
   }
 }
+/** what the scene after a battle may ask about */
+const SAW = ['awake'];
 const where = (g: Game) => { const id = g.battle?.id ?? g.defeat?.id ?? g.next?.id ?? nextOf(g.done)?.battle; return id ? `${BATTLES[id]!.no}: ${BATTLES[id]!.name}` : 'The road so far'; };
 const played = (g: Game) => `${Math.floor(g.seconds / 3600)}:${String(Math.floor(g.seconds / 60) % 60).padStart(2, '0')}${g.co.casual ? ' · Casual' : ' · Classic'}`;
 const when = (g: Game) => (g.saved ? `Last played ${new Date(g.saved).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : '');

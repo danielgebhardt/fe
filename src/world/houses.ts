@@ -193,11 +193,13 @@ export function bridge(m: Mesh, tx: number, ty: number, across: boolean, g: Grid
       m.box(cx, y - 0.7, cz + s * d * 0.36, 0.1, 0.72, 0.1, { ramp: 'timber', id });
     }
   } else {
-    const l = '|~'.includes(g.at(tx, ty - 1)) ? 0 : 0.2, r = '|~'.includes(g.at(tx, ty + 1)) ? 0 : 0.2, d = DZ + l + r, z = cz + (r - l) / 2, w = 0.72;
-    m.push(new (m.m.constructor as typeof import('three').Matrix4)().makeRotationY(Math.PI / 2).setPosition(cx, 0, z), () => m.box(0, y, 0, d, 0.06, w, { ramp: 'wood', id, tone: -0.3 }, { top: { ramp: 'wood', pat: 'planks', id } }));
+    // bridges side by side are one wide bridge: planks without a gap, a rail only at the outer edges
+    const l = '|~'.includes(g.at(tx, ty - 1)) ? 0 : 0.2, r = '|~'.includes(g.at(tx, ty + 1)) ? 0 : 0.2, d = DZ + l + r, z = cz + (r - l) / 2, half = 0.36, on = (s: number) => g.at(tx + s, ty) === '|', a = on(-1) ? -0.5 : -half, b = on(1) ? 0.5 : half;
+    m.push(new (m.m.constructor as typeof import('three').Matrix4)().makeRotationY(Math.PI / 2).setPosition(cx + (a + b) / 2, 0, z), () => m.box(0, y, 0, d, 0.06, b - a, { ramp: 'wood', id, tone: -0.3 }, { top: { ramp: 'wood', pat: 'planks', id } }));
     for (const s of [-1, 1]) {
-      m.box(cx + (s * w) / 2, y - 0.05, z, 0.06, 0.13, d, { ramp: 'timber', id }); m.box(cx + (s * w) / 2, y + 0.27, z, 0.045, 0.04, d, { ramp: 'wood', tone: 0.3, id });
-      for (const q of [0.04, 0.5, 0.96]) m.box(cx + (s * w) / 2, y + 0.05, z0 + q * DZ, 0.06, 0.28, 0.06, { ramp: 'timber', id });
+      if (on(s)) continue;
+      m.box(cx + s * half, y - 0.05, z, 0.06, 0.13, d, { ramp: 'timber', id }); m.box(cx + s * half, y + 0.27, z, 0.045, 0.04, d, { ramp: 'wood', tone: 0.3, id });
+      for (const q of [0.04, 0.5, 0.96]) m.box(cx + s * half, y + 0.05, z0 + q * DZ, 0.06, 0.28, 0.06, { ramp: 'timber', id });
     }
   }
 }

@@ -35,7 +35,8 @@ tamsin: I'm not even a squire yet!
 garrick: A banner isn't a prize. It tells frightened people where to stand. The rest you can learn.
 edda: Then somebody pick it up, please, because I'd like to stand somewhere.
 song home
-> By the oldest law of the Marches, nobody can be ordered to follow a banner. Whoever wants to follow ties a ribbon to it, and may untie it at any hour.
+> By the oldest law of the Marches, nobody can be ordered to follow a banner.
+> Whoever wants to follow ties a ribbon to it, and may untie it at any hour.
 edda(glad): There. It's only my hair ribbon, but it's a good one.
 garrick: Mine has been on that pole for twenty years. Well, my lady?
 tamsin: ...Stay close to me, both of you. And nobody tells the court about my collar.
@@ -58,7 +59,7 @@ garrick: Two broken arms and a burned shed. It could have been the whole town. C
 > He holds up one of the raiders' axes. It is brand new. A small tower with an open gate is stamped into the steel.
 tamsin: That's the regent's mark. It's on every coin.
 garrick: It is on every weapon in his armory, too. Somebody handed these men good steel and told them our town would be empty.
-edda(angry): But who knew that it was empty? Only whoever called the garrison away.
+edda(angry): But who knew it was empty? Only whoever called the garrison away.
 tamsin: Dunmere is half a day up the road. If they were called away as well...
 song none
 edda(shock): Tamsin. Look north, over the trees.
@@ -78,7 +79,7 @@ left edda
 edda: He lifted our cow once.
 hob: She was stuck.
 tamsin: Did your father send you after us?
-hob: No. He cried a little. But I counted everybody on the hill this morning, twice, and nobody was missing. That was you.
+hob: No. He cried a little. But this morning I counted everybody on the hill, twice, and nobody was missing. That was you.
 hob: I'd like it to stay that way. So I thought I'd come along.
 right garrick
 garrick: Can you hold a line, son?
@@ -88,7 +89,7 @@ tamsin(glad): Then you stand in front of me, Hob.
 out all
 bg H green smoke -5
 song none
-> Dunmere, that same afternoon.
+> Dunmere, the next morning.
 left edda shock
 right garrick
 edda(shock): The town is burning, and there's nobody on the walls!
@@ -102,7 +103,7 @@ tamsin: Then we stop the torch, and after that we take the fort. Come on!
 `,
   c1join: `
 corbin(glad): Ha! A banner! Wystan, I told you somebody would come!
-wystan: You told me that we would be dead by noon.
+wystan: You told me we would be dead by noon.
 corbin: It's only eleven.
 tamsin(shock): Who are you two?
 wystan: Wystan Fell and Corbin Vale, of the Dunmere garrison. We're all that is left of it. The others had orders to leave.
@@ -113,18 +114,32 @@ wystan: We're with you, my lady. Point him at somebody before he picks for himse
 bg H green dusk
 song home
 left tamsin
-right corbin
-corbin: Eighty men marched out of here on Tuesday, my lady, and not one of them was singing. You know something is wrong when soldiers don't sing.
+if corbin|wystan
+right corbin|wystan
+if corbin
+corbin: Eighty men marched out of here three days ago, my lady, and not one of them was singing.
+corbin: You know something is wrong when soldiers don't sing.
+else
+wystan: Eighty men marched out of here three days ago, my lady, and not one of them was singing. Corbin noticed it first. He noticed that kind of thing.
+fi
 tamsin: Where did they go?
-right wystan
-wystan: To Calloway. Every garrison in the Marches has been called to the capital to swear a new oath to the regent.
+right wystan|corbin
+wystan|corbin: To Calloway. Every garrison in the Marches has been called to the capital to swear a new oath to the regent.
 left garrick
 garrick: A soldier swears once. What was wrong with the old oath?
-wystan: I asked the captain. He looked over his shoulder first, and then he said: "It can be broken."
+wystan|corbin: I asked the captain. He looked over his shoulder first, and then he said: "It can be broken."
+else
+right garrick
+garrick: The gatekeeper saw them go, my lady. Eighty men, three days ago.
+garrick: Every garrison in the Marches has been called to Calloway to swear a new oath to the regent.
+tamsin: What was wrong with the old one?
+garrick: She asked their captain. He looked over his shoulder first, and then he said: "It can be broken."
+fi
 tamsin: How would you even make one that can't be?
 garrick(shut): ...
 tamsin: Sir Garrick?
 garrick: It is an old man's thought, my lady. Let me be sure of it first.
+if corbin&wystan
 corbin: Well, Wystan and I are deserters now. That's a hanging, isn't it?
 wystan: In your case, two.
 tamsin: Unless you two were under my banner before that order came. I'm terrible with dates.
@@ -132,15 +147,29 @@ corbin(glad): Oh, I like her.
 > Two strips of wool are tied to the banner. They come from the same horse blanket.
 wystan: That was our good blanket.
 corbin: I only cut my half.
-tamsin: The road to Calloway crosses the river at Ashwater. I want to stand in front of the regent and ask him why my town was empty.
+else
+if corbin|wystan
+corbin|wystan: I'm a deserter now. That's a hanging, isn't it?
+tamsin: Not if you were under my banner before that order came. I'm terrible with dates.
+> Two strips of wool are tied to the banner. They come from the same horse blanket. One of them is for a friend.
+fi
+fi
+tamsin: They'll be watching the straight road to Calloway. We'll cross the river at Ashwater instead.
+tamsin: I want to stand in front of the regent and ask him why my town was empty.
+if hob
 right hob
+if all
 hob: Everybody's here, my lady. I counted twice.
+else
+hob(sad): I counted twice, my lady. It came out wrong both times.
+fi
+fi
 `,
   // ================================================================ Chapter 2
   c2a: `
-bg s green day
+bg bridge green day
 song road
-> Ashwater. The only bridge over the Ash for thirty miles.
+> Ashwater. The last bridge over the Ash before the sea.
 left linnet
 right finch
 finch: I have a plan. I go across at night, I take back our donkey, and I set fire to the toll house.
@@ -154,12 +183,10 @@ finch: Who's asking?
 linnet: He means good morning. I'm Sister Linnet, and this is Finch. We come from Saint Avis. Every foundling there is named after a bird.
 finch: I look after her.
 linnet(glad): Of course you do.
-right corbin
-corbin: My lady, I count a dozen of them on the far side, and their captain wears more iron than our horses do.
-if corbin
+right corbin|wystan|garrick
+corbin|wystan|garrick: My lady, I count a dozen of them on the far side, and their captain wears more iron than a horse could carry.
 tamsin: Do they belong to the regent?
-corbin: They wear his badge. They might have bought it.
-fi
+corbin|wystan|garrick: They wear his badge. They might have bought it.
 tamsin: Sister, we're going to cross that bridge, and I don't plan to pay. If you two would like your donkey back, this is a good day for it.
 finch(glad): Can we keep her? The lady with the flag?
 > Finch ties a bootlace to the banner. Linnet ties a clean bandage next to it.
@@ -169,13 +196,13 @@ linnet: If anyone is hurt, stay near me. And if I tell you to sit down, please s
 magnus(angry): If you've come about the toll, I have a boat hook and very little patience!
 tamsin: We've come about the people who take the toll.
 magnus: ...Is that so? Then come in, wipe your boots, and tell me what you need.
-magnus: I ran the ferry here for eleven years. They sank it, because people were using it instead of paying them.
+magnus: I ran the ferry here for fourteen years. They sank it, because people were using it instead of paying them.
 magnus(sad): It was called the Marigold. That was my wife's name.
 tamsin: I'm sorry.
 magnus: Don't be sorry, girl. Hand me that axe over there. We'll go and explain it to them.
 `,
   c2c: `
-bg s green gold
+bg bridge green gold
 song home
 left finch
 right linnet
@@ -189,7 +216,8 @@ magnus: I could build a new one. But they'd only come back and sink that, too, w
 magnus(glad): I sing when I'm nervous, by the way. You'll get used to it. My wife did.
 fi
 if new:magnus
-> An old ferryman helps to clear the bridge. When he hears where they are going, he puts down his broom, picks up his axe, and ties a piece of wet rope to the banner.
+> An old ferryman helps to clear the bridge.
+> When he hears where they are going, he puts down his broom, picks up his axe, and ties a piece of wet rope to the banner.
 left magnus
 magnus: Magnus Holt. They sank my ferry last week. I sing when I'm nervous. You'll get used to it.
 fi
@@ -207,14 +235,15 @@ garrick: There is Baron Pomfret. He would sell his own grandmother, but he alway
 `,
   // ================================================================ Chapter 3
   c3a: `
-bg C green gold
+bg feast keep hall
 song road
 > Pomfret's Keep. The baron serves a very good dinner.
 left tamsin
 right pomfret
 pomfret(glad): More wine, Lady Hale? No? Your dear mother never took any, either. You have her chin!
 tamsin: Baron, what is happening in Calloway?
-pomfret: Ah. The regent wants an end to all these quarrels. Every lord and every soldier swears one oath, and then nobody fights anybody, ever again. Isn't that nice?
+pomfret: Ah. The regent wants an end to all these quarrels.
+pomfret: Every lord and every soldier swears one oath, and then nobody fights anybody, ever again. Isn't that nice?
 tamsin: And the people who don't want to swear?
 pomfret: They have been staying with me. In the cellar. It is quite a dry cellar.
 tamsin(angry): You locked them up?
@@ -222,7 +251,7 @@ pomfret: I keep them safe, my dear, until they feel better about it. And now I'm
 sfx door
 song none
 > The doors close. There is one guard in front of the kitchen door, and she looks at the baron's guests with interest.
-bg C keep hall
+bg cellar keep hall
 song keep
 > The cellar, an hour later.
 left finch
@@ -234,7 +263,7 @@ left garrick
 garrick: There are forty people down here, my lady. Farmers, a priest, half a garrison. None of them wanted to swear.
 tamsin: Then we take them out through the front door. And I want to read that letter.
 right linnet
-linnet: Be careful with that guard at the kitchen. She brought the children water when nobody was looking. I don't think that she likes it here.
+linnet: Be careful with that guard at the kitchen. She brought the children water when nobody was looking. I don't think she likes it here.
 `,
   c3nadira: `
 nadira: Stop there, please. I'm paid to guard this door until midnight. It isn't personal.
@@ -250,7 +279,7 @@ nadira: I'll walk with you. But I'm not tying anything to that flag. I have had 
 tamsin: You don't have to. That's sort of the point of it.
 `,
   c3c: `
-bg C keep hall
+bg S keep hall
 song none
 left tamsin
 right garrick
@@ -259,11 +288,12 @@ tamsin: "The girl may go where she likes. What I need is the banner of House Hal
 tamsin(shock): He wants the banner? It's a piece of old cloth on a stick!
 garrick(shut): Yes. It is very old cloth.
 tamsin(angry): Sir Garrick. That's the second time you've made that face. What do you know?
-garrick(sad): I know that your mother was afraid of it.
+garrick(sad): I know your mother was afraid of it.
 tamsin(shock): Mother? She wasn't afraid of anything.
-garrick: She used it once in a way that it wasn't meant to be used. She never told me all of it. She only told me to keep it in the chest, and to burn it if anyone ever came asking.
+garrick: She used it once in a way it wasn't meant to be used. She never told me all of it.
+garrick: She only told me to keep it in the chest, and never to give it to anyone who came asking.
 tamsin: But you gave it to me.
-garrick: There were twenty axes in the street, my lady, and I am a sentimental old man. I have been sorry since.
+garrick: There were axes in the street, my lady, and I am a sentimental old man. I have been sorry since.
 if nadira
 left nadira
 nadira: I don't want to interrupt. There are riders on the south road with torches, a lot of them. They'll be here before the wine is cold.
@@ -271,35 +301,45 @@ else
 left edda
 edda(shock): There are riders on the south road with torches, a whole lot of them! They'll be here before the wine is cold!
 fi
-right corbin
-corbin: The forty have scattered into the woods. We'd better do the same.
+right corbin|wystan|linnet
+corbin|wystan|linnet: The forty have scattered into the woods. We'd better do the same.
 tamsin: Is there any place around here with a wall and a door?
 garrick: There is the Old Watch, up the north road. Nobody has held it for a hundred years.
 tamsin: Then it's about time.
 `,
   // ================================================================ Chapter 4
   c4a: `
-bg C green night
+bg fort green night
 song night
 > The Old Watch. The wind goes in at one end and out at the other.
+if hob
 left hob
-right magnus
-hob: ...ten, eleven. Everybody's in. I counted twice.
+if all
+hob: Everybody's in, my lady. I counted twice.
+else
+hob: That's everybody we've got, my lady. I counted twice.
+fi
 if magnus
+right magnus
 magnus: Do it again, boy. It helps you, and I like to listen to it.
 fi
+fi
 right edda
-edda: There are torches in the south, in the west, and in the east. They look pretty from up here.
+edda: There are torches in the west, in the east, and up on the north road. They look pretty from up here.
 left garrick
-garrick: They will come in waves, and they will come from every side. We don't have to beat them. We only have to be here in the morning.
+garrick: They will come in waves, and from more than one side. We don't have to beat them. We only have to be here in the morning.
 right tamsin
 tamsin: What happens in the morning?
-garrick: Riders hate the hills behind us. By daylight we can be gone, and they will have to lead their horses.
+garrick: Riders hate these hills. By daylight we can be gone, and they will have to lead their horses.
 tamsin: Everyone, listen. You can all still leave. Take your ribbon off, go down the back way, and nobody will say a word about it.
 > Nobody moves. After a while Edda pulls her ribbon a little tighter.
-wystan: With respect, my lady, it's raining out there.
+wystan|corbin|garrick: With respect, my lady, it's dark out there.
+if hob
 tamsin(glad): ...All right. Hob, you get a door.
 hob(glad): Yes, my lady!
+else
+tamsin(glad): ...All right. Then everybody pick a door.
+fi
 `,
   c4join: `
 signe(glad): Hello in there! Don't shoot, we're the nice ones! There's a lot of not so nice ones right behind us!
@@ -312,14 +352,14 @@ lucan(shut): ...Please.
 tamsin: Then get inside, and take a wall!
 `,
   c4vole: `
-vole: Lady Hale! My name is Vole. I have ridden two horses to death for that flag of yours, and I was fond of one of them!
+vole: Lady Hale! My name is Captain Hask. I have ridden two horses to death for that flag of yours, and I was fond of one of them!
 vole: Hand it down here, and all of you may go home to bed.
 tamsin: People keep telling me it's just an old piece of cloth!
 vole: Then you won't miss it.
 garrick|edda|hob|tamsin: Hold your places. She talks because she is late. It is almost morning.
 `,
   c4c: `
-bg C green morning
+bg fort green morning
 song none
 > The sky turns grey. Down on the road there is a new sound, and it is not horses.
 left edda
@@ -353,22 +393,34 @@ bg h green day
 left tamsin sad
 right lucan
 lucan: I left my father in a gate like that. I have been running for six weeks.
-lucan: I won't tell you that it gets better. But Ferrers lies behind those mountains, and if anyone knows how to stop them, he was in my father's tower when I left.
+lucan: I won't tell you that it gets better.
+lucan: But Ferrers lies behind those mountains, and if anyone knows how to stop them, he was in my father's tower when I left.
 tamsin(sad): What's his name?
+if signe
 right signe
 signe: Emeric something. He's a scholar. He talked for a whole dinner and apologized to the soup.
+else
+lucan: Emeric Quill. He's a scholar. He talked for a whole dinner and apologized to the soup.
+fi
 tamsin: ...Then we'll go and find him.
+if hob
 left hob
+if all
 hob(sad): I counted. We're one short.
+else
+hob(sad): I counted. I keep leaving a place for him.
+fi
+fi
 `,
   // ================================================================ Chapter 5
   c5a: `
 bg h snow snow
 song pass
 > Crow Pass. It is June, and it is snowing.
+if signe
 left signe
 right lucan
-signe(glad): Smell that! That's proper air. You people live at the bottom of a soup bowl.
+signe(glad): Smell that! That's real air. You people live at the bottom of a soup bowl.
 lucan: Signe's gryphon is the only one here who agrees with her.
 signe: Butter agrees with me about everything. It's why we get along.
 left tamsin
@@ -376,11 +428,26 @@ tamsin: Your gryphon is called Butter?
 signe: You haven't seen him with butter.
 left edda
 edda: I hate to interrupt the butter, but there's a man down there in a bathrobe, and there's an army behind him.
+else
+left tamsin
+right lucan
+lucan: I used to have lessons up here. My father thought the cold was good for the memory.
+tamsin: And was it?
+lucan: I remember the cold.
+left edda
+edda: I hate to interrupt, but there's a man down there in a bathrobe, and there's an army behind him.
+fi
 right lucan
 lucan(shock): That's Quill! That is Emeric Quill!
 left tamsin
 tamsin: What's he doing?
-edda: I think that he's saying sorry to them.
+if signe
+right signe
+signe: I think he's telling them he's sorry.
+else
+right edda
+edda: I think he's telling them he's sorry.
+fi
 `,
   c5b: `
 emeric(shock): Oh no. Oh, good! No, wait, are you with them? You don't have the eyes. Forgive me, I'm so sorry, HELP!
@@ -391,7 +458,7 @@ tamsin(shock): He's crying. He's crying, and he's still coming at us.
 emeric: They know what they're doing! They can't stop! It's the oath, it's the... could we do this later, please?
 `,
   c5c: `
-bg h snow dusk
+bg h snow snowdusk
 song grief
 > When their captain falls, the tin goes out of the soldiers' eyes. One of them sits down in the snow and looks at his hands.
 left emeric
@@ -405,17 +472,18 @@ left lucan
 lucan: And the regent has found that banner.
 emeric(sad): The regent has... been shown where it was. By a scholar who wanted to know if the story was true.
 > Nobody says anything for a while.
-emeric(sad): I thought that he would put it in a museum.
+emeric(sad): I thought he would put it in a museum.
 tamsin: Why does he want mine?
-emeric: The old banner is torn. There's a strip missing from the middle, and without it the hold is weak. The king's daughter cut it out. Her name was Hale.
+emeric: The old banner is torn. There's a strip missing from the middle, and without it the hold is weak.
+emeric: The king's daughter cut it out. Her name was Hale.
 tamsin(shock): ...
 emeric: May I see it? No. No, better not. I'm sorry. I'm so very sorry.
-right signe
-signe: So let's burn the thing!
+right signe|edda
+signe|edda: So let's burn the thing!
 emeric: You can't. People have tried.
 left tamsin
 tamsin: Then it stays with me. Lucan, how far is your home?
-lucan: You can see it from here. That's the light on the tower.
+lucan: Behind that ridge. Do you see the glow in the sky? That's the light on our tower.
 lucan(sad): Nobody ever used to light it in the summer.
 > Emeric stands around for a long time. Then he ties a torn bookmark to the banner, and apologizes to it.
 `,
@@ -428,18 +496,18 @@ left lucan
 right tamsin
 lucan: That's my father, in front of the gate. He's been standing there since noon. He used to have trouble with his knee.
 tamsin: Lucan, you don't have to be here for this.
-lucan: Six weeks ago he told me to run, and I did. He swore that oath so that the town would be left alone, and I never even said goodbye.
+lucan: Six weeks ago he told me to run, and I did. He swore that oath so the town would be left alone, and I never even said goodbye.
 lucan: I would like to be here.
 left emeric
 emeric: If he falls, the hold on the others will break. For a little while. They'll wake up.
 tamsin: And your father?
 emeric(shut): He's the one it goes through. I don't know. I truly don't know.
-right signe
-signe: Then we hit him softly.
+right signe|finch
+signe|finch: Then we hit him softly.
 lucan: No. He'd never forgive us for that.
 song siege
 left edda
-edda: There are archers on the wall, and riders on the fields to both sides. There's something with wings, too. This is the biggest one yet.
+edda: There are archers in front of the bridge, and riders on the fields to both sides. I heard wings behind the hills, too. This is the biggest one yet.
 right tamsin
 tamsin: Then we stay together, and we go one step at a time. Slowly. Let them come to us.
 edda: That sounded just like him.
@@ -450,14 +518,14 @@ bg C green dusk
 song grief
 > One after another, the men on the wall put down their weapons. Some of them laugh. Most of them are crying.
 left lucan
-right ferrers
-ferrers: Lucan. You got thin.
+right ferrersawake
+ferrersawake: Lucan. You got thin.
 lucan(sad): Father. Don't talk.
-ferrers: I've had six weeks of not talking. I want to say this once, with my own mouth. You did right to run.
+ferrersawake: I've had six weeks of not talking. I want to say this once, with my own mouth. You did right to run.
 lucan(sad): I left you here.
-ferrers(glad): You came back with an army. A small one. Your mother would say that it needs a bath.
+ferrersawake(glad): You came back with an army. A small one. Your mother would say it needs a bath.
 > He holds out his hand, and it does exactly what he wants. He looks at that for a while.
-out ferrers
+out ferrersawake
 black
 bg C green night
 song none
@@ -467,8 +535,8 @@ right tamsin
 edda: There. On the far hill. They must have come while we were burying people.
 > Torches, in perfectly straight rows, as far as anyone can see. In front of them stands a woman in black armor.
 right crane
-crane: Lady Hale. I am General Crane. I command the Sworn. I'm told that you have been kind to my men, and I thank you for that.
-crane: I am not sworn myself. Somebody has to be able to say no. So believe me when I say that I have asked for this carefully.
+crane: Lady Hale. I am General Crane. I command the Sworn. I'm told you have been kind to my men, and I thank you for that.
+crane: I am not sworn myself. Somebody has to be able to say no. So believe me when I say I have asked for this carefully.
 crane: Give me the banner. In return this town keeps its walls, its lord, and its sleep.
 tamsin: And if I don't?
 crane(sad): Then I'll send somebody down to ask you again. I would rather not. You know him.
@@ -489,24 +557,30 @@ edda: Tamsin?
 > The banner moves, though there is no wind. For a moment every ribbon on it lifts and points at the man on the hill.
 tamsin(shut): ...
 tamsin(angry): I'm going to get him back. And then I'm going to take that oath apart, thread by thread.
+if hob
 right hob
+if all
 hob: ...One short. But I know where he is now.
+else
+hob: ...He was always the first one I counted. At least I know where he is now.
+fi
+fi
 black
 `,
   // ================================================================ Chapter 7
   c7a: `
-bg : green night
+bg sea green night
 song pass
 > The Salt Road, a quarter of an hour later. The sea is on one side and the cliffs are on the other.
 left lucan
 right tamsin
-lucan: It runs along the coast for eleven miles, and then there's a wall with a gate. After the gate it's fishing villages all the way south.
+lucan: It runs along the coast for nine miles, and then there's a wall with a gate. After the gate it's fishing villages all the way south.
 tamsin: Who holds the gate?
 lucan: Captain Strand. She taught me to sail when I was six. She'll have sworn by now. They all have.
 left edda
 edda: There's nobody behind us yet.
 tamsin: He said an hour.
-edda: He also said that he couldn't be slow about it. And he was talking slowly, Tamsin. Garrick never talks slowly.
+edda: He also said he couldn't be slow about it. And he was talking slowly, Tamsin. Garrick never talks slowly.
 tamsin(shock): ...He was giving us time. Even that one sentence.
 left emeric
 emeric: He can choose the words, as long as they do what the order says. He can choose the pace, if nobody named one. It must cost him a great deal.
@@ -529,7 +603,7 @@ tamsin: Then everybody gets to the other side, and everybody goes on to the end 
 song grief
 garricktin(sad): My lady. The hour is over.
 tamsin(shock): Garrick...
-garricktin(shut): She said "Go and get it." She didn't say... "Gallop." So I'm walking. I can't... make it any slower than this.
+garricktin(shut): She said "Go down the road and get it." She didn't say... "Gallop." So I'm walking. I can't... make it any slower than this.
 garricktin: You should know that nothing you have will stop me. And I can't tell you to run. I tried. The words won't... come out.
 tamsin(sad): You just told us.
 garricktin(sad): ...So I did. Don't stand near me, my lady. I still never miss.
@@ -552,7 +626,7 @@ left tamsin
 right rhosyn
 tamsin: Your eyes aren't tin.
 rhosyn: No. My wing's are. Eleven riders. We were supposed to swear in the morning, all of us together.
-rhosyn(shut): I left the night before. I told myself I would warn them. Then I was forty miles away, and it was morning.
+rhosyn(shut): I left the night before. I told myself I would warn them. Then I was thirty miles away, and it was morning.
 tamsin(sad): ...
 rhosyn: So I came back and put the helmet on, and nobody asked. You'd be surprised how long you can hide in that army. Nobody looks at anybody.
 tamsin: A man I love is walking down this road behind us, and I don't know how to get him back yet. But I'm going to find out.
@@ -583,21 +657,25 @@ tamsin: Where are your parents?
 nia: They went to swear. A man came with a list. Everybody who's fifteen or older had to go. So now I'm the oldest. I'm twelve.
 tamsin(shock): Everybody? How many of you are there?
 nia: Thirty-one. I can cook soup. Only soup.
-nia(sad): They said that it's just for one day. That was three weeks ago.
+nia(sad): They said it's just for one day. That was three weeks ago.
 > She holds out a white staff that is taller than she is.
-nia: This was our healer's. She said that somebody would need it. Do you need it?
+nia: This was our healer's. She said somebody would need it. Do you need it?
 `,
   c7c: `
-bg s green night
+bg sea green night
 song none
-> Behind them the big gate is up, and it stays up. Down on the wall the soldiers are sitting on the steps and rubbing their eyes.
+if saw:awake
+> Behind them the big gate is up, and it stays up. The soldiers are sitting on the steps of the wall and rubbing their eyes.
+else
+> Behind them the big gate comes down one more time. On the wall nobody turns to look.
+fi
 left edda
 right tamsin
-edda: He stopped. Look. He's standing at the gate, and he isn't coming through.
+edda: He stopped. Look. He's standing at the last milestone, and he isn't coming any farther.
 tamsin(shock): Why not?
 left emeric
 emeric: What did she order, exactly? "Go down the road and get it." I believe this is... the end of the road.
-> Far away, a man in a navy cape stands in the open gate. After a while he raises one hand to his collar, and straightens it.
+> Far away, a man in a navy cape stands beside a white stone. After a while he raises one hand to his collar, and straightens it.
 tamsin(sad): ...
 edda: That clever old man.
 song home
@@ -606,9 +684,10 @@ right lucan
 rhosyn: So this is all of you? I thought there would be more. The general talks about you as if you were an army.
 lucan: Why does the regent need every fisherman on the coast? He has thirty thousand soldiers.
 rhosyn: He doesn't need them. He's afraid for them. Have you ever seen him? He's a small man with ink on his sleeves.
-rhosyn: He rules because the king is ten years old and somebody has to. There was a war every five years, so he thought of something. No oath, no peace.
+rhosyn: He rules because the king is ten years old and somebody has to. There was a war every five years, so he thought of something.
+rhosyn: Everybody who is fifteen or older swears. No oath, no peace.
 left finch
-finch(angry): Everyone who's fifteen or older.
+finch(angry): Fifteen.
 right tamsin
 tamsin: Finch, how old are you?
 finch: I'm small for my age.
@@ -625,40 +704,47 @@ right edda
 edda(shock): Those are children. All of them. They've got their blankets with them.
 fi
 right nia
-nia: I'm sorry. I couldn't make them stay in bed. They heard that there's a lady who doesn't make anybody swear.
+nia: I'm sorry. I couldn't make them stay in bed. They heard there's a lady who doesn't make anybody swear.
 nia(sad): Can we come with you?
 left tamsin
 tamsin: ...Can any of you drive a cart?
 black
 `,
   c8a: `
-bg s green morning
+bg sands green morning
 song road
 > Low Water, at the end of the coast road. The road goes straight into the sea.
 left lucan
 right tamsin
 lucan: It comes out again on the other side. That's four miles of wet sand, twice a day. The rest of the time it's the bottom of the sea.
 left linnet
-linnet(glad): And over there is Saint Avis. You can see the bell tower when it's clear. They have forty beds and a big kitchen, and nobody there ever asks for a list.
+linnet(glad): And over there is Saint Avis. You can see the bell tower when it's clear.
+linnet(glad): They have forty beds and a big kitchen, and nobody there ever asks for a list.
 right nia
 nia: Do they have anything besides soup?
 linnet: On Sundays.
 left rhosyn
 right tamsin
-rhosyn: I've been over it twice this morning. There are soldiers on both of the dry humps, and a ship right beside the way across. That's Commodore Pask.
+tamsin: Couldn't we go around, over the bridge at Ashwater?
+rhosyn: Not with three carts. The regent's riders have been sitting on that bridge since you freed it.
+rhosyn: I've been over it twice this morning.
+rhosyn: There are soldiers on both of the dry humps out there, and a ship right beside the way across. That's Commodore Pask.
 tamsin: Is he dangerous?
 rhosyn: He's tidy. He writes down everything that happens to him, and he doesn't like it when things happen to him.
 tamsin(sad): He won't shoot at a cart full of children.
 rhosyn: No. He'll tell them to aim at the wheels. He's very correct. And then the children can walk home, to nobody.
 if magnus
 left magnus
-magnus: The sea stays out for about as long as a slow lunch, and it comes back faster than a horse. So we go from one hump to the next, and nobody stops to look at shells.
+magnus: The sea stays out for about as long as a slow lunch, and it comes back faster than a horse.
+magnus: So we go from one hump to the next, and nobody stops to look at shells.
 else
 left lucan
-lucan: The sea stays out for about as long as a slow lunch, and it comes back faster than a horse. So we go from one hump to the next, and nobody stops to look at shells.
+lucan: The sea stays out for about as long as a slow lunch, and it comes back faster than a horse.
+lucan: So we go from one hump to the next, and nobody stops to look at shells.
 fi
 left finch
-finch: Three carts. Nia has eleven kids in hers, the twins have ten, and Joss has the ten littlest ones. The ponies know the way. They've carried fish across here all their lives.
+finch: Three carts. Nia has eleven kids in hers, the twins have ten, and Joss has the ten littlest ones.
+finch: The ponies know the way. They've carried fish across here all their lives.
 song home
 if hob
 left hob
@@ -684,7 +770,7 @@ rhosyn|magnus|corbin|edda|tamsin: Those ponies won't walk past somebody with an 
 tamsin: Then we go first. And nobody stays on the wet sand when the water comes back.
 `,
   c8c: `
-bg s green day
+bg sea green day
 song home
 > By noon the sea is back, and the road is gone. Thimble has flown across four more times, for everybody who missed a cart, and for one boot and a cat.
 if hob
@@ -711,7 +797,7 @@ left nia
 right finch
 nia: How old are you?
 finch: Fifteen. Why?
-nia: Then you should hide. When the man with the list came, he looked at our teeth. He said that you can always tell by the teeth.
+nia: Then you should hide. When the man with the list came, he looked at our teeth. He said you can always tell by the teeth.
 finch(shock): ...
 left linnet
 linnet: What time is it?
@@ -737,7 +823,8 @@ linnet(sad): You didn't ring the bell. I thought...
 perpetua(glad): There you are, my girl. No, I didn't. I'm rather proud of that.
 right tamsin
 left perpetua
-perpetua: A woman came off the ship this morning, with a list. She was very polite. It says that everybody over fifteen has to gather in the yard when the noon bell rings.
+perpetua: A woman rode up this morning with a list, and now she has her ships here, too. She was very polite.
+perpetua: The list says everybody who is fifteen or older has to gather in the yard when the noon bell rings.
 tamsin: So you didn't ring it.
 perpetua: So it isn't noon.
 right lucan
@@ -746,9 +833,10 @@ perpetua: She checked the wording. She's a justiciar, dear. They're lost without
 right locke
 left tamsin
 locke: Good evening. Justiciar Locke, of the regent's court. I'm sorry to talk through a fence.
-locke: The harbor falls dry when it gets dark, and my ships have to be gone by then. I can't wait for a bell any longer. I have forty-four names. I'd like them to come out by themselves.
+locke: The harbor falls dry when it gets dark, and my ships have to be gone by then.
+locke: I can't wait for a bell any longer. I have forty-four names. I'd like them to come out by themselves.
 tamsin(angry): They're *children*.
-locke: Eleven of them are fifteen or older. The others may stay and eat their supper. I'm not a monster. I have it in writing.
+locke: A dozen of them are fifteen or older. The others may stay and eat their supper. I'm not a monster. I have it in writing.
 left finch
 locke: Finch, of Saint Avis. Fifteen in April. Is that you?
 finch(shock): ...
@@ -760,7 +848,8 @@ locke: ...I see. I'll make a note of that.
 black
 `,
   c9b: `
-perpetua: Everybody is in the chapel. The little ones think that it's a game. That door has to stay shut until dark, and then the sea will send those ships home for me.
+perpetua: Everybody is in the chapel. The little ones think it's a game.
+perpetua: That door has to stay shut until dark, and then the sea will send those ships home for me.
 tamsin: We need something to block the ways in.
 perpetua: Take the benches. They're ugly benches, and I've sat on them for fifty years.
 if finch
@@ -801,8 +890,9 @@ left perpetua
 right tamsin
 perpetua: Somebody sat there before you, with the same flag, and with the same look on her face. That was twelve years ago.
 tamsin(shock): My mother was *here*?
-perpetua: She came straight from Harrow Field. She didn't want any soup. She asked me how a person gets rid of a banner. I told her to burn it, and she said that she had tried.
-tamsin(sad): She never told me that she wanted to.
+perpetua: She came straight from Harrow Field. She didn't want any soup.
+perpetua: She asked me how a person gets rid of a banner. I told her to burn it, and she said she had tried.
+tamsin(sad): She never told me she wanted to.
 perpetua: No. She told me why, too. But she told me that in there, on her knees, and what I hear in there isn't mine to give away. Not even to you.
 tamsin: Was it something bad?
 perpetua: It was something sad, dear. People often mix those up.
@@ -811,7 +901,8 @@ perpetua: That I didn't know. I've thought about it for twelve years, and I stil
 tamsin: He has been dead for nine hundred years.
 perpetua: Most of the people I ask for advice are dead. It's very restful.
 left emeric
-emeric: I... couldn't help listening. I'm sorry. The first king has a tomb. It's under a lake, four days from here, and there's a wall in it that is covered with writing. Hale's own writing.
+emeric: I... couldn't help listening. I'm sorry.
+emeric: The first king has a tomb. It's under a lake, four days from here, and there's a wall in it that is covered with writing. Hale's own writing.
 tamsin: What does it say?
 emeric: Nobody knows. I asked the college for permission to read it, and they threw me out for it.
 right perpetua
@@ -831,54 +922,56 @@ black
 `,
   // ================================================================ on the side
   s1a: `
-bg k green gold
+bg mill green gold
 song road
 left tamsin
 right miller
-miller(angry): Nine of them! In my mill! They eat my bread, and then they write me a list of what's wrong with it!
+miller(angry): Seven of them! In my mill! They eat my bread, and then they write me a list of what's wrong with it!
 tamsin: Are they raiders?
 miller: A gang. Bettany leads it. She was the baker in Dunmere, before somebody burned down her oven.
 left edda
 edda: So they're robbers who bake.
-miller: She says that the mill was abandoned! I was at my sister's wedding!
+miller: She says the mill was abandoned! I was at my sister's wedding!
 edda: For how long?
 miller: ...It was a long wedding.
-tamsin: We'll go and talk to her. If she won't listen, we'll talk louder.
+tamsin: Then we'll ask them to leave. Loudly.
 `,
   s1c: `
-bg k green gold
+bg mill green gold
 song home
 left tamsin
 right miller
-miller: My mill! It's all in one piece! And they have... they've swept it. They fixed the wheel!
-left hob
-hob(glad): There are rolls in the oven. You should try one. I tried four.
+miller: My mill! It's all in one piece! And they have... they've swept it. They fixed the sails!
+left hob|edda
+hob|edda(glad): There are rolls in the oven. You should try one. I tried four.
 miller: ...Oh, that's good. That's very good. Where did she run to?
 tamsin: Into the wheat, holding her foot.
 miller: Hm. I can't use a robber. But I could use a baker.
 > The miller walks into the wheat with a white towel and a jar of butter.
-hob: I would come out for butter.
+hob|edda: I would come out for butter.
 `,
   s2a: `
-bg : green gold
+bg : tourney gold
 song tourney
-> Ashby. There are flags everywhere, and you can smell pie from a mile away.
+> Fairlawn. There are flags everywhere, and you can smell pie from a mile away.
 left tamsin
 right herald
-herald(glad): Welcome to the Tourney of Ashby! Blunted weapons only! No biting! Horses may enter, but they may not win!
+herald(glad): Welcome to the Tourney of Fairlawn! Blunted weapons only! No biting! Horses may enter, but they may not win!
 tamsin: We really don't have time for this.
 herald: The purse is three thousand gold.
 tamsin: We have a little time for this.
 right percival
 percival(glad): Is that a real banner? With real ribbons? Oh, this is splendid! Everybody around here lets me win, you know. I own the field.
-percival: Promise me that you will hit me properly!
-if corbin
-left corbin
-corbin(glad): Sir, it would be an honor.
+percival: Promise me you'll hit me properly!
+if corbin|wystan
+left corbin|wystan
+corbin|wystan(glad): Sir, it would be an honor.
+else
+tamsin(glad): I'll do my best, Sir Percival.
 fi
 `,
   s2c: `
-bg : green gold
+bg : tourney gold
 song home
 left percival
 right tamsin
@@ -891,36 +984,36 @@ tamsin: You could be hit on the head at a tourney.
 percival(glad): Oh! Oh, that's very good. I can feel it coming on already.
 `,
   s3a: `
-bg s green day
+bg sea green day
 song road
 > Saltcellar Cove. No ship has called here for years, and the inn never runs out of anything.
 left finch
 right tamsin
 finch: The barrels in the inn have wet bottoms. That means there's a cellar, and the cellar goes to the sea.
 tamsin: So they're smugglers. That's none of our business.
-finch: I read the labels. Half of it is medicine, from Saint Avis. It's ours.
+finch: I read the labels. Half of it is medicine. There isn't a healer in the north who has any left, and down there it's stacked up to the ceiling.
 tamsin: ...Now it's our business.
 right philippa
 philippa(glad): Good afternoon, dears! Can Aunt Philippa get you anything? Tea? A nice bit of fish?
-finch(angry): Our medicine.
+finch(angry): Medicine.
 philippa: Oh, what a shame. And you had such sweet faces.
 sfx door
 `,
   s3c: `
-bg s green dusk
+bg sea green dusk
 song home
 left finch
 right philippa
 philippa: Well! I haven't been hit that hard since my second husband. Take your boxes, boy. Business is business.
 finch: Who did you steal them from?
-philippa: Steal? The regent's quartermaster *sells* them, dear. He says that the Sworn don't need any. They don't get sick. They don't get anything.
+philippa: Steal? The regent's quartermaster *sells* them, dear. He says the Sworn don't need any. They don't get sick. They don't get anything.
 left tamsin
 tamsin: What do they do when they're wounded?
-philippa(sad): They keep walking, dear. I've stopped selling rope to those people. There are some things that even I don't like to see.
+philippa(sad): They keep walking, dear. I've stopped selling rope to those people. There are some things even I don't like to see.
 philippa: The shop is open to you from now on. You'll get the family price. It's the same price, but I'll smile.
 `,
   s4a: `
-bg h green gold
+bg pens green gold
 song road
 > A cliff above the coast road, white with old feathers. High up on the rocks somebody is screaming, and doesn't seem to mean it.
 left signe
@@ -947,31 +1040,44 @@ tamsin(angry): Please do.
 > The gate swings open. The young gryphon looks at the sky, and then at its own feet. Then it jumps, and forgets to come down again.
 `,
   s4p2: `
-> The young gryphon bites through the rope, bites the gate, and bites the banner. Then it is gone, and it is still holding a ribbon end that nobody needed.
+> The young gryphon bites through the rope, bites the gate, and bites the banner.
+> Then it is gone, and it is still holding a ribbon end that nobody needed.
 `,
   s4p3: `
-> The young gryphon doesn't want to come out. It takes a boot, a push, and a very rude noise from Butter. Then it is over the trees and doesn't look back.
+> The young gryphon doesn't want to come out. It takes a boot, a push, and a very rude noise. Then it is over the trees and doesn't look back.
 `,
   s4p4: `
-> The young gryphon runs three times around the pen and once into the fence. At the edge of the cliff it closes its eyes. A moment later it comes up again on the other side.
+> The young gryphon runs three times around the pen and once into the fence.
+> At the edge of the cliff it closes its eyes. A moment later it comes up again on the other side.
 `,
   s4c: `
-bg h green gold
+bg cliff green gold
 song home
 > The young gryphons sit on the cliff in a row and shout at each other. Every now and then one of them falls off, and remembers in the middle.
+if signe
 left signe
 right tamsin
-signe(glad): He learned it like that, too. He fell off the stable roof for eleven days.
+signe(glad): He learned it like that, too. He fell off the stable roof for a week.
 > A very big, very old gryphon lands next to Butter. She looks at the saddle, and at the braids in his feathers, and for a long time at his belly.
 signe(shock): Oh. That's her. That's his mother. Butter, sit up straight!
 tamsin: What is she doing?
 signe: I think she's deciding if he eats enough.
 > The old gryphon straightens one feather on his neck. Then she spreads her wings, and the grass lies flat, and she is gone.
-signe(sad): ...I always thought that she would want him back.
+signe(sad): ...I always thought she would want him back.
 tamsin: What would you have done?
 signe: I don't know. Asked him, I guess. He isn't tied to anything. I never could get him to wear a rope.
 tamsin: And he stays?
-signe(glad): It's the butter. I've never told him that other people have it, too.
+signe(glad): It's the butter. I've never told him other people have it, too.
+else
+left edda
+right tamsin
+edda: Signe told me about this. They fall off, and they fall off, and then one day they don't.
+> A very big, very old gryphon lands next to Butter. His saddle is empty. She looks at the braids in his feathers, and for a long time at him.
+tamsin: Is that his mother?
+edda(sad): I think so. She's deciding if he eats enough.
+tamsin(sad): He can go with her, if he wants to. He isn't tied to anything.
+> Butter takes a ribbon off the banner with his beak, very carefully. Then the two of them are gone, and the grass lies flat where they stood.
+fi
 > In the poachers' tent there is a rider's lance, long and light. Somebody has carved words into the shaft: "Coast Riders. If you find this, look up."
 `,
   s5a: `
@@ -985,12 +1091,13 @@ perpetua: One comes every month. There is never a letter. But look at the knot.
 left finch
 finch(shock): That's a double hitch, tied left-handed. You only taught that to one person who was left-handed.
 linnet: ...Wren.
-finch: She said that she'd write! She climbed out of the window, and she said that she'd write!
+finch: She said she'd write! She climbed out of the window, and she said she'd write!
 right perpetua
 perpetua: She can't spell, dear. She was ashamed of it. I should have noticed sooner.
 left linnet
 linnet: There's a stamp on this purse. "Tax house, Lantern Quay." Mother, this is *stolen*.
-perpetua: Yes. She has robbed the regent every month for three years and sent it all home. And now there are forty guards in that town, and she's going to try it again tonight. I can count, too.
+perpetua: Yes. She has robbed the regent every month for three years, and she sent it all home.
+perpetua: But now that town is full of guards, and she's going to try it again tonight. I can count, too.
 finch: Then we'll go and get her.
 black
 bg H green night
@@ -1033,13 +1140,13 @@ linnet: Wren.
 wren(shock): No. No, no. Not you. I had it all worked out, and you weren't in it.
 linnet: You sent thirty-six purses.
 wren: I don't know what you're talking about.
-linnet: She never spent any of them. Not one coin. She says that it's yours, for when you come home.
+linnet: She never spent any of them. Not one coin. She says it's yours, for when you come home.
 wren(sad): ...It was for shoes. It was for the *little ones*. Do you know what I had to climb for that?
 linnet: I do. I'm still angry with you. I'm going to be angry with you for at least a week. But you'll have to be there for it.
 wren(sad): ...All right. A week.
 `,
   s5c: `
-bg s green night
+bg sea green night
 song home
 > Two hours later, on the beach. Far away the guards of Lantern Quay are arresting a barrel.
 left wren
@@ -1047,7 +1154,7 @@ right perpetua
 wren(sad): Mother Perpetua. I, um. I took the window.
 perpetua: I noticed the draft.
 wren: You should have spent it. All of it was for you.
-perpetua: I raised a hundred and nine children on turnips, dear. I didn't need money. I needed to know that you weren't dead.
+perpetua: I raised a hundred and nine children on turnips, dear. I didn't need money. I needed to know you weren't dead.
 perpetua: So once a month I looked at the knot, and put it in the flour, and had a good evening.
 wren(sad): ...
 right finch
@@ -1064,9 +1171,9 @@ black
 `,
   // ================================================================ the tower
   t1a: `
-bg T green gold
+bg ruin green gold
 song tourney
-> Behind Ashby stands an old tower without a roof. Somebody has put flower pots on what is left of it.
+> Behind Fairlawn stands an old tower without a roof. Somebody has put flower pots on what is left of it.
 left tamsin
 right percival
 if won:s2
@@ -1074,7 +1181,7 @@ percival(glad): Lady Hale! Not so loud, please. I'm terribly ill. I was hit on t
 tamsin(glad): You look awful, Sir Percival.
 percival(glad): Don't I? Now the king's own doctor couldn't make me go to Calloway!
 else
-percival(glad): Visitors! With a banner! Oh, splendid. Percival Ashby, of Ashby. I'm terribly ill, I'm afraid.
+percival(glad): Visitors! With a banner! Oh, splendid. Percival Fairlawn, of Fairlawn. I'm terribly ill, I'm afraid.
 tamsin: You don't look ill.
 percival: I was hit on the head. It comes and goes. It comes whenever somebody asks me to swear an oath.
 fi
@@ -1089,7 +1196,7 @@ bg i tower hall
 song home
 left quill
 right percival
-quill(glad): I taught archery in Pomfret for forty years. Then they told me to teach it to people who don't blink.
+quill(glad): I taught archery in Pomfret for thirty years. Then they told me to teach it to people who don't blink.
 quill(sad): You can't teach them anything. They're already perfect. It was the saddest class I ever had.
 percival: So now he teaches my cook. We've all learned to duck.
 `,
@@ -1108,7 +1215,7 @@ song home
 left wick
 right tamsin
 wick: They bring the Sworn to a hospital in Calloway, you know. I worked there. Broken arms, burned hands. And not one of them ever said "ow."
-wick(sad): Have you ever set the bone of somebody who only smiles at you? I walked out of the door with my apron still on.
+wick(sad): Have you ever set the bone of somebody who cries, and thanks you, and gets up to march? I walked out of the door with my apron still on.
 tamsin: I'm sorry.
 wick: Up here they scream if they get a splinter. It's wonderful.
 `,
@@ -1126,7 +1233,7 @@ song home
 left ebba
 right percival
 ebba: Not bad. You only hit your own foot once.
-percival: She was the best sword in the king's guard. They wanted her for the Sworn, and she told them that she could only raise her left hand.
+percival: She was the best sword in the king's guard. They wanted her for the Sworn, and she told them she could only raise her left hand.
 ebba(glad): It says "right hand" in the oath. They're still looking for a form.
 `,
   t4a: `
@@ -1147,7 +1254,7 @@ percival(glad): Dobbs, you were magnificent! You fell down the *whole* stairs!
 dobbs: I noticed it on the way, sir.
 percival: He isn't hiding from anybody, you know. He could go home whenever he likes.
 dobbs: Somebody has to tell Sir Percival which day he is ill on.
-> There are more floors above this one, but the stairs end in the sky. Percival says that somebody is working on it. He seems to mean himself.
+> There are more floors above this one, but the stairs end in the sky. Percival says somebody is working on it. He seems to mean himself.
 `,
   // ================================================================ Friends
   'edda+tamsin:1': `
@@ -1157,12 +1264,12 @@ left tamsin
 right edda
 edda: Lady Hale, would you care for some of this burned rabbit?
 tamsin: If you call me that again, I'll tell them all about the goose.
-edda(shock): You promised that you would never talk about the goose!
+edda(shock): You promised you would never talk about the goose!
 tamsin: You lost a fight to a goose, Edda. You're the best shot in Larkmoor.
 edda: It had a plan. You could see it in its eyes.
 tamsin(glad): ...Thank you. I needed that. They all look at me as if I knew where we're going.
 edda: Do you?
-tamsin: North.
+tamsin: That way.
 edda(glad): See? That's more than I knew.
 `,
   'edda+tamsin:2': `
@@ -1170,10 +1277,10 @@ bg L green night
 song home
 left edda
 right tamsin
-edda: Can I ask you something stupid? When you gave us that speech about leaving. Did you want me to go?
+edda: Can I ask you something stupid? You keep telling us we can all leave whenever we like. Do you want me to go?
 tamsin(shock): No! Of course not!
-edda: You looked right at me.
-tamsin(sad): I looked at you because if you had gone, I would have gone, too. And then there'd be nobody left holding the thing.
+edda: You look right at me when you say it.
+tamsin(sad): I look at you because if you went, I would go, too. And then there'd be nobody left holding the thing.
 edda: ...That's the worst reason to be a leader I ever heard.
 tamsin: I know.
 edda: It's my hair ribbon, Tamsin. I've got a drawer full of them at home. I didn't tie it on for House Hale.
@@ -1187,14 +1294,14 @@ left tamsin
 right edda
 edda: Your collar is crooked.
 tamsin: It's always crooked. You tell me that every morning.
-edda: It's evening. I forgot this morning. I was lying there, and I was sure that I'd forgotten something important.
+edda: It's evening. I forgot this morning. I was lying there, and I was sure I'd forgotten something important.
 tamsin(glad): Was that it?
 edda: Hold still. ...There. You look like somebody who knows what she's doing.
 tamsin: Will you tell me when I don't? Not when everybody can hear it. But will you tell me?
 edda: Tamsin, I told you in front of the whole village that your singing scares the hens.
 tamsin: I mean it. Everybody here listens to me now. I need one person who doesn't.
 edda(sad): ...That's the nicest thing you have ever asked me for.
-edda(glad): All right. I promise that I'll never listen to you again.
+edda(glad): All right. I promise I'll never listen to you again.
 `,
   'garrick+tamsin:1': `
 bg L green dusk
@@ -1215,10 +1322,10 @@ song home
 left tamsin
 right garrick
 tamsin: You could have had your own banner. Everybody says so. Why did you carry hers?
-garrick: I was asked that at every feast for twenty years. I always said that it was my duty.
+garrick: I was asked that at every feast for twenty years. I always said it was my duty.
 tamsin: And was it?
-garrick: No. I was a proud young man, and I had just lost a battle that I could have won, because I would not ask for help.
-garrick: She came up the hill with eleven people and a cart. She said: "You look like you could use a hand with that."
+garrick: No. I was a proud young man, and I had just lost a battle I could have won, because I would not ask for help.
+garrick: She came up the hill with nine people and a cart. She said: "You look like you could use a hand with that."
 garrick(sad): It was the first time in my life that anyone had offered. One doesn't get over that so quickly.
 tamsin(glad): You look like you could use a hand with that bandage.
 garrick(glad): ...I believe I could, my lady.
@@ -1229,7 +1336,7 @@ song home
 left lucan
 right tamsin
 lucan: Lady Hale. I have drawn up a list of improvements for the camp.
-tamsin: There are thirty-one things on this list.
+tamsin: There are twenty-six things on this list.
 lucan: The first one is the smell.
 tamsin: Number twelve says "less singing".
 lucan: I grew up in a house where nobody made a sound at dinner. I can't sleep here. There's always somebody laughing.
@@ -1243,7 +1350,7 @@ left tamsin
 right lucan
 tamsin: You're still up. You take the third watch every single night.
 lucan: Someone has to.
-tamsin: There are ten of us, and we take turns. That was number four on your list.
+tamsin: There are plenty of us, and we take turns. That was number four on your list.
 lucan(sad): When I close my eyes, I hear my father telling me to run. So it's easier to be useful.
 tamsin: I hear a gate.
 lucan: ...
@@ -1257,7 +1364,7 @@ left lucan
 right tamsin
 lucan: I have revised the list for the camp.
 tamsin: There's only one thing on it.
-lucan: The other thirty have been dealt with. Or I got used to them.
+lucan: The other twenty-five have been dealt with. Or I got used to them.
 tamsin: "Number one. Ask Tamsin when she last ate."
 lucan(shut): It's a matter of good order.
 tamsin(glad): It was breakfast. Yesterday's breakfast, I think.
@@ -1303,14 +1410,14 @@ left hob
 right tamsin
 hob: I've got something for you, my lady. It's another candle.
 tamsin: It has little lines on it. Are those the hours?
-hob: Those are us. One line for everybody. It burns down one line every night, and then you know that somebody was thinking of that person.
+hob: Those are us. One line for everybody. It burns down one line every night, and then you know somebody was thinking of that person.
 tamsin: Which one is me?
 hob: The bottom one. That's the thick part. It has to hold up the others.
 tamsin(sad): I don't always feel like the thick part, Hob.
-hob: No. But a candle doesn't know that it's holding anything up, either. It just stands there, and it works.
-tamsin(glad): I don't think that I can ever light this.
+hob: No. But a candle doesn't know it's holding anything up, either. It just stands there, and it works.
+tamsin(glad): I don't think I can ever light this.
 hob(shock): But it's a candle!
-tamsin(glad): Then you'll have to make me another one, so that I can look at this one.
+tamsin(glad): Then you'll have to make me another one, so I can look at this one.
 `,
   'nadira+tamsin:1': `
 bg L green dusk
@@ -1369,7 +1476,7 @@ wystan: Then you would have a blanket, and I would have none.
 corbin: And tomorrow we trade! It's just like it was before!
 wystan(shut): ...
 corbin(glad): You know I'm right.
-wystan: What I know is that I have been cold since I was nineteen years old.
+wystan: All I know is I have been cold since I was nineteen years old.
 `,
   'corbin+wystan:2': `
 bg L green night
@@ -1397,7 +1504,8 @@ corbin: It's a blanket.
 wystan: It's a new blanket. It's a whole one. Where did you get the money for it?
 corbin: I sold my spurs! I don't need them. The horse knows what I want, and he does it before I've made up my mind.
 wystan(sad): Those spurs were from your father.
-corbin: He gave them to me so that I'd always ride out in front. I thought about it, and I don't want to be out in front. It's boring up there. There's nobody to talk to.
+corbin: He gave them to me so I'd always ride out in front.
+corbin: I thought about it, and I don't want to be out in front. It's boring up there. There's nobody to talk to.
 wystan: ...
 corbin: Say something. You always say something.
 wystan(glad): It's a very good blanket. Give me your knife.
@@ -1413,8 +1521,8 @@ perpetua: You're holding the staff like a broom.
 linnet: You taught me on a broom, Mother.
 perpetua: Did I? We must have been short of staffs.
 linnet(glad): We were short of brooms, too. We had one. I healed with it in the morning and swept with it in the afternoon.
-perpetua: And look at you now. You've got two sticks and a horse to carry them.
-linnet: It isn't my horse.
+perpetua: And look at you now. That's a very good staff.
+linnet: It isn't mine. It belongs to the wagon.
 perpetua: Everything is somebody's, dear. Sit. Show me your hands. ...When did you last sleep?
 linnet: I sleep.
 perpetua: I'm deaf, not blind.
@@ -1429,7 +1537,7 @@ perpetua: You were a wet blanket with a loud voice.
 linnet: I mean, was there a note? Did somebody leave a name?
 perpetua: ...There was a woman. She stood at the wall until I had picked you up. She was still there an hour later, in the rain.
 linnet(shock): You never told me that.
-perpetua(sad): You never asked. And I was afraid that you would go and look for her, and that you would find her. I'm a selfish old woman.
+perpetua(sad): You never asked. And I was afraid you would go and look for her, and you would find her. I'm a selfish old woman.
 linnet: ...Was she crying?
 perpetua: She was counting, I think. How long it took you to stop.
 linnet(sad): How long did it take?
@@ -1443,10 +1551,10 @@ right linnet
 perpetua: When this is over, I'd like you to have the bell.
 linnet(shock): Mother! Don't talk like that!
 perpetua: Like what? I'm not dying. My shoulder hurts. It's a heavy bell.
-linnet: ...I don't know if I want it. I thought that I did, my whole life. And now I've seen that there are towns without anybody who can bandage a hand.
+linnet: ...I don't know if I want it. My whole life I thought I did. And now I've seen towns without anybody who can bandage a hand.
 perpetua: Good.
 linnet: Good?
-perpetua(glad): I rang that bell so that people would know where to come back to. Not so that they would stay. Somebody else can pull a rope. Go and find your towns.
+perpetua(glad): I rang that bell so people would know where to come back to. Not to make them stay. Somebody else can pull a rope. Go and find your towns.
 linnet(sad): You'll be alone.
 perpetua: With forty children? I haven't been alone since I was twenty-two. I'd love to try it.
 `,
@@ -1455,7 +1563,7 @@ bg L green dusk
 song home
 left magnus
 right perpetua
-magnus: I owe you an apology, Mother. I sang a song at supper, and I forgot that you were sitting there.
+magnus: I owe you an apology, Mother. I sang a song at supper, and I forgot you were sitting there.
 perpetua: What song, dear?
 magnus: ...The one about the bishop and the eel.
 perpetua: I didn't hear a thing.
@@ -1468,7 +1576,7 @@ song home
 left perpetua
 right magnus
 perpetua: You sing when there's going to be a fight. You don't sing when there isn't.
-magnus: You noticed that? I thought that you were deaf.
+magnus: You noticed that? I thought you were deaf.
 perpetua: One hears more that way. People stop being careful.
 magnus(sad): It started when I was a boy. Fog on the river. If you sing, the other boats know where you are.
 perpetua: And are there other boats?
@@ -1484,7 +1592,7 @@ magnus: I tried to pray yesterday. I got as far as "Hello."
 perpetua: That's further than most.
 magnus: I didn't know what to say next. I've got no ferry, no house, and a song about an eel.
 perpetua: Then say that.
-magnus(glad): You think that anybody up there wants to hear about the eel?
+magnus(glad): You think anybody up there wants to hear about the eel?
 perpetua(glad): I've bored them with turnips for forty years. They'll weep with joy.
 > They sing it together, all nine verses. By the fourth one, half of the camp has stopped pretending to sleep.
 `,
@@ -1510,10 +1618,11 @@ left finch
 right wren
 finch: Why didn't you take me along?
 wren: Out of the window?
-finch: I was awake. I saw you put your boots on. I thought that you'd say something.
+finch: I was awake. I saw you put your boots on. I thought you'd say something.
 wren(sad): You were twelve.
 finch: You were fourteen!
-wren: Exactly. I was fourteen, it was raining, and I had half a loaf of bread. I looked at you, and I thought: if he comes along, I'll have to eat a quarter of it.
+wren: Exactly. I was fourteen, it was raining, and I had half a loaf of bread.
+wren: I looked at you, and I thought: if he comes along, I'll have to eat a quarter of it.
 finch: ...That's a terrible reason.
 wren: I left you the other half. It was under your pillow.
 finch(sad): That was *you*? I thought that was Linnet!
@@ -1552,7 +1661,8 @@ left wren
 right linnet
 wren: I looked in once, you know. Two winters ago. Through the kitchen window.
 linnet(shock): You were *there*?
-wren: It was snowing. You were cutting bread, and Finch was stealing it off the board as fast as you cut it. It was so warm in there that the glass was wet.
+wren: It was snowing. You were cutting bread, and Finch was stealing it off the board as fast as you cut it.
+wren: It was so warm in there that the glass was wet.
 linnet(sad): Why didn't you knock?
 wren: My hands were full.
 linnet: Of what?
@@ -1566,7 +1676,8 @@ left linnet
 right wren
 linnet: Wren? The week is over. It has been over for a while. I forgot to tell you.
 wren(glad): I noticed. The tea got better.
-linnet: I wasn't really angry about the window. I was angry because I was nineteen, and I was supposed to look after everybody, and I counted the beds in the morning.
+linnet: I wasn't really angry about the window.
+linnet: I was angry because I was nineteen, and I was supposed to look after everybody, and I counted the beds in the morning.
 wren(sad): ...I'm sorry, Linnet.
 linnet: I know. Listen. If you ever have to go again, then go. I won't stop you. But use the door. And wake me up.
 wren: You'll make me take a sandwich.
@@ -1595,7 +1706,7 @@ right linnet
 finch: You can go home, you know. The medicine is home. I can take care of things here.
 linnet: Can you?
 finch: I'm fifteen! I'm practically old!
-linnet: When you came to Saint Avis you were so small that they put you in a bread basket. I was seven. They told me that you were my job.
+linnet: When you came to Saint Avis you were so small that they put you in a bread basket. I was seven. They told me you were my job.
 finch(sad): I know. That's what I mean. I don't want to be your job.
 linnet(sad): ...
 linnet: Finch, I stopped being told to about fourteen years ago.
@@ -1609,9 +1720,9 @@ left finch
 right linnet
 finch: Close your eyes, and hold out your hand.
 linnet: If this is a frog again...
-finch: It isn't a frog. It isn't stolen, either. I *paid* for it. The man was so surprised that he counted the money three times.
+finch: It isn't a frog. It isn't stolen, either. I *paid* for it. The man was so surprised, he counted the money three times.
 linnet: A thimble?
-finch: You always prick your finger when you mend my things. I thought that if you're going to do it anyway, it shouldn't hurt.
+finch: You always prick your finger when you mend my things. I thought, if you're going to do it anyway, it shouldn't hurt.
 linnet(sad): ...Finch.
 finch(shock): Don't cry! I can take it back! I don't even know how you take things back!
 linnet(glad): Give me your sleeve, little bird. It's torn again.
@@ -1624,8 +1735,8 @@ song home
 left linnet
 right hob
 linnet: Hold still. How long has this been in your arm?
-hob: Since the bridge, I think.
-linnet(shock): The bridge was *days* ago! Why didn't you say anything?
+hob: Since the fight before the last one, I think.
+linnet(shock): The one *before* the last one? Why didn't you say anything?
 hob: You were busy with people who were hurt.
 linnet: Hob. You are one of the people.
 hob(shock): ...Oh.
@@ -1638,7 +1749,7 @@ left hob
 right linnet
 hob: I came to report something, Sister. I have a splinter.
 linnet(glad): Hob! You came by yourself!
-hob: You said that I'm one of the people. So I thought about it, and I've been one of the people since Tuesday, and it hurts.
+hob: You said I'm one of the people. So I thought about it, and I've been one of the people since Tuesday, and it hurts.
 linnet: Let me see. ...That isn't a splinter. That's half an arrow.
 hob: It's made of wood.
 linnet: Sit down. Did this happen while you were standing in front of me?
@@ -1653,9 +1764,10 @@ left linnet
 right hob
 linnet: I've found out what your mistake is.
 hob: Which one?
-linnet: You count everybody twice, and you say that it's because you like it. But I watched you last night. You stopped before the end, and you went back to the beginning.
-hob: I got to you, and you weren't asleep. So I thought that I'd come around again later, when you were.
-linnet: And I was waiting for you to finish, so that I could go to sleep.
+linnet: You count everybody twice, and you say it's because you like it.
+linnet: But I watched you last night. You stopped before the end, and you went back to the beginning.
+hob: I got to you, and you weren't asleep. So I thought I'd come around again later, when you were.
+linnet: And I was waiting for you to finish, so I could go to sleep.
 hob(shock): Then how long did we do that?
 linnet(glad): It was getting light, Hob.
 hob: ...I could start with you tomorrow. Then you'd be done first.
@@ -1668,13 +1780,13 @@ song home
 left wystan
 right edda
 edda: You fletch your own arrows? You don't even own a bow.
-wystan: They aren't mine. I picked them up after the battle. Eleven of your twenty can be used again.
+wystan: They aren't mine. I picked them up after the battle. Thirteen of your twenty can be used again.
 edda: You walked around over there and counted my misses?
 wystan: I counted your arrows. The misses were implied.
 edda(angry): There was wind!
-wystan: There was. I straightened the feathers so that it will bother you less.
+wystan: There was. I straightened the feathers, so it will bother you less.
 edda: ...That's either very rude or very sweet.
-wystan: I'm told that it's a talent of mine.
+wystan: I'm told it's a talent of mine.
 `,
   'edda+wystan:2': `
 bg L green night
@@ -1682,7 +1794,7 @@ song home
 left edda
 right wystan
 edda: You left something in my quiver. There's a piece of paper around one of the arrows.
-wystan: That's the good one. It flies half a hand to the left. I thought that you should know.
+wystan: That's the good one. It flies half a hand to the left. I thought you should know.
 edda: You wrote a *letter* about an arrow?
 wystan: It's four lines long. It's a note.
 edda: "It pulls to the left, but it wants to go straight. Be patient with it." ...Who are we talking about here, Wystan?
@@ -1700,9 +1812,9 @@ right edda
 wystan: You had nineteen hits out of twenty today.
 edda: And the last one?
 wystan: I couldn't find it. I looked for an hour.
-edda: It's here. I kept it. It's the one that you wrote the note for.
+edda: It's here. I kept it. It's the one you wrote the note for.
 wystan: You didn't shoot it? It's your best arrow.
-edda: That's why. If I shoot it, it might break, and then I'd only have the ordinary ones that you mend for me every single night.
+edda: That's why. If I shoot it, it might break, and then I'd only have the ordinary ones you mend for me every single night.
 wystan: They aren't ordinary. They all have notes. You never unrolled the others. They're under the feathers.
 edda(shock): *All* of them? What do they say?
 wystan(shut): Mostly things about the wind.
@@ -1729,7 +1841,7 @@ right magnus
 hob: Magnus? What do I do with my hands when I sing?
 magnus: What do you do with them now?
 hob: I hold my shield.
-magnus: Then hold your shield. My wife used to hold a spoon. She said that a song needs something to lean on.
+magnus: Then hold your shield. My wife used to hold a spoon. She said a song needs something to lean on.
 hob: I tried it at the well this morning. Quietly. A woman came out and gave me an egg.
 magnus(glad): That's how it starts, boy! First it's an egg, and before you know it somebody marries you.
 hob(shock): I only wanted the egg!
@@ -1743,7 +1855,8 @@ right hob
 magnus: You sang by yourself today. I heard you, all the way from the other end of the line.
 hob: I'm sorry. It got foggy, and I couldn't see anybody. I couldn't count.
 magnus: ...So you sang.
-hob: You told us that you do that on the river. So that the other boats know where you are. And then Finch whistled, and somebody banged on a pot, and I knew that everyone was there.
+hob: You told us you do that on the river, so the other boats know where you are.
+hob: And then Finch whistled, and somebody banged on a pot, and I knew everyone was there.
 magnus(sad): I've been singing into that fog for six years, Hob. I never thought about what I'd do if somebody answered.
 hob: What do you do?
 magnus(glad): You go on to the next verse, I think. It's been a while. You'll have to give me the note.
@@ -1758,7 +1871,7 @@ magnus: That's my purse you're holding.
 finch: I was only checking if it was safe. It wasn't. You're welcome.
 magnus: Did you look inside?
 finch: There's no money in there! There's just a dried flower.
-magnus(sad): Marigold. She used to put one in my pocket every spring, so that I'd find my way home.
+magnus(sad): Marigold. She used to put one in my pocket every spring, so I'd find my way home.
 finch(sad): ...I'm sorry. Here.
 magnus: You put it back more carefully than you took it. You'll be all right, boy.
 `,
@@ -1770,12 +1883,12 @@ right finch
 magnus: You're awake. What's the matter?
 finch: Nothing. How do you steer a ferry?
 magnus: In the middle of the night?
-finch: I was just thinking. If somebody can't steal any more, because he has promised somebody that he'll stop, then he has to know how to do something else.
+finch: I was just thinking. If somebody can't steal any more, because he promised somebody he'd stop, then he has to know how to do something else.
 magnus: Hm. Hold out your arm. That's the rudder. Now I'm the river, and I push. What do you do?
 finch: I push back!
 magnus: Then you've broken your rudder. You lean on it. The river does all the work, and you just tell it where you'd like to go. Politely.
 finch: ...That's the same as picking a pocket.
-magnus(glad): I'm going to pretend that you said something else.
+magnus(glad): I'm going to pretend you said something else.
 `,
   'finch+magnus:3': `
 bg L green dusk
@@ -1786,9 +1899,10 @@ finch: Check your pockets.
 magnus: Oh, no. What's missing?
 finch(glad): Nothing! Check them!
 magnus: There's my pipe. There's my purse, and it's still empty. There's... what's this?
-finch: It's a marigold. A new one. They grow behind the camp. I put it in there this morning, and you didn't notice it all day. That's my best work ever.
+finch: It's a marigold. A new one. They grow behind the camp.
+finch: I put it in there this morning, and you didn't notice it all day. That's my best work ever.
 magnus(sad): ...
-finch: You said that she did that so you'd find your way home. I know that it isn't the same. I just thought that somebody should keep doing it.
+finch: You said she did that so you'd find your way home. I know it isn't the same. I just thought somebody should keep doing it.
 magnus: Come here, boy. ...No, it isn't the same. It's a different flower, and a different thief.
 magnus(glad): When I have a boat again I'll need somebody to throw the rope. It's hard work, and it pays in soup.
 finch: How much soup?
@@ -1834,7 +1948,7 @@ corbin: It's behind you. Will you show me the wrist now?
 nadira: That was the wrist. You have been doing it since yesterday. I did not tell you, because you would have started to think about it.
 corbin(shock): ...I can do the *wrist*?
 nadira: My brother needed two years. He broke more eggs than you did. He laughed about every one of them, just like you.
-corbin: You never said that you had a brother.
+corbin: You never said you had a brother.
 nadira(sad): No. I never said it to anyone here. ...Give me that egg. I will boil it, and I will tell you about him.
 `,
   'emeric+nadira:1': `
@@ -1846,7 +1960,7 @@ emeric: Excuse me. Is that an actual southern service contract? With the river c
 nadira: You want to read my contract?
 emeric: Could I? I'm sorry. It's just that nobody ever writes the exit into the first line! It's beautiful! It's the opposite of... well. Of my work.
 nadira: Where I come from, a promise without a way out is not called a promise. It is called a rope.
-emeric(sad): ...I wish that I had met you a year ago.
+emeric(sad): ...I wish I had met you a year ago.
 nadira: A year ago I would have charged you for it.
 `,
   'emeric+nadira:2': `
@@ -1857,7 +1971,8 @@ right emeric
 nadira: You read my contract for two hours. What have you found?
 emeric: I'm sorry. There's a mistake on the third page. "The hired sword shall leave with everything that is hers." But it never says what that is.
 nadira: It is one bag. Why would they write that down?
-emeric: Because it means that only you can decide it! Nobody else can tell you what you may take along. It's the best sentence in the whole thing, and I think it's an accident.
+emeric: Because it means only you can decide it! Nobody else can tell you what you may take along.
+emeric: It's the best sentence in the whole thing, and I think it's an accident.
 nadira: My grandmother wrote that page. Nothing she did was an accident.
 emeric(shock): Your *grandmother* wrote it?
 nadira: She couldn't write. She said it out loud, and a clerk had to sit there until he got it right. It took him a week.
@@ -1870,10 +1985,11 @@ song home
 left emeric
 right nadira
 emeric: I wrote something. It's a contract. Would you read it? You're the only one here who'd read it properly.
-nadira: "Between Emeric Quill, and the thing that he did." ...This is not a usual partner.
+nadira: "Between Emeric Quill, and the thing he did." ...This is not a usual partner.
 emeric: No. I know. Go on.
-nadira: "He will carry it. He will not put it down when it's heavy, or when nobody is looking. He will try to mend what can be mended." It has no way out.
-emeric(sad): I couldn't think of one. I don't think that I should have one.
+nadira: "He will carry it. He will not put it down when it's heavy, or when nobody is looking. He will try to mend what can be mended."
+nadira: It has no way out.
+emeric(sad): I couldn't think of one. I don't think I should have one.
 nadira: Then it is a rope, and I told you what I think of ropes. Give me the pen.
 > She writes for a while. Her letters are very small and very straight.
 emeric: "On one day of each week he will put it down, and eat something, and let the others carry it." ...The others?
@@ -1885,7 +2001,7 @@ song home
 left signe
 right lucan
 signe: You're brushing him the wrong way.
-lucan: I'm brushing him the way that the book says.
+lucan: I'm brushing him the way the book says.
 signe: Butter hasn't read the book.
 lucan: Why did you come with me, Signe? You lost a bet. One month, that was the agreement. It has been two.
 signe: Has it? I don't have a calendar.
@@ -1915,14 +2031,14 @@ left signe
 right lucan
 signe: I've packed my things.
 lucan(shock): You're leaving?
-signe: I lost a bet, and I served my month. Then I served a few more, because I can't count. It's time that I stopped being here because of a bet.
+signe: I lost a bet, and I served my month. Then I served a few more, because I can't count. It's time I stopped being here because of a bet.
 lucan: I see. That's... I understand. I'll have somebody saddle Butter.
 signe: Lucan. I've packed my things, and I carried them once around the camp, and I came back in on the other side. Now I'm here because I want to be.
 lucan(shut): ...You could have simply said that.
 signe: I wanted to see your face!
 lucan: And what did my face do?
 signe(sad): It fell right off, you poor man.
-lucan(glad): Then you may tell the kitchen that they have won. You can tell them that I smiled at you, too. I'm doing it now, and I don't intend to stop.
+lucan(glad): Then you may tell the kitchen they have won. You can tell them I smiled at you, too. I'm doing it now, and I don't intend to stop.
 `,
   'emeric+linnet:1': `
 bg L green dusk
@@ -1931,10 +2047,10 @@ left linnet
 right emeric
 linnet: You haven't slept, Master Quill.
 emeric: I'm sorry. Have I kept you awake? I'm sorry.
-linnet: You say that forty times a day. I've been counting. Who are you really saying it to?
+linnet: You say that fifty times a day. I've been counting. Who are you really saying it to?
 emeric(shut): ...
 emeric(sad): There was a young man in the pass. He had very neat handwriting. He used to copy out my lectures. He came at me with a spear.
-linnet: Then don't tell me that you're sorry. Tell me his name.
+linnet: Then don't tell me you're sorry. Tell me his name.
 emeric: ...Ambrose. His name is Ambrose.
 linnet: Good. We'll look for him.
 `,
@@ -1989,12 +2105,12 @@ right edda
 signe: You were up there for an hour with me today, and you didn't scream once.
 edda: I was busy. I was looking for our house.
 signe: That's a long way to look.
-edda: I know. But you said that you can see everything from up there. So I looked for the pond, and the mill, and the goose.
+edda: I know. But you said you can see everything from up there. So I looked for the pond, and the mill, and the goose.
 signe(sad): Did you find it?
 edda(sad): There was some smoke. I think it was just clouds.
-signe: When I left home I was so happy that I forgot to look back. I've been trying to remember for three years what it looks like from above.
+signe: When I left home I was so happy, I forgot to look back. I've been trying to remember for three years what it looks like from above.
 edda: What do you do about it?
-signe: I look at whatever is down there, and I pretend that it's mine. It's a big help. Tonight I've got a very nice camp.
+signe: I look at whatever is down there, and I pretend it's mine. It's a big help. Tonight I've got a very nice camp.
 `,
   'edda+signe:3': `
 bg L green dusk
@@ -2003,7 +2119,7 @@ left edda
 right signe
 edda: I made something for Butter.
 signe: It's a hat.
-edda: It isn't a hat! It's a target cover. It goes over his ears, so that he doesn't jump when I shoot from his back.
+edda: It isn't a hat! It's a target cover. It goes over his ears, so he doesn't jump when I shoot from his back.
 signe: You want to shoot from his *back*?
 edda: I thought about it all night. You fly, I shoot, and we're gone before they've looked up.
 signe: You're the woman who's afraid of ladders.
@@ -2020,7 +2136,7 @@ right garrick
 magnus: You sit down like I do, old man. In three parts.
 garrick: The knee is from Harrow Field. The back is from the bed at the last inn.
 magnus: Ha! Do you ever think about stopping?
-garrick: Every morning. Then somebody drops a spear, and I find that I am already standing.
+garrick: Every morning. Then somebody drops a spear, and I find I am already standing.
 magnus: My wife would have called you a fool.
 garrick: She sounds like a wise woman.
 magnus(glad): She married me, so that's two of you I can't explain.
@@ -2060,7 +2176,7 @@ rhosyn: Two riders?
 signe: Two riders, one gryphon, one wyvern. And ten more, if they'd like to come. We'd have to build a bigger ledge.
 rhosyn(shock): ...You counted my wing.
 signe: You said eleven names. One of them's yours, isn't it? You always leave yourself out.
-rhosyn(sad): I didn't think that anyone was listening.
+rhosyn(sad): I didn't think anyone was listening.
 signe(glad): Butter was. He tells me everything.
 > Rhosyn doesn't walk around that night, or the night after it.
 `,
@@ -2088,7 +2204,7 @@ rhosyn: I didn't know anything. We had a dress rehearsal. Three hundred of us sa
 rhosyn(shut): It was the most beautiful thing I'd ever heard. I went outside and was sick behind the stables.
 tamsin: And you never told anyone.
 rhosyn: I told Thimble. I said, "I'll wake the others in an hour." Then I said it again an hour later. That's the whole story. I was scared, and it got light.
-tamsin: I'm scared every morning. Edda says that it's how she can tell I'm awake.
+tamsin: I'm scared every morning. Edda says it's how she can tell I'm awake.
 rhosyn(glad): ...I'll write that on my shield.
 `,
   'rhosyn+tamsin:3': `
@@ -2098,7 +2214,7 @@ left rhosyn
 right tamsin
 rhosyn: I have a report. Then I have something that isn't a report.
 tamsin: Start with the second one.
-rhosyn: When my wing sees me again, they might not want to know me. I've decided that I'll go anyway, and stand there, and let them say it.
+rhosyn: When my wing sees me again, they might not want to know me. I've decided I'll go anyway, and stand there, and let them say it.
 tamsin: Do you want company?
 rhosyn: No.
 rhosyn(glad): ...That was a real one. Did you hear it? I wanted to say no, and I said it.
@@ -2113,7 +2229,8 @@ left hob
 right rhosyn
 hob: Excuse me, Captain. How do I count him? Your wyvern, I mean.
 rhosyn: Count him?
-hob: I count everybody at night. I never know what to do about the horses, so I do them separately. But he looked at me as if he wanted to be on the main list.
+hob: I count everybody at night. I never know what to do about the horses, so I do them separately.
+hob: But he looked at me as if he wanted to be on the main list.
 rhosyn: He looks at everyone like that. He's deciding what they taste like.
 hob: Oh. So... the main list?
 rhosyn(glad): The main list.
@@ -2128,20 +2245,20 @@ hob: Somebody had moved. It was just Edda. She was getting a biscuit.
 rhosyn: I lost eleven people in one night, and I didn't count them once. I just didn't want to look.
 hob: ...I could count them for you. If you told me their names. They wouldn't be here, but they'd be on the list.
 rhosyn(sad): What good would that do?
-hob: I don't know, Captain. But when they come back, I'll be able to say that nobody's missing.
+hob: I don't know, Captain. But when they come back, I'll be able to say nobody's missing.
 `,
   'hob+rhosyn:3': `
 bg L green night
 song home
 left hob
 right rhosyn
-hob: Twelve, thirteen, and Thimble. And then Mabyn, Cadoc, Ifan, both of the Pryces...
+hob: ...and Edda, and Finch, and Thimble. And then Mabyn, Cadoc, Ifan, both of the Pryces...
 rhosyn: You learned them by heart.
-hob: They come after the horses. It's a long list, but I've got a big head. My mother used to say that there's a lot of room in there.
+hob: They come after the horses. It's a long list, but I've got a big head. My mother used to say there's a lot of room in there.
 rhosyn: You left one out.
 hob(shock): Did I? Who?
 rhosyn(glad): Hob Tallow. You never count yourself. I've been listening for a week.
-hob: ...I always think that I'd notice.
+hob: ...I always think I'd notice.
 rhosyn: I'll do that one from now on. Every night. One Hob. Nobody's missing.
 `,
 };

@@ -25,8 +25,10 @@ const FEET = 0.7;
 export class Piece {
   fig: Figure; ring: Flat; style = 'none'; x: number; y: number; yaw = 0; way: [number, number][] = []; speed = 5.4; t = Math.random() * 3; walked = 0; keen = false; hidden = false; fade = 0; nudge = new THREE.Vector3(); hurt = 0; tool = '';
   private done: (() => void) | null = null; flies: boolean; rides: boolean; private face: number;
+  /** what they were when this was made: after a promotion they look different */
+  readonly cls: string;
   constructor(public view: MapView, public u: Unit) {
-    const look = lookOf(u, { tourney: view.def.friendly }), kind = look.mount?.kind;
+    this.cls = u.cls; const look = lookOf(u, { tourney: view.def.friendly }), kind = look.mount?.kind;
     this.x = u.x; this.y = u.y; this.flies = kind === 'gryphon' || kind === 'wyvern'; this.rides = !!kind;
     this.fig = new Figure(view.stage, look, true, kind ? HEIGHT * 0.97 : HEIGHT); this.fig.tip = 0.42;
     this.face = kind ? (u.side === 'enemy' ? -0.95 : 0.95) : u.side === 'enemy' ? -0.18 : 0.18; this.yaw = this.face;
@@ -165,7 +167,7 @@ export class MapView {
   deck(x: number, y: number) { const f = (a: number, b: number) => { const c = this.field.g.at(a, b); return c === 'P' ? deckAt(this.field.g.tidal) - this.field.land.height(a + 0.5, b + FEET) : c === '|' || c === '=' ? 0.1 - this.field.land.height(a + 0.5, b + FEET) : 'iXxDpuS'.includes(c) ? 0.02 : 0; }; const x0 = Math.floor(x), y0 = Math.floor(y), u = x - x0, v = y - y0; return (f(x0, y0) * (1 - u) + f(Math.ceil(x), y0) * u) * (1 - v) + (f(x0, Math.ceil(y)) * (1 - u) + f(Math.ceil(x), Math.ceil(y)) * u) * v; }
   sync(units: Unit[]) {
     const live = new Set<string>();
-    for (const u of units) { if (u.hp <= 0) continue; live.add(u.id); let p = this.pieces.get(u.id); if (p && p.u.side !== u.side) { p.remove(); this.pieces.delete(u.id); p = undefined; } if (p) { if (p.u !== u && p.u.cls !== u.cls) { p.remove(); p = undefined; } else p.u = u; } if (!p) { p = new Piece(this, u); this.pieces.set(u.id, p); } if (!p.moving) p.place(u.x, u.y); p.hidden = !!u.carriedBy; p.fig.tired = u.done && u.side === 'player' && !u.carriedBy; p.arm(); }
+    for (const u of units) { if (u.hp <= 0) continue; live.add(u.id); let p = this.pieces.get(u.id); if (p && p.u.side !== u.side) { p.remove(); this.pieces.delete(u.id); p = undefined; } if (p) { if (p.cls !== u.cls) { p.remove(); p = undefined; } else p.u = u; } if (!p) { p = new Piece(this, u); this.pieces.set(u.id, p); } if (!p.moving) p.place(u.x, u.y); p.hidden = !!u.carriedBy; p.fig.tired = u.done && u.side === 'player' && !u.carriedBy; p.arm(); }
     for (const [id, p] of this.pieces) if (!live.has(id)) { p.remove(); this.pieces.delete(id); }
   }
   /** lights tiles: a map from tile number to its colour, and those that are only a hint */
