@@ -1,15 +1,15 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
 import { perfect } from '../rules/battle.ts';
-import { carried, hero, type Company } from '../rules/setup.ts';
+import { carried, hero, start, type Company } from '../rules/setup.ts';
 import type { Battle } from '../rules/types.ts';
 import { BATTLES } from '../story/battles.ts';
 import { ITEMS, CLASSES } from '../rules/data.ts';
-import { PLACES } from '../story/route.ts';
+import { PLACES, type Place } from '../story/route.ts';
 export type Game = {
   v: 1; slot: number; co: Company; /** battles won */ done: string[]; /** the place the company stands at */ at: string; seconds: number; turns: number; born: number; saved: number;
   /** on the way into or out of a battle: what has to be told next */ next?: { id: string; part: 'before' | 'after'; picked: string[] | null };
-  battle?: Battle; /** the same battle as it stood when the player's turn began, to go back to */ round?: Battle; picked?: string[] | null; /** what has been said or shown once */ seen: string[]; /** who fell for good */ lost: string[];
+  battle?: Battle; /** the same battle as it stood when the player's turn began, to go back to */ round?: Battle; /** and as it stood one turn before that */ before?: Battle; /** lost, and nothing chosen yet: the way back is still open */ defeat?: { id: string; picked: string[] | null; why?: string }; picked?: string[] | null; /** what has been said or shown once */ seen: string[]; /** who fell for good */ lost: string[];
 };
 export const SLOTS = [1, 2, 3];
 const key = (n: number) => `${KEY}.save${n}.v1`; // book 0 is only for trials
@@ -18,23 +18,82 @@ export const fresh = (slot: number, casual: boolean): Game => ({ v: 1, slot, co:
 export function repair(q: unknown, slot: number): Game | null {
   const g = q as Game; if (!g || g.v !== 1 || !g.co || !Array.isArray(g.co.units)) return null;
   const base = fresh(slot, !!g.co.casual), out: Game = { ...base, ...g, slot, co: { ...base.co, ...g.co } };
+  sound(out, base); sound(out.co, base.co); if (!Array.isArray(g.done)) out.done = wonBy(g);
   out.next = g.next; // on the map there is nothing to come next, and a new game's prologue must not be put in its place
   out.co.units = out.co.units.filter((u) => u && CLASSES[u.cls]); for (const u of out.co.units) u.items = (u.items ?? []).filter((i) => ITEMS[i.id]);
   out.co.convoy = out.co.convoy.filter((i) => ITEMS[i.id]); out.done = out.done.filter((d) => BATTLES[d]); if (!PLACES.some((p) => p.id === out.at)) out.at = 'larkmoor';
   if (!out.co.units.some((u) => u.lead)) return null;
-  for (const k of ['battle', 'round'] as const) { const b = out[k]; if (!b) continue;
-    if (!BATTLES[b.id] || !Array.isArray(b.units) || !b.units.some((u) => u.lead) || b.units.some((u) => !CLASSES[u.cls])) { out[k] = undefined; continue; }
-    for (const u of b.units) u.items = (u.items ?? []).filter((i) => ITEMS[i.id]); }
+  for (const k of ['battle', 'round', 'before'] as const) out[k] = whole(out[k], out);
   // a battle that is won never comes again: games kept on the map were once sent back into the prologue (only the floors of the tower can be fought again)
   if (out.battle && out.done.includes(out.battle.id) && !out.battle.rule) { out.battle = undefined; out.picked = null; }
-  if (out.round && (out.round.id !== out.battle?.id || out.round.turn !== out.battle.turn)) out.round = undefined;
+  if (out.battle || !BATTLES[out.defeat?.id ?? '']) out.defeat = undefined;
+  if (out.defeat) out.next = undefined;
+  const now = out.battle ?? (out.defeat && out.round);
+  if (out.round && (out.round.id !== (out.battle?.id ?? out.defeat?.id) || out.round.turn !== now?.turn)) out.round = undefined;
+  if (out.before && (out.before.id !== out.round?.id || out.before.turn !== out.round.turn - 1)) out.before = undefined;
   if (out.next && (!BATTLES[out.next.id] || out.done.includes(out.next.id))) out.next = undefined; return out;
 }
-export function load(slot: number): Game | null { try { const t = localStorage.getItem(key(slot)); return t ? repair(JSON.parse(t), slot) : null; } catch { return null; } }
-let trouble = false, tell = () => {};
+/** a part that isn't of the kind it should be is as in a new game; the rest stays */
+function sound<T extends object>(o: T, base: T) {
+  for (const k of Object.keys(base) as (keyof T)[]) {
+    if (k === 'next' || k === 'units') continue;
+    if (typeof o[k] !== typeof base[k] || o[k] === null || Array.isArray(o[k]) !== Array.isArray(base[k])) o[k] = base[k];
+  }
+}
+/** the battles that must have been won, going by where the company is */
+function wonBy(g: Game): string[] {
+  const out = new Set<string>(), add = (p?: Place) => { for (const id of p?.needs ?? []) if (!out.has(id)) { out.add(id); add(PLACES.find((q) => q.battle === id)); } };
+  const id = g.battle?.id ?? g.next?.id ?? g.defeat?.id;
+  if (id) add(PLACES.find((p) => p.battle === id || p.floors?.includes(id)));
+  else { const p = PLACES.find((q) => q.id === g.at); add(p); if (p?.battle && !p.side) out.add(p.battle); }
+  return [...out];
+}
+/** a kept battle with everything a battle needs, or nothing: what is missing is as it is when that battle begins */
+function whole(b: Battle | undefined, g: Game): Battle | undefined {
+  if (!b || !BATTLES[b.id] || !Array.isArray(b.units) || !b.units.some((u) => u.lead) || b.units.some((u) => !CLASSES[u.cls])) return undefined;
+  const base = start(b.id, g.co, null), out = { ...base, ...b };
+  sound(out, base); if (!['player', 'enemy', 'ally'].includes(out.phase)) out.phase = 'player';
+  if (!out.goal.kind) out.goal = base.goal;
+  if (out.rows.length !== base.rows.length || out.rows.some((r) => typeof r !== 'string' || r.length !== base.rows[0]!.length)) out.rows = base.rows;
+  for (const u of out.units) u.items = (u.items ?? []).filter((i) => ITEMS[i.id]);
+  return out;
+}
+const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const write = (k: string, t: string | null) => { try { if (t === null) localStorage.removeItem(k); else localStorage.setItem(k, t); return true; } catch { return false; } };
+const parse = (t: string | null, slot: number) => { try { return t ? repair(JSON.parse(t), slot) : null; } catch { return null; } };
+/** a text that can't be read is copied before anything can be written over it */
+const spoiled = (slot: number) => `${KEY}.damaged.${slot}.v1`;
+export function load(slot: number): Game | null {
+  const t = read(key(slot)), g = parse(t, slot);
+  if (t && !g && read(spoiled(slot)) !== t) write(spoiled(slot), t);
+  return g;
+}
+/** there is something in this slot, but it can't be read */
+export const damaged = (slot: number) => !!read(key(slot)) && !load(slot);
+
+// when each slot was last written, by whatever window did it: a second window with an older game must not write over a newer one
+const stamp = (slot: number) => `${KEY}.stamp.${slot}.v1`;
+let trouble = false, tell = () => {}, clash: ((g: Game) => void) | null = null, stopped: Game | null = null;
 export const onTrouble = (f: () => void) => { tell = f; };
-export function keep(g: Game) { g.saved = Date.now(); try { localStorage.setItem(key(g.slot), JSON.stringify(g)); trouble = false; } catch { if (!trouble) tell(); trouble = true; } }
-export function erase(slot: number) { try { localStorage.removeItem(key(slot)); } catch { /* nothing to be done */ } }
+/** somebody else has written in this slot since this window did; nothing more is written until `keep(g, true)` */
+export const onClash = (f: (g: Game) => void) => { clash = f; };
+export function keep(g: Game, /** whatever is there now */ over = false) {
+  const last = Number(read(stamp(g.slot)) ?? 0);
+  if (!over && g.slot && last > g.saved) { if (stopped !== g) { stopped = g; clash?.(g); } return; }
+  stopped = null; g.saved = Math.max(Date.now(), last + 1);
+  if (write(key(g.slot), JSON.stringify(g)) && write(stamp(g.slot), String(g.saved))) { trouble = false; return; }
+  if (!trouble) tell(); trouble = true;
+}
+export function erase(slot: number) { write(key(slot), null); write(stamp(slot), String(Math.max(Date.now(), Number(read(stamp(slot)) ?? 0) + 1))); }
+
+// one game that a new one took the place of can be brought back
+const ASIDE = `${KEY}.before.v1`;
+export const aside = (): Game | null => parse(read(ASIDE), 1);
+/** puts a game into a slot; the one that was there is set aside */
+export function settle(g: Game, slot: number) {
+  const old = load(slot) ? read(key(slot)) : null; g.slot = slot;
+  keep(g, true); if (old) write(ASIDE, old);
+}
 export const newest = () => SLOTS.map(load).filter((g): g is Game => !!g).sort((a, b) => b.saved - a.saved)[0] ?? null;
 /** a battle is over: who comes home, and with what */
 export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[] } {

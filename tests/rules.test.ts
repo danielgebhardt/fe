@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { aid, begin, canRescue, canSteal, drop, expFor, fight, forecast, gain, item, promote, reach, rescue, seen, triangle, verdict } from '../src/rules/battle.ts';
+import { aid, batter, begin, byId, canRescue, canSteal, doorLeft, drop, expFor, fell, fight, forecast, gain, item, promote, reach, rescue, seen, take, terrain, triangle, verdict } from '../src/rules/battle.ts';
 import { CLASSES, ITEMS } from '../src/rules/data.ts';
-import { foe, hero, start, type Company } from '../src/rules/setup.ts';
+import { carried, foe, hero, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { fresh, homecoming, repair } from '../src/game/save.ts';
@@ -108,5 +108,21 @@ describe('houses and villages', () => {
   it('remember who has been there, also in a kept battle', () => {
     const b = field([at(hero('edda'), 4, 4)]); expect(seen(b).size).toBe(0);
     b.flags['seen:4,15'] = true; b.flags['4,15'] = true; b.flags.razed = true; expect([...seen(JSON.parse(JSON.stringify(b)) as Battle)]).toEqual(['4,15']);
+  });
+});
+describe('doors, keys and full hands', () => {
+  const setup = () => start('c3', { units: ['tamsin', 'garrick', 'edda', 'signe'].map(hero), bonds: {}, ranks: {}, gold: 0, convoy: [], casual: true }, null, 3);
+  it('a door gives way to three blows', () => {
+    const b = setup(), left = [doorLeft(b, 7, 8), batter(b, 7, 8), batter(b, 7, 8)]; expect(left).toEqual([3, 2, 1]); expect(b.rows[8]![7]).toBe('D');
+    expect(batter(b, 7, 8)).toBe(0); expect(b.rows[8]![7]).toBe('i'); expect(doorLeft(b, 4, 5)).toBe(3);
+  });
+  it('a key stays in full hands, and what is needed least goes to the wagon', () => {
+    const b = setup(), u = byId(b, 'tamsin')!; u.items = [u.items[0]!, ...['steelsword', 'vulnerary', 'elixir', 'ironsword'].map(carried)]; const first = u.items[0];
+    const gone = take(b, u, carried('doorkey')); expect(gone).toBe('vulnerary'); expect(u.items.length).toBe(5); expect(u.items[0]).toBe(first); expect(u.items.some((c) => c.id === 'doorkey')).toBe(true); expect(b.convoy.map((c) => c.id)).toEqual(['vulnerary']);
+    expect(take(b, u, carried('elixir'))).toBe('elixir'); expect(b.convoy.length).toBe(2);
+  });
+  it('whoever a fallen flier carried is set down where they can stand and get away', () => {
+    const b = setup(), f = byId(b, 'signe')!, t = byId(b, 'tamsin')!; rescue(f, t); f.x = t.x = 0; f.y = t.y = 0; f.hp = 0; fell(b, f);
+    expect(t.carriedBy).toBeUndefined(); expect(terrain(b, t.x, t.y).cost.foot).toBeLessThan(90); expect(reach(b, t, { steps: 98, ignore: true }).all.size).toBeGreaterThan(11);
   });
 });

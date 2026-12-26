@@ -2,7 +2,7 @@
 import { el, type Kid } from './dom.ts';
 import { itemIcon, kindIcon, sign } from '../art/icons.ts';
 import { face } from '../art/faces.ts';
-import { aid, armed, canUse, cls, isWeapon, item, key, movement, reach, speed, stat, terrain, triangle, type Forecast } from '../rules/battle.ts';
+import { aid, armed, canUse, cls, doorLeft, isWeapon, item, key, movement, reach, speed, stat, terrain, triangle, type Forecast } from '../rules/battle.ts';
 import { CLASSES, rankOf, STATS, type Kind, type Stat, type Terrain } from '../rules/data.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 
@@ -26,7 +26,12 @@ export function unitCard(u: Unit, o: { note?: Kid } = {}) {
 }
 export function groundCard(b: Battle, x: number, y: number, far?: string | null) {
   const t = terrain(b, x, y), no = t.cost.foot >= 99, been = b.flags[`seen:${x},${y}`], door = 'HV'.includes(b.rows[y]![x]!), slow = slowness(t);
-  return el('div', 'card ground', el('b', 'name', t.name), door ? el('span', been ? 'been' : 'home', been ? 'Visited' : 'Not visited yet') : null, el('span', 'facts', no ? (t.cost.fly < 99 ? 'Only fliers can cross' : 'Nobody can cross') : t.def || t.avo || t.heal ? [t.def ? el('span', {}, 'Defense ', el('b', {}, `+${t.def}`)) : null, t.avo ? el('span', {}, 'Avoid ', el('b', {}, `+${t.avo}`)) : null, t.heal ? el('span', {}, 'Heals ', el('b', {}, `${t.heal}%`)) : null] : 'No cover'), slow ? el('span', 'slow', slow) : null, far ? el('span', 'far', far) : null);
+  return el('div', 'card ground', el('b', 'name', t.name), door ? el('span', been ? 'been' : 'home', been ? 'Visited' : 'Not visited yet') : null, el('span', 'facts', 'DX'.includes(b.rows[y]![x]!) ? locked(b, x, y) : no ? (t.cost.fly < 99 ? 'Only fliers can cross' : 'Nobody can cross') : t.def || t.avo || t.heal ? [t.def ? el('span', {}, 'Defense ', el('b', {}, `+${t.def}`)) : null, t.avo ? el('span', {}, 'Avoid ', el('b', {}, `+${t.avo}`)) : null, t.heal ? el('span', {}, 'Heals ', el('b', {}, `${t.heal}%`)) : null] : 'No cover'), slow ? el('span', 'slow', slow) : null, far ? el('span', 'far', far) : null);
+}
+/** what opens it */
+function locked(b: Battle, x: number, y: number) {
+  if (b.rows[y]![x] === 'X') return 'Locked. A chest key or a lockpick opens it.';
+  const n = doorLeft(b, x, y); return `Locked. A door key or a lockpick opens it, or ${n === 1 ? 'one more blow' : n === 2 ? 'two more blows' : 'three blows'} with a weapon.`;
 }
 /** how much movement slow ground takes; nothing for ground where everybody walks as usual, or nobody does */
 export function slowness(t: Terrain): string {
