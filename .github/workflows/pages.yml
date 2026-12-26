@@ -1,9 +1,10 @@
-# The game on GitHub Pages: test, build, deploy dist/.
+# The game on GitHub Pages: test, build, deploy dist/ on every push to main.
 # Needs Settings -> Pages -> Source = "GitHub Actions".
 name: Web app (GitHub Pages)
 
-# Held for now: it runs only when started by hand, until the owner wants the game live.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
