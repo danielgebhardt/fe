@@ -120,7 +120,7 @@ export function forecast(b: Battle, a: Unit, w: Carried, d: Unit, x = a.x, y = a
 
 export type Blow = { by: 'a' | 'd'; hit: boolean; crit: boolean; dmg: number; hpA: number; hpD: number; broke?: string; heal?: number };
 export type LevelUp = { id: string; level: number; gains: Partial<Record<Stat, number>> };
-export type Fight = { a: string; d: string; blows: Blow[]; exp: { id: string; n: number }[]; ups: LevelUp[]; dead: string[]; far: boolean; dist: number; wa?: string; wd?: string; hpA0: number; hpD0: number; ranks: { id: string; kind: Kind; rank: string }[]; drop?: { to: string; item: string } };
+export type Fight = { a: string; d: string; blows: Blow[]; exp: { id: string; n: number }[]; ups: LevelUp[]; dead: string[]; far: boolean; dist: number; wa?: string; wd?: string; hpA0: number; hpD0: number; ranks: { id: string; kind: Kind; rank: string }[]; drop?: { to: string; item: string; /** the hands were full, and this went to the wagon instead */ wagon?: string } };
 
 /** two dice averaged: what is likely gets likelier, as in the old games */
 const lands = (b: Battle, chance: number) => (roll(b) + roll(b)) / 2 < chance;
@@ -175,14 +175,30 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
   for (const u of [a, d]) if (u.hp <= 0) {
     out.dead.push(u.id);
     const by = u === a ? d : a, loot = u.items.find((c) => c.drop);
-    if (loot && by.side === 'player') { const c = { id: loot.id, uses: loot.uses }; if (by.items.length < 5) by.items.push(c); else b.convoy.push(c); out.drop = { to: by.id, item: loot.id }; }
+    if (loot && by.side === 'player') out.drop = { to: by.id, item: loot.id, wagon: take(b, by, { id: loot.id, uses: loot.uses }) };
     fell(b, u);
   }
   if (a.side === 'player' && d.side !== 'player') for (const v of b.units) if (v !== a && v.side === 'player' && v.hp > 0 && !v.carriedBy && dist(v, a) <= 1) grow(b, a.id, v.id, 1);
   return out;
 }
+/** Somebody gets a thing. With full hands it goes to the wagon, which can't be reached in a battle; so a key stays, and what this person needs least goes. Says what went to the wagon. */
+export function take(b: Battle, u: Unit, c: Carried): string | undefined {
+  if (u.items.length < 5) { u.items.push(c); return; }
+  const spare = item(c).kind === 'key' || ['door', 'chest', 'key'].includes(item(c).use ?? '') ? u.items.filter((q, i) => i > 0 && !item(q).only && !['door', 'chest'].includes(item(q).use ?? '')) : [];
+  const value = (q: Carried) => (item(q).price * q.uses) / item(q).uses, out = spare.sort((p, q) => value(p) - value(q))[0];
+  if (!out) { b.convoy.push(c); return c.id; }
+  u.items[u.items.indexOf(out)] = c; b.convoy.push(out); return out.id;
+}
+/** the nearest free tile where somebody can stand and get away from again */
+export function ashore(b: Battle, u: Unit, from: { x: number; y: number }): [number, number] | null {
+  const type = cls(u).type, list: [number, number][] = [];
+  b.rows.forEach((r, y) => [...r].forEach((_, x) => { if (terrain(b, x, y).cost[type] < 90 && !unitAt(b, x, y)) list.push([x, y]); }));
+  list.sort((p, q) => dist(from, { x: p[0], y: p[1] }) - dist(from, { x: q[0], y: q[1] }));
+  return list.find(([x, y]) => reach(b, { ...u, x, y }, { steps: 98, ignore: true }).all.size >= 12) ?? list[0] ?? null;
+}
 export function fell(b: Battle, u: Unit) {
-  if (u.carries) { const c = byId(b, u.carries); if (c) { c.carriedBy = undefined; c.x = u.x; c.y = u.y; } u.carries = undefined; }
+  const c = u.carries ? byId(b, u.carries) : undefined; u.carries = undefined;
+  if (c) { [c.x, c.y] = ashore(b, c, u) ?? [u.x, u.y]; c.carriedBy = undefined; }
   b.gone.push(u.id);
 }
 
@@ -217,6 +233,14 @@ export function promote(u: Unit, to: string): Partial<Stats> {
   u.cls = to; u.level = 1; u.exp = 0;
   for (const [k, n] of Object.entries(c.kinds) as [Kind, number][]) u.wexp[k] = Math.max(u.wexp[k] ?? 0, 0) + (u.wexp[k] ? 40 : n >= 71 ? 71 : n);
   return out;
+}
+/** how many more blows a locked door stands */
+export const BLOWS = 3;
+export const doorLeft = (b: Battle, x: number, y: number) => BLOWS - [1, 2].filter((n) => b.flags[`door:${x},${y}:${n}`]).length;
+/** a blow against a locked door, for whoever has no key; says how many more it takes */
+export function batter(b: Battle, x: number, y: number): number {
+  const left = doorLeft(b, x, y) - 1; if (left > 0) b.flags[`door:${x},${y}:${BLOWS - left}`] = true; else setLetter(b, x, y, 'i');
+  return left;
 }
 export const grow = (b: Battle, a: string, c: string, n: number) => { const k = pair(a, c); b.bonds[k] = (b.bonds[k] ?? 0) + n; };
 

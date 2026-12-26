@@ -31,6 +31,14 @@ await p.reload(); await cont(); must((await state()) === dawn, 'also after closi
 await mess(); await click('#menu'); await click('#round'); await click('#yes'); await until(`${F}?.state === 'idle'`); must((await state()) === dawn, 'and a second time');
 // a lost battle
 await mess(); await p.evaluate(`(() => { const f = ${F}; f.b.units.find(u => u.lead).hp = 0; void f.check(); })()`); await until(`!!document.querySelector('#retry')`); await go(1); await shot();
-must(await p.locator('#round').count(), 'a defeat offers it'); must((await company()) === co, 'the company outside the battle is untouched'); await click('#round'); await until(`${F}?.state === 'idle'`); must((await state()) === dawn, 'and it stands as when the turn began');
+must(await p.locator('#round').count(), 'a defeat offers it'); await p.reload(); await p.waitForFunction('window.__bn?.ready'); await go(1); await click('#continue'); must(await until(`!!document.querySelector('#round')`), 'also when the game was closed on the defeat screen'); await go(1); await shot();
+must((await company()) === co, 'the company outside the battle is untouched'); await click('#round'); await until(`${F}?.state === 'idle'`); must((await state()) === dawn, 'and it stands as when the turn began');
+// a wait is taken back, and so is a whole turn that has ended by itself
+const who = () => p.evaluate(`JSON.stringify(${F}.b.units.filter(u => u.side === 'player').map(u => [u.id, u.x, u.y, u.done, u.spent]))`), was = await who();
+await click('#nextone'); await click('#here'); await p.locator('.act', { hasText: 'Wait' }).first().tap(); await go(0.6); must(await p.locator('#unwait').count(), 'a wait can be taken back'); await shot(); await click('#unwait'); must(await until(`${F}.state === 'picked'`) && (await who()) === was, 'and nothing has changed'); await click('#back');
+const waits = async (all: string) => { for (let i = 0; i < 20 && !(await p.evaluate(all)); i++) { await click('#nextone'); await click('#here'); await p.locator('.act', { hasText: 'Wait' }).first().tap(); await go(0.25); } };
+await waits(`!document.querySelector('#nextone')`); must(await p.locator('#unwait').count() && (await p.evaluate(`${F}.b.phase`)) === 'player', 'the last wait, too, for a moment'); await shot();
+must(await until(`${F}?.b.turn === 3 && ${F}.state === 'idle'`, 200), 'then the turn ends by itself'); await click('#menu'); must(/turn 2/.test(await p.locator('#before').innerText()), 'the menu offers the turn before'); await shot(); await p.locator('#close').tap(); await go(0.4);
+await p.reload(); await cont(); await click('#menu'); await click('#before'); await click('#yes'); await until(`${F}?.state === 'idle'`); must((await state()) === dawn, 'and it is as it was, also after closing the game');
 await click('#menu'); await click('#again'); await click('#yes'); must(await until(`!!document.querySelector('#begin, #skip') || ${F}?.b.turn === 1`), 'the battle can start over');
 await b.close();

@@ -5,7 +5,8 @@ import { Fight, type Outcome } from './fight.ts';
 import { frame } from './duel.ts';
 import { MOODS } from './moods.ts';
 import { company, talk } from './talk.ts';
-import { erase, fresh, homecoming, keep, load, newest, SLOTS, type Game } from './save.ts';
+import { aside, damaged, erase, fresh, homecoming, keep, load, newest, settle, SLOTS, type Game } from './save.ts';
+import { bringIn, sendOut } from '../ui/transfer.ts';
 import { hero, start } from '../rules/setup.ts';
 import { BATTLES } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
@@ -54,25 +55,35 @@ export class Campaign {
 
   // ------------------------------------------------------------------ the first page
   private title(): Promise<Game> {
-    const app = this.app, scene = new TitleScene(app), last = newest(); play('title'); app.stage.fade = 1; void app.fade(0, 1);
+    const app = this.app, scene = new TitleScene(app); play('title'); app.stage.fade = 1; void app.fade(0, 1);
     return new Promise((done) => {
-      const box = show(app.ui, el('div', 'title')), go = async (g: Game) => { hide(box); await app.fade(1, 0.5); scene.close(); done(g); };
-      const keys = el('div', 'tkeys');
+      const box = show(app.ui, el('div', 'title')), keys = el('div', 'tkeys'), go = async (g: Game) => { hide(box); await app.fade(1, 0.5); scene.close(); done(g); };
+      const paint = () => { const last = newest(), any = !!last || SLOTS.some(damaged) || !!aside(); keys.replaceChildren();
       if (last) keys.append(button(el('span', {}, el('b', {}, 'Continue'), el('small', {}, about(last))), () => void go(last), { class: 'main tall', id: 'continue' }));
-      keys.append(button('New game', () => (last ? this.books('new', go) : this.mode(1, go)), { class: last ? '' : 'main tall', id: 'new' }), ...(last ? [button('Load a game', () => this.books('load', go), { id: 'load' })] : []), button('Settings', () => { sheet(app, 'Settings', settingsList(), () => {}); }, { id: 'settings' }));
+      keys.append(button('New game', () => (any ? this.books('new', go, paint) : this.mode(1, go)), { class: last ? '' : 'main tall', id: 'new' }), button('Load a game', () => this.books('load', go, paint), { id: 'load' }), button('Settings', () => { sheet(app, 'Settings', settingsList(), () => {}); }, { id: 'settings' })); };
+      paint();
       box.append(el('div', 'logo', el('i', 'pole'), el('h1', {}, GAME_NAME), el('p', {}, 'A tale of the Marches')), keys);
     });
   }
-  private books(why: 'new' | 'load', go: (g: Game) => void) {
-    const app = this.app, body = el('div', 'list'), paint = () => body.replaceChildren(...SLOTS.map((n) => {
-      const g = load(n), e = el('button', { class: `row book${g ? '' : ' none'}`, type: 'button' }, el('b', 'no', String(n)), el('span', 'label', el('b', {}, g ? where(g) : 'Empty'), g ? el('small', {}, played(g)) : null), g ? el('span', 'heads', ...g.co.units.slice(0, 4).map((u) => el('span', 'mug', face(u.id)))) : null);
-      e.addEventListener('click', () => void (async () => { if (why === 'load') { if (g) { page.close(); go(g); } return; } if (g && !(await ask(app, `Slot ${n} already has a game (${where(g)}). Replace it?`, 'Replace it', 'Keep it'))) return; page.close(); this.mode(n, go); })());
-      const row = el('div', 'bookrow', e); if (g && why === 'load') row.append(button(sign('close'), () => void ask(app, `Erase the game in slot ${n} for good?`, 'Erase it', 'Keep it').then((ok) => { if (ok) { erase(n); paint(); } }), { class: 'x' })); return row;
-    }));
-    const page = sheet(app, why === 'new' ? 'Choose a slot' : 'Load a game', body, () => {}); paint();
+  private books(why: 'new' | 'load', go: (g: Game) => void, changed: () => void, /** a game that was brought in and needs a slot */ bring?: Game) {
+    const app = this.app, body = el('div', 'list'), row1 = (n: number) => {
+      const g = load(n), bad = !g && damaged(n), e = el('button', { class: `row book${g || bad ? '' : ' none'}`, type: 'button', id: `slot${n}` }, el('b', 'no', String(n)), el('span', 'label', el('b', { class: bad ? 'bad' : '' }, g ? where(g) : bad ? 'This game can\'t be read' : 'Empty'), g ? [el('small', {}, played(g)), el('small', {}, when(g))] : bad ? el('small', {}, 'A copy of it is set aside before anything is written here.') : null), g && (why === 'new' || bring) ? el('span', 'heads', ...g.co.units.slice(0, 4).map((u) => el('span', 'mug', face(u.id)))) : null);
+      e.addEventListener('click', () => void (async () => {
+        if (why === 'load' && !bring) { if (g) { page.close(); go(g); } return; }
+        if (g && !(await ask(app, `Slot ${n} already has a game (${where(g)}). Replace it? One replaced game is kept, and you can bring it back under \u201cLoad a game\u201d.`, 'Replace it', 'Keep it'))) return;
+        page.close(); if (!bring) return this.mode(n, go); settle(bring, n); changed(); this.books('load', go, changed);
+      })());
+      const row = el('div', 'bookrow', e); if (g && why === 'load' && !bring) row.append(button(sign('save'), () => void sendOut(app, g), { class: 'x', id: `send${n}` }), button(sign('close'), () => void ask(app, `Erase the game in slot ${n} for good?`, 'Erase it', 'Keep it').then((ok) => { if (ok) { erase(n); paint(); changed(); } }), { class: 'x', id: `erase${n}` })); return row;
+    };
+    const place = (g: Game) => { page.close(); this.books('load', go, changed, g); };
+    const paint = () => {
+      const old = why === 'load' && !bring ? aside() : null;
+      body.replaceChildren(...SLOTS.map(row1), ...(why === 'load' && !bring ? [el('p', 'booknote', 'The first button beside a game copies it for another device, and the second one erases it.'), el('div', 'keys col', button('Bring in a game', () => bringIn(app, place), { id: 'bring' }), old ? button(el('span', {}, el('b', {}, 'Bring back the replaced game'), el('small', {}, about(old))), () => place(old), { id: 'aside', class: 'two' }) : null)] : []));
+    };
+    const page = sheet(app, bring ? 'Which slot should it go to?' : why === 'new' ? 'Choose a slot' : 'Load a game', body, () => {}); paint();
   }
   private mode(slot: number, go: (g: Game) => void) {
-    const pick = (casual: boolean) => { page.close(); const g = fresh(slot, casual); keep(g); go(g); };
+    const pick = (casual: boolean) => { page.close(); const g = fresh(slot, casual); settle(g, slot); go(g); };
     const way = (name: string, text: string, casual: boolean, id: string) => { const e = el('button', { class: 'path', type: 'button', id }, el('h3', {}, name), el('p', {}, text)); e.addEventListener('click', () => pick(casual)); return e; };
     const page = sheet(this.app, 'What if somebody falls?', el('div', 'paths', way('Classic', 'Whoever falls in battle is gone for the rest of the story.', false, 'classic'), way('Casual', 'Whoever falls sits out the battle and is back for the next one.', true, 'casual'), el('p', 'dim', 'This can\'t be changed later. The battle is lost if Tamsin falls, either way.')), () => {});
   }
@@ -82,6 +93,7 @@ export class Campaign {
   private tell(g: Game) { company.here = new Set([...g.co.units.map((u) => u.id), ...g.lost.filter((id) => CAST[id]?.plot), ...Object.keys(CAST).filter((id) => !g.lost.includes(id) && !g.co.units.some((u) => u.id === id)).map((id) => `new:${id}`), ...g.done.map((id) => `won:${id}`)]); company.gone = new Set(g.lost.filter((id) => !CAST[id]?.plot)); }
   private async play(g: Game) {
     for (;;) {
+      if (g.defeat) { const d = g.defeat; if ((await this.lost(g, d.id, d.picked, g.round, d.why)) === 'title') return; continue; }
       if (g.battle) { if ((await this.battle(g, true)) === 'title') return; continue; }
       if (g.next) {
         this.tell(g); const { id, part, picked } = g.next, d = BATTLES[id]!, p = byBattle(id);
@@ -116,26 +128,28 @@ export class Campaign {
   private battle(g: Game, resume: boolean, picked: string[] | null = null): Promise<'on' | 'title'> {
     this.tell(g); return new Promise((done) => {
       const id = resume ? g.battle!.id : g.next!.id, who = resume ? g.picked ?? null : picked, b = resume ? g.battle! : start(id, g.co, who, (Math.random() * 2 ** 31) | 0, undefined, g.lost);
-      g.picked = who; g.next = undefined; if (!resume) g.round = undefined;
+      g.picked = who; g.next = g.defeat = undefined; if (!resume) g.round = g.before = undefined;
       const over = async (o: Outcome) => {
-        const round = g.round; this.fight = null; g.battle = g.round = undefined; const why = o.b.units.some((u) => u.lead && u.hp <= 0) ? undefined : BATTLES[id]!.lostText;
-        if (!o.won) { g.next = undefined; if (g.done.length === 0) g.next = { id, part: 'before', picked: who }; keep(g); done(await this.lost(g, id, who, round, why)); return; }
-        const { came } = homecoming(g, o.b); g.next = { id, part: 'after', picked: null }; keep(g); void came; done('on');
+        this.fight = null; g.battle = undefined; const why = o.b.units.some((u) => u.lead && u.hp <= 0) ? undefined : BATTLES[id]!.lostText;
+        // what to do now is asked again if the game is closed here
+        if (!o.won) { g.next = undefined; g.defeat = { id, picked: who, why }; keep(g); done('on'); return; }
+        g.round = g.before = undefined; const { came } = homecoming(g, o.b); g.next = { id, part: 'after', picked: null }; keep(g); void came; done('on');
       };
-      const f = (this.fight = new Fight(this.app, b, g.co, (o) => void over(o), (q, dawn) => { if (q) { g.battle = q; if (dawn) g.round = structuredClone(q); keep(g); } }));
-      f.dawn = () => g.round;
-      f.onLeave = (why) => { this.fight = null; if (why === 'title') { g.battle = f.b; keep(g); done('title'); } else if (why === 'round') void this.again(g, g.round!).then(done); else { g.battle = undefined; g.next = { id, part: 'before', picked: who }; void this.battle(g, false, who).then(done); } };
+      const f = (this.fight = new Fight(this.app, b, g.co, (o) => void over(o), (q, dawn) => { if (q) { g.battle = q; if (dawn) { g.before = g.round?.id === q.id && g.round.turn === q.turn - 1 ? g.round : undefined; g.round = structuredClone(q); } keep(g); } }));
+      f.dawn = () => g.round; f.eve = () => g.before;
+      f.onLeave = (why) => { this.fight = null; if (why === 'title') { g.battle = f.b; keep(g); done('title'); } else if (why === 'round' || why === 'before') void this.again(g, why === 'round' ? g.round! : g.before!).then(done); else { g.battle = undefined; g.next = { id, part: 'before', picked: who }; void this.battle(g, false, who).then(done); } };
       void f.run(!resume);
     });
   }
   /** the battle goes on from where the player's turn began */
-  private again(g: Game, round: Battle): Promise<'on' | 'title'> { g.next = undefined; g.round = round; g.battle = structuredClone(round); keep(g); return this.battle(g, true); }
+  private again(g: Game, round: Battle): Promise<'on' | 'title'> { g.next = g.defeat = undefined; if (round === g.before) g.before = undefined; g.round = round; g.battle = structuredClone(round); keep(g); return this.battle(g, true); }
   private lost(g: Game, id: string, picked: string[] | null, round?: Battle, why = 'The banner has fallen. This isn\'t how it was meant to end.'): Promise<'on' | 'title'> {
     this.app.stage.fade = 1; return new Promise((done) => { const v = show(this.app.ui, el('div', 'veil')), end = (f: () => void) => { hide(v); f(); };
-      v.append(el('div', 'ask', el('p', {}, quotes(why)), el('div', 'keys col', round ? button(`Back to the start of turn ${round.turn}`, () => end(() => void this.again(g, round).then(done)), { class: 'main', id: 'round' }) : null as never, button('Start the battle over', () => end(() => { g.next = { id, part: 'before', picked }; void this.battle(g, false, picked).then(done); }), { class: round ? '' : 'main', id: 'retry' }), g.done.length ? button('Back to the map', () => end(() => done('on')), { id: 'tomap' }) : null as never, button('Title', () => end(() => done('title')), { id: 'totitle' })))); });
+      v.append(el('div', 'ask', el('p', {}, quotes(why)), el('div', 'keys col', round ? button(`Back to the start of turn ${round.turn}`, () => end(() => void this.again(g, round).then(done)), { class: 'main', id: 'round' }) : null as never, button('Start the battle over', () => end(() => { g.next = { id, part: 'before', picked }; void this.battle(g, false, picked).then(done); }), { class: round ? '' : 'main', id: 'retry' }), g.done.length ? button('Back to the map', () => end(() => { g.defeat = g.round = g.before = undefined; keep(g); done('on'); }), { id: 'tomap' }) : null as never, button('Title', () => end(() => done('title')), { id: 'totitle' })))); });
   }
 }
-const where = (g: Game) => { const id = g.battle?.id ?? g.next?.id ?? nextOf(g.done)?.battle; return id ? `${BATTLES[id]!.no}: ${BATTLES[id]!.name}` : 'The road so far'; };
+const where = (g: Game) => { const id = g.battle?.id ?? g.defeat?.id ?? g.next?.id ?? nextOf(g.done)?.battle; return id ? `${BATTLES[id]!.no}: ${BATTLES[id]!.name}` : 'The road so far'; };
 const played = (g: Game) => `${Math.floor(g.seconds / 3600)}:${String(Math.floor(g.seconds / 60) % 60).padStart(2, '0')}${g.co.casual ? ' · Casual' : ' · Classic'}`;
+const when = (g: Game) => (g.saved ? `Last played ${new Date(g.saved).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : '');
 const about = (g: Game) => `${where(g)} · ${played(g)}`;
 export { Figure, itemIcon, LINE, DZ };

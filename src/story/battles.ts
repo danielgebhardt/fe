@@ -218,7 +218,7 @@ add({
     B: { cls: 'knight', lv: 8, items: ['horselance', 'javelin', '!crest'], ai: 'hold', name: 'Pomfret', id: 'pomfret', boss: true, face: 'pomfret', plus: { hp: 4, skl: 3, res: 2 } },
   },
   waves: [{ turn: 3, who: [['t', 1, 9]], note: 'A thief slips in from the west wing.' }],
-  goal: { kind: 'seize', x: 7, y: 1 }, goalText: 'Seize the throne', how: 'Beat the baron, then move Tamsin onto the throne and choose Seize.', mood: 'hall', song: 'keep', before: 'c3a', after: 'c3c', gold: 2500,
+  goal: { kind: 'seize', x: 7, y: 1 }, goalText: 'Seize the throne', how: 'Beat the baron, then move Tamsin onto the throne and choose Seize. The doors are locked. A lockpick or a door key opens one, and three blows with any weapon break it down. The shop in Ashwater sells door keys.', mood: 'hall', song: 'keep', before: 'c3a', after: 'c3c', gold: 2500,
   chests: { '1,1': 'steelsword', '3,1': 'dragonscale', '12,1': 'gleam', '1,11': 'elixir', '13,11': 'halberd' },
   talks: [{ a: 'tamsin', b: 'nadira', scene: 'c3nadira', join: true }],
   quotes: { pomfret: { fight: 'I pay for these walls, and I decide who leaves them!', dies: 'My keep... my lovely keep...' }, nadira: { fight: 'Nothing personal. I signed something.', dies: 'I should have... read the last page...' } },
