@@ -4,8 +4,9 @@ import { button, el, hide, show, type Kid } from './dom.ts';
 import { itemRow, weaponFacts } from './cards.ts';
 import { sign } from '../art/icons.ts';
 import { sfx } from '../audio/sfx.ts';
-import { canDrink, canUse, cls, drink, isWeapon, item, promote } from '../rules/battle.ts';
-import { CLASSES } from '../rules/data.ts';
+import { armed, canDrink, canUse, cls, drink, isWeapon, item, promote } from '../rules/battle.ts';
+import { CLASSES, type Item } from '../rules/data.ts';
+import { CAST } from '../story/cast.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { ask } from './ask.ts';
 
@@ -15,6 +16,8 @@ export function sheet(app: App, title: Kid, body: HTMLElement, back: () => void,
   veil.addEventListener('click', (e) => { if (e.target === veil) end(); });
   return { veil, end, close: () => hide(veil) };
 }
+/** made for one person, and never sold again */
+export const precious = (i: Item) => !!i.only && !!CAST[i.only];
 export const BOOST: Record<string, string> = { hp: 'health', pow: 'strength', skl: 'skill', spd: 'speed', lck: 'luck', def: 'defense', res: 'resistance', mov: 'movement', con: 'build' };
 export function itemsPage(app: App, b: Battle, u: Unit, on: { used: (say: { hp?: number; text?: string }) => void; back: () => void }) {
   const list = el('div', 'list'), info = el('div', 'info'); let picked: Carried | null = null;
@@ -22,13 +25,13 @@ export function itemsPage(app: App, b: Battle, u: Unit, on: { used: (say: { hp?:
     list.replaceChildren(...u.items.map((c) => itemRow(c, { u, picked: c === picked, first: isWeapon(item(c)) && canUse(u, item(c)) && u.items.find((q) => isWeapon(item(q)) && canUse(u, item(q))) === c, on: () => { sfx('tap'); picked = c === picked ? null : c; paint(); } })));
     if (!picked) { info.replaceChildren(el('p', 'dim', 'Tap an item to see what it does.')); return; }
     const c = picked, i = item(c), keys: HTMLElement[] = [];
-    if (isWeapon(i) || i.kind === 'staff') keys.push(button('Take in hand', () => { u.items.splice(u.items.indexOf(c), 1); u.items.unshift(c); picked = null; paint(); }, { off: !canUse(u, i), class: 'main' }));
+    if (isWeapon(i) || i.kind === 'staff') { if (u.items.indexOf(c) > 0 && armed(u) !== c) keys.push(button('Take in hand', () => { u.items.splice(u.items.indexOf(c), 1); u.items.unshift(c); picked = null; paint(); }, { off: !canUse(u, i), class: 'main' })); }
     else if (i.kind === 'use' && i.use !== 'sell' && i.use !== 'key' && i.use !== 'chest' && i.use !== 'door') keys.push(button('Use', () => {
       if (!canDrink(u, i)) { info.querySelector('.why')?.remove(); info.append(el('p', 'why', why(u, c))); return; }
       if (i.use === 'promote') { choosePath(app, u, (to) => { drink(b, u, c); promote(u, to); page.close(); on.used({ text: `${u.name} is a ${cls(u).name} now.` }); }); return; }
       const r = drink(b, u, c); page.close(); on.used(r.hp ? { hp: r.hp } : r.stat ? { text: `${u.name}'s ${BOOST[r.stat]} went up by ${r.n}.` } : { text: `${u.name} feels better.` });
     }, { off: !canDrink(u, i), class: 'main', id: 'use' }));
-    keys.push(button('Throw away', () => void ask(app, `Throw the ${i.name} away for good?`, 'Throw away', 'Keep it').then((ok) => { if (ok) { u.items.splice(u.items.indexOf(c), 1); picked = null; paint(); } }), {}));
+    if (!precious(i)) keys.push(button('Throw away', () => void ask(app, `Throw the ${i.name} away for good?`, 'Throw away', 'Keep it').then((ok) => { if (ok) { u.items.splice(u.items.indexOf(c), 1); picked = null; paint(); } }), {}));
     info.replaceChildren(el('p', {}, isWeapon(i) ? [el('b', {}, weaponFacts(u, c)), el('br'), i.text] : i.text), el('div', 'keys', ...keys));
   };
   const page = sheet(app, `${u.name}'s items`, el('div', {}, list, info), on.back); paint();

@@ -155,11 +155,11 @@ export class Fx {
   }
 
   // ------------------------------------------------------------------ numbers
-  number(at: V, text: string, kind: 'hurt' | 'crit' | 'heal' | 'miss') { this.digits.push({ text, at, age: 0, kind }); }
+  number(at: V, text: string, kind: 'hurt' | 'crit' | 'heal' | 'miss' | 'exp') { this.digits.push({ text, at, age: 0, kind }); }
   over(c: CanvasRenderingContext2D, k: number, up = 1.15) {
     const s = this.stage;
     for (const d of this.digits) {
-      const z = s.zoom * (d.kind === 'crit' ? 2 : 1) + (up > 1.2 ? s.zoom * (d.kind === 'miss' ? 1 : 2) : 0), [x, y] = s.screenAt(d.at[0], d.at[2], d.at[1] + up), col = { hurt: ['#ffffff', '#ffd9c2'], crit: ['#ffe066', '#ff9a3c'], heal: ['#d6ffd0', '#76e08a'], miss: ['#d3dcf5', '#9fb0da'] }[d.kind]!;
+      const z = s.zoom * (d.kind === 'crit' ? 2 : 1) + (up > 1.2 ? s.zoom * (d.kind === 'miss' ? 1 : 2) : 0), [x, y] = s.screenAt(d.at[0], d.at[2], d.at[1] + up), col = { hurt: ['#ffffff', '#ffd9c2'], crit: ['#ffe066', '#ff9a3c'], heal: ['#d6ffd0', '#76e08a'], miss: ['#d3dcf5', '#9fb0da'], exp: ['#fff3c0', '#e8bd5c'] }[d.kind]!;
       const w = width(d.text), X = Math.round((x * k) / s.zoom) * s.zoom - Math.round((w * z) / 2), Y = Math.round((y * k) / s.zoom) * s.zoom;
       let q = 0; [...d.text].forEach((ch, i) => { const g = GLYPH[ch] ?? GLYPH['?']!, t = Math.max(0, d.age - i * 0.045), hop = t < 0.34 ? Math.sin(Math.min(1, t / 0.34) * Math.PI) * 11 : t < 0.5 ? Math.sin(((t - 0.34) / 0.16) * Math.PI) * 3 : 0; if (t > 0 || i === 0) glyph(c, g, X + q * z, Y - Math.round(hop) * z, z, col, d.age > 0.8 ? 1 - (d.age - 0.8) / 0.15 : 1); q += g[0]!.length + 1; });
     }
@@ -167,6 +167,7 @@ export class Fx {
 }
 const GLYPH: Record<string, string[]> = {
   0: [' ### ', '## ##', '## ##', '## ##', '## ##', '## ##', ' ### '], 1: [' ## ', '### ', ' ## ', ' ## ', ' ## ', ' ## ', '####'], 2: [' ### ', '## ##', '   ##', '  ## ', ' ##  ', '##   ', '#####'], 3: ['#### ', '   ##', '   ##', ' ### ', '   ##', '   ##', '#### '], 4: ['  ###', ' ####', '## ##', '## ##', '#####', '   ##', '   ##'], 5: ['#####', '##   ', '#### ', '   ##', '   ##', '## ##', ' ### '], 6: [' ### ', '##   ', '#### ', '## ##', '## ##', '## ##', ' ### '], 7: ['#####', '   ##', '   ##', '  ## ', '  ## ', ' ##  ', ' ##  '], 8: [' ### ', '## ##', '## ##', ' ### ', '## ##', '## ##', ' ### '], 9: [' ### ', '## ##', '## ##', '## ##', ' ####', '   ##', ' ### '],
+  E: ['#####', '##   ', '##   ', '#### ', '##   ', '##   ', '#####'], X: ['##  ##', '##  ##', ' #### ', '  ##  ', ' #### ', '##  ##', '##  ##'], P: ['#### ', '## ##', '## ##', '#### ', '##   ', '##   ', '##   '], ' ': ['  ', '  ', '  ', '  ', '  ', '  ', '  '],
   M: ['##   ##', '### ###', '#######', '## # ##', '##   ##', '##   ##', '##   ##'], i: ['##', '  ', '##', '##', '##', '##', '##'], s: ['     ', '     ', ' ####', '##   ', ' ### ', '   ##', '#### '], '+': ['      ', '  ##  ', '  ##  ', '######', '  ##  ', '  ##  ', '      '], '?': [' ### ', '## ##', '   ##', '  ## ', '  ## ', '     ', '  ## '],
 };
 const width = (t: string) => [...t].reduce((n, ch) => n + (GLYPH[ch] ?? GLYPH['?']!)[0]!.length + 1, -1);

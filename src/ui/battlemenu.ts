@@ -3,6 +3,7 @@ import type { Fight } from '../game/fight.ts';
 import { button, el } from './dom.ts';
 import { sheet } from './pages.ts';
 import { ask } from './ask.ts';
+import { readKeys } from './help.ts';
 import { settingsList } from './settings.ts';
 import { unitCard, unitPage } from './cards.ts';
 import { sfx } from '../audio/sfx.ts';
@@ -24,6 +25,7 @@ export function battleMenu(f: Fight, part: typeof last = 'goal') {
       dawn ? button(`Back to the start of turn ${b.turn}`, () => { if (!fresh) back('round', `Go back to how everything stood when turn ${b.turn} began? Whatever you did since then is undone.`, 'Go back'); }, { id: 'round', off: fresh }) : null,
       eve ? button(`Back to the start of turn ${eve.turn}`, () => back('before', `Go back to how everything stood when turn ${eve.turn} began? Whatever has happened since then is undone, on both sides.`, 'Go back'), { id: 'before' }) : null,
       button('Start the battle over', () => back('again', 'Begin this battle again from the first turn?', 'Start over'), { id: 'again' })),
+    el('h3', {}, 'Read again'), readKeys(f.app, null),
     dawn && fresh ? el('p', 'dim', 'You haven\'t done anything yet this turn.') : null])];
   const card = (u: Unit) => { const c = unitCard(u); c.classList.toggle('spent', u.side === 'player' && u.done); c.addEventListener('click', () => { sfx('open'); const v = f.page(unitPage(b, u, u.carriedBy ? null : el('div', 'keys', button('Show on the map', () => { v.remove(); page.close(); f.find(u); }, { class: 'main', id: 'find' })))); }); return c; };
   const people = () => ([['player', 'Your people'], ['ally', 'Allies'], ['enemy', 'Foes']] as const).flatMap(([s, t]) => { const list = alive(s).sort((p, q) => Number(q.boss ?? false) - Number(p.boss ?? false)); return list.length ? [el('h3', {}, `${t} (${list.length})`), el('div', 'list cards', ...list.map(card))] : []; });

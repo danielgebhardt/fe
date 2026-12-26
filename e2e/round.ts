@@ -41,4 +41,8 @@ await waits(`!document.querySelector('#nextone')`); must(await p.locator('#unwai
 must(await until(`${F}?.b.turn === 3 && ${F}.state === 'idle'`, 200), 'then the turn ends by itself'); await click('#menu'); must(/turn 2/.test(await p.locator('#before').innerText()), 'the menu offers the turn before'); await shot(); await p.locator('#close').tap(); await go(0.4);
 await p.reload(); await cont(); await click('#menu'); await click('#before'); await click('#yes'); await until(`${F}?.state === 'idle'`); must((await state()) === dawn, 'and it is as it was, also after closing the game');
 await click('#menu'); await click('#again'); await click('#yes'); must(await until(`!!document.querySelector('#begin, #skip') || ${F}?.b.turn === 1`), 'the battle can start over');
+// closed while the word Victory still stands on the screen
+await until(`${F}?.state === 'idle' || !!document.querySelector('#begin')`); if (await p.locator('#begin').count()) await click('#begin'); await until(`${F}?.state === 'idle'`);
+await p.evaluate(`(() => { const f = ${F}; for (const u of f.b.units) if (u.side === 'enemy') u.hp = 0; f.b.flags.more = false; f.b.flags.seized = true; void f.check(); })()`); await go(0.8); must(await p.locator('.verdict.won').count(), 'a victory'); await p.reload(); await p.waitForFunction('window.__bn?.ready'); await go(1); await click('#continue');
+must(await until(`__bn.game.g?.done.includes('c2') || __bn.game.g?.next?.part === 'after'`), 'counts, also when the game was closed on that screen');
 await b.close();

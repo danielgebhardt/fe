@@ -16,6 +16,7 @@ import { teach } from '../ui/teach.ts';
 
 const LANDDEF: Def = { id: 'world', no: '', name: '', place: '', rows: LAND, marks: [], foes: {}, goal: { kind: 'rout' }, goalText: '', start: {}, mood: 'day', song: 'road' };
 const FLAG = ['.oooooo.', 'oaaaabbo', 'oaaaaabo', 'oaaaabo.', 'oaaaaabo', 'oaaaabbo', 'oooooo..', 'op......', 'op......', 'op......', 'op......', 'op......', 'op......', 'oo......'];
+const BAG = ['..oo...', '.obbo..', '..oo...', '.oaao..', 'oaaaao.', 'oabbao.', 'oaaaao.', '.oooo..'];
 type Pick = { go: string; picked: string[] | null } | 'title';
 export class Atlas implements Scene {
   view: MapView; private at: Place; private sel: Place; private walking = false; private dock = el('div', 'dock'); private bar = el('div', 'bar'); private done!: (p: Pick) => void; busyNow = false;
@@ -35,12 +36,20 @@ export class Atlas implements Scene {
     if (best) { sfx('pick'); this.sel = best; this.view.look(...best.at); this.paint(); }
   }
   over(c: CanvasRenderingContext2D, k: number) {
+    const names: { p: Place; x: number; y: number; first: number }[] = [];
     const s = this.app.stage, z = s.zoom, next = nextOf(this.g.done), t = s.time;
     for (const p of this.flags()) {
       const [px, py] = p.at, [x, y] = s.screenAt(px + 0.5, py + 0.55, this.view.field.land.height(px + 0.5, py + 0.55)), won = p.floors ? p.floors.every((q) => this.g.done.includes(q)) : !p.battle || this.g.done.includes(p.battle), fresh = p === next, hop = fresh ? Math.round(Math.abs(Math.sin(t * 3)) * 3) : 0;
       const X = Math.round((x * k) / z) * z + 9 * z, Y = Math.round((y * k) / z) * z - (14 + hop) * z, C: Record<string, string> = { o: '#1b1428', p: '#d9b070', a: won ? '#7f8cb0' : p.side || p.floors ? '#4fae72' : '#e0475a', b: won ? '#5d6890' : p.side || p.floors ? '#2f8258' : '#a82a4b' };
       if (this.walking || p !== this.at || p === next) FLAG.forEach((r, j) => [...r].forEach((q, i) => { if (q !== '.') { const w = j < 7 ? Math.round(Math.sin(t * 4 + i * 0.7) * 0.6 * (i / 7)) : 0; c.fillStyle = C[q]!; c.fillRect(X + i * z, Y + (j + w) * z, z, z); } }));
-      if (p === this.sel || fresh) { const f = Math.round(15 * k); c.font = `700 ${f}px "Alegreya Sans"`; c.textAlign = 'center'; c.lineJoin = 'round'; const ty = Math.round((y * k) / z) * z + 15 * z; c.lineWidth = 4 * k; c.strokeStyle = '#171226'; const n = quotes(p.name); c.strokeText(n, x * k, ty); c.fillStyle = p === this.sel ? '#ffe9ad' : '#f3eee0'; c.fillText(n, x * k, ty); }
+      if (p.goods && won) BAG.forEach((r, j) => [...r].forEach((q, i) => { if (q !== '.') { c.fillStyle = q === 'o' ? '#1b1428' : q === 'a' ? '#f0c95e' : '#c08a35'; c.fillRect(X + (i - 7) * z, Y + (j + 6) * z, z, z); } }));
+      if (p === this.sel || fresh || (won && (!p.battle || p.floors || this.g.done.includes(p.battle)))) names.push({ p, x: x * k, y: Math.round((y * k) / z) * z + 15 * z, first: p === this.sel ? 0 : fresh ? 1 : 2 });
+    }
+    // names that would lie over another one are left out, the chosen place first
+    const f = Math.round(15 * k), put: [number, number, number][] = []; c.font = `700 ${f}px "Alegreya Sans"`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 4 * k; c.strokeStyle = '#171226';
+    for (const { p, x, y } of names.sort((a, b) => a.first - b.first)) {
+      const n = quotes(p.name), w = c.measureText(n).width / 2 + 4 * k; if (put.some(([X, Y, W]) => Math.abs(X - x) < W + w && Math.abs(Y - y) < f * 1.1)) continue; put.push([x, y, w]);
+      c.strokeText(n, x, y); c.fillStyle = p === this.sel ? '#ffe9ad' : '#f3eee0'; c.fillText(n, x, y);
     }
   }
   /** along the roads from one place to another */

@@ -25,9 +25,9 @@ export const LAND = [
   '..s.:...f.hhh.:.....f.....H.::::...f.s',
   '....:::::::::::.f...........:..:..LL..',
   '.f..:...f..hh......k.M......:..:::....',
-  '.ff.:..ff......kk..kk::::::::..f.:T..f',
-  'f...:.......H..kk.f....vvv..:.ff....ff',
-  'f..f:...ff.......f....fvVv..:..f...f..',
+  '.ff.:..ff......kk..kk::::::::..f.:...f',
+  'f...:.......H..kk.f....vvv..:.ff.:..ff',
+  'f..f:...ff.......f....fvVv..:..f.:Tf..',
   'ff..::::::::::::::::::::::::::.....ff.',
   'fff.......f...ff.f^ff........:..f...H.',
   '^fff...ff......fff^^f..f.....:....H...',
@@ -47,12 +47,12 @@ export const PLACES: Place[] = [
   { id: 'pass', name: 'Crow Pass', at: [27, 7], battle: 'c5', needs: ['c4'], text: 'The way over the mountains. Snow lies here in June.', after: 'The way over the mountains. The snow has already covered every track.' },
   { id: 'cove', name: 'Saltcellar Cove', at: [35, 11], battle: 's3', needs: ['c4'], side: true, goods: ['keensword', 'keenlance', 'keenaxe', 'shortbow', 'longbow', 'lancesword', 'gleam', 'bolt', 'mend', 'restore', 'elixir'], text: 'No ship has called here for years, and yet the inn never runs out of anything.', after: 'The inn has a back room, and the shop in it is open to you now.' },
   { id: 'ferrers', name: 'Ferrers', at: [29, 3], battle: 'c6', needs: ['c5'], goods: ['steelsword', 'steellance', 'steelaxe', 'steelbow', 'blaze', 'dawnray', 'mend', 'elixir', 'crest'], text: 'Lucan\'s home, behind the highest walls in the north.', after: 'Lucan\'s home. The market is open, but people keep their voices down.' },
-  { id: 'salt', name: 'The Salt Road', at: [33, 7], battle: 'c7', needs: ['c6'], then: ['rhosyn'], text: 'The old road along the cliffs. Salt went north on it once. Now nobody uses it after dark.', after: 'The old road along the cliffs. The gate stands open now, and nobody has come to close it.' },
+  { id: 'salt', name: 'The Salt Road', at: [34, 5], battle: 'c7', needs: ['c6'], then: ['rhosyn'], text: 'The old road along the cliffs. Salt went north on it once. Now nobody uses it after dark.', after: 'The old road along the cliffs. The gate stands open now, and nobody has come to close it.' },
   { id: 'cliff', name: 'Butter\'s Cliff', at: [32, 8], battle: 's4', needs: ['c7'], side: true, who: 'signe', text: 'Wild gryphons raise their young here every summer. This summer somebody has built pens.', after: 'The pens are gone. From down here the young gryphons look like leaves in the wind.' },
   { id: 'sands', name: 'Low Water', at: [35, 14], battle: 'c8', needs: ['c7'], goods: ['steelsword', 'steellance', 'steelaxe', 'steelbow', 'horsesword', 'horselance', 'hammer', 'shortbow', 'blaze', 'gleam', 'mend', 'restore', 'vulnerary', 'elixir', 'chestkey'], text: 'The coast road goes into the sea here and comes out on the other side. Twice a day one can walk.', after: 'The coast road crosses the sands twice a day. Somebody has put up posts to show the way.' },
   { id: 'avis', name: 'Saint Avis', at: [31, 21], battle: 'c9', needs: ['c8'], then: ['perpetua'], goods: ['heal', 'mend', 'physic', 'restore', 'gleam', 'dawnray', 'vulnerary', 'elixir', 'antitoxin', 'crest'], text: 'An abbey above the river mouth, with forty beds and a bell. Finch and Linnet grew up here.', after: 'An abbey above the river mouth, with forty beds and a bell. Most of the beds are taken now.' },
   { id: 'quay', name: 'Lantern Quay', at: [36, 21], battle: 's5', needs: ['c9'], side: true, any: ['finch', 'linnet'], goods: ['keensword', 'keenlance', 'keenaxe', 'longbow', 'horsesword', 'armorsword', 'lancesword', 'lockpick', 'doorkey', 'chestkey', 'elixir'], text: 'A small harbor with a big tax house. Somebody robs it every month.', after: 'A small harbor with a big tax house. Nobody has robbed it lately.' },
-  { id: 'tower', name: 'Percival\'s Tower', at: [33, 25], needs: ['c9'], floors: ['t1', 't2', 't3', 't4'], text: 'A ruined tower behind Fairlawn, full of people who would rather not go to Calloway. They fight each other for pie.' },
+  { id: 'tower', name: 'Percival\'s Tower', at: [33, 27], needs: ['c9'], floors: ['t1', 't2', 't3', 't4'], text: 'A ruined tower behind Fairlawn, full of people who would rather not go to Calloway. They fight each other for pie.' },
 ];
 export const place = (id: string) => PLACES.find((p) => p.id === id)!;
 export const byBattle = (id: string) => PLACES.find((p) => p.battle === id || p.floors?.includes(id))!;

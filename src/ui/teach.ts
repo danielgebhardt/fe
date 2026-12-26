@@ -7,10 +7,10 @@ import { button, el, hide, quotes, show, type Kid } from './dom.ts';
 import { sfx } from '../audio/sfx.ts';
 
 const swatch = (c: string, t: string) => el('span', 'swatch', el('i', c), t);
-const wheel = (...k: [string, string, string][]) => k.map(([a, say, b]) => el('p', 'wheel', kindIcon(a), say, kindIcon(b)));
+export const wheel = (...k: [string, string, string][]) => k.map(([a, say, b]) => el('p', 'wheel', kindIcon(a), say, kindIcon(b)));
 export const LESSONS: Record<string, { sign: string; title: string; text: () => Kid[] }> = {
   move: { sign: 'visit', title: 'Moving', text: () => [el('p', {}, 'Tap a blue tile to walk there. You can always go back, as long as nothing has been done yet.'), el('p', 'keysof', swatch('blue', 'can walk here'), swatch('red', 'can attack here')), el('p', {}, 'Tap a foe on a red tile to walk up and attack right away.')] },
-  odds: { sign: 'attack', title: 'Before a fight', text: () => [el('p', {}, el('b', {}, 'Damage'), ' is what one blow takes away. ', el('b', {}, 'Hit'), ' is the chance that it lands, and ', el('b', {}, 'Crit'), ' the chance that it does three times as much.'), el('p', {}, 'Whoever is faster by 4 or more strikes twice, shown as ×2. Nothing is final until you tap the big button.')] },
+  odds: { sign: 'attack', title: 'Before a fight', text: () => [el('p', {}, el('b', {}, 'Damage'), ' is what one blow takes away. ', el('b', {}, 'Hit'), ' says how likely it lands: from 50 up it is even likelier than the number says, and below 50 it is less likely. ', el('b', {}, 'Crit'), ' is the chance that it does three times as much.'), el('p', {}, 'Whoever is faster by 4 or more strikes twice, shown as ×2. Nothing is final until you tap the big button.')] },
   wheel: { sign: 'fight', title: 'Which weapon wins', text: () => [...wheel(['sword', 'beats', 'axe'], ['axe', 'beats', 'lance'], ['lance', 'beats', 'sword']), el('p', {}, 'The better weapon hits more often and a little harder. A green arrow in the forecast means that it\'s yours.')] },
   danger: { sign: 'danger', title: 'Danger', text: () => [el('p', {}, 'The Danger button at the top marks every tile the foes can reach on their next turn. It stays on until you tap it again.'), el('p', 'keysof', swatch('blue', 'safe to walk'), swatch('both', 'can walk, but foes reach it')), el('p', {}, 'Tap a single foe to see only where that one can go.')] },
   ground: { sign: 'visit', title: 'Good ground', text: () => [el('p', {}, 'People in a forest are harder to hit. A fort protects even better, and it heals whoever starts a turn there.'), el('p', {}, 'Tap an empty tile to see what it does.')] },
@@ -30,6 +30,8 @@ const k = `${KEY}.taught.v1`; let told = new Set<string>();
 try { told = new Set(JSON.parse(localStorage.getItem(k) ?? '[]') as string[]); } catch { /* everything is new */ }
 /** forget it all, so that it's told again */
 export const again = () => { told.clear(); try { localStorage.removeItem(k); } catch { /* as it is */ } };
+/** has come up already */
+export const known = (id: string) => told.has(id);
 export const untold = (id: string) => settings.lessons && !told.has(id);
 export function teach(app: App, id: string): Promise<void> {
   if (!untold(id)) return Promise.resolve();
