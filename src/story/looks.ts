@@ -41,7 +41,7 @@ export const BOSSES: Record<string, Look> = {
   grubb: own('brigand', TEAM.brigand!, { skin: 'skintan', hair: 'hairred', style: 'messy', beard: 'full', hat: 'none', broad: 1.45, tall: 1.08 }),
   madoc: own('fighter', { main: 'orange', trim: 'yellow' }, { skin: 'skin', hair: 'hairred', style: 'spiky', beard: 'goatee', hat: 'none', broad: 1.35, tall: 1.1, scarf: 'orange', patch: true }),
   rusk: own('knight', { main: 'violet', trim: 'gold' }, { hat: 'none', skin: 'skin', hair: 'hairbrown', style: 'bald', beard: 'mustache', broad: 1.42 }),
-  pomfret: own('knight', { main: 'violet', trim: 'gold', cape: 'crimson' }, { hat: 'crown', skin: 'skin', hair: 'hairsilver', style: 'curly', beard: 'goatee', broad: 1.5, tall: 0.98, cape: 'crimson', fur: 'white' }),
+  pomfret: own('knight', { main: 'violet', trim: 'gold', cape: 'crimson' }, { hat: 'cap', hatRamp: 'crimson', hatTrim: 'white', skin: 'skin', hair: 'hairsilver', style: 'curly', beard: 'goatee', broad: 1.5, tall: 0.98, cape: 'crimson', fur: 'white' }),
   vole: own('cavalier', { main: 'black', trim: 'gold', cape: 'crimson' }, { hat: 'none', female: true, skin: 'skin', hair: 'hairblack', style: 'bun', cape: 'crimson', mount: horse('horseblack', 'crimson', 'gold', 'hairblack', 'iron') }),
   joram: own('wyvern', { main: 'black', trim: 'steel', cape: 'slate' }, { hat: 'none', skin: 'skindark', hair: 'hairsilver', style: 'long', cape: 'slate', mount: { kind: 'wyvern', coat: 'scale', cloth: 'slate', trim: 'steel' } }),
   ferrers: own('warden', { main: 'navy', trim: 'steel', cape: 'slate', metal: 'iron' }, { hat: 'none', skin: 'skin', hair: 'hairsilver', style: 'swept', beard: 'full', cape: 'slate' }),
@@ -53,7 +53,7 @@ export const BOSSES: Record<string, Look> = {
   percival: own('champion', TEAM.tourney!, { hat: 'plume', hatTrim: 'orange', skin: 'skin', hair: 'hairblond', style: 'swept', beard: 'mustache' }),
   quill: own('marksman', TEAM.tourney!, { skin: 'skin', hair: 'hairsilver', style: 'messy', beard: 'long', hat: 'cap', hatRamp: 'olive', main: 'olive', tall: 0.96 }),
   wick: own('bishop', TEAM.tourney!, { female: true, skin: 'skindark', hair: 'hairblack', style: 'bun', hat: 'none', main: 'white', second: 'orange', cape: 'olive', capeLen: 0.6, broad: 1.08 }),
-  ebba: own('swordmaster', TEAM.tourney!, { female: true, skin: 'skin', hair: 'hairblond', style: 'braids', main: 'orange', second: 'black', cape: 'orange', capeLen: 0.4, tall: 1.05 }),
+  ebba: own('swordmaster', TEAM.tourney!, { female: true, skin: 'skin', hair: 'hairbrown', style: 'pony', main: 'orange', second: 'black', cape: 'orange', capeLen: 0.4, tall: 1.05 }),
   dobbs: own('general', TEAM.tourney!, { hat: 'none', skin: 'skin', hair: 'hairsilver', style: 'bald', beard: 'none', main: 'black', trim: 'white', cape: 'black' }),
   philippa: own('champion', { main: 'teal', trim: 'gold', cape: 'teal' }, { hat: 'none', female: true, skin: 'skin', hair: 'hairsilver', style: 'bun', broad: 1.1, tall: 0.96 }),
 };
@@ -63,14 +63,38 @@ const MOUNTS: Record<string, Mount> = {
 };
 /** a pony cart, and the child who drives it */
 const cartLook = (n: number): Look => ({ skin: pick(SKIN, n), hair: pick(HAIR, n >> 2), style: pick(['messy', 'braids', 'bob'] as const, n), main: pick(['teal', 'olive', 'brick'] as const, n), second: 'linen', trim: 'leather', skirt: 'tunic', scarf: pick(['brick', 'blue', 'yellow'] as const, n), tall: 1, mount: { kind: 'horse', coat: pick(['horsebay', 'horsewhite', 'hairbrown'] as const, n), mane: pick(['hairblack', 'hairsilver', 'hairblond'] as const, n), cloth: 'linen', trim: 'leather', cart: pick(['blue', 'crimson', 'green'] as const, n) } }) as Look;
+/** What a promotion puts on somebody, in their own colors. The portrait stays as it is, and no hat hides the face. */
+const RAISED: Record<string, (l: Look) => Partial<Look>> = {
+  warden: (l) => ({ armor: 3, skirt: 'tabard', cape: l.main, capeLen: 0.9, fur: 'white', hat: 'circlet', hatTrim: l.trim, broad: 1.12 }),
+  general: (l) => ({ armor: 3, metal: 'steel', hat: 'horned', hatTrim: l.trim, cape: l.main, capeLen: 0.9, fur: 'hide', broad: (l.broad ?? 1) + 0.08 }),
+  greatknight: (l) => ({ armor: 3, skirt: 'tassets', cape: l.main, capeLen: 0.9, broad: (l.broad ?? 1) + 0.08, hat: l.hat ? 'horned' : 'plume', hatTrim: l.hat ? l.trim : l.main }),
+  paladin: (l) => ({ armor: 3, skirt: 'tabard', cape: l.main, capeLen: 0.95, fur: 'white', hat: 'circlet', hatTrim: l.trim }),
+  banneret: (l) => ({ armor: 2, cape: 'white', capeLen: 0.95, hat: 'circlet', hatTrim: l.trim }),
+  warrior: (l) => ({ armor: 1, metal: 'bronze', fur: 'hide', cape: l.main, capeLen: 0.6, hat: 'horned', hatTrim: l.sash ?? l.trim }),
+  champion: (l) => ({ armor: 2, bare: false, metal: 'steel', skirt: 'tabard', shield: 'kite', shieldRamp: l.main, cape: l.main, capeLen: 0.65 }),
+  swordmaster: (l) => ({ cape: l.main, capeLen: 0.8, collar: l.trim, armor: 1, metal: 'steel', hat: 'band', hatRamp: l.trim }),
+  shade: (l) => ({ skirt: 'coat', second: l.main, main: 'black', cape: 'black', capeLen: 0.85, scarf: l.scarf ?? l.main }),
+  rogue: (l) => ({ armor: 1, metal: 'leather', cape: l.scarf ?? l.main, capeLen: 0.6, sash: l.trim, boots: 'black', hat: 'bandana', hatRamp: l.scarf ?? l.main }),
+  marksman: (l) => ({ armor: 1, metal: 'bronze', skirt: 'coat', cape: l.main, capeLen: 0.7, collar: l.trim, hat: 'cap', hatRamp: l.main, hatTrim: l.trim }),
+  ranger: (l) => ({ armor: 1, cape: l.main, capeLen: 0.6, scarf: l.trim }),
+  stormrider: (l) => ({ armor: 2, cape: l.second, capeLen: 0.7, fur: 'white', hat: 'circlet', hatTrim: l.trim }),
+  wyvernknight: (l) => ({ armor: 2, skirt: 'tabard', cape: l.main, capeLen: 0.5, hat: 'circlet', hatTrim: l.trim }),
+  wyvernlord: (l) => ({ armor: 3, cape: l.main, capeLen: 0.9, fur: 'hide', broad: (l.broad ?? 1) + 0.06, hat: 'horned', hatTrim: l.trim }),
+  sage: (l) => ({ cape: l.second, capeLen: 0.9, fur: 'white', sash: l.trim, hat: 'circlet', hatTrim: l.trim }),
+  spellknight: (l) => ({ armor: 1, metal: 'steel', skirt: 'coat', cape: l.main, capeLen: 0.9, sash: l.trim }),
+  bishop: (l) => ({ cape: l.second, capeLen: 0.9, collar: l.trim, sash: l.trim, hat: 'circlet', hatTrim: l.trim, hatRamp: l.second }),
+  almoner: (l) => ({ cape: l.second, capeLen: 0.8, collar: l.trim, sash: l.trim }),
+};
 const RIDES = new Set(['cavalier', 'paladin', 'greatknight', 'banneret', 'gryphon', 'stormrider', 'wyvern', 'wyvernknight', 'wyvernlord', 'ranger', 'spellknight', 'almoner']);
+const BARDED = new Set(['paladin', 'greatknight', 'banneret', 'stormrider']);
 const seedOf = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 export function lookOf(u: Pick<Unit, 'id' | 'cls' | 'side' | 'sworn'>, o: { tourney?: boolean } = {}): Look {
   const h = CAST[u.id];
   if (h) {
-    if (!RIDES.has(u.cls)) return h.look;
-    const fly = u.cls.startsWith('wyvern'), m = MOUNTS[u.id];
-    return { ...h.look, skirt: h.look.skirt === 'robe' ? 'tunic' : h.look.skirt, mount: fly && m?.kind !== 'wyvern' ? { kind: 'wyvern', coat: 'scale', cloth: h.look.main, trim: h.look.trim } : m ?? horse('horsebay', h.look.main, h.look.trim) };
+    const up = u.cls !== h.cls, look: Look = up ? { ...h.look, ...RAISED[u.cls]?.(h.look) } : h.look;
+    if (!RIDES.has(u.cls)) return look;
+    const fly = u.cls.startsWith('wyvern'), own = MOUNTS[u.id], m = own && up ? { ...own, barding: BARDED.has(u.cls) ? look.metal ?? 'steel' : own.barding } : own;
+    return { ...look, skirt: look.skirt === 'robe' ? 'tunic' : look.skirt, mount: fly && m?.kind !== 'wyvern' ? { kind: 'wyvern', coat: 'scale', cloth: h.look.main, trim: h.look.trim } : m ?? horse('horsebay', h.look.main, h.look.trim) };
   }
   if (u.cls === 'cart') return cartLook({ cart1: 0, cart2: 1, cart3: 2 }[u.id] ?? seedOf(u.id));
   if (BOSSES[u.id]) return BOSSES[u.id]!;

@@ -22,3 +22,8 @@ export function show<T extends HTMLElement>(parent: Element, e: T): T { parent.a
 export function hide(e: HTMLElement | null | undefined, now = false) { if (!e) return; e.classList.remove('in'); e.classList.add('out'); e.style.pointerEvents = 'none'; if (now) e.remove(); else setTimeout(() => e.remove(), 220); }
 /** the straight quotes of a text as real ones */
 export const quotes = (s: string) => s.replace(/(^|[\s([])"/g, '$1\u201c').replace(/"/g, '\u201d').replace(/(^|[\s([\u201c])'/g, '$1\u2018').replace(/'/g, '\u2019').replace(/\.\.\./g, '\u2026');
+/** a text with `*stressed*` words, as the pieces it is drawn in; `upto` shows the first letters and keeps the room for the rest */
+export function spoken(text: string): { text: string; nodes: HTMLElement[]; upto: (n: number) => void } {
+  const parts = quotes(text).split('*').map((t, i) => ({ t, on: document.createTextNode(''), rest: el('span', 'rest', t), slant: i % 2 === 1 })).filter((p) => p.t);
+  return { text: parts.map((p) => p.t).join(''), nodes: parts.map((p) => el(p.slant ? 'em' : 'span', {}, p.on, p.rest)), upto: (n) => { for (const p of parts) { const k = Math.max(0, Math.min(p.t.length, n)); n -= p.t.length; if (p.on.data.length === k) continue; p.on.data = p.t.slice(0, k); p.rest.textContent = p.t.slice(k); } } };
+}

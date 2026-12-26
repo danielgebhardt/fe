@@ -3,7 +3,7 @@ import { byId, gone as left } from '../rules/battle.ts';
 import type { Battle } from '../rules/types.ts';
 import { CAST } from './cast.ts';
 
-/** who is with the company and who can't speak: lines of the gone are left out, `if hob` looks at who is here, and `if won:s2` whether a battle was won */
+/** who is with the company and who can't speak: lines of the gone are left out, `if hob` looks at who is here, `if won:s2` whether a battle was won, and `if saw:awake` whether that happened in the battle that has just ended */
 export type Company = { here: Set<string>; gone: Set<string> };
 export const company: Company = { here: new Set(), gone: new Set() };
 /** as the campaign knows it, between battles */
@@ -16,14 +16,15 @@ export function onField(b: Battle, members: string[]) {
   company.here = new Set([...[...home.here].filter((id) => !company.gone.has(id)), ...b.units.filter((u) => CAST[u.id] && stands(u.id)).map((u) => u.id)]);
 }
 /**
- * The lines that are left for these people. `if hob` ... `else` ... `fi` holds what only makes sense when somebody is along (`if hob|edda`: one of them is enough),
+ * The lines that are left for these people. `if hob` ... `else` ... `fi` holds what only makes sense when somebody is along (`if hob|edda`: one of them is enough, `if hob&edda`: both, `if all`: nobody has been lost),
  * and `hob|edda|tamsin(sad): text` is said by the first of them who can.
  */
+const holds = (what: string, who: Company) => (what === 'all' ? !who.gone.size : what.includes('&') ? what.split('&').every((q) => who.here.has(q)) : what.split('|').some((q) => who.here.has(q)));
 export function linesFor(text: string, who: Company = company): string[] {
   const out: string[] = []; let blind = 0;
   for (const l of text.split('\n').map((q) => q.trim())) {
     if (!l || l.startsWith('//')) continue; const [k, ...r] = l.split(' ') as [string, ...string[]];
-    if (k === 'if') { if (blind || !r[0]!.split('|').some((q) => who.here.has(q))) blind++; continue; }
+    if (k === 'if') { if (blind || !holds(r[0]!, who)) blind++; continue; }
     if (k === 'else') { if (blind < 2) blind = blind ? 0 : 1; continue; }
     if (k === 'fi') { if (blind) blind--; continue; }
     if (blind) continue;

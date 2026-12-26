@@ -17,17 +17,23 @@ for (const d of Object.values(BATTLES)) {
 }
 /** every line with a speaker who may be missing there, by the text alone */
 export function loose(text: string, sure: Set<string>): string[] {
-  const out: string[] = [], open: { ids: string[]; on: boolean }[] = [];
+  const out: string[] = [], open: { ids: string[]; any: boolean; not: boolean }[] = [];
   for (const l of text.split('\n')) {
     const [k, a] = l.split(' ') as [string, string?];
-    if (k === 'if') { open.push({ ids: a!.includes('|') ? [] : [a!.replace('new:', '')], on: true }); continue; } if (k === 'else') { open.at(-1)!.on = false; continue; } if (k === 'fi') { open.pop(); continue; }
-    const here = new Set([...sure, ...open.filter((o) => o.on).flatMap((o) => o.ids)]), said = /^([\w|]+)(?:\(\w+\))?: /.exec(l); if (!said) continue;
-    if (!said[1]!.split('|').some((q) => !CAST[q] || here.has(q))) out.push(l);
+    if (k === 'if') { open.push({ ids: a === 'all' ? all : /^(won|saw):/.test(a!) ? [] : a!.split(/[|&]/).map((q) => q.replace('new:', '')), any: a!.includes('|'), not: false }); continue; } if (k === 'else') { open.at(-1)!.not = true; continue; } if (k === 'fi') { open.pop(); continue; }
+    const here = new Set([...sure, ...open.filter((o) => !o.any && !o.not).flatMap((o) => o.ids)]), gone = new Set(open.filter((o) => o.not && (o.any || o.ids.length === 1)).flatMap((o) => o.ids)), said = /^([\w|]+)(?:\(\w+\))?: /.exec(l); if (!said) continue;
+    const who = said[1]!.split('|'), one = open.some((o) => o.any && !o.not && o.ids.every((q) => gone.has(q) || who.includes(q))); // one of several is there, and all who could be left may say it
+    if (!one && !who.some((q) => !CAST[q] || here.has(q))) out.push(l);
   }
   return out;
 }
 
+/** those the story can't lose, and in a talk between friends the two of them */
+const safe = Object.values(CAST).filter((h) => h.plot || h.lead).map((h) => h.id), pair = (id: string) => (id.includes('+') ? id.split(':')[0]!.split('+') : []);
+/** whoever comes along because of a scene is there in it */
+const COMES: Record<string, string[]> = { c1a: ['hob'], s4a: ['signe'], s5c: ['wren'] };
 describe('who speaks', () => {
+  for (const id of Object.keys(SCENES).filter((q) => !during.has(q))) it(`${id}: nobody speaks who may have fallen before`, () => expect(loose(SCENES[id]!, new Set([...safe, ...pair(id), ...(COMES[id] ?? [])]))).toEqual([]));
   for (const [id, sure] of during) it(`${id}: every line has somebody to say it`, () => expect(loose(SCENES[id]!, sure)).toEqual([]));
   it('the first who can says a line meant for several, and nobody says it if none can', () => {
     const t = 'if hob\nhob: Here.\nelse\nedda: He was here.\nfi\nhob|edda(sad): One of us.\nleft hob|edda\nhob: Alone.', who = (gone: string[]) => ({ here: new Set(all.filter((q) => !gone.includes(q))), gone: new Set(gone) });
