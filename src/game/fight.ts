@@ -80,7 +80,8 @@ export class Fight implements Scene {
 
   // ------------------------------------------------------------------ light on the tiles
   private lit = new Map<number, Tint>();
-  private light(tiles: Map<number, Tint> = this.lit) { this.lit = tiles; const soft = this.danger ? this.threats() : undefined; this.view.light(tiles, soft); this.app.wake(); }
+  private foeLit = false;
+  private light(tiles: Map<number, Tint> = this.lit, foe = tiles === this.lit && this.foeLit) { this.lit = tiles; this.foeLit = foe; const soft = this.danger ? this.threats() : undefined; this.view.light(tiles, soft, !foe); this.app.wake(); }
   private threats() { const s = new Set<number>(); for (const u of this.b.units) if (u.side === 'enemy' && u.hp > 0) for (const k of threat(this.b, u)) s.add(k); return s; }
   toggleDanger() { this.danger = !this.danger; this.light(); if (this.state === 'idle') this.idle(); }
   private around(x: number, y: number, r: [number, number], f: (k: number, x: number, y: number) => void) { for (let dx = -r[1]; dx <= r[1]; dx++) for (let dy = -(r[1] - Math.abs(dx)); dy <= r[1] - Math.abs(dx); dy++) if (Math.abs(dx) + Math.abs(dy) >= r[0] && R.inside(this.b, x + dx, y + dy)) f(R.key(this.b, x + dx, y + dy), x + dx, y + dy); }
@@ -273,7 +274,7 @@ export class Fight implements Scene {
     if (u) { this.reachOf(u); this.quiet(unitCard(u)); } else { this.light(new Map()); this.quiet(groundCard(this.b, x, y)); }
   }
   /** what somebody could do next turn */
-  private reachOf(u: Unit) { const m = new Map<number, Tint>(); for (const k of threat(this.b, u)) m.set(k, 'hit'); if (u.ai !== 'hold' && u.ai !== 'none') for (const k of R.reach(this.b, { ...u, spent: 0 } as Unit).stop.keys()) m.set(k, 'move'); this.light(m); }
+  private reachOf(u: Unit) { const m = new Map<number, Tint>(); for (const k of threat(this.b, u)) m.set(k, 'hit'); if (u.ai !== 'hold' && u.ai !== 'none') for (const k of R.reach(this.b, { ...u, spent: 0 } as Unit).stop.keys()) m.set(k, 'move'); this.light(m, true); }
   private pick(u: Unit, canto = false) {
     sfx('pick'); this.state = 'picked'; if (!canto) void teach(this.app, 'move');
     const { stop, all } = R.reach(this.b, u), foes = new Set<string>(), friends = new Set<string>(), m = new Map<number, Tint>(), ws = canto ? [] : R.weapons(u), st = canto ? [] : R.staves(u);
