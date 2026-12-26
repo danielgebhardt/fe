@@ -48,6 +48,8 @@
 - Never rename a shipped battle, hero, item, place or scene id. A new field in `Game` needs a default in `fresh()`.
 - Whatever fixed places a battle gives, `start(…, lost)` leaves out who fell for good.
 - A visited house or village carries the company's banner (`visited` in `houses.ts`, from the flags `seen:x,y`), has dark windows and no smoke.
+- Battle scenes (`settings.scenes`): `'mine'` is the default (the company's own attacks from the side, everybody else's on the map), `true` all, `false` none. When it should go quickly (`Fight.brief`) levels, broken weapons and finds of the others' turn are kept in `Battle.report` and told in one go (`reportPage`); whoever falls and ground that changes still get their moment. A new message during their turn goes through `news`.
+- While aiming, another blue tile or another weapon walks there and keeps the target (`tapAim`, `reachFor(…, only)`): never make somebody retrace steps from the forecast.
 - Tap once to look, again to do. Nothing is final before the big button. Hidden changes must be visible.
 - Colors of the ground tiles: danger pink, walk blue, attack red, blue with pink stripes where one can walk but the foes reach (`light` in `mapview.ts`; bridges are marked too); the ground loses its own color first, or red on green turns to mud.
 
@@ -59,6 +61,7 @@
 - `npx tsx e2e/supplies.ts [--size=360x640] [--shots=<dir>]`: giving, swapping, buying and selling by taps.
 - `npx tsx e2e/marks.ts [c1,…]`: every mark can be seen on every kind of ground (all maps, about a minute). Marks are also drawn over trees and houses, by the height of the tile behind them (lower half of the `marks` texture).
 - `npx tsx e2e/turns.ts [412x892] [dir]`: placing, danger, forecast, trade, riders, arrivals, a turned phone, a pinch while the camera moves.
+- `npx tsx e2e/pace.ts [360x640] [dir]`: taps an attack takes, also from another tile, and seconds a foes' turn lasts.
 - `npx tsx e2e/books.ts`: the slots on the first page, a game as text (`game/transfer.ts`), a second window, an error in a battle, a door without a key.
 - `npx tsx e2e/round.ts`: back to the start of the turn (`Game.round`, a copy of the battle made when the player's turn begins; `Game.before` is the turn before it), also after closing the game and after a defeat (`Game.defeat` until something is chosen), and taking back a wait. Nothing that happens in a battle may be written outside `Battle` before it is over, or going back would not undo it.
 - `npx tsx tools/speech.ts`: every line of the story measured in the speech box on four small screens; none may be cut off. After changing a map, read again every line that names a road, a bridge or a direction.

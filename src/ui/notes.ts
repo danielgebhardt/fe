@@ -1,12 +1,13 @@
 /** Short news during a battle: what somebody got, what they learned, how they grew. */
 import type { App } from '../game/app.ts';
-import { el, hide, quotes, show, type Kid } from './dom.ts';
+import { button, el, hide, quotes, show, type Kid } from './dom.ts';
 import { faceOf, powName, STAT_NAME } from './cards.ts';
 import { sfx } from '../audio/sfx.ts';
 import { cls } from '../rules/battle.ts';
 import { STATS } from '../rules/data.ts';
 import type { LevelUp } from '../rules/battle.ts';
-import type { Unit } from '../rules/types.ts';
+import type { Battle, News, Unit } from '../rules/types.ts';
+import { itemIcon } from '../art/icons.ts';
 
 /** stays until it is tapped, or for as long as it takes to read */
 const until = (app: App, e: HTMLElement, s: number) => new Promise<void>((r) => { let done = false; const end = () => { if (done) return; done = true; r(); }; e.addEventListener('click', end); void app.wait(s).then(end); });
@@ -28,4 +29,15 @@ export async function levelUp(app: App, u: Unit, up: LevelUp) {
   sfx('level'); await app.wait(0.45); lv.textContent = String(up.level); lv.classList.add('pop'); await app.wait(0.3);
   const gains = STATS.filter((s) => up.gains[s]); for (const s of gains) { const i = STATS.indexOf(s), r = rows[i]; if (!r) continue; r.classList.add('up'); r.querySelector('b')!.textContent = String(u.stats[s]); sfx('exp'); await app.wait(0.16); }
   await until(app, veil, 6); hide(box); hide(veil); await app.wait(0.15);
+}
+/** what happened to the company while the others moved, all in one place */
+export function reportPage(app: App, b: Battle, list: News[]): Promise<void> {
+  const rows = list.map((n) => {
+    const u = b.units.find((v) => v.id === n.who); if (!u) return null;
+    const ups = STATS.filter((s) => n.gains?.[s]).map((s) => el('em', {}, `${s === 'pow' ? powName(u) : STAT_NAME[s]} +${n.gains![s]}`));
+    return el('div', 'told-row', el('div', 'mug', faceOf(u)), el('div', {}, n.level ? [el('b', {}, `${u.name} is level ${n.level} now`), el('span', 'ups', ...ups)] : el('span', {}, quotes(n.text ?? ''))), n.item ? itemIcon(n.item) : null);
+  }).filter((e) => e !== null);
+  if (!rows.length) return Promise.resolve();
+  sfx(list.some((n) => n.level) ? 'level' : 'open'); app.wake();
+  return new Promise((r) => { const veil = show(app.ui, el('div', 'veil')), end = () => { hide(veil); r(); }; veil.append(el('div', 'ask report', el('h3', {}, 'During their turn'), el('div', 'list', ...rows), el('div', 'keys', button('Go on', end, { class: 'main', id: 'goon' })))); });
 }
