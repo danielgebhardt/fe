@@ -9,7 +9,7 @@ Asked for by Daniel on 2026-12-26: 15 to 20 hours, more variety in missions, big
 `npx tsx tools/length.ts` (fitted to Daniel's 59 minutes for prologue to chapter 2, give or take a quarter):
 | | Hours |
 |---|---|
-| Prologue to chapter 6 (live) | 3.1 |
+| Prologue to chapter 6 | 3.1 |
 | Chapters 7 to 26 | 12.2 |
 | 15 side battles (3 live) | 4.7 |
 | Tower, 12 floors once each | 2.1 |
