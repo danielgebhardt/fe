@@ -1,7 +1,6 @@
 /** What a picture costs: triangles, and milliseconds per frame without a graphics card, standing still and while the map is dragged (`npx tsx tools/cost.ts [maps… | world]`, needs `npm run dev`). Only good for comparing before and after. */
-import { existsSync } from 'node:fs';
-import { chromium } from 'playwright';
-const b = await chromium.launch({ executablePath: existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+import { launch } from '../e2e/browser.ts';
+const b = await launch();
 const maps = process.argv.slice(2);
 for (const m of maps.length ? maps : ['p0', 'c2', 'c6']) {
   const p = await b.newPage({ viewport: { width: 412, height: 892 }, deviceScaleFactor: 2.625 });

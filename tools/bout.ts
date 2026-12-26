@@ -2,9 +2,8 @@
  * Films one fight, blow by blow, small: `npx tsx tools/bout.ts <dir> <name> <map>:<ground> <who> <foe> [weapon|-] [hit|crit|miss] [from] [count] [step]` (needs `npm run dev`).
  * Every picture is what the game shows, one screen pixel for each of its own, with the middle of the stage cut out.
  */
-import { existsSync } from 'node:fs';
-import { chromium } from 'playwright';
-const b = await chromium.launch({ executablePath: existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+import { launch } from '../e2e/browser.ts';
+const b = await launch();
 const [dir, ...rest] = process.argv.slice(2) as string[], jobs = rest.join(' ').split(',').map((j) => j.trim().split(/\s+/)).filter((j) => j.length > 3);
 await Promise.all([0, 1, 2, 3].map(async () => { for (let j = jobs.shift(); j; j = jobs.shift()) {
   const [name, where, who, foe, weapon = '-', force = 'hit', from = '0.4', count = '24', step = '0.05'] = j as string[], [map, ground] = where!.split(':');

@@ -1,8 +1,7 @@
 /** Pictures of the backs of fights: `npx tsx tools/backs.ts <dir> [--size=412x892] p0:. c5:^ c3:i ...` = map and letter of the ground (needs `npm run dev`) */
-import { existsSync } from 'node:fs';
-import { chromium } from 'playwright';
+import { launch } from '../e2e/browser.ts';
 const [dir, ...rest] = process.argv.slice(2), size = rest.find((a) => a.startsWith('--size='))?.slice(7) ?? '412x892', ids = rest.filter((a) => !a.startsWith('--')), [w, h] = size.split('x').map(Number) as [number, number];
-const b = await chromium.launch({ executablePath: existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await launch();
 const jobs = [...ids.entries()];
 await Promise.all([0, 1, 2, 3].map(async () => { for (let j = jobs.shift(); j; j = jobs.shift()) {
   const [i, id] = j, [map, c] = id.split(':') as [string, string], p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }); p.on('console', (m) => m.type() === 'error' && !m.text().includes('404') && console.log(id, m.text().slice(0, 400))); p.on('pageerror', (e) => console.log(id, e.stack?.slice(0, 400)));

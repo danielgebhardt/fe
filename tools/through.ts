@@ -2,10 +2,9 @@
  * Plays through the game in a browser by tapping: `npx tsx tools/through.ts "/?done=p0&next=c1" [--to=c2] [--scenes] [--shots=<dir>]` (needs `npm run dev`).
  * Stops at the map once the battle `--to` (or the first one) is won, or when something hangs.
  */
-import { existsSync } from 'node:fs';
-import { chromium } from 'playwright';
+import { launch } from '../e2e/browser.ts';
 const url = process.argv[2] ?? '/', arg = (k: string) => { const a = process.argv.find((q) => q.startsWith(`--${k}`)); return a ? (a.split('=')[1] ?? '1') : ''; }, [w, h] = (arg('size') || '412x892').split('x').map(Number) as [number, number];
-const b = await chromium.launch({ executablePath: existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await launch();
 const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: true }); let bad = 0;
 p.on('console', (m) => m.type() === 'error' && !m.text().includes('404') && (bad++, console.log('ERROR', m.text().slice(0, 600)))); p.on('pageerror', (e) => { bad++; console.log('PAGE', e.stack?.slice(0, 900)); });
 await p.addInitScript(() => { (window as never as { __manual: boolean }).__manual = true; });

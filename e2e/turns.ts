@@ -3,12 +3,12 @@
  * a rider who may only ride on, a page that explains itself, foes who are announced, and a phone that is turned.
  * `npx tsx e2e/turns.ts [412x892] [folder for pictures]` (needs `npm run dev`)
  */
-import { chromium } from 'playwright';
+import { launch } from './browser.ts';
 import { trial } from '../src/game/trial.ts';
 import { start } from '../src/rules/setup.ts';
 import type { Game } from '../src/game/save.ts';
 import { KEY } from '../src/name.ts';
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await launch();
 const [w, h] = (process.argv[2] ?? '412x892').split('x').map(Number) as [number, number], dir = process.argv[3]; let n = 0;
 const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(), wrong: string[] = []; p.on('pageerror', (e) => wrong.push(e.message));
 const shot = async () => { if (dir) { await p.waitForTimeout(280); await p.screenshot({ path: `${dir}/turns${n++}.png` }); } }, must = (ok: unknown, t: string) => { if (!ok) throw new Error(`NOT: ${t}`); console.log(`ok  ${t}`); };

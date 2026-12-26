@@ -5,7 +5,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
-import { chromium } from 'playwright';
+import { launch } from './browser.ts';
 import { KEY } from '../src/name.ts';
 import { trial } from '../src/game/trial.ts';
 import { start } from '../src/rules/setup.ts';
@@ -16,7 +16,7 @@ const HOME = '/game/', site = createServer((req, res) => {
   if (!f || !existsSync(f) || !statSync(f).isFile()) { res.writeHead(404).end(); return; } res.writeHead(200, { 'Content-Type': TYPES[extname(f)] ?? 'application/octet-stream' }).end(readFileSync(f));
 });
 await new Promise<void>((r) => site.listen(0, r)); const url = `http://localhost:${(site.address() as { port: number }).port}${HOME}`;
-const exe = '/opt/pw-browsers/chromium', b = await chromium.launch({ executablePath: existsSync(exe) ? exe : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await launch();
 try {
   const p = await (await b.newContext({ viewport: { width: 412, height: 892 }, hasTouch: true, isMobile: true })).newPage(), wrong: string[] = []; p.on('pageerror', (e) => wrong.push(e.message));
   await p.addInitScript(() => { (window as never as { __manual: boolean }).__manual = true; });

@@ -9,7 +9,8 @@
     "dev": "vite --port 5210 --strictPort",
     "check": "tsc --noEmit -p .",
     "build": "tsc --noEmit -p . && vite build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "tsx e2e/all.ts"
   },
   "dependencies": {
     "@fontsource/alegreya": "6.0.0",

@@ -1,12 +1,11 @@
 /** Whether the tiles somebody can walk to, attack or be attacked on can be seen on every kind of ground: compares the picture with and without each mark (`npx tsx e2e/marks.ts [c1,c2,…]`, needs `npm run dev`). */
-import { chromium } from 'playwright';
-import { existsSync } from 'node:fs';
+import { launch } from './browser.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { TERRAIN } from '../src/rules/data.ts';
 /** the least change of color (in Lab) that is still seen at a glance */
 const LEAST = 11;
-const ids = process.argv[2]?.split(',') ?? Object.keys(BATTLES), exe = '/opt/pw-browsers/chromium';
-const b = await chromium.launch({ executablePath: existsSync(exe) ? exe : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ids = process.argv[2]?.split(',') ?? Object.keys(BATTLES);
+const b = await launch();
 type Seen = Record<string, { n: number; walk: number; hit: number; both: number }>;
 const measure = `(() => { const f = __bn.fight, b = f.b, A = __bn.app, S = A.stage, V = f.view, H = b.rows.length, W = b.rows[0].length, k = S.ppt * S.zoom / devicePixelRatio, out = {}, got = new Set();
   const cv = document.createElement('canvas'); cv.width = innerWidth; cv.height = innerHeight; const c = cv.getContext('2d', { willReadFrequently: true });

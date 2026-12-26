@@ -2,10 +2,9 @@
  * Who has what, by real taps on a phone's screen: giving, a swap with full hands, the wagon, undo, buying, selling, trading in a battle.
  * `npx tsx e2e/supplies.ts [--size=360x640] [--shots=<dir>]` (needs `npm run dev`)
  */
-import { existsSync } from 'node:fs';
-import { chromium } from 'playwright';
+import { launch } from './browser.ts';
 const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d, [w, h] = arg('size', '412x892').split('x').map(Number) as [number, number], shots = arg('shots', '');
-const b = await chromium.launch({ executablePath: existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await launch();
 let bad = 0; const ok = (what: string, yes: boolean) => { console.log(yes ? 'ok  ' : 'BAD ', what); if (!yes) bad++; };
 type Bag = { id: string; uses: number }[]; type Hook = { __bn: { app: { frame: (dt: number, d: boolean) => void; ui: Element }; game: { g: { co: { units: { id: string; items: Bag }[]; convoy: Bag; gold: number } }; atlas: { flags(): { id: string }[]; at: unknown; sel: unknown; paint(): void } } } };
 const open = async (url: string) => {
