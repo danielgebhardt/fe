@@ -20,6 +20,8 @@ export function hpBar(hp: number, max: number, o: { after?: number; wide?: boole
   const p = (n: number) => `${Math.max(0, Math.min(100, (n / max) * 100))}%`, low = hp / max <= 0.34;
   return el('div', { class: `hpbar${low ? ' low' : ''}` }, el('i', { style: `width:${p(hp)}` }), o.after !== undefined && o.after < hp && el('b', { style: `left:${p(o.after)};width:${((hp - Math.max(0, o.after)) / max) * 100}%` }));
 }
+/** how many uses are left, as it stands beside a thing */
+export const usesOf = (c: Carried) => (item(c).lasting ? '∞' : String(c.uses));
 export const faceOf = (u: Unit) => face(u.face ?? u.look ?? `${u.sworn ? 'sworn' : u.side}:${u.cls}:${u.id}`);
 /** the short card: who it is, how they are, what they hold */
 export function unitCard(u: Unit, o: { note?: Kid } = {}) {
@@ -27,7 +29,7 @@ export function unitCard(u: Unit, o: { note?: Kid } = {}) {
   return el('div', `card unit ${u.side}`, el('div', 'mug', faceOf(u)), el('div', 'who',
     el('div', 'line', el('b', 'name', u.name), el('span', 'cls', `${cls(u).name} · Lv ${u.level}`)),
     el('div', 'line', el('span', 'hp', el('small', {}, 'HP'), el('b', {}, u.hp), el('small', {}, `/${u.stats.hp}`)), hpBar(u.hp, u.stats.hp)),
-    o.note ? el('div', 'line note', o.note) : el('div', 'line gear', w ? [itemIcon(w.id), el('span', {}, item(w).name), u.side !== 'enemy' && el('small', {}, String(w.uses))] : el('span', {}, 'Unarmed'), ...(u.status ?? []).map((s) => el('em', `st ${s.kind}`, { poison: 'Poisoned', sleep: 'Asleep', silence: 'Silenced', ward: 'Warded' }[s.kind])), u.carries && el('em', 'st', 'Carrying'), u.iron && el('em', 'st', 'Can\'t be hurt'))));
+    o.note ? el('div', 'line note', o.note) : el('div', 'line gear', w ? [itemIcon(w.id), el('span', {}, item(w).name), u.side !== 'enemy' && el('small', {}, usesOf(w))] : el('span', {}, 'Unarmed'), ...(u.status ?? []).map((s) => el('em', `st ${s.kind}`, { poison: 'Poisoned', sleep: 'Asleep', silence: 'Silenced', ward: 'Warded' }[s.kind])), u.carries && el('em', 'st', 'Carrying'), u.iron && el('em', 'st', 'Can\'t be hurt'))));
 }
 export function groundCard(b: Battle, x: number, y: number, far?: string | null) {
   const t = terrain(b, x, y), no = t.cost.foot >= 99, been = b.flags[`seen:${x},${y}`], door = 'HV'.includes(b.rows[y]![x]!), slow = slowness(t);
@@ -57,7 +59,7 @@ export function weaponFacts(u: Unit | null, c: Carried): string {
 }
 export function itemRow(c: Carried, o: { u?: Unit; on?: () => void; picked?: boolean; right?: Kid; off?: boolean; first?: boolean } = {}) {
   const i = item(c), low = i.uses > 1 && c.uses <= Math.max(1, i.uses * 0.15);
-  const e = el('button', { class: `row item${o.picked ? ' picked' : ''}${o.off ? ' off' : ''}`, type: 'button' }, itemIcon(c.id), el('span', 'label', i.name, o.first && el('em', 'st', 'in hand')), o.right ?? el('span', `uses${low ? ' low' : ''}`, `${c.uses}`, el('small', {}, `/${i.uses}`)));
+  const e = el('button', { class: `row item${o.picked ? ' picked' : ''}${o.off ? ' off' : ''}`, type: 'button' }, itemIcon(c.id), el('span', 'label', i.name, o.first && el('em', 'st', 'in hand')), o.right ?? el('span', `uses${low ? ' low' : ''}`, usesOf(c), i.lasting ? null : el('small', {}, `/${i.uses}`)));
   if (o.on) e.addEventListener('click', (q) => { q.stopPropagation(); o.on!(); });
   return e;
 }
@@ -68,7 +70,7 @@ const truly = (d: Unit, D: Forecast['a'], a: Unit, A: Forecast['a']) => `Two dic
 export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
   void b;
   // a weapon that breaks doesn't strike again, whatever the speed
-  const most = landing, breaks = f.a.can && f.a.weapon!.uses <= f.a.times;
+  const most = landing, breaks = f.a.can && !item(f.a.weapon!).lasting && f.a.weapon!.uses <= f.a.times;
   const lossA = f.d.can ? f.d.dmg * most(f.d) : 0, lossD = f.a.dmg * most(f.a);
   const side = (u: Unit, o: Forecast['a'], loss: number, right: boolean) => { const w = o.weapon ?? armed(u); return el('div', `fc ${u.side}${right ? ' right' : ''}`, el('div', 'mug', faceOf(u)), el('div', 'names', el('b', {}, u.name), el('span', 'wp', w ? [arrow(o.can ? o.tri : 0), itemIcon(w.id), el('span', {}, item(w).name)] : 'Unarmed')), el('div', 'health', el('b', {}, u.hp), loss > 0 ? [el('span', 'to', '→'), el('b', { class: u.hp - loss <= 0 ? 'zero' : '' }, Math.max((u === a ? d : a).mild && !u.lead ? 1 : 0, u.hp - loss))] : null), hpBar(u.hp, u.stats.hp, { after: u.hp - loss })); };
   const num = (o: Forecast['a'], k: 'dmg' | 'hit' | 'crit') => (!o.can ? '–' : k === 'dmg' ? [String(o.dmg), most(o) > 1 ? el('em', {}, `×${most(o)}`) : null, o.eff ? el('em', 'eff', '!') : null] : `${o[k]}`);

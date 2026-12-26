@@ -46,7 +46,7 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
     if (seize && u.lead && bossDead && x === seize.x && y === seize.y) put(1000, x, y, { k: 'seize' });
     if (d.goal.kind === 'free' && letter(b, x, y) === 'Q' && !b.flags[`seen:${x},${y}`]) put(70 - fear(x, y) * 0.6, x, y, { k: 'free' });
     if (prey && dist(prey, { x, y }) === 1 && (d.talks ?? []).some((t) => t.a === u.id && t.b === prey.id)) put(900, x, y, { k: 'talk', v: prey });
-    if (exits.has(k)) put(90 - (u.lead ? near.length * 30 : 0), x, y, { k: 'leave' });
+    if (exits.has(k)) put(90 - (u.lead ? near.filter((v) => !(d.goal.kind === 'leave' && d.goal.wall !== undefined && v.y > d.goal.wall)).length * 30 : 0), x, y, { k: 'leave' });
     for (const v of b.units) {
       if (v.hp <= 0 || v.carriedBy || !foes(u, v) || v.id === 'nadira') continue;
       for (const w of weapons(u)) { const n = dist({ x, y }, v); if (!inRange(item(w), n)) continue; const q = forecast(b, u, w, v, x, y); if (!q.a.dmg) continue; const kill = q.a.dmg * q.a.times >= v.hp, p = q.a.hit / 100; const s = (carts.some((c) => dist(c, v) <= 6) ? 10 : 0) + Math.min(v.hp, q.a.dmg * q.a.times) * p * 1.7 + (kill ? 22 * p : 0) - (q.d.can ? ((q.d.dmg * q.d.times * q.d.hit) / 100) * (q.d.dmg * q.d.times >= u.hp ? 6 : 0.8) : 0) - fear(x, y) * (kill ? 0.6 : 1) + f + 6; put(s, x, y, { k: 'attack', w, v }); }

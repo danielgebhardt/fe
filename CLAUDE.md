@@ -28,7 +28,7 @@
 - "Hit %" shows the number of the GBA games on purpose (Daniel's pick): `ui/odds.ts` has the real chance, told by a tap on it, the lesson and Help. A notice with a picture or a long text waits for a tap.
 
 ## Goals and foes with rules of their own
-- Goals (`Goal` in `types.ts`, judged by `verdict`): besides beating everyone or a boss there are `leave` (everybody walks off at the gold tiles; who has left is `carriedBy: '*road'`, so everything that skips the carried skips them too), `bring` (so many allies get out at `tiles`), `free` (so many pens, letter `Q`, opened by standing on them before the foes empty them: `pens`, `shut`) and `guard` (nobody may take a tile for some turns). `tests/sim.ts` plays all of them.
+- Goals (`Goal` in `types.ts`, judged by `verdict`): besides beating everyone or a boss there are `leave` (everybody walks off at the gold tiles, or with `wall` only the lead does and the others have to be south of it; who has left is `carriedBy: '*road'`, so everything that skips the carried skips them too), `bring` (so many allies get out at `tiles`, or no foe is left), `free` (so many pens, letter `Q`, opened by standing on them before the foes empty them: `pens`, `shut`) and `guard` (nobody may take a tile for some turns). `tests/sim.ts` plays all of them.
 - A foe or ally can have `to` (where it walks), `iron` (nothing hurts it; the card says so), `mild` (never takes the last health of anybody but the lead). `ai`: `walk` goes to `to` and keeps away from foes, `seek` goes for a tile and breaks barricades. `Battle.mark` = whom the foes have been told to go for.
 - `Def.prize` is given for winning, `extra` only when nothing was lost (`perfect`); `lose` says what loses the battle, `lostText` what went wrong; `tally` is the count under the goal. `Place.who`: the place stays shut when this person fell for good.
 - A tide (`flow` with `kind: 'tide'`): `z` is wet sand; `ebb` = the map at low water, `floods` = what will be under water. Whoever has a place to go to (`stroll`) plans over the sands at low water and never sets out if the sea would be back first.
@@ -46,6 +46,8 @@
 - What somebody may still do is kept with them (`Unit.past`), so that closing the game gives nothing back. Whoever waits for the camera (`MapView.show`) is let go by `halt`: never clear `want` without it.
 - Foes of a wave arrive `done` and act from the next turn; red corners (`expected`) announce them during the turn before.
 - A locked door (`D`) also gives way to three blows (`batter`), so no goal depends on a key. Whatever somebody gets goes through `take`: a key stays in full hands.
+- `lasting` things (Tamsin's sword) never wear out; `heirloom` in `save.ts` makes them good in old games. Every town with a shop sells one thing nobody else has (`special` in `route.ts`, sold once: `sold:<place>` in `Game.seen`), which is what gold is for.
+- Whoever the game places itself stands so that the toughest are in front (`shelter` in `setup.ts`); after changing foes or starts look at `tools/first.ts`: no line with `!!`. What a foe only carries for the winner is still used by them: a prize they shouldn't fight with goes into `Def.prize`.
 - Everything a battle needs is loaded with the game, never by `import()` later: an update may have deleted the file.
 - Never rename a shipped battle, hero, item, place or scene id. A new field in `Game` needs a default in `fresh()`.
 - Whatever fixed places a battle gives, `start(…, lost)` leaves out who fell for good.
@@ -57,7 +59,7 @@
 
 ## Checks
 - `npm test` (rules, maps, story, songs, battles played by a simple player; `tests/kept/` holds games written by older versions, which must open: add one from the live version before a new part changes how battles are kept), `npm run build`, then `npx tsx e2e/phone.ts` (installing, offline, Back, lost context). Everything below needs `npm run dev` (port 5210).
-- `npx tsx tools/through.ts "/?done=p0,c1&next=c2" --to=c2 [--scenes]` plays battles in a browser by tapping. `npx tsx tools/campaign.ts 24 [0|1]` plays the whole route on paper (1 = with side battles); a battle should be won about 90 to 100% by that simple player. `tools/first.ts`: who can be hurt before the player has moved.
+- `npx tsx tools/through.ts "/?done=p0,c1&next=c2" --to=c2 [--scenes]` plays battles in a browser by tapping. `npx tsx tools/measure.ts [ids|all] [games] [fights]` tells how hard battles are for a company that shops, promotes and wears its weapons down (`tools/person.ts`: careful, plain and careless players on paper; `SEE=1` = who falls to whom): story battles should be won 90 to 100% by the first two and 80% or more by the careless one, a little less from chapter to chapter, and with few turns in which nobody strikes (`quiet`) or nothing can happen to the company any more (`tail`). Run it for every new battle and for all of them after a change of the rules. `tools/first.ts`: who can be hurt before the player has moved.
 - `npx tsx tools/length.ts`: how long the game takes, live battles measured and the rest as planned.
 - `npx tsx e2e/between.ts [412x892] [dir]`: everything between two battles by touch, also what is missing before a battle and that no button is cut off.
 - `npx tsx e2e/supplies.ts [--size=360x640] [--shots=<dir>]`: giving, swapping, buying and selling by taps.

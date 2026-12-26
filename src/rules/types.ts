@@ -13,8 +13,8 @@ export type Unit = {
   /** where somebody who walks by themselves is going */ to?: [number, number]; /** no weapon does anything to this one */ iron?: boolean; /** never takes the last point of health from anybody but the lead */ mild?: boolean;
 };
 export type Goal = { kind: 'rout' } | { kind: 'seize'; x: number; y: number } | { kind: 'boss' } | { kind: 'hold'; turns: number } | { kind: 'escape'; x: number; y: number }
-  /** everybody who still stands leaves by one of these tiles, one after the other */ | { kind: 'leave'; tiles: [number, number][] }
-  /** this many of those who walk by themselves get where they are going */ | { kind: 'bring'; need: number; tiles: [number, number][] }
+  /** everybody who still stands leaves by one of these tiles, one after the other; with a wall, the lead has to leave and the others only have to be south of it */ | { kind: 'leave'; tiles: [number, number][]; wall?: number }
+  /** this many of those who walk by themselves get where they are going, or no foe is left who could stop them */ | { kind: 'bring'; need: number; tiles: [number, number][] }
   /** this many pens are opened before anybody hauls away what is in them */ | { kind: 'free'; need: number }
   /** no foe may stand on this tile until these turns are over */ | { kind: 'guard'; x: number; y: number; turns: number }
   /** somebody has to be talked to before they are gone */ | { kind: 'catch'; id: string };

@@ -3,7 +3,7 @@ import { RULES } from '../rules/tower.ts';
 import type { App, Scene } from './app.ts';
 import { HEIGHT, MapView, type Tint } from './mapview.ts';
 import { button, el, hide, quotes, show, type Kid } from '../ui/dom.ts';
-import { act, faceOf, forecastCard, groundCard, tooFar, itemRow, unitCard, unitPage, weaponFacts } from '../ui/cards.ts';
+import { act, faceOf, forecastCard, groundCard, tooFar, itemRow, unitCard, unitPage, usesOf, weaponFacts } from '../ui/cards.ts';
 import { itemIcon, sign } from '../art/icons.ts';
 import { sfx } from '../audio/sfx.ts';
 import { play } from '../audio/music.ts';
@@ -488,7 +488,7 @@ export class Fight implements Scene {
     const more = A.list.length > 1 ? button([sign('next'), 'Next'], () => { A.d = A.list[(A.list.indexOf(d) + 1) % A.list.length]!; this.showAim(); }, { id: 'nextfoe' }) : null, back = button([sign('back'), 'Back'], () => { this.view.pieces.get(u.id)!.rest(); this.toMenu(); }, { sound: 'back', id: 'back' });
     if (A.kind === 'steal') { const goods = d.items.filter((c) => !R.isWeapon(R.item(c)) && R.item(c).kind !== 'staff'); this.panel(el('div', 'card tip', el('b', 'name', `Take from ${d.name}`)), el('div', 'list', ...goods.map((c) => itemRow(c, { on: () => void this.steal(d, c) }))), el('div', 'keys', back, more)); this.frame(); return; }
     const kind = A.kind, all = this.means(d, kind), can = all.filter((c) => R.inRange(R.item(c), n)), far = all.filter((c) => !can.includes(c) && this.spots(d, kind, [c]).size); if (!can.includes(A.w)) A.w = can[0]!;
-    const chips = el('div', 'chips', ...[...can, ...far].map((c) => { const e = el('button', { class: `chip${c === A.w ? ' on' : ''}`, type: 'button', title: weaponFacts(u, c) }, itemIcon(c.id), el('span', {}, R.item(c).name), el('small', {}, c.uses)); if (far.includes(c)) { e.classList.add('far'); e.append(sign('next')); e.addEventListener('click', () => void this.reachFor(d, kind, c)); } else e.addEventListener('click', () => { sfx('tap'); A.w = c; this.showAim(); }); return e; }));
+    const chips = el('div', 'chips', ...[...can, ...far].map((c) => { const e = el('button', { class: `chip${c === A.w ? ' on' : ''}`, type: 'button', title: weaponFacts(u, c) }, itemIcon(c.id), el('span', {}, R.item(c).name), el('small', {}, usesOf(c))); if (far.includes(c)) { e.classList.add('far'); e.append(sign('next')); e.addEventListener('click', () => void this.reachFor(d, kind, c)); } else e.addEventListener('click', () => { sfx('tap'); A.w = c; this.showAim(); }); return e; }));
     if (A.kind === 'staff') { const i = R.item(A.w), heal = i.heal ? Math.min(d.stats.hp - d.hp, i.heal + R.stat(u, 'pow')) : 0; this.panel(unitCard(d, { note: heal ? [el('b', {}, d.hp), ' → ', el('b', 'upp', d.hp + heal), ' health'] as unknown as Node : i.text }), chips, el('div', 'keys', back, more, button([sign('staff'), i.name], () => void this.use(), { class: 'main go', id: 'go' }))); this.fixNote(d, heal); this.frame(); return; }
     this.panel(forecastCard(b, u, d, R.forecast(b, u, A.w, d)), chips, el('div', 'keys', back, more, button([sign('fight'), 'Attack'], () => void this.use(), { class: 'main go red', id: 'go' }))); this.frame();
   }
