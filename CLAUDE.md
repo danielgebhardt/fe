@@ -21,6 +21,7 @@
 ## Rules to keep
 - Never rename a shipped battle, hero, item, place or scene id. A new field in `Game` needs a default in `fresh()`.
 - Whatever fixed places a battle gives, `start(…, lost)` leaves out who fell for good.
+- A visited house or village carries the company's banner (`visited` in `houses.ts`, from the flags `seen:x,y`), has dark windows and no smoke.
 - Tap once to look, again to do. Nothing is final before the big button. Hidden changes must be visible.
 - Colors of the ground tiles: danger pink, walk blue, attack red, blue with pink stripes where one can walk but the foes reach (`light` in `mapview.ts`; bridges are marked too); the ground loses its own color first, or red on green turns to mud.
 

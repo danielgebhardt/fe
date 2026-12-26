@@ -4,7 +4,7 @@ import { DZ, type Lamp } from '../gfx/stage.ts';
 import { Mesh, newId, type Paint, type V3 } from '../gfx/mesh.ts';
 import type { Ramp } from '../gfx/palette.ts';
 import type { Grid } from './land.ts';
-import { gable, home } from './houses.ts';
+import { gable, home, visited } from './houses.ts';
 
 type Smoke = [number, number, number][];
 const D = DZ; // how deep a tile is
@@ -18,7 +18,7 @@ const crownOf = (m: Mesh, x: number, y: number, z: number, r: number, ramp: Ramp
 const flag = (m: Mesh, x: number, y: number, z: number, ramp: Ramp, id: number, k = 1) => { m.tube([[x, y, z], [x, y + 0.42 * k, z]], [0.022, 0.018], { ramp: 'wood', id }, { seg: 5 }); m.face([[x, y + 0.4 * k, z], [x, y + 0.2 * k, z], [x + 0.14 * k, y + 0.23 * k, z], [x + 0.28 * k, y + 0.21 * k, z], [x + 0.22 * k, y + 0.3 * k, z], [x + 0.28 * k, y + 0.39 * k, z], [x + 0.14 * k, y + 0.37 * k, z]], { ramp, id, sway: 0.5 }, undefined, [-0.3, 0.5, 0.8]); };
 
 /** a village: two tiles wide and two deep, with a gate at the lower right tile (`V`); `x`, `z` = its upper left corner */
-export function village(m: Mesh, _rnd: Rnd, x: number, y: number, z: number, smoke: Smoke, burnt = false) {
+export function village(m: Mesh, _rnd: Rnd, x: number, y: number, z: number, smoke: Smoke, burnt = false, seen = false) {
   const id = newId(), W: Paint = { ramp: 'stonewarm', pat: 'masonry', id }, zf = z + 2 * D - 0.2, h = 0.3, r = (a: Ramp): Ramp => (burnt ? 'black' : a);
   if (burnt) {
     // what a fire leaves: chimneys, blackened walls of uneven height, beams that fell across them, and ash
@@ -28,8 +28,8 @@ export function village(m: Mesh, _rnd: Rnd, x: number, y: number, z: number, smo
     smoke.push([x + 0.6, y + 0.3, z + 0.6], [x + 1.4, y + 0.3, z + 1.3]);
   } else {
   // houses, back to front: no two after the same plan, with lanes between them
-  smoke.push(home(m, x + 0.52, y, z + 0.6, { plan: 'gable', w: 0.56, d: 0.66, h: 0.38, roof: 'roofblue' }), home(m, x + 1.42, y, z + 0.56, { plan: 'ell', w: 0.78, d: 0.7, h: 0.4, roof: 'roofred', flip: true }));
-  home(m, x + 0.44, y, z + 1.56, { plan: 'long', w: 0.54, d: 0.42, h: 0.28, roof: 'thatch', thatch: true, door: false }); home(m, x + 1.6, y, z + 1.5, { plan: 'gable', w: 0.44, d: 0.5, h: 0.32, roof: 'roofblue', flip: true });
+  const tops = [home(m, x + 0.52, y, z + 0.6, { plan: 'gable', w: 0.56, d: 0.66, h: 0.38, dark: seen, roof: 'roofblue' }), home(m, x + 1.42, y, z + 0.56, { plan: 'ell', w: 0.78, d: 0.7, h: 0.4, dark: seen, roof: 'roofred', flip: true })]; if (!seen) smoke.push(...tops);
+  home(m, x + 0.44, y, z + 1.56, { plan: 'long', w: 0.54, d: 0.42, h: 0.28, dark: seen, roof: 'thatch', thatch: true, door: false }); home(m, x + 1.6, y, z + 1.5, { plan: 'gable', w: 0.44, d: 0.5, h: 0.32, dark: seen, roof: 'roofblue', flip: true });
   // the chapel tower in the middle, with its spire
   const tid = newId(), cx = x + 0.99, cz = z + 0.86; m.box(cx, y, cz, 0.27, 0.92, 0.27, { ramp: 'stonewarm', pat: 'masonry', id: tid }); m.box(cx, y + 0.92, cz, 0.32, 0.05, 0.32, { ramp: 'stonewarm', tone: 0.6, id: tid }); m.box(cx, y + 0.64, cz + 0.135, 0.1, 0.17, 0.02, { ramp: 'black', id: tid }); spire(m, cx, y + 0.97, cz, 0.21, 0.72, 'slate', tid); m.box(cx, y + 1.7, cz, 0.02, 0.13, 0.02, { ramp: 'gold', id: tid }); m.box(cx, y + 1.76, cz, 0.08, 0.022, 0.02, { ramp: 'gold', id: tid });
   }
@@ -47,7 +47,7 @@ export function village(m: Mesh, _rnd: Rnd, x: number, y: number, z: number, smo
   }
   // the gate
   for (const s of [-1, 1]) { m.box(x + 1.5 + s * 0.25, y - 0.05, zf, 0.16, 0.68, 0.24, W); cone(m, x + 1.5 + s * 0.25, y + 0.63, zf, 0.12, 0.24, r('roofred'), id); }
-  m.box(x + 1.5, y + 0.4, zf, 0.36, 0.2, 0.2, W); m.box(x + 1.5, y - 0.04, zf + 0.02, 0.32, burnt ? 0.1 : 0.42, 0.06, { ramp: 'wood', pat: 'planks', tone: -0.7, id }); m.box(x + 1.5, y + 0.2, zf + 0.06, 0.32, 0.03, 0.02, { ramp: 'iron', id }); m.box(x + 1.5, y + 0.4, zf + 0.115, 0.34, 0.035, 0.03, { ramp: 'gold', id });
+  m.box(x + 1.5, y + 0.4, zf, 0.36, 0.2, 0.2, W); m.box(x + 1.5, y - 0.04, zf + 0.02, 0.32, burnt ? 0.1 : 0.42, 0.06, { ramp: 'wood', pat: 'planks', tone: -0.7, id }); m.box(x + 1.5, y + 0.2, zf + 0.06, 0.32, 0.03, 0.02, { ramp: 'iron', id }); if (seen) visited(m, x + 1.5, y + 0.66, zf + 0.12, 0, 1.05); m.box(x + 1.5, y + 0.4, zf + 0.115, 0.34, 0.035, 0.03, { ramp: 'gold', id });
 }
 
 export function shop(m: Mesh, x: number, y: number, z: number, kind: 'a' | 'o', smoke: Smoke) {
