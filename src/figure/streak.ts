@@ -18,6 +18,7 @@ export class Streak {
     this.mesh = new THREE.Mesh(this.g, stage.paint({ kind: 0 }).main); this.mesh.frustumCulled = false; this.mesh.visible = false;
     stage.folk.add(this.mesh);
   }
+  remove() { this.mesh.removeFromParent(); this.g.dispose(); (this.mesh.material as THREE.Material).dispose(); }
   /** `where(s)` gives the inner and the outer end of the blade at moment s; the trail reaches from `from` (old) to `to` (now) */
   draw(where: (s: number) => [THREE.Vector3, THREE.Vector3], from: number, to: number, ramp: Ramp) {
     this.mesh.visible = to - from > 1e-3;

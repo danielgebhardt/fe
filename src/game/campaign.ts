@@ -1,6 +1,6 @@
 /** The whole game from the title to the last battle there is: who comes next, what is told, what is kept. */
 import type { App, Scene } from './app.ts';
-import { Atlas } from './atlas.ts';
+import { Atlas, expectCountry } from './atlas.ts';
 import { Fight, type Outcome } from './fight.ts';
 import { frame } from './duel.ts';
 import { MOODS } from './moods.ts';
@@ -49,7 +49,7 @@ class TitleScene implements Scene {
 }
 export class Campaign {
   g: Game | null = null; fight: Fight | null = null; atlas: Atlas | null = null;
-  constructor(public app: App) { setInterval(() => { if (this.g && !document.hidden && !app.manual) this.g.seconds++; }, 1000);
+  constructor(public app: App) { expectCountry(app); setInterval(() => { if (this.g && !document.hidden && !app.manual) this.g.seconds++; }, 1000);
     // a battle is kept after every step; on the map it is kept once more when the phone goes away, whatever page is open
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.g && this.atlas) keep(this.g); }); }
   /** goes straight into a given game (for looking at things) */

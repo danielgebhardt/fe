@@ -14,6 +14,8 @@ let hall: ConvolverNode;
 let fx: GainNode;
 let noise: AudioBuffer;
 const vol = { music: 0.6, sound: 0.7 };
+/** everything is turned off: the sound rests altogether */
+const mute = () => vol.music <= 0 && vol.sound <= 0;
 
 function echo(c: AudioContext, secs: number, fade: number, wet: number, to: AudioNode): ConvolverNode {
   const n = Math.floor(c.sampleRate * secs);
@@ -66,7 +68,7 @@ function up(): AudioContext | null {
 let clock = -1;
 let stuck = 0;
 function watch() {
-  if (!ctx || document.hidden) return void (stuck = 0);
+  if (!ctx || document.hidden || mute()) return void (stuck = 0);
   if (ctx.state !== 'running') return void (stuck = 0, void ctx.resume().catch(() => {}));
   stuck = ctx.currentTime === clock ? stuck + 1 : 0;
   clock = ctx.currentTime;
@@ -88,6 +90,7 @@ function watch() {
 if (typeof window !== 'undefined' && typeof document !== 'undefined') window.setInterval(watch, 1000);
 /** Browsers only allow sound after a click or a key. */
 export function unlock() {
+  if (mute()) return;
   const c = up();
   if (c && c.state !== 'running' && !document.hidden) void c.resume().catch(() => {});
   if (want && !playing) start(want);
@@ -97,7 +100,7 @@ if (typeof document !== 'undefined')
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
     if (document.hidden) void ctx.suspend().catch(() => {});
-    else void ctx.resume().catch(() => {});
+    else if (!mute()) void ctx.resume().catch(() => {});
   });
 export function volumes(m: number, s: number) {
   vol.music = m;
@@ -105,6 +108,11 @@ export function volumes(m: number, s: number) {
   if (!ctx) return;
   music.gain.setTargetAtTime(m * 0.55, ctx.currentTime, 0.05);
   sound.gain.setTargetAtTime(s * 0.8, ctx.currentTime, 0.05);
+  // music nobody hears isn't played at all, and goes on from the same place later
+  if (m <= 0) hush(true);
+  if (mute()) return void ctx.suspend().catch(() => {});
+  if (ctx.state !== 'running' && !document.hidden) void ctx.resume().catch(() => {});
+  if (m > 0 && want && !playing) start(want);
 }
 
 // ------------------------------------------------------------------ instruments
@@ -453,6 +461,7 @@ let waiting = false;
 function start(name: string) {
   const c = ctx;
   const song: Song | undefined = SONGS[name];
+  if (vol.music <= 0) return;
   if (!c || !song || c.state !== 'running') {
     if (c && song && !waiting) {
       waiting = true;
@@ -504,15 +513,19 @@ function start(name: string) {
 export function playMusic(name: string | null) {
   if (want === name) return;
   want = name;
+  hush();
+  if (name && ctx) setTimeout(() => want === name && !playing && start(name), 380);
+}
+/** the song that plays fades out */
+function hush(stay = false) {
   if (playing && ctx) {
     const p = playing;
     clearInterval(p.timer);
-    left.set(p.name, SONGS[p.name]?.keep ? p.at() : 0);
+    left.set(p.name, stay || SONGS[p.name]?.keep ? p.at() : 0);
     for (const g of p.gains) g.gain.setTargetAtTime(0, ctx.currentTime, 0.25);
     setTimeout(() => p.gains.forEach((g) => g.disconnect()), 1600);
     playing = null;
   }
-  if (name && ctx) setTimeout(() => want === name && !playing && start(name), 380);
 }
 export const nowPlaying = () => want;
 

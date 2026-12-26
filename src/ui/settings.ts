@@ -15,6 +15,7 @@ export function settingsList(): HTMLElement {
     row('Text', 'How fast people talk.', [['Slow', 0.6], ['Normal', 1], ['At once', 9]], () => settings.text, (v) => { settings.text = v; }),
     row('Music', '', [['Off', 0], ['Quiet', 0.3], ['Normal', 0.6], ['Loud', 1]], () => settings.music, (v) => { settings.music = v; }),
     row('Sounds', '', [['Off', 0], ['Quiet', 0.4], ['Normal', 0.8]], () => settings.sound, (v) => { settings.sound = v; }),
+    row('Battery saver', 'Draws less often, and the trees stand still.', [['On', true], ['Off', false]], () => settings.saver, (v) => { settings.saver = v; }),
     canFull() ? row('Full screen', '', [['On', true], ['Off', false]], isFull, (v) => { void full(v).then(paint); }) : '');
   paint(); return box;
 }
