@@ -6,7 +6,7 @@ const X = 99;
 /** by the letter used in the maps; whatever nobody can cross but a flier has `see` */
 export const TERRAIN: Record<string, Terrain> = {
   '.': T('Plain', 0, 0, 1, 1, 1, 1, 1), ',': T('Meadow', 0, 0, 1, 1, 1, 1, 1), ':': T('Road', 0, 0, 1, 1, 1, 1, 1), 'f': T('Forest', 1, 20, 2, 3, 3, 2, 2), 'F': T('Thicket', 0, 0, X, X, X, X, X, { see: true }),
-  'h': T('Hill', 1, 20, 2, 3, 4, 2, 3), '^': T('Mountain', 2, 30, 4, X, X, 3, X, { see: true }), 's': T('Sand', 0, 5, 1, 2, 2, 1, 1), '~': T('River', 0, 0, X, X, X, X, X, { see: true }), 'w': T('Ford', 0, 0, 3, 4, 3, 2, 3),
+  'h': T('Hill', 1, 20, 2, 3, 4, 2, 3), '^': T('Mountain', 2, 30, 4, X, X, 3, X, { see: true }), 's': T('Sand', 0, 5, 1, 2, 2, 1, 1), '~': T('River', 0, 0, X, X, X, X, X, { see: true }), 'w': T('Ford', 0, 0, 2, 3, 3, 2, 2),
   '=': T('Bridge', 0, 0, 1, 1, 1, 1, 1), '|': T('Bridge', 0, 0, 1, 1, 1, 1, 1), 'H': T('House', 0, 10, 1, 1, 1, 1, 1), 'V': T('Village', 0, 10, 1, 1, 1, 1, 1), 'v': T('Village', 0, 0, X, X, X, X, X, { see: true }), 'r': T('Ruins', 0, 10, 1, 1, 1, 1, 1),
   'T': T('Fort', 2, 20, 1, 2, 2, 1, 1, { heal: 20 }), 'C': T('Gate', 3, 20, 1, 1, 1, 1, 1, { heal: 10 }), 'c': T('Castle', 0, 0, X, X, X, X, X, { see: true }), 'a': T('Armory', 0, 10, 1, 1, 1, 1, 1), 'o': T('Shop', 0, 10, 1, 1, 1, 1, 1),
   '#': T('Wall', 0, 0, X, X, X, X, X), 'i': T('Floor', 0, 0, 1, 1, 1, 1, 1), 'p': T('Pillar', 1, 20, 2, 3, 3, 2, 2), 'D': T('Door', 0, 0, X, X, X, X, X), 'X': T('Chest', 0, 0, 1, 1, 1, 1, 1), 'x': T('Opened chest', 0, 0, 1, 1, 1, 1, 1), 'S': T('Throne', 3, 30, 1, 1, 1, 1, 1, { heal: 10 }),

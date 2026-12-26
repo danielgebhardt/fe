@@ -2,7 +2,7 @@
 import type { App, Scene } from './app.ts';
 import { HEIGHT, MapView, type Tint } from './mapview.ts';
 import { button, el, hide, quotes, show, type Kid } from '../ui/dom.ts';
-import { act, faceOf, forecastCard, groundCard, itemRow, unitCard, unitPage, weaponFacts } from '../ui/cards.ts';
+import { act, faceOf, forecastCard, groundCard, tooFar, itemRow, unitCard, unitPage, weaponFacts } from '../ui/cards.ts';
 import { itemIcon, sign } from '../art/icons.ts';
 import { sfx } from '../audio/sfx.ts';
 import { play } from '../audio/music.ts';
@@ -82,7 +82,11 @@ export class Fight implements Scene {
   // ------------------------------------------------------------------ light on the tiles
   private lit = new Map<number, Tint>();
   private foeLit = false;
-  private light(tiles: Map<number, Tint> = this.lit, foe = tiles === this.lit && this.foeLit) { this.lit = tiles; this.foeLit = foe; const soft = this.danger ? this.threats() : undefined; this.view.light(tiles, soft, !foe); this.app.wake(); }
+  private light(tiles: Map<number, Tint> = this.lit, foe = tiles === this.lit && this.foeLit) { this.lit = tiles; this.foeLit = foe; const soft = this.danger ? this.threats() : undefined;
+    // deep water says something only if somebody it concerns can be over it: ours for danger, the other side for a blow
+    const flies = (ours: boolean) => this.b.units.some((u) => u.hp > 0 && !u.carriedBy && (u.side === 'enemy') !== ours && R.cls(u).type === 'fly'), deep = (k: number) => { const [x, y] = R.unkey(this.b, k); return this.b.rows[y]![x] === '~'; };
+    const ours = flies(true), blow = foe ? ours : flies(false), seen = new Map([...tiles].filter(([k, t]) => t === 'move' || (t === 'hit' ? blow : ours) || !deep(k)));
+    this.view.light(seen, soft && !ours ? new Set([...soft].filter((k) => !deep(k))) : soft, !foe); this.app.wake(); }
   private threats() { const s = new Set<number>(); for (const u of this.b.units) if (u.side === 'enemy' && u.hp > 0) for (const k of threat(this.b, u)) s.add(k); return s; }
   toggleDanger() { this.danger = !this.danger; this.light(); if (this.state === 'idle') this.idle(); }
   private around(x: number, y: number, r: [number, number], f: (k: number, x: number, y: number) => void) { for (let dx = -r[1]; dx <= r[1]; dx++) for (let dy = -(r[1] - Math.abs(dx)); dy <= r[1] - Math.abs(dx); dy++) if (Math.abs(dx) + Math.abs(dy) >= r[0] && R.inside(this.b, x + dx, y + dy)) f(R.key(this.b, x + dx, y + dy), x + dx, y + dy); }
@@ -324,7 +328,8 @@ export class Fight implements Scene {
     if (v && v !== u) { if (P.canto || this.state === 'menu') return; this.unpick(); return this.tapIdle(x, y); }
     if (P.reach.has(k)) return void this.walk(x, y);
     if (this.state === 'menu') return; if (P.canto) return;
-    this.unpick();
+    // out of reach: nobody is picked any more, and the card of the tile says why
+    const far = tooFar(this.b, u, x, y); this.unpick(); this.view.point(x, y); this.quiet(groundCard(this.b, x, y, far));
   }
   private get moved() { const P = this.plan!; return P.u.x !== P.from[0] || P.u.y !== P.from[1]; }
   private async walk(x: number, y: number, then?: () => void) {

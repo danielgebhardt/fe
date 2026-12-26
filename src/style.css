@@ -47,7 +47,7 @@ h1, h2, h3, p { margin: 0; } button { font: inherit; color: inherit; background:
 .dock > * { pointer-events: auto; animation: rise .16s cubic-bezier(.2, .9, .3, 1); } @keyframes rise { from { transform: translateY(14px); opacity: 0; } }
 .dock .card { padding: 9px 12px 10px; } .dock.empty { display: none; }
 .card .name { font-size: 18px; font-weight: 800; } .card.tip span, .card.ground span { display: block; color: #d8d1e6; font-size: 16px; }
-.card.tip .name { color: var(--gold2); } .card.ground .facts > span { display: inline-block; margin-right: 14px; }
+.card.tip .name { color: var(--gold2); } .card.ground .slow { color: #bdb5d3; } .card.ground .far { color: var(--gold2); } .card.ground .facts > span { display: inline-block; margin-right: 14px; }
 .card.nexty { position: relative; padding-right: 72px; } .card.unit.nexty { gap: 9px; } .card.unit.nexty .hp { min-width: 66px; } .nextone { position: absolute; right: 9px; top: 0; bottom: 0; margin: auto 0; width: 54px; height: 54px; padding: 4px 0 3px; flex-direction: column; gap: 0; } .nextone small { font-size: 13px; line-height: 1.1; } .nextone .sign { width: 22px; height: 22px; }
 .card.unit { display: flex; gap: 11px; align-items: center; position: relative; }
 .mug { width: 60px; height: 60px; border-radius: 4px; overflow: hidden; background: linear-gradient(#56609c, #30305e); box-shadow: 0 0 0 1px #8d7446, 0 0 0 2px #15132c; flex: none; display: flex; justify-content: center; }

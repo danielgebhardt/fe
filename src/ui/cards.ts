@@ -2,8 +2,8 @@
 import { el, type Kid } from './dom.ts';
 import { itemIcon, kindIcon, sign } from '../art/icons.ts';
 import { face } from '../art/faces.ts';
-import { aid, armed, canUse, cls, isWeapon, item, movement, speed, stat, terrain, triangle, type Forecast } from '../rules/battle.ts';
-import { CLASSES, rankOf, STATS, type Kind, type Stat } from '../rules/data.ts';
+import { aid, armed, canUse, cls, isWeapon, item, key, movement, reach, speed, stat, terrain, triangle, type Forecast } from '../rules/battle.ts';
+import { CLASSES, rankOf, STATS, type Kind, type Stat, type Terrain } from '../rules/data.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 
 export const STAT_NAME: Record<Stat, string> = { hp: 'Health', pow: 'Strength', skl: 'Skill', spd: 'Speed', lck: 'Luck', def: 'Defense', res: 'Resistance', con: 'Build' };
@@ -24,9 +24,21 @@ export function unitCard(u: Unit, o: { note?: Kid } = {}) {
     el('div', 'line', el('span', 'hp', el('small', {}, 'HP'), el('b', {}, u.hp), el('small', {}, `/${u.stats.hp}`)), hpBar(u.hp, u.stats.hp)),
     o.note ? el('div', 'line note', o.note) : el('div', 'line gear', w ? [itemIcon(w.id), el('span', {}, item(w).name), u.side !== 'enemy' && el('small', {}, String(w.uses))] : el('span', {}, 'Unarmed'), ...(u.status ?? []).map((s) => el('em', `st ${s.kind}`, { poison: 'Poisoned', sleep: 'Asleep', silence: 'Silenced', ward: 'Warded' }[s.kind])), u.carries && el('em', 'st', 'Carrying'))));
 }
-export function groundCard(b: Battle, x: number, y: number) {
-  const t = terrain(b, x, y), no = t.cost.foot >= 99, been = b.flags[`seen:${x},${y}`], door = 'HV'.includes(b.rows[y]![x]!);
-  return el('div', 'card ground', el('b', 'name', t.name), door ? el('span', been ? 'been' : 'home', been ? 'Visited' : 'Not visited yet') : null, el('span', 'facts', no ? (t.cost.fly < 99 ? 'Only fliers can cross' : 'Nobody can cross') : t.def || t.avo || t.heal ? [t.def ? el('span', {}, 'Defense ', el('b', {}, `+${t.def}`)) : null, t.avo ? el('span', {}, 'Avoid ', el('b', {}, `+${t.avo}`)) : null, t.heal ? el('span', {}, 'Heals ', el('b', {}, `${t.heal}%`)) : null] : t.cost.foot > 1 ? 'Slow to cross' : 'No cover'));
+export function groundCard(b: Battle, x: number, y: number, far?: string | null) {
+  const t = terrain(b, x, y), no = t.cost.foot >= 99, been = b.flags[`seen:${x},${y}`], door = 'HV'.includes(b.rows[y]![x]!), slow = slowness(t);
+  return el('div', 'card ground', el('b', 'name', t.name), door ? el('span', been ? 'been' : 'home', been ? 'Visited' : 'Not visited yet') : null, el('span', 'facts', no ? (t.cost.fly < 99 ? 'Only fliers can cross' : 'Nobody can cross') : t.def || t.avo || t.heal ? [t.def ? el('span', {}, 'Defense ', el('b', {}, `+${t.def}`)) : null, t.avo ? el('span', {}, 'Avoid ', el('b', {}, `+${t.avo}`)) : null, t.heal ? el('span', {}, 'Heals ', el('b', {}, `${t.heal}%`)) : null] : 'No cover'), slow ? el('span', 'slow', slow) : null, far ? el('span', 'far', far) : null);
+}
+/** how much movement slow ground takes; nothing for ground where everybody walks as usual, or nobody does */
+export function slowness(t: Terrain): string {
+  const { foot, armor, horse } = t.cost; if (foot >= 99 || (foot <= 1 && armor <= 1 && horse <= 1)) return '';
+  const say = (n: number, how: string) => (n >= 99 ? null : `${n} ${how}`), no = [armor >= 99 && 'in armor', horse >= 99 && 'on a horse'].filter(Boolean).join(' or ');
+  const parts = foot === armor && armor === horse ? [String(foot)] : armor === horse ? [say(foot, 'on foot'), say(armor, 'in armor or on a horse')] : foot === horse ? [say(foot, 'on foot or on a horse'), say(armor, 'in armor')] : [say(foot, 'on foot'), say(armor, 'in armor'), say(horse, 'on a horse')];
+  return `Movement ${parts.filter(Boolean).join(', ')}${no ? `. Nobody can cross ${no}` : ''}`;
+}
+/** why somebody can't walk to a tile this turn */
+export function tooFar(b: Battle, u: Unit, x: number, y: number): string | null {
+  const have = movement(u) - u.spent, need = reach(b, u, { steps: 90 }).all.get(key(b, x, y))?.cost;
+  return need === undefined ? `${u.name} can't get there.` : need > have ? `Too far for ${u.name}: that takes ${need} movement, and ${u.name} has ${have}.` : null;
 }
 /** what a weapon does, in one line of numbers */
 export function weaponFacts(u: Unit | null, c: Carried): string {

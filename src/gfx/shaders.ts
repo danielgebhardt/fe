@@ -217,14 +217,27 @@ export const FULL_VERT = /* glsl */ `
 precision highp float; in vec3 position; out vec2 vUv;
 void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }`;
 
+/** where units can go, laid over the color of a tile: on the ground by the light, on water by the water itself */
+const TINT = /* glsl */ `
+vec3 tint(vec3 col, vec2 q, vec4 m, float time){
+  if (m.a <= 0.) return col;
+  vec2 f = fract(q); vec2 e = min(f, 1. - f); float edge = min(e.x, e.y) * 32.;
+  // somebody may stand here and the foes reach it too: danger is laid over the tile in stripes and as its frame
+  if (m.a > .85 && m.a < .95) { vec2 g = floor(f * 32.); vec3 pink = vec3(.886, .204, .588); m = vec4(mod(g.x + g.y, 16.) < 6. || edge < 2. ? pink : mix(m.rgb, pink, .06), 1.); }
+  float sheen = smoothstep(.0, 1., 1. - abs(fract((q.x + q.y) * .16 - time * .32) - .5) * 5.);
+  float al = edge < 1. ? .12 : edge < 2. ? .92 : edge < 3. ? .66 : .54 + .07 * sheen;
+  float lum = dot(col, vec3(.3, .55, .15)); lum = lum < .42 ? lum : .42 + (lum - .42) * .45; col = mix(col, vec3(lum) * 1.12, (edge < 1. ? .25 : .72) * m.a); // the ground loses its own color first, or red on green turns to mud
+  return mix(col, m.rgb * (edge >= 1. && edge < 2. ? 1.25 : 1.) * (.72 + .85 * lum), al * m.a);
+}`;
 /** light: tones become colours */
 export const LIGHT_FRAG = /* glsl */ `
 ${COMMON}
+${TINT}
 in vec2 vUv; out vec4 o;
 uniform sampler2D g0, g1, gd, h0, hd, ramps, shadow, shadow2, marks, splat;
 uniform vec2 res, mapSize; uniform float DZ, rampRows, near, far, time, ppt;
 uniform vec3 camPos, camRight, camUp, camFwd, sun, sunTint, shadeTint, haze; uniform vec2 halfSize;
-uniform mat4 sunVP, sunVP2; uniform float shadowTexel, clouds, marksOn, gridOn, marksPulse;
+uniform mat4 sunVP, sunVP2; uniform float shadowTexel, clouds, bedY, marksOn, gridOn, marksPulse;
 uniform float ghosts, dusk; uniform sampler2D heaps; uniform float skyOn, skyClouds, stars; uniform vec3 skyTop, skyMid, skyLow, skyCloud, hillA, hillB; uniform float hillsOn, horizon;
 uniform vec4 lightPos[12]; uniform vec3 lightCol[12]; uniform int lightN;
 vec3 where(vec2 uv, float d){ return camPos + camRight * (uv.x * 2. - 1.) * halfSize.x + camUp * (uv.y * 2. - 1.) * halfSize.y + camFwd * mix(near, far, d); }
@@ -308,17 +321,8 @@ void main(){
   if (kind != 3. && dusk > 0.) { vec3 lit2 = col * min(glow, vec3(1.1)) * .85; col = dim(col) + lit2 * dusk; }
   if (kind != 4.) col += col * min(glow, vec3(1.1)) * .85 + glow * .035 * step(.12, max(col.r, max(col.g, col.b)));
   // where units can go, drawn into the ground itself
-  if (marksOn > 0. && (kind <= 1. || (id == 251. && n.y > .6))) { // 251: the planks of a bridge
-    vec2 q = vec2(p.x, p.z / DZ); vec2 tile = floor(q); vec4 m = texelFetch(marks, ivec2(tile), 0);
-    if (m.a > 0. && tile.x >= 0. && tile.y >= 0. && tile.x < mapSize.x && tile.y < mapSize.y) {
-      vec2 f = fract(q); vec2 e = min(f, 1. - f); float edge = min(e.x, e.y) * 32.;
-      // somebody may stand here and the foes reach it too: danger is laid over the tile in stripes and as its frame
-      if (m.a > .85 && m.a < .95) { vec2 g = floor(f * 32.); vec3 pink = vec3(.886, .204, .588); m = vec4(mod(g.x + g.y, 16.) < 6. || edge < 2. ? pink : mix(m.rgb, pink, .06), 1.); }
-      float sheen = smoothstep(.0, 1., 1. - abs(fract((q.x + q.y) * .16 - time * .32) - .5) * 5.);
-      float al = edge < 1. ? .12 : edge < 2. ? .92 : edge < 3. ? .66 : .54 + .07 * sheen;
-      float lum = dot(col, vec3(.3, .55, .15)); lum = lum < .42 ? lum : .42 + (lum - .42) * .45; col = mix(col, vec3(lum) * 1.12, (edge < 1. ? .25 : .72) * m.a); // the ground loses its own color first, or red on green turns to mud
-      col = mix(col, m.rgb * (edge >= 1. && edge < 2. ? 1.25 : 1.) * (.72 + .85 * lum), al * m.a);
-    }
+  if (marksOn > 0. && p.y >= bedY && (kind <= 1. || (id == 251. && n.y > .6))) { // 251: the planks of a bridge
+    vec2 q = vec2(p.x, p.z / DZ), tile = floor(q); if (tile.x >= 0. && tile.y >= 0. && tile.x < mapSize.x && tile.y < mapSize.y) col = tint(col, q, texelFetch(marks, ivec2(tile), 0), time);
   }
   if (gridOn > 0. && kind == 0.) { vec2 f = fract(vec2(p.x, p.z / DZ)) * 32.; if (f.x < 1. || f.y < 1.) col *= 1. - .13 * gridOn; }
   // whoever stands behind a tree or a wall shows through it
@@ -337,8 +341,9 @@ void main(){
 /** water: whatever lies under its surface is seen through it, and what stands behind it is mirrored */
 export const WATER_FRAG = /* glsl */ `
 ${COMMON}
+${TINT}
 in vec2 vUv; out vec4 o;
-uniform sampler2D lit, g0, gd, flow; uniform vec2 res, mapSize; uniform float DZ, near, far, time, waterY, ppt, waterOn, dusk;
+uniform sampler2D lit, g0, gd, flow, marks; uniform float marksOn; uniform vec2 res, mapSize; uniform float DZ, near, far, time, waterY, ppt, waterOn, dusk;
 uniform vec3 camPos, camRight, camUp, camFwd, wDeep, wMid, wShallow, wFoam, wGlint, sunTint; uniform vec2 halfSize;
 vec3 where(vec2 uv, float d){ return camPos + camRight * (uv.x * 2. - 1.) * halfSize.x + camUp * (uv.y * 2. - 1.) * halfSize.y + camFwd * mix(near, far, d); }
 void main(){
@@ -386,7 +391,9 @@ void main(){
     for (int j = 0; j < 3; j++) { ivec2 e = c + (j == 0 ? ivec2(0, -i) : j == 1 ? ivec2(i, 0) : ivec2(-i, 0)); if (e.x < 0 || e.y < 0 || e.x >= int(res.x) || texelFetch(g0, e, 0).a < .5) continue; float ey = where((vec2(e) + .5) / res, texelFetch(gd, e, 0).r).y; if (ey >= waterY - .004 && ey < waterY + .16) touch = 1.; }
     if (touch > 0.) { if (i == 1 ? torn > .46 : torn > .6 && swell > .5) r = mix(r, wFoam, i == 1 ? .8 : .45); else if (i == 1) r = mix(r, wShallow, .5); break; }
   }
-  o = vec4(r * mix(vec3(1.), sunTint, .6) * (1. - dusk * .7), 1.);
+  r *= mix(vec3(1.), sunTint, .6) * (1. - dusk * .7);
+  vec2 tile = floor(q); if (marksOn > 0. && tile.x >= 0. && tile.y >= 0. && tile.x < mapSize.x && tile.y < mapSize.y) r = tint(r, q, texelFetch(marks, ivec2(tile), 0), time);
+  o = vec4(r, 1.);
 }`;
 
 /** brightness that spills over, and the last touches */
