@@ -1,4 +1,4 @@
-/** What a picture costs: triangles, and milliseconds per frame without a graphics card, standing still and while the map is dragged (`npx tsx tools/cost.ts [maps…]`, needs `npm run dev`). Only good for comparing before and after. */
+/** What a picture costs: triangles, and milliseconds per frame without a graphics card, standing still and while the map is dragged (`npx tsx tools/cost.ts [maps… | world]`, needs `npm run dev`). Only good for comparing before and after. */
 import { existsSync } from 'node:fs';
 import { chromium } from 'playwright';
 const b = await chromium.launch({ executablePath: existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -6,7 +6,7 @@ const maps = process.argv.slice(2);
 for (const m of maps.length ? maps : ['p0', 'c2', 'c6']) {
   const p = await b.newPage({ viewport: { width: 412, height: 892 }, deviceScaleFactor: 2.625 });
   await p.addInitScript(() => { (window as never as { __manual: boolean }).__manual = true; });
-  const t0 = Date.now(); await p.goto(`http://localhost:5210/?map=${m}&mid`); await p.waitForFunction('window.__bn?.ready'); const ready = Date.now() - t0;
+  const t0 = Date.now(); await p.goto(`http://localhost:5210/?${m === 'world' ? 'done=p0,c1,c2,c3,c4,c5,c6,c7,c8,c9' : `map=${m}&mid`}`); await p.waitForFunction('window.__bn?.ready'); const ready = Date.now() - t0;
   const r = await p.evaluate(`(() => {
     const a = __bn.app, s = a.stage, g = s.gl.getContext(), px = new Uint8Array(4), wait = () => g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px);
     const time = (n, f) => { wait(); const t = performance.now(); for (let i = 0; i < n; i++) { f(i); wait(); } return +((performance.now() - t) / n).toFixed(1); };

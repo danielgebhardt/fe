@@ -2,7 +2,7 @@
 
 - A successor to the two GBA Fire Emblem games for a phone (upright first, sideways works), original in story, names, art and music. Working title in `src/name.ts`. It began as a folder of rpg-strategy-game and shares nothing with that game.
 - **The owner plays it without knowing the plot**: keep story out of replies, PR text, commit messages and pictures. The outline is `SPOILERS-story.md` (what happens and why, what has already been told), the framework `SPOILERS-plan.md` (every battle to come, side battles, tower, people, new rules, order of building). Read both before building a chapter.
-- Finished: the prologue, chapters 1 to 9 and five side battles. Planned: 26 chapters, 15 side battles and an optional tower, about 15 hours for the story and 22 with everything; no split path (Daniel's picks, 2026-12-26).
+- Finished: the prologue, chapters 1 to 9, five side battles and tower floors 1 to 4. Planned: 26 chapters, 15 side battles and an optional tower, about 15 hours for the story and 22 with everything; no split path (Daniel's picks, 2026-12-26).
 - Dialogue: plain American English, full sentences, short enough for a phone, clear references, no British idioms. A hint about a boss before the battle at most, never during it.
 - TypeScript, Three.js, Vite, Vitest, Playwright; npm with exact versions. No image or audio files: everything is modeled, drawn or played by code.
 - Changes reach `main` through pull requests; a push to `main` tests, builds and deploys to https://danielgebhardt.github.io/fe/ (`.github/workflows/pages.yml`). The web origin is shared with the owner's other games: keys `banneret.*` and caches `banneret-*` only, also if the working title changes.
@@ -26,9 +26,13 @@
 - Goal `catch`: somebody runs (`ai: 'flee'`, `to`, `iron`) and is won over by a talk before reaching `to`. Guards with `ai: 'watch'` stand still and see `sight` tiles, never through walls or houses (`views`); the tiles are always marked. Whoever ends the turn on one, or a wounded guard, raises `flags.alarm` and all of them come. Unseen to the end counts as `perfect`.
 - `Def.names`: at the start of each of the company's turns the reader `by` names one person (`call` in `ground.ts`, kept as `Battle.mark`), and every foe goes for that one until the reader falls. A badge and a line under the goal say who.
 - Barricades: in `marks`, `=` is where one stands and `-` where one could; before the battle they can be carried from one to the other (`bars`, `carryBar`). Letters of the ground: `A` chapel (5 x 3), `n` its steps, `j` town houses wall to wall.
+- The tower: floors in `src/story/tower.ts` (`FLOORS`), their rules in `src/rules/tower.ts` (`RULES`). `Def.rule` says what may be brought up (`brings`); `Battle.aside` keeps what everybody had, and `homecoming` gives it back, so nothing wears out up there. A place with `floors` opens the tower's own page (`towerPage` in `ui/camp.ts`).
+  A won floor can be fought again (`repair` lets it be): experience every time, gold and prize once, scenes only the first time. No battle of the story may be tuned for it. A new rule needs a `sign`, a `short` and a line in `tests/tower.test.ts`.
 - What the ground will do next turn is shown beforehand: blue corners on the tiles and a line under the goal.
 
 ## Rules to keep
+- Every pair in `BONDS` needs all three talks (`tests/story.test.ts`). They can come up any time, so nothing in them may depend on where the story is; whoever else is named may have fallen (`if hob … else … fi`). `if won:s2` asks for a battle.
+- The world map (`LAND` in `route.ts`) is 38 columns wide; `atlas.ts` opens the pass at a fixed tile, which moves along if columns are ever added on the west. `MapPicture.small` gives trees seen from far away fewer and bigger leaves: look at `npx tsx tools/cost.ts world` before adding more forest.
 - Never rename a shipped battle, hero, item, place or scene id. A new field in `Game` needs a default in `fresh()`.
 - Whatever fixed places a battle gives, `start(…, lost)` leaves out who fell for good.
 - A visited house or village carries the company's banner (`visited` in `houses.ts`, from the flags `seen:x,y`), has dark windows and no smoke.

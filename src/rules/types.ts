@@ -1,5 +1,6 @@
 /** What a battle remembers: plain data, so that it can be written down and picked up again. */
 import type { Kind, Stats } from './data.ts';
+import type { Rule } from './tower.ts';
 export type Side = 'player' | 'enemy' | 'ally';
 export type Carried = { id: string; uses: number; drop?: boolean };
 export type Status = { kind: 'poison' | 'sleep' | 'silence' | 'ward'; turns: number };
@@ -20,4 +21,5 @@ export type Goal = { kind: 'rout' } | { kind: 'seize'; x: number; y: number } | 
 export type Battle = {
   id: string; rows: string[]; levels?: string[]; turn: number; phase: Side; units: Unit[]; gone: string[]; gold: number; seed: number; goal: Goal; /** what has happened: villages seen, chests opened, talks had */ flags: Record<string, boolean>;
   over?: 'won' | 'lost'; bonds: Record<string, number>; ranks: Record<string, number>; convoy: Carried[]; casual: boolean; turnsTotal?: number; found: string[]; /** whom every foe is after this turn */ mark?: string;
+  /** the sign on this floor of the tower, and everything people brought there */ rule?: Rule; aside?: Record<string, Carried[]>;
 };

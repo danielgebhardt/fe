@@ -3,6 +3,7 @@ import { BATTLES, type Def, type Foe } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
 import { CLASSES, ITEMS, STATS, type Kind } from './data.ts';
 import { bars } from './ground.ts';
+import { checkIn, useful } from './tower.ts';
 import type { Battle, Carried, Unit } from './types.ts';
 
 export const carried = (id: string): Carried => { const drop = id.startsWith('!'), k = drop ? id.slice(1) : id, i = ITEMS[k]; if (!i) throw new Error(`no item ${k}`); return drop ? { id: k, uses: i.uses, drop } : { id: k, uses: i.uses }; };
@@ -42,13 +43,14 @@ export function start(id: string, co: Company, picked: string[] | null, seed = 1
   const { fixed, free } = places(d), units: Unit[] = [];
   const put = (u: Unit, x: number, y: number) => { u.x = x; u.y = y; u.hp = u.stats.hp; u.done = false; u.spent = 0; u.status = undefined; u.carries = u.carriedBy = undefined; u.side = 'player'; u.ai = undefined; units.push(u); };
   for (const [h, [x, y]] of Object.entries(fixed)) if (!lost.includes(h)) put(structuredClone(co.units.find((u) => u.id === h) ?? hero(h)), x, y);
-  const later = joins(d), rest = co.units.filter((u) => !fixed[u.id] && !later.has(u.id) && (!picked || picked.includes(u.id))).slice(0, Math.max(0, (d.slots ?? 99) - Object.keys(fixed).length));
+  const later = joins(d), rest = co.units.filter((u) => !fixed[u.id] && !later.has(u.id) && (!picked || picked.includes(u.id))).sort((p, q) => (d.rule ? Number(useful(d.rule, q)) - Number(useful(d.rule, p)) : 0)).slice(0, Math.max(0, (d.slots ?? 99) - Object.keys(fixed).length));
   const open = [...free].filter((p) => !Object.values(spots ?? {}).some((q) => q[0] === p[0] && q[1] === p[1]));
   for (const u of rest) { const p = spots?.[u.id] ?? open.shift(); if (p) put(structuredClone(u), ...p); }
   d.marks.forEach((r, y) => [...r].forEach((c, x) => { if (!' +=-'.includes(c) && !d.start[c]) { const f = d.foes[c]; if (!f) throw new Error(`${id}: no foe ${c}`); units.push(foe(f, x, y, c)); } }));
   const b: Battle = { id, rows: [...d.rows], levels: d.levels, turn: 1, phase: 'player', units, gone: [], gold: co.gold, seed: seed >>> 0, goal: d.goal, flags: {}, bonds: { ...co.bonds }, ranks: { ...co.ranks }, convoy: co.convoy.map((c) => ({ ...c })), casual: co.casual, found: [] };
   for (const [x, y] of bars(d).first) b.rows[y] = `${b.rows[y]!.slice(0, x)}B${b.rows[y]!.slice(x + 1)}`;
   if (d.waves?.some((w) => w.side !== 'player')) b.flags.more = true;
+  if (d.rule) checkIn(b, d.rule);
   return b;
 }
 /** who arrives on this turn; those whose place is taken stand beside it */

@@ -51,6 +51,10 @@ export const BOSSES: Record<string, Look> = {
   locke: own('bishop', { main: 'black', trim: 'steel', cape: 'slate' }, { female: true, skin: 'skin', hair: 'hairblond', style: 'bun', hat: 'none', main: 'black', second: 'white', cape: 'slate', capeLen: 0.8, collar: 'white', sash: 'crimson', tall: 1.06, broad: 0.92 }),
   bettany: own('fighter', { main: 'yellow', trim: 'crimson' }, { female: true, bare: false, skin: 'skintan', hair: 'hairred', style: 'bun', beard: 'none', hat: 'none', broad: 1.2, main: 'olive', sleeves: 'linen' }),
   percival: own('champion', TEAM.tourney!, { hat: 'plume', hatTrim: 'orange', skin: 'skin', hair: 'hairblond', style: 'swept', beard: 'mustache' }),
+  quill: own('marksman', TEAM.tourney!, { skin: 'skin', hair: 'hairsilver', style: 'messy', beard: 'long', hat: 'cap', hatRamp: 'olive', main: 'olive', tall: 0.96 }),
+  wick: own('bishop', TEAM.tourney!, { female: true, skin: 'skindark', hair: 'hairblack', style: 'bun', hat: 'none', main: 'white', second: 'orange', cape: 'olive', capeLen: 0.6, broad: 1.08 }),
+  ebba: own('swordmaster', TEAM.tourney!, { female: true, skin: 'skin', hair: 'hairblond', style: 'braids', main: 'orange', second: 'black', cape: 'orange', capeLen: 0.4, tall: 1.05 }),
+  dobbs: own('general', TEAM.tourney!, { hat: 'none', skin: 'skin', hair: 'hairsilver', style: 'bald', beard: 'none', main: 'black', trim: 'white', cape: 'black' }),
   philippa: own('champion', { main: 'teal', trim: 'gold', cape: 'teal' }, { hat: 'none', female: true, skin: 'skin', hair: 'hairsilver', style: 'bun', broad: 1.1, tall: 0.96 }),
 };
 /** a hero who rides rides something of their own */

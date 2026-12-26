@@ -1,9 +1,9 @@
 # The plan for chapters 7 to 26 (SPOILERS: Daniel plays without knowing any of this)
 
-> Built so far from part A: chapter 7 with its rules (`leave`, `iron`, `mild`, gates that open and shut, barricades; `walk`, `seek`, `bring`, `guard`, the mark and the tide are written and tested in `src/rules`, and wait for their battles).
+> Part A is live (2026-12-26): chapters 7 to 9, side battles 4 and 5, tower floors 1 to 4, the western half of the map, friends' talks up to the third for everybody but Garrick. Next is part B, after the review Daniel asked for.
 
 What happens and why stands in `SPOILERS-story.md`. This is the framework: battles, people, rewards, new rules, order of building.
-Asked for by Daniel on 2026-12-26: 15 to 20 hours, more variety in missions, bigger maps, a dozen side battles more, a challenge tower, **no split path**. Nothing after chapter 6 is built before Daniel has said yes to the structure.
+Asked for by Daniel on 2026-12-26: 15 to 20 hours, more variety in missions, bigger maps, a dozen side battles more, a challenge tower, **no split path**. Daniel said yes to the structure the same day.
 
 ## Length
 `npx tsx tools/length.ts` (fitted to Daniel's 59 minutes for prologue to chapter 2, give or take a quarter):
@@ -87,6 +87,7 @@ Each belongs to one of the company, tells something about them, and gives a pers
 
 ## Sir Percival's Tower
 Percival is "too ill" for an oath and lives in a ruined tower behind Ashby, with everybody else who would rather not go to Calloway. They have nothing to do, so they fight each other for pie. He greets the company as strangers if side battle 2 wasn't played.
+- Floors 1 to 4 are live (`src/story/tower.ts`): only far weapons, no healing, the triangle turned round, one weapon each. Whatever is taken up is given back unused.
 - Twelve small floors (6 people, 10 foes, about 10 minutes): 1 to 4 open after chapter 9, 5 to 8 after 15, 9 to 12 after 21. Blunted weapons (`friendly`): nobody is lost, in Classic either.
 - Each floor has a rule of its own, on a sign at the door: only bows and magic; no healing; the triangle turned round; everybody has one weapon; the floor falls away; fight your own copies; and so on.
 - A prize once per floor (crests, rings, rare weapons), experience every time. A floor can be fought again as often as one likes, so that people who fell behind can catch up. No battle of the story is tuned for it.
@@ -107,7 +108,7 @@ Percival is "too ill" for an oath and lives in a ruined tower behind Ashby, with
 | Wren, Ysmay, Idris, Percival | rogue, hexer, mercenary, champion | 13, 13, 14, second class 6 | s5, s6, s8, tower 8 |
 
 Nobody of the story can be missed. Those of the side battles can.
-**Friends**: every newcomer gets three pairs, and every pair of the first thirteen gets its talks up to the third (today most stop at the first). New ones: Rhosyn with Signe, Tamsin, Hob. Perpetua with Linnet, Garrick, Magnus. Tolly with Hob, Edda, Finch. Jory with Magnus, Corbin, Ysmay. Ambrose with Emeric, Linnet, Tolly. Ottilie with Lucan, Garrick, Percival. Crane with Garrick, Tamsin, Rhosyn. Wren with Finch, Linnet, Idris. Idris with Nadira, Wystan, Wren. Ysmay with Emeric, Nadira, Jory. Percival with Corbin, Ottilie, Hob.
+**Friends**: every newcomer gets three pairs, and every pair of the first thirteen has its talks up to the third (only Garrick's wait for him: with Tamsin and Magnus). New ones: Rhosyn with Signe, Tamsin, Hob. Perpetua with Linnet, Garrick, Magnus. Tolly with Hob, Edda, Finch. Jory with Magnus, Corbin, Ysmay. Ambrose with Emeric, Linnet, Tolly. Ottilie with Lucan, Garrick, Percival. Crane with Garrick, Tamsin, Rhosyn. Wren with Finch, Linnet, Idris. Idris with Nadira, Wystan, Wren. Ysmay with Emeric, Nadira, Jory. Percival with Corbin, Ottilie, Hob.
 Chapter 25 needs a friend for everybody, so nobody may be without a pair that lives.
 
 ## Growth
@@ -118,8 +119,8 @@ Chapter 25 needs a friend for everybody, so nobody may be without a pair that li
 - Gold: 3,000 to 6,000 a chapter, so that arming twelve people is possible and buying everything isn't.
 
 ## The country
-The map of the world grows to the west by about 18 columns; saves keep the name of a place and not its position, so nothing breaks (`way` in `atlas.ts` has the pass at a fixed tile, which moves along). In today's columns:
-Salt Road (15,7), Low Water (17,14), Saint Avis (13,21), Drowned Tomb (16,23), tower (16,25), West Road (-2,16), Two Banks (-4,19), Shepherds' Hill (-6,22), Fenwick with the bells (-5,11), towpath (-9,18), Kingsmoot (2,14), Harrow Field (-1,9), the wide water of the Ash (-10,19), Calloway on its island (-14,18).
+The map of the world has its western half since chapter 9 (18 columns; saves keep the name of a place and not its position; `way` in `atlas.ts` has the pass at a fixed tile). Roads, river, fen and capital are drawn; the places come with their battles, at about:
+Drowned Tomb (34,23), West Road (16,16), Two Banks (14,19), Shepherds' Hill (12,22), Fenwick with the bells (13,11), towpath (9,18), Kingsmoot (20,14), Harrow Field (17,9), the wide water of the Ash (8,19), Calloway on its island (4,18).
 Old places are visited again: the Old Watch (17), Pomfret's Keep (18), Larkmoor (20). A place then needs more than one battle, which `PLACES` can't do yet.
 Shops stay open. The year goes on: June, July (9, 10), August (11 to 13), September (14 to 16), October (17 to 20), November (21 to 23), first snow (24).
 
@@ -131,7 +132,7 @@ In `src/rules/`, pure and tested like the others, each shown on the map and in t
 4. Dark and fog: sight per person, torches (10, 23, s6). Sentries' view (11, 23, s5).
 5. Two groups chosen before the battle (12). People who are away for a time **with everything they have**: `leaves` today throws the levels away and `then` starts from new (13, and Garrick).
 6. Setting somebody free by name (11, 15, 17, 22), standing still and being called (25), acting again (Jory), barricades before a battle (9), several battles at one place (17, 18, 20).
-7. The tower: floors, rules per floor, fighting them again without `done` getting in the way.
+7. The tower: done.
 A battle kept in the middle by an older version must open after each of these: a default for every new field, a kept game per part in `tests/save.test.ts`.
 
 ## Order of building

@@ -136,7 +136,7 @@ export class MapView {
   pad = { top: 60, bottom: 120 }; padRight = 0;
   constructor(public stage: Stage, public def: Def, rows: string[], ppt = 32, seen?: Set<string>) {
     stage.fresh(0); stage.pitch = Math.PI / 4; stage.ppt = ppt;
-    this.field = new Field(stage, { rows, seen, levels: def.levels, ground: def.ground, seed: def.seed ?? def.id.charCodeAt(1) * 7 + 3, margin: this.need(rows) });
+    this.field = new Field(stage, { rows, seen, small: ppt < 28, levels: def.levels, ground: def.ground, seed: def.seed ?? def.id.charCodeAt(1) * 7 + 3, margin: this.need(rows) });
     stage.mood = MOODS[def.mood] ?? MOODS.day!;
     this.w = rows[0]!.length; this.h = rows.length; this.md = new Uint8Array(this.w * this.h * 4);
     this.marks = new THREE.DataTexture(this.md as Uint8Array<ArrayBuffer>, this.w, this.h, THREE.RGBAFormat); this.marks.needsUpdate = true; stage.marks = this.marks;

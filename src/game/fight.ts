@@ -1,4 +1,5 @@
 /** A battle as it is played: what a tap does, what is lit, whose turn it is. The rules are in rules/, the picture in mapview.ts. */
+import { RULES } from '../rules/tower.ts';
 import type { App, Scene } from './app.ts';
 import { HEIGHT, MapView, type Tint } from './mapview.ts';
 import { button, el, hide, quotes, show, type Kid } from '../ui/dom.ts';
@@ -79,7 +80,7 @@ export class Fight implements Scene {
   private talkTo = new Set<string>();
   private top() {
     const b = this.b, g = b.goal, t = g.kind === 'hold' || g.kind === 'guard' ? `Turn ${Math.min(b.turn, g.turns)} of ${g.turns}` : `Turn ${b.turn}`;
-    this.bar.replaceChildren(el('div', 'goal', el('b', {}, t), el('span', {}, this.def.goalText), R.tally(b) ? el('em', 'flow', R.tally(b)) : null, this.def.flow ? this.flowing() : null, marked(b) ? el('em', 'flow soon', `Named this turn: ${R.byId(b, marked(b)!)!.name}`) : null), button(sign('menu'), () => this.menu(), { class: 'round', id: 'menu' }));
+    this.bar.replaceChildren(el('div', 'goal', el('b', {}, t), el('span', {}, this.def.goalText), R.tally(b) ? el('em', 'flow', R.tally(b)) : null, b.rule ? el('em', 'flow', RULES[b.rule].short) : null, this.def.flow ? this.flowing() : null, marked(b) ? el('em', 'flow soon', `Named this turn: ${R.byId(b, marked(b)!)!.name}`) : null), button(sign('menu'), () => this.menu(), { class: 'round', id: 'menu' }));
   }
   /** how the ground stands, and what the next turn does to it */
   private flowing() { const n = lasts(this.b); return el('em', `flow${n === 1 ? ' soon' : ''}`, n === 0 ? flowName(this.b) : n === 1 ? `${flowName(this.b)} until this turn ends` : `${flowName(this.b)} for ${n} more turns`); }

@@ -8,6 +8,10 @@ import { BATTLES } from '../story/battles.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { SCENES } from '../story/scenes.ts';
 import { joins } from '../rules/setup.ts';
+import { brings, RULES, useful } from '../rules/tower.ts';
+import { item } from '../rules/battle.ts';
+import type { Place } from '../story/route.ts';
+import { itemIcon } from '../art/icons.ts';
 import { button, el, hide, quotes, show } from './dom.ts';
 import { unitPage } from './cards.ts';
 import { sheet } from './pages.ts';
@@ -47,14 +51,24 @@ export function companyPage(app: App, g: Game, back: () => void) {
   const about = (u: Unit) => { const v = show(app.ui, el('div', 'veil')), end = () => hide(v), e = unitPage(asBattle(g), u); e.append(button(sign('close'), end, { class: 'x', sound: 'back', id: 'close' })); v.append(e); v.addEventListener('click', (q) => { if (q.target === v) end(); }); };
   suppliesPage(app, { title: 'Company', units: g.co.units, wagon: g.co.convoy, battle: asBattle(g), about, changed: () => keep(g), back: () => { keep(g); back(); } });
 }
+/** the floors of the tower, one above the other: what the sign says, what can be won, and which one to climb to next */
+export function towerPage(app: App, g: Game, p: Place, go: (id: string, picked: string[] | null) => void, back: () => void) {
+  const won = (id: string) => g.done.includes(id), next = p.floors!.find((id) => !won(id));
+  const row = (id: string, n: number) => {
+    const d = BATTLES[id]!, open = won(id) || id === next, prize = d.prize && item({ id: d.prize.item, uses: 1 });
+    const e = el('button', { type: 'button', class: `row floor${open ? '' : ' none'}${id === next ? ' ready' : ''}`, id: `floor${n}` }, el('b', 'no', String(n)), el('span', 'label', el('b', {}, open ? quotes(d.name) : 'Closed'), el('small', {}, open ? quotes(RULES[d.rule!].sign) : `Opens once floor ${n - 1} is won.`), open && prize ? el('span', 'win', itemIcon(prize.id), won(id) ? `${prize.name}: won` : prize.name) : null));
+    e.addEventListener('click', () => { if (!open) { sfx('warn'); return; } sfx('tap'); page.close(); prepare(app, g, d, (picked) => go(id, picked), () => towerPage(app, g, p, go, back)); }); return e;
+  };
+  const page = sheet(app, quotes(p.name), el('div', {}, el('p', 'dim', 'Blunted weapons: nobody gets hurt for good, and nothing you bring is used up. Every floor gives experience each time, and its prize once.'), el('div', 'list floors', ...p.floors!.map((id, i) => row(id, i + 1)).reverse())), back);
+}
 /** who goes into a battle */
 export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null) => void, back: () => void) {
   const later = joins(d), all = g.co.units.filter((u) => !later.has(u.id)), fixed = Object.values(d.start), mine = new Set(all.map((u) => u.id)), must = new Set(fixed.filter((id) => mine.has(id))), slots = (d.slots ?? 99) - (fixed.length - must.size), few = all.length > slots;
-  const free = slots - [...must].length, on = new Set(all.filter((u) => must.has(u.id)).map((u) => u.id)); for (const u of all) if (!on.has(u.id) && on.size < slots && [...on].filter((x) => !must.has(x)).length < free) on.add(u.id);
+  const rule = d.rule, free = slots - [...must].length, on = new Set(all.filter((u) => must.has(u.id)).map((u) => u.id)); for (const u of rule ? [...all].sort((p, q) => Number(useful(rule, q)) - Number(useful(rule, p))) : all) if (!on.has(u.id) && on.size < slots && [...on].filter((x) => !must.has(x)).length < free) on.add(u.id);
   const body = el('div', 'prep'), paint = () => {
-    body.replaceChildren(el('div', 'goalbox', el('b', {}, d.goalText), el('span', {}, quotes(d.how ?? d.lose ?? 'Lost if Tamsin falls.'))),
+    body.replaceChildren(el('div', 'goalbox', rule ? el('em', 'says', quotes(RULES[rule].sign)) : null, el('b', {}, d.goalText), el('span', {}, quotes(d.how ?? d.lose ?? 'Lost if Tamsin falls.'))),
       el('h3', {}, few ? `Who comes along? ${on.size} of ${slots}` : 'Everybody comes along'),
-      el('div', 'crowd', ...all.map((u) => { const e = el('button', { type: 'button', class: `head${on.has(u.id) ? ' on' : ''}${must.has(u.id) ? ' must' : ''}` }, el('div', 'mug', face(u.id)), el('b', {}, u.name), el('small', {}, `Lv ${u.level}`)); e.addEventListener('click', () => { if (!few || must.has(u.id)) { sfx('warn'); return; } if (on.has(u.id)) on.delete(u.id); else if (on.size < slots) on.add(u.id); else { sfx('warn'); return; } sfx('tap'); paint(); }); return e; })));
+      el('div', 'crowd', ...all.map((u) => { const e = el('button', { type: 'button', class: `head${on.has(u.id) ? ' on' : ''}${must.has(u.id) ? ' must' : ''}` }, el('div', 'mug', face(u.id)), el('b', {}, u.name), el('small', {}, `Lv ${u.level}`), rule ? el('span', 'takes', ...(brings(rule, u).length ? brings(rule, u).slice(0, 4).map((c) => itemIcon(c.id)) : ['nothing'])) : null); e.addEventListener('click', () => { if (!few || must.has(u.id)) { sfx('warn'); return; } if (on.has(u.id)) on.delete(u.id); else if (on.size < slots) on.add(u.id); else { sfx('warn'); return; } sfx('tap'); paint(); }); return e; })));
   };
   const page = sheet(app, d.name, body, back, { foot: [button('Company', () => companyPage(app, g, paint), { id: 'pcompany' }), button([sign('attack'), 'To battle'], () => { page.close(); go(few ? [...on] : null); }, { class: 'red go', id: 'battle' })] }); paint();
 }

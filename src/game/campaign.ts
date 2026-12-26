@@ -79,13 +79,14 @@ export class Campaign {
 
   // ------------------------------------------------------------------ from battle to battle
   /** tells the scenes who is there and who is gone */
-  private tell(g: Game) { company.here = new Set([...g.co.units.map((u) => u.id), ...g.lost.filter((id) => CAST[id]?.plot), ...Object.keys(CAST).filter((id) => !g.lost.includes(id) && !g.co.units.some((u) => u.id === id)).map((id) => `new:${id}`)]); company.gone = new Set(g.lost.filter((id) => !CAST[id]?.plot)); }
+  private tell(g: Game) { company.here = new Set([...g.co.units.map((u) => u.id), ...g.lost.filter((id) => CAST[id]?.plot), ...Object.keys(CAST).filter((id) => !g.lost.includes(id) && !g.co.units.some((u) => u.id === id)).map((id) => `new:${id}`), ...g.done.map((id) => `won:${id}`)]); company.gone = new Set(g.lost.filter((id) => !CAST[id]?.plot)); }
   private async play(g: Game) {
     for (;;) {
       if (g.battle) { if ((await this.battle(g, true)) === 'title') return; continue; }
       if (g.next) {
         this.tell(g); const { id, part, picked } = g.next, d = BATTLES[id]!, p = byBattle(id);
-        if (part === 'before') { for (const h of p.joins ?? []) if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) g.co.units.push(hero(h)); if (d.before) await talk(this.app, d.before); if ((await this.battle(g, false, picked)) === 'title') return; continue; }
+        if (part === 'before') { for (const h of p.joins ?? []) if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) g.co.units.push(hero(h)); if (d.before && !g.done.includes(id)) await talk(this.app, d.before); if ((await this.battle(g, false, picked)) === 'title') return; continue; }
+        if (g.done.includes(id)) { g.next = undefined; g.at = p.id; keep(g); continue; } // a floor of the tower, fought again
         if (d.after) await talk(this.app, d.after); await this.settle(g, id); continue;
       }
       const a = (this.atlas = new Atlas(this.app, g)), way = await (async () => { const r = a.choose(); await this.news(g); return r; })();
@@ -109,7 +110,7 @@ export class Campaign {
     if (d.extra && g.seen.includes(`all:${id}`)) await notice(this.app, d.extra.text);
     if (this.came) { await notice(this.app, `${nameOf(this.came)} is with the company now.`); this.came = null; }
     const gone = (p.leaves ?? []).filter((h) => CAST[h]); for (const h of gone) await notice(this.app, `${nameOf(h)} is no longer with the company. The things they carried are in the wagon.`);
-    if (p.goods) await notice(this.app, `The shops of ${place(p.id).name} are open to you now.`);
+    if (p.goods && p.battle) await notice(this.app, `The shops of ${place(p.id).name} are open to you now.`);
     if (!nextOf(g.done)) await notice(this.app, 'This is as far as the road goes for now. The story continues in the next part.');
   }
   private battle(g: Game, resume: boolean, picked: string[] | null = null): Promise<'on' | 'title'> {

@@ -1,6 +1,6 @@
 # The story (SPOILERS: Daniel plays without knowing any of this)
 
-A prologue and 26 chapters. The prologue to chapter 6 are live, so what they say is fixed (see "Already told" below). What each battle is and in what order it is built stands in `SPOILERS-plan.md`.
+A prologue and 26 chapters. The prologue to chapter 9 are live, so what they say is fixed (see "Already told" below). What each battle is and in what order it is built stands in `SPOILERS-plan.md`.
 
 ## The idea
 In the Marches of Estmark a knight who leads others carries a banner, and whoever follows ties a ribbon to it. The ribbon is tied by choice and may be untied at any hour.

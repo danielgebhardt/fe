@@ -1,0 +1,27 @@
+/** The rules on the signs in the tower: what may be brought upstairs, and what works differently there. Everything that is brought is given back afterwards as it was. */
+import type { Item } from './data.ts';
+import { ITEMS } from './data.ts';
+import type { Battle, Carried, Unit } from './types.ts';
+import { canUse } from './battle.ts';
+
+export type Rule = 'far' | 'bare' | 'turned' | 'one';
+/** `sign` = what is written at the door, `short` = the reminder at the top of the screen */
+export const RULES: Record<Rule, { sign: string; short: string }> = {
+  far: { sign: 'Only what strikes from two tiles away. Everything else waits downstairs.', short: 'Only what strikes from two tiles away' },
+  bare: { sign: 'Nobody heals anybody. No staves, no bottles.', short: 'No healing' },
+  turned: { sign: 'The weapon triangle is turned around. Swords beat lances, lances beat axes, and axes beat swords. Magic, too.', short: 'The weapon triangle is turned around' },
+  one: { sign: 'Everybody brings one weapon or one staff: the first one in their bag.', short: 'One weapon or staff each' },
+};
+const tool = (i: Item) => i.kind !== 'use' && i.kind !== 'key';
+/** what somebody may take upstairs: things to fight with, and bottles. Crests, charms and keys are safer downstairs. */
+export function brings(rule: Rule, u: Unit): Carried[] {
+  const can = u.items.filter((c) => { const i = ITEMS[c.id]!; return canUse(u, i) && (tool(i) || i.use === 'heal' || i.use === 'cure'); });
+  if (rule === 'far') return can.filter((c) => { const i = ITEMS[c.id]!; return i.kind !== 'staff' ? !tool(i) || i.range![1] >= 2 : true; });
+  if (rule === 'bare') return can.filter((c) => { const i = ITEMS[c.id]!; return tool(i) && !(i.kind === 'staff' && (i.heal || ['heal', 'physic'].includes(i.staff ?? ''))); });
+  if (rule === 'one') return can.filter((c) => tool(ITEMS[c.id]!)).slice(0, 1);
+  return can;
+}
+/** has something to do up there besides standing about */
+export const useful = (rule: Rule, u: Unit) => brings(rule, u).some((c) => tool(ITEMS[c.id]!));
+/** leaves the rest downstairs, and writes down who brought what */
+export function checkIn(b: Battle, rule: Rule) { b.rule = rule; b.aside = {}; for (const u of b.units) if (u.side === 'player') { b.aside[u.id] = u.items.map((c) => ({ ...c })); u.items = brings(rule, u); } }

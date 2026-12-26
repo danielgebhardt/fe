@@ -5,16 +5,17 @@ import { Mesh } from '../gfx/mesh.ts';
 import type { Ramp } from '../gfx/palette.ts';
 import { hash2, noise2, rng } from '../gfx/noise.ts';
 import { grid, Land, type Grid } from './land.ts';
-import { bush, flower, pine, reeds, tree, tuft } from './plants.ts';
+import { leaves, bush, flower, pine, reeds, tree, tuft } from './plants.ts';
 import * as B from './houses.ts';
 import * as P from './places.ts';
 
-export type MapPicture = { rows: string[]; /** houses and villages that have been visited, as "x,y" */ seen?: Set<string>; levels?: string[]; seed?: number; ground?: string; /** how many tiles of country around the map, across and down */ margin?: [number, number]; /** the back of a fight, not a map: how small what stands on a row looks from afar, and what else is put there */ far?: (y: number) => number; decor?: (m: Mesh, at: { land: Land; lamps: Lamp[]; style: P.Style; leaf: Ramp[]; pine: Ramp; snow: boolean; roof: Ramp }) => void };
+export type MapPicture = { rows: string[]; /** seen from further away, so that things on it need less detail */ small?: boolean; /** houses and villages that have been visited, as "x,y" */ seen?: Set<string>; levels?: string[]; seed?: number; ground?: string; /** how many tiles of country around the map, across and down */ margin?: [number, number]; /** the back of a fight, not a map: how small what stands on a row looks from afar, and what else is put there */ far?: (y: number) => number; decor?: (m: Mesh, at: { land: Land; lamps: Lamp[]; style: P.Style; leaf: Ramp[]; pine: Ramp; snow: boolean; roof: Ramp }) => void };
 /** what a kind of country is made of */
 export const GROUNDS: Record<string, { g: Ground; leaf: Ramp[]; pine: Ramp; rock: Ramp; snow?: boolean; style: P.Style; bare?: boolean; roof: Ramp }> = {
   green: { g: { ground: 'grass', road: 'dirt', sand: 'sand', bank: 'mud', cliff: 'rockwarm', floor: 'mud' }, leaf: ['leaf', 'leaf', 'leafblue'], pine: 'pine', rock: 'rockwarm', roof: 'roofred', style: { wall: 'stonewarm', top: 'stonewarm', floor: 'stone', inside: false, cave: false, banner: 'slate' } },
   snow: { g: { ground: 'snow', road: 'rockwarm', sand: 'snow', bank: 'rock', cliff: 'rock', floor: 'ice' }, leaf: ['leafblue'], pine: 'pine', rock: 'rock', snow: true, roof: 'slate', style: { wall: 'stone', top: 'stone', floor: 'stone', inside: false, cave: false, banner: 'slate' } },
   keep: { g: { ground: 'floor', road: 'floor', sand: 'sand', bank: 'stone', cliff: 'stone', floor: 'floor' }, leaf: ['leaf'], pine: 'pine', rock: 'rock', bare: true, roof: 'slate', style: { wall: 'stonewarm', top: 'black', floor: 'floorwarm', inside: true, cave: false, banner: 'violet' } },
+  tower: { g: { ground: 'floor', road: 'floor', sand: 'sand', bank: 'stone', cliff: 'stone', floor: 'floor' }, leaf: ['leaf'], pine: 'pine', rock: 'rock', bare: true, roof: 'slate', style: { wall: 'stone', top: 'black', floor: 'floor', inside: true, cave: false, banner: 'orange' } },
   cave: { g: { ground: 'mud', road: 'rockwarm', sand: 'sand', bank: 'rock', cliff: 'rock', floor: 'mud' }, leaf: ['leaf'], pine: 'pine', rock: 'rock', bare: true, roof: 'slate', style: { wall: 'rockwarm', top: 'black', floor: 'mud', inside: true, cave: true, banner: 'teal' } },
   tourney: { g: { ground: 'grass', road: 'dirt', sand: 'sand', bank: 'mud', cliff: 'rockwarm', floor: 'mud' }, leaf: ['autumn', 'leaf', 'leaf', 'leafblue', 'leaf'], pine: 'pine', rock: 'rockwarm', roof: 'roofred', style: { wall: 'stonewarm', top: 'stonewarm', floor: 'stone', inside: false, cave: false, banner: 'orange' } },
   dusk: { g: { ground: 'grassdry', road: 'dirt', sand: 'sand', bank: 'mud', cliff: 'rockwarm', floor: 'mud' }, leaf: ['autumn', 'autumn', 'leaf'], pine: 'pine', rock: 'rockwarm', roof: 'roofblue', style: { wall: 'stonewarm', top: 'stonewarm', floor: 'stone', inside: false, cave: false, banner: 'slate' } },
@@ -49,7 +50,7 @@ export class Field {
   }
   private shape(): THREE.BufferGeometry {
     const g = this.g, land = this.land, map = this.map, m = new Mesh(), rnd = rng(map.seed ?? 7), k = GROUNDS[map.ground ?? 'green']!, S = k.style, [M, L] = (map.margin ?? [6, 6]).map((n) => n - 1) as [number, number], inside = S.inside;
-    land.ground(m);
+    land.ground(m); leaves(map.small ? 0.5 : 1);
     const up = (x: number, y: number) => land.height(x, y);
     const wood = (x: number, y: number, z: number, s0: number, pines: boolean, s = s0 * (map.far?.(z / DZ) ?? 1)) => (pines || k.snow ? pine(m, rnd, x, y, z, s, k.pine, k.snow) : tree(m, rnd, x, y, z, s, k.leaf[Math.floor(rnd() * k.leaf.length)]!));
     for (let y = -L; y < g.h + L; y++)

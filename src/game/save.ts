@@ -25,8 +25,8 @@ export function repair(q: unknown, slot: number): Game | null {
   for (const k of ['battle', 'round'] as const) { const b = out[k]; if (!b) continue;
     if (!BATTLES[b.id] || !Array.isArray(b.units) || !b.units.some((u) => u.lead) || b.units.some((u) => !CLASSES[u.cls])) { out[k] = undefined; continue; }
     for (const u of b.units) u.items = (u.items ?? []).filter((i) => ITEMS[i.id]); }
-  // a battle that is won never comes again: games kept on the map were once sent back into the prologue
-  if (out.battle && out.done.includes(out.battle.id)) { out.battle = undefined; out.picked = null; }
+  // a battle that is won never comes again: games kept on the map were once sent back into the prologue (only the floors of the tower can be fought again)
+  if (out.battle && out.done.includes(out.battle.id) && !out.battle.rule) { out.battle = undefined; out.picked = null; }
   if (out.round && (out.round.id !== out.battle?.id || out.round.turn !== out.battle.turn)) out.round = undefined;
   if (out.next && (!BATTLES[out.next.id] || out.done.includes(out.next.id))) out.next = undefined; return out;
 }
@@ -41,11 +41,11 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
   const co = g.co, left: Company['convoy'] = [], before = new Set(co.units.map((u) => u.id)), fell: string[] = [], came: string[] = [], casual = co.casual || !!BATTLES[b.id]!.friendly;
   for (const u of b.units) {
     if (u.side !== 'player') continue;
-    const v = structuredClone(u); v.hp = v.stats.hp; v.done = false; v.spent = 0; v.x = v.y = 0; v.bonus = undefined; v.status = undefined; v.carries = v.carriedBy = undefined; v.ai = undefined; v.sight = undefined;
+    const v = structuredClone(u); if (b.aside?.[u.id]) v.items = b.aside[u.id]!.map((c) => ({ ...c })); v.hp = v.stats.hp; v.done = false; v.spent = 0; v.x = v.y = 0; v.bonus = undefined; v.status = undefined; v.carries = v.carriedBy = undefined; v.ai = undefined; v.sight = undefined;
     const i = co.units.findIndex((q) => q.id === u.id);
     if (u.hp <= 0 && !casual && !u.lead) { fell.push(u.id); if (i >= 0) co.units.splice(i, 1); left.push(...v.items); if (!g.lost.includes(u.id)) g.lost.push(u.id); continue; }
     if (i >= 0) co.units[i] = v; else co.units.push(v); if (!before.has(u.id)) came.push(u.id);
   }
-  co.bonds = { ...b.bonds }; co.ranks = { ...b.ranks }; const extra = perfect(b) ? BATTLES[b.id]!.extra : undefined; co.gold = b.gold + (BATTLES[b.id]!.gold ?? 0) + (extra?.gold ?? 0); co.convoy = [...b.convoy.map((c) => ({ ...c })), ...left, ...[extra?.item, BATTLES[b.id]!.prize?.item].flatMap((i) => (i ? [carried(i)] : []))]; if (extra) g.seen.push(`all:${b.id}`); g.turns += b.turn;
+  co.bonds = { ...b.bonds }; co.ranks = { ...b.ranks }; const again = g.done.includes(b.id) /* a floor of the tower: the prize is given once */, extra = perfect(b) ? BATTLES[b.id]!.extra : undefined; co.gold = b.gold + (again ? 0 : (BATTLES[b.id]!.gold ?? 0) + (extra?.gold ?? 0)); co.convoy = [...b.convoy.map((c) => ({ ...c })), ...left, ...(again ? [] : [extra?.item, BATTLES[b.id]!.prize?.item]).flatMap((i) => (i ? [carried(i)] : []))]; if (extra) g.seen.push(`all:${b.id}`); g.turns += b.turn;
   return { fell, came };
 }
