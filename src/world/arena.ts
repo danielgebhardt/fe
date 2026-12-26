@@ -19,7 +19,7 @@ export function backdrop(c: string, ground: string, seed: number): MapPicture {
   const m = Array.from({ length: H }, () => Array(W).fill('.') as string[]), r = rng(seed * 977 + c.charCodeAt(0) * 31), deco: Deco[] = [], pick = Math.floor(r() * 97);
   const put = (y: number, s: string | ((x: number) => string)) => { for (let x = 0; x < W; x++) m[y]![x] = typeof s === 'string' ? s : s(x); }, some = (y: number, s: string, p: number) => { for (let x = 0; x < W; x++) if (r() < p) m[y]![x] = s; };
   const done = (): MapPicture => ({ rows: m.map((q) => q.join('')), margin: [6, 1], far, decor: (mesh, at) => deco.forEach((d) => d(mesh, at)) });
-  if (ground === 'keep') { for (let y = 0; y < H; y++) put(y, 'i'); if (c === 'S') m[2]![9] = 'S'; else if (c === 'X' || c === 'x') m[3]![12] = c; deco.push((q, a) => hall(q, 1.4 * DZ, a.style, a.lamps)); return done(); }
+  if (ground === 'keep' || ground === 'tower') { for (let y = 0; y < H; y++) put(y, 'i'); if (c === 'S') m[2]![9] = 'S'; else if (c === 'X' || c === 'x') m[3]![12] = c; deco.push((q, a) => hall(q, 1.4 * DZ, a.style, a.lamps)); return done(); }
   if (ground === 'cave') { for (let y = 0; y < H; y++) put(y, 'i'); if ('~w=|'.includes(c)) { put(3, '~'); put(4, (x) => (x % 7 > 1 ? '~' : 'i')); } else { put(3, (x) => (x > 11 && x < 17 ? '~' : 'i')); put(4, (x) => (x > 12 && x < 16 ? '~' : 'i')); } deco.push((q, a) => cave(q, 0.6 * DZ, a.style, a.lamps, rng(seed + 5))); return done(); }
   const up = (a: { land: { height: (x: number, y: number) => number } }, x: number, y: number) => a.land.height(x, y);
   /** a far line of woods along the horizon, open in places */

@@ -59,7 +59,7 @@ export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
   const side = (u: Unit, o: Forecast['a'], loss: number, right: boolean) => { const w = o.weapon ?? armed(u); return el('div', `fc ${u.side}${right ? ' right' : ''}`, el('div', 'mug', faceOf(u)), el('div', 'names', el('b', {}, u.name), el('span', 'wp', w ? [itemIcon(w.id), item(w).name, arrow(o.can ? o.tri : triangle(item(w), undefined))] : 'Unarmed')), el('div', 'health', el('b', {}, u.hp), loss > 0 ? [el('span', 'to', '→'), el('b', { class: u.hp - loss <= 0 ? 'zero' : '' }, Math.max((u === a ? d : a).mild && !u.lead ? 1 : 0, u.hp - loss))] : null), hpBar(u.hp, u.stats.hp, { after: u.hp - loss })); };
   const num = (o: Forecast['a'], k: 'dmg' | 'hit' | 'crit') => (!o.can ? '–' : k === 'dmg' ? [String(o.dmg), o.times > 1 ? el('em', {}, `×${o.times}`) : null, o.eff ? el('em', 'eff', '!') : null] : `${o[k]}`);
   const r = (label: string, k: 'dmg' | 'hit' | 'crit') => el('div', 'cmp', el('b', { class: k }, num(f.a, k)), el('span', {}, label), el('b', { class: k }, num(f.d, k)));
-  return el('div', 'forecast', d.iron ? el('p', 'warn', 'No weapon does anything to him.') : null, el('div', 'sides', side(a, f.a, lossA, false), side(d, f.d, lossD, true)), el('div', 'nums', r('Damage', 'dmg'), r('Hit %', 'hit'), r('Crit %', 'crit')));
+  return el('div', 'forecast', d.iron ? el('p', 'warn', 'No weapon works on this one.') : null, el('div', 'sides', side(a, f.a, lossA, false), side(d, f.d, lossD, true)), el('div', 'nums', r('Damage', 'dmg'), r('Hit %', 'hit'), r('Crit %', 'crit')));
 }
 /** the long page: everything about one person */
 export function unitPage(b: Battle | null, u: Unit, extra?: Kid) {

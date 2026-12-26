@@ -183,7 +183,7 @@ export async function duel(app: App, host: Host & Scene, q: Bout): Promise<void>
 const aura = (l?: string): Ramp => (l === 'fire' ? 'fire' : l === 'ice' ? 'ice' : l === 'dark' ? 'dark' : l === 'bolt' ? 'magic' : 'light');
 /** how far out on a weapon its edge or point is */
 const REACH: Partial<Record<Tool, number>> = { lance: 0.6, spear: 0.58, javelin: 0.42, axe: 0.3, handaxe: 0.2, greataxe: 0.4, greatsword: 0.55, sword: 0.4, rapier: 0.5, club: 0.3 };
-const dustOf = (ground: string, c: string): Ramp => (ground === 'snow' ? 'snow' : ground === 'keep' || ground === 'cave' ? 'floor' : '=|'.includes(c) ? 'timber' : c === 's' ? 'sand' : 'dirt');
+const dustOf = (ground: string, c: string): Ramp => (ground === 'snow' ? 'snow' : ground === 'keep' || ground === 'tower' || ground === 'cave' ? 'floor' : '=|'.includes(c) ? 'timber' : c === 's' ? 'sand' : 'dirt');
 let arrow: THREE.BufferGeometry | null = null;
 import { Mesh } from '../gfx/mesh.ts';
 /** an arrow of length .62 that lies along y with its nock at 0 */

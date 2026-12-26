@@ -5,7 +5,7 @@ import { BONDS, CAST } from '../src/story/cast.ts';
 import { PEOPLE, nameOf } from '../src/story/people.ts';
 import { LAND, PLACES } from '../src/story/route.ts';
 const bosses = new Set(Object.values(BATTLES).flatMap((d) => Object.values(d.foes).flatMap((f) => (f.id ? [f.id] : [])))), known = (id: string) => !!CAST[id] || !!PEOPLE[id] || bosses.has(id);
-const GROUNDS = ['green', 'snow', 'keep', 'cave', 'tourney', 'hall'], MOODS = ['plain', 'glad', 'sad', 'angry', 'shock', 'shut'];
+const GROUNDS = ['green', 'snow', 'keep', 'cave', 'tourney', 'tower', 'hall'], MOODS = ['plain', 'glad', 'sad', 'angry', 'shock', 'shut'];
 describe('scenes', () => {
   it('has every scene that a battle asks for', () => {
     const want = Object.values(BATTLES).flatMap((d) => [d.before, d.after, d.opening, ...(d.waves ?? []).map((w) => w.scene), ...(d.talks ?? []).map((t) => t.scene), ...Object.values(d.houses ?? {}).map((h) => h.scene), ...(d.events ?? []).map((e) => e.scene)]).filter((x): x is string => !!x);
@@ -19,7 +19,7 @@ describe('scenes', () => {
       if (k === 'bg') { expect(GROUNDS.includes(r[1] ?? 'green') || r[1] === 'green', l).toBe(true); on.length = 0; continue; }
       if (k === 'left' || k === 'right') { expect(known(r[0]!), l).toBe(true); expect(r.length < 2 || MOODS.includes(r[1]!), l).toBe(true); continue; }
       if (k === 'out') { for (const q of r) expect(q === 'all' || known(q), l).toBe(true); continue; }
-      if (k === 'if') { open++; expect(known(r[0]!.replace('new:', '')), l).toBe(true); continue; } if (k === 'fi') { open--; continue; } if (['else', 'song', 'sfx', 'wait', 'shake', 'black'].includes(k)) continue;
+      if (k === 'if') { open++; expect(r[0]!.startsWith('won:') ? !!BATTLES[r[0]!.slice(4)] : known(r[0]!.replace('new:', '')), l).toBe(true); continue; } if (k === 'fi') { open--; continue; } if (['else', 'song', 'sfx', 'wait', 'shake', 'black'].includes(k)) continue;
       if (k === '>') { expect(l.length, l).toBeLessThan(215); continue; }
       const m = /^([\w:]+)(?:\((\w+)\))?: (.*)$/.exec(l); expect(m, l).toBeTruthy(); expect(known(m![1]!), l).toBe(true); if (m![2]) expect(MOODS.includes(m![2]), l).toBe(true); expect(m![3]!.length, `${l} (${m![3]!.length})`).toBeLessThan(185); expect(nameOf(m![1]!)).not.toBe(m![1]);
     }

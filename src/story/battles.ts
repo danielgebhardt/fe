@@ -2,6 +2,8 @@
 import type { Goal } from '../rules/types.ts';
 import type { Ai } from '../rules/types.ts';
 import type { Flow } from '../rules/ground.ts';
+import type { Rule } from '../rules/tower.ts';
+import { FLOORS } from './tower.ts';
 
 /** a foe: class, level, what it carries (`!` in front = falls to whoever beats it) */
 export type Foe = { cls: string; lv: number; items: string[]; ai?: Ai; sight?: number; name?: string; id?: string; boss?: boolean; face?: string; look?: string; plus?: Partial<Record<'hp' | 'pow' | 'skl' | 'spd' | 'lck' | 'def' | 'res' | 'con', number>>; side?: 'ally' | 'enemy'; sworn?: boolean; hero?: string; /** where it is going, for those who walk or make for a tile */ to?: [number, number]; iron?: boolean; mild?: boolean; mov?: number };
@@ -13,6 +15,7 @@ export type Def = {
   start: Record<string, string>; slots?: number; waves?: Wave[]; houses?: Record<string, Gift>; villages?: Record<string, Gift>; chests?: Record<string, string>; shops?: Record<string, string[]>;
   talks?: { a: string; b: string; scene: string; join?: boolean }[]; quotes?: Record<string, { fight?: string; dies?: string }>;
   mood: string; ground?: string; song: string; foeSong?: string; before?: string; after?: string; opening?: string; gold?: number; friendly?: boolean; side?: boolean; seed?: number; inside?: boolean; events?: { turn: number; scene: string }[];
+  /** a floor of the tower: what its sign says */ rule?: Rule;
   /** ground that changes from turn to turn */ flow?: Flow; /** what is said when it was lost some other way than by Tamsin's fall */ lose?: string; lostText?: string; /** a thank-you if nothing at all was lost */ /** what the company finds afterwards, whatever happened */ prize?: { item: string; text: string }; extra?: { text: string; item?: string; gold?: number }; /** `by` reads out a name each turn, and every foe goes for that person; `first` on the first turn */ names?: { by: string; first?: string }; /** one foe that comes on and can't be stopped: the tiles it reaches next turn always show */ hunter?: string;
 };
 const brig = (lv: number, o: Partial<Foe> = {}): Foe => ({ cls: 'brigand', lv, items: ['ironaxe'], ...o });
@@ -824,4 +827,5 @@ add({
   talks: [{ a: 'finch', b: 'wren', scene: 's5t', join: true }, { a: 'linnet', b: 'wren', scene: 's5l', join: true }],
   quotes: {},
 });
+for (const d of FLOORS) add(d);
 export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'];

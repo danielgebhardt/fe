@@ -97,7 +97,7 @@ export function aid(b: Battle, u: Unit, x = u.x, y = u.y): Aid {
 export type Odds = { dmg: number; hit: number; crit: number; times: number; can: boolean; tri: -1 | 0 | 1; eff: boolean; as: number; weapon?: Carried };
 export type Forecast = { a: Odds; d: Odds; dist: number };
 function odds(b: Battle, u: Unit, w: Carried | undefined, v: Unit, vw: Carried | undefined, d: number, ux: number, uy: number): Odds {
-  const i = w && item(w), vi = vw && item(vw), can = !!i && inRange(i, d), tri = triangle(i, vi), eff = effective(i, v), as = speed(u, i), vas = speed(v, vi);
+  const i = w && item(w), vi = vw && item(vw), can = !!i && inRange(i, d), tri = (b.rule === 'turned' ? -triangle(i, vi) || 0 : triangle(i, vi)) as -1 | 0 | 1, eff = effective(i, v), as = speed(u, i), vas = speed(v, vi);
   if (!i || !can) return { dmg: 0, hit: 0, crit: 0, times: 0, can: false, tri: 0, eff: false, as, weapon: w };
   const at = { x: ux, y: uy }, h = aid(b, u, at.x, at.y), g = aid(b, v), t = has(v, 'fly') ? { def: 0, avo: 0 } : terrain(b, v.x, v.y);
   const near = !!i.magic && !(i.kind === 'sword' && d === 1), wrank = i.kind !== 'use' && i.kind !== 'key' && rankOf(u.wexp[i.kind] ?? 0) === 'S';

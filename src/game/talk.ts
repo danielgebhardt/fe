@@ -16,7 +16,7 @@ import { play } from '../audio/music.ts';
 import { sfx, type Sound } from '../audio/sfx.ts';
 import { settings } from './settings.ts';
 import { DZ, Stage } from '../gfx/stage.ts';
-/** who is with the company and who is gone for good: lines of the gone are left out, `if hob` looks here */
+/** who is with the company and who is gone for good: lines of the gone are left out, `if hob` looks here, and `if won:s2` whether a battle was won */
 export const company = { here: new Set<string>(), gone: new Set<string>() };
 export type Line = [who: string, text: string, mood?: Mood];
 type Side = 'left' | 'right';

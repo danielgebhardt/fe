@@ -25,7 +25,7 @@ export const LAND = [
   '..f.....H.::::...f.s',
   '..........:..:..LL..',
   '.k.M......:..:::....',
-  '.kk::::::::..f.....f',
+  '.kk::::::::..f.:T..f',
   'f....vvv..:.ff....ff',
   '....fvVv..:..f...f..',
   'ff....::::::.....ff.',
@@ -35,7 +35,7 @@ export const LAND = [
   '^^^^ff.....f.....ff.',
   '^^^^^fff..ff..ffffff',
 ];
-export type Place = { id: string; name: string; at: [number, number]; battle?: string; /** opens once these are won */ needs: string[]; side?: boolean; /** sold here once the place is safe */ goods?: string[]; text: string; /** come along from here on */ joins?: string[]; /** come along afterwards, if they aren't there already */ then?: string[]; /** no longer along afterwards */ leaves?: string[]; /** whose story it is: nobody else can go there without them */ who?: string };
+export type Place = { id: string; name: string; at: [number, number]; battle?: string; /** opens once these are won */ needs: string[]; side?: boolean; /** sold here once the place is safe */ goods?: string[]; text: string; /** come along from here on */ joins?: string[]; /** come along afterwards, if they aren't there already */ then?: string[]; /** no longer along afterwards */ leaves?: string[]; /** whose story it is: nobody else can go there without them */ who?: string; /** a tower: small battles one above the other, which can be fought again */ floors?: string[] };
 export const PLACES: Place[] = [
   { id: 'larkmoor', name: 'Larkmoor', at: [15, 31], battle: 'p0', needs: [], text: 'Tamsin\'s home, at the southern end of the Marches.' },
   { id: 'dunmere', name: 'Dunmere', at: [6, 28], battle: 'c1', needs: ['p0'], joins: ['hob'], goods: ['ironsword', 'ironlance', 'ironaxe', 'ironbow', 'slimsword', 'javelin', 'handaxe', 'heal', 'vulnerary', 'antitoxin'], text: 'A garrison town on the river road.' },
@@ -52,9 +52,10 @@ export const PLACES: Place[] = [
   { id: 'sands', name: 'Low Water', at: [17, 14], battle: 'c8', needs: ['c7'], goods: ['steelsword', 'steellance', 'steelaxe', 'steelbow', 'horsesword', 'horselance', 'hammer', 'shortbow', 'blaze', 'gleam', 'mend', 'restore', 'vulnerary', 'elixir', 'chestkey'], text: 'The coast road goes into the sea here and comes out on the other side. Twice a day one can walk.' },
   { id: 'avis', name: 'Saint Avis', at: [13, 21], battle: 'c9', needs: ['c8'], then: ['perpetua'], goods: ['heal', 'mend', 'physic', 'restore', 'gleam', 'dawnray', 'vulnerary', 'elixir', 'antitoxin', 'crest'], text: 'An abbey above the river mouth, with forty beds and a bell. Finch and Linnet grew up here.' },
   { id: 'quay', name: 'Lantern Quay', at: [18, 21], battle: 's5', needs: ['c9'], side: true, goods: ['keensword', 'keenlance', 'keenaxe', 'longbow', 'horsesword', 'armorsword', 'lancesword', 'lockpick', 'doorkey', 'chestkey', 'elixir'], text: 'A small harbor with a big tax house. Somebody has robbed it four times this month.' },
+  { id: 'tower', name: 'Percival\'s Tower', at: [15, 25], needs: ['c9'], floors: ['t1', 't2', 't3', 't4'], text: 'A ruined tower behind Ashby, full of people who would rather not go to Calloway. They fight each other for pie.' },
 ];
 export const place = (id: string) => PLACES.find((p) => p.id === id)!;
-export const byBattle = (id: string) => PLACES.find((p) => p.battle === id)!;
+export const byBattle = (id: string) => PLACES.find((p) => p.battle === id || p.floors?.includes(id))!;
 export const open = (p: Place, done: string[], lost: string[] = []) => p.needs.every((n) => done.includes(n)) && !(p.who && lost.includes(p.who) && !done.includes(p.battle!));
 /** the story's next battle, if there is one */
 export const nextOf = (done: string[]) => PLACES.find((p) => p.battle && !p.side && !done.includes(p.battle) && open(p, done));

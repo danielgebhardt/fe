@@ -1043,6 +1043,93 @@ tamsin: Soup.
 wren(glad): ...I'll take it. But I'm keeping the boots.
 black
 `,
+  // ================================================================ the tower
+  t1a: `
+bg T green gold
+song tourney
+> Behind Ashby stands an old tower without a roof. Somebody has put flower pots on what is left of it.
+left tamsin
+right percival
+if won:s2
+percival(glad): Lady Hale! Not so loud, please. I'm terribly ill. I was hit on the head, you know.
+tamsin(glad): You look awful, Sir Percival.
+percival(glad): Don't I? Now the king's own doctor couldn't make me go to Calloway!
+else
+percival(glad): Visitors! With a banner! Oh, splendid. Percival Ashby, of Ashby. I'm terribly ill, I'm afraid.
+tamsin: You don't look ill.
+percival: I was hit on the head. It comes and goes. It comes whenever somebody asks me to swear an oath.
+fi
+percival: And I'm not the only one. All sorts of people don't want to go to Calloway, so I've put them up in the tower.
+percival: There's nothing at all to do here, so we fight each other for pie. Blunted weapons, and a new rule on every floor!
+tamsin: What kind of rules?
+percival(glad): Silly ones. Do come up!
+black
+`,
+  t1c: `
+bg i tower hall
+song home
+left quill
+right percival
+quill(glad): I taught archery in Pomfret for forty years. Then they told me to teach it to people who don't blink.
+quill(sad): You can't teach them anything. They're already perfect. It was the saddest class I ever had.
+percival: So now he teaches my cook. We've all learned to duck.
+`,
+  t2a: `
+bg i tower hall
+song tourney
+left wick
+right tamsin
+wick: No staves. No bottles. No "just a drop, Doctor." If you get hurt, sit down and think about it.
+tamsin: Aren't you a healer?
+wick(angry): I'm on *vacation*.
+`,
+  t2c: `
+bg i tower hall
+song home
+left wick
+right tamsin
+wick: They bring the Sworn to a hospital in Calloway, you know. I worked there. Broken arms, burned hands. And not one of them ever said "ow."
+wick(sad): Have you ever set the bone of somebody who only smiles at you? I walked out of the door with my apron still on.
+tamsin: I'm sorry.
+wick: Up here they scream if they get a splinter. It's wonderful.
+`,
+  t3a: `
+bg i tower hall
+song tourney
+left ebba
+right tamsin
+ebba(glad): Scissors. Ladles. Doors. All my life, everything has been made for the other hand.
+ebba: So on my floor everything is made for me. Swords beat lances in here. Try to keep up!
+`,
+  t3c: `
+bg i tower hall
+song home
+left ebba
+right percival
+ebba: Not bad. You only hit your own foot once.
+percival: She was the best sword in the king's guard. They wanted her for the Sworn, and she told them that she could only raise her left hand.
+ebba(glad): It says "right hand" in the oath. They're still looking for a form.
+`,
+  t4a: `
+bg i tower hall
+song tourney
+left dobbs
+right tamsin
+dobbs: Good evening, my lady. One thing each, please. A sword, a spoon, a staff. The rest stays with your coats.
+tamsin: Why only one?
+dobbs: I'm the one who polishes them afterwards.
+`,
+  t4c: `
+bg i tower hall
+song home
+left dobbs
+right percival
+percival(glad): Dobbs, you were magnificent! You fell down the *whole* stairs!
+dobbs: I noticed it on the way, sir.
+percival: He isn't hiding from anybody, you know. He could go home whenever he likes.
+dobbs: Somebody has to tell Sir Percival which day he is ill on.
+> There are more floors above this one, but the stairs end in the sky. Percival says that somebody is working on it. He seems to mean himself.
+`,
   // ================================================================ Friends
   'edda+tamsin:1': `
 bg L green dusk

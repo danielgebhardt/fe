@@ -9,7 +9,7 @@ import { sign } from '../art/icons.ts';
 import { sfx } from '../audio/sfx.ts';
 import { play } from '../audio/music.ts';
 import { shopPage } from '../ui/supplies.ts';
-import { campMenu, companyPage, friendsPage, prepare, talksOpen } from '../ui/camp.ts';
+import { campMenu, companyPage, friendsPage, prepare, talksOpen, towerPage } from '../ui/camp.ts';
 import { quotes } from '../ui/dom.ts';
 import { keep } from './save.ts';
 import { teach } from '../ui/teach.ts';
@@ -37,8 +37,8 @@ export class Atlas implements Scene {
   over(c: CanvasRenderingContext2D, k: number) {
     const s = this.app.stage, z = s.zoom, next = nextOf(this.g.done), t = s.time;
     for (const p of this.flags()) {
-      const [px, py] = p.at, [x, y] = s.screenAt(px + 0.5, py + 0.55, this.view.field.land.height(px + 0.5, py + 0.55)), won = !p.battle || this.g.done.includes(p.battle), fresh = p === next, hop = fresh ? Math.round(Math.abs(Math.sin(t * 3)) * 3) : 0;
-      const X = Math.round((x * k) / z) * z + 9 * z, Y = Math.round((y * k) / z) * z - (14 + hop) * z, C: Record<string, string> = { o: '#1b1428', p: '#d9b070', a: won ? '#7f8cb0' : p.side ? '#4fae72' : '#e0475a', b: won ? '#5d6890' : p.side ? '#2f8258' : '#a82a4b' };
+      const [px, py] = p.at, [x, y] = s.screenAt(px + 0.5, py + 0.55, this.view.field.land.height(px + 0.5, py + 0.55)), won = p.floors ? p.floors.every((q) => this.g.done.includes(q)) : !p.battle || this.g.done.includes(p.battle), fresh = p === next, hop = fresh ? Math.round(Math.abs(Math.sin(t * 3)) * 3) : 0;
+      const X = Math.round((x * k) / z) * z + 9 * z, Y = Math.round((y * k) / z) * z - (14 + hop) * z, C: Record<string, string> = { o: '#1b1428', p: '#d9b070', a: won ? '#7f8cb0' : p.side || p.floors ? '#4fae72' : '#e0475a', b: won ? '#5d6890' : p.side || p.floors ? '#2f8258' : '#a82a4b' };
       if (this.walking || p !== this.at || p === next) FLAG.forEach((r, j) => [...r].forEach((q, i) => { if (q !== '.') { const w = j < 7 ? Math.round(Math.sin(t * 4 + i * 0.7) * 0.6 * (i / 7)) : 0; c.fillStyle = C[q]!; c.fillRect(X + i * z, Y + (j + w) * z, z, z); } }));
       if (p === this.sel || fresh) { const f = Math.round(15 * k); c.font = `700 ${f}px "Alegreya Sans"`; c.textAlign = 'center'; c.lineJoin = 'round'; const ty = Math.round((y * k) / z) * z + 15 * z; c.lineWidth = 4 * k; c.strokeStyle = '#171226'; const n = quotes(p.name); c.strokeText(n, x * k, ty); c.fillStyle = p === this.sel ? '#ffe9ad' : '#f3eee0'; c.fillText(n, x * k, ty); }
     }
@@ -60,9 +60,10 @@ export class Atlas implements Scene {
     if (shut) { this.dock.replaceChildren(); this.dock.classList.add('empty'); return; } this.dock.classList.remove('empty');
     const here = p === this.at, keys: HTMLElement[] = [];
     if (d) keys.push(button([sign('attack'), 'March'], () => void this.travel(p).then(() => { this.paint(); prepare(this.app, g, d, (picked) => this.end({ go: d.id, picked }), () => this.paint()); }), { class: 'red go', id: 'march' }));
+    else if (p.floors) keys.push(button([sign('attack'), 'Go up'], () => void this.travel(p).then(() => { this.paint(); towerPage(this.app, g, p, (go, picked) => this.end({ go, picked }), () => this.paint()); }), { class: 'red go', id: 'tower' }));
     else if (p.goods) keys.push(button([sign('shop'), here ? 'Shop' : 'Go and shop'], () => void this.travel(p).then(() => { this.paint(); shopPage(this.app, g.co, g.co.units, p.goods!, () => { keep(g); this.paint(); }, () => keep(g)); }), { class: 'main go', id: 'shop' }));
     else if (!here) keys.push(button('Go there', () => void this.travel(p).then(() => this.paint()), { class: 'go', id: 'walk' }));
-    this.dock.replaceChildren(el('div', 'card spot', el('div', 'line', el('b', 'name', quotes(d ? d.name : p.name)), el('span', 'cls', d ? d.no : 'Safe')), el('span', {}, quotes(p.text)), d ? el('div', 'line facts', el('span', {}, el('b', {}, d.goalText)), d.friendly ? el('span', {}, 'Nobody gets hurt for good') : null) : null),
+    this.dock.replaceChildren(el('div', 'card spot', el('div', 'line', el('b', 'name', quotes(d ? d.name : p.name)), el('span', 'cls', d ? d.no : p.floors ? `${p.floors.filter((q) => g.done.includes(q)).length} of ${p.floors.length} floors won` : 'Safe')), el('span', {}, quotes(p.text)), d ? el('div', 'line facts', el('span', {}, el('b', {}, d.goalText)), d.friendly ? el('span', {}, 'Nobody gets hurt for good') : null) : null),
       ...(keys.length ? [el('div', 'keys', ...keys)] : []), el('div', 'keys', button('Company', () => companyPage(this.app, g, () => this.paint()), { id: 'company' }), button(['Friends', talks ? el('em', 'count', talks) : null], () => friendsPage(this.app, g, () => this.paint()), { id: 'friends', class: talks ? 'pulse' : '' })));
   }
   close() { this.app.ui.replaceChildren(); this.view.dispose(); const s = this.app.stage, was = s.leave(); s.fresh(0); (s.constructor as typeof import('../gfx/stage.ts').Stage).discard(was); }
