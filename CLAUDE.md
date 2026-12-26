@@ -5,7 +5,7 @@
 - Finished: the prologue, chapters 1 to 6 and three side battles. The rest of the story is an outline.
 - Dialogue: plain American English, full sentences, short enough for a phone, clear references, no British idioms. A hint about a boss before the battle at most, never during it.
 - TypeScript, Three.js, Vite, Vitest, Playwright; npm with exact versions. No image or audio files: everything is modeled, drawn or played by code.
-- Changes reach `main` through pull requests; a push to `main` tests, builds and deploys to GitHub Pages (`.github/workflows/pages.yml`). The web origin is shared with the owner's other games: keys `banneret.*` and caches `banneret-*` only, also if the working title changes.
+- Changes reach `main` through pull requests; `.github/workflows/pages.yml` tests, builds and deploys to GitHub Pages (started by hand until the owner wants the game live). The web origin is shared with the owner's other games: keys `banneret.*` and caches `banneret-*` only, also if the working title changes.
 
 ## Code map
 - `src/rules/`: the battle, pure. `types.ts` (a `Battle` is plain JSON), `battle.ts` (reach, forecast, fight, levels, rescue, turns), `ai.ts` (`think`, `threat`), `data.ts` (terrain by map letter, items, classes), `setup.ts` (`start`, joining, waves). Two dice averaged decide a hit; the dice are in the battle (`seed`).
