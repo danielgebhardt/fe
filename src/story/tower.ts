@@ -27,7 +27,7 @@ export const FLOORS: Def[] = [
     rule: 'far',
     goal: { kind: 'rout' },
     goalText: 'Beat the other team',
-    how: 'Only bows, magic and things that can be thrown. Tamsin has nothing to throw, but people near her banner hit more often.',
+    how: 'The only weapons allowed are bows, magic and things that can be thrown. Staves and bottles may come along. Tamsin has nothing to throw, but people near her banner hit more often.',
     before: 't1a',
     after: 't1c',
     gold: 1500,

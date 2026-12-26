@@ -121,6 +121,41 @@ must((await company()) === co, 'the company outside the battle is untouched');
 await click('#round');
 await until(`${F}?.state === 'idle'`);
 must((await state()) === dawn, 'and it stands as when the turn began');
+// closed while the word Defeat still stands on the screen
+await p.evaluate(`(() => { const f = ${F}; f.b.units.find(u => u.lead).hp = 0; void f.check(); })()`);
+await go(0.8);
+must(await p.locator('.verdict.lost').count(), 'a defeat');
+await p.reload();
+await p.waitForFunction('window.__bn?.ready');
+await go(1);
+await click('#continue');
+must(await until(`!!document.querySelector('#round')`), 'the choices come, also when the game was closed on that word');
+await go(1);
+await click('#round');
+await until(`${F}?.state === 'idle'`);
+must((await state()) === dawn, 'and the turn is still there');
+// closed while the report of the others' turn is open
+await p.evaluate(`(${F}.b.report = [{ who: 'edda', level: 9, gains: { hp: 1 } }], 0)`);
+await click('#end');
+if (await p.locator('#yes').count()) await click('#yes');
+must(await until(`!!document.querySelector('.report')`, 200), 'a report after their turn');
+const after = `JSON.stringify(__bn.game.fight.b.units.map((u) => [u.id, u.hp, u.x, u.y]))`,
+  stood = await p.evaluate(after);
+await p.reload();
+await p.waitForFunction('window.__bn?.ready');
+await go(1);
+await click('#continue');
+must(await until(`!!document.querySelector('.report')`), 'it is there again after closing the game');
+must((await p.evaluate(after)) === stood && (await p.evaluate(`${F}.b.turn`)) === 3, 'and their turn is not played again');
+await shot();
+await go(1);
+await click('#goon');
+await until(`${F}?.state === 'idle'`);
+await click('#menu');
+await click('#before');
+await click('#yes');
+await until(`${F}?.state === 'idle'`);
+must((await state()) === dawn, 'the turn before can still be gone back to');
 // a wait is taken back, and so is a whole turn that has ended by itself
 const who = () => p.evaluate(`JSON.stringify(${F}.b.units.filter(u => u.side === 'player').map(u => [u.id, u.x, u.y, u.done, u.spent]))`),
   was = await who();

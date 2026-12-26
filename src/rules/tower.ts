@@ -30,7 +30,7 @@ export function brings(rule: Rule, u: Unit): Carried[] {
   if (rule === 'bare')
     return can.filter((c) => {
       const i = ITEMS[c.id]!;
-      return tool(i) && !(i.kind === 'staff' && (i.heal || ['heal', 'physic'].includes(i.staff ?? '')));
+      return tool(i) && i.kind !== 'staff';
     });
   if (rule === 'one') return can.filter((c) => tool(ITEMS[c.id]!)).slice(0, 1);
   return can;

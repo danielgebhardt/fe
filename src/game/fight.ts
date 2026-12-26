@@ -67,7 +67,7 @@ export class Fight implements Scene {
     public b: Battle,
     public co: Company,
     private done: (o: Outcome) => void,
-    private keep: (b: Battle | null, /** the player's turn begins with this */ dawn?: boolean) => void,
+    private keep: (/** nothing: it is lost */ b: Battle | null, /** the player's turn begins with this */ dawn?: boolean) => void,
   ) {
     this.def = BATTLES[b.id]!;
     app.stage.fade = 1;
@@ -336,7 +336,8 @@ export class Fight implements Scene {
     } else {
       await this.app.fade(0, 0.5);
       if (b.over && (await this.check())) return;
-      if (b.phase === 'player') this.idle();
+      if (b.dawn) await this.phase('player');
+      else if (b.phase === 'player') this.idle();
       else await this.others();
     }
   }
@@ -522,6 +523,7 @@ export class Fight implements Scene {
         await notice(this.app, `${by.name} reads out a name: ${named.name}.`);
         if (b.turn === 1) await teach(this.app, 'names');
       }
+      delete b.dawn;
       this.keep(b, true);
       if (b.turn === 1 && this.def.goal.kind === 'leave') await teach(this.app, 'leave');
       if (b.turn === 1 && this.def.goal.kind === 'bring') await teach(this.app, 'bring');
@@ -582,6 +584,9 @@ export class Fight implements Scene {
     }
     b.turn++;
     if (await this.check()) return;
+    // their turn counts from here on, also if the game is closed before the report has been read
+    b.dawn = true;
+    this.keep(b);
     await this.phase('player');
   }
   private async carry(u: Unit, o: Order) {
@@ -1683,7 +1688,7 @@ export class Fight implements Scene {
     sfx('gold');
     await notice(this.app, [itemIcon(c.id), `${u.name} took ${an(R.item(c).name)}.`]);
     const up = R.gain(this.b, u, 10);
-    await gained(this.app, u, 10, up);
+    await this.learned(u, 10, up);
     if (up) await levelUp(this.app, u, up);
     await this.after();
   }
@@ -1980,7 +1985,7 @@ export class Fight implements Scene {
     this.light(new Map());
     this.view.unpoint();
     this.view.sync(this.b.units);
-    this.keep(v === 'won' ? this.b : null); // a victory counts from here on, whatever happens to the page
+    this.keep(v === 'won' ? this.b : null); // it counts from here on, whatever happens to the page
     if (v === 'won') await this.report();
     await this.app.wait(0.4);
     play(v === 'won' ? 'won' : 'lost');

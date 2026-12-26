@@ -298,7 +298,8 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
     void notice(app, text);
   };
   let said = '',
-    undo: (() => void) | null = null;
+    undo: (() => void) | null = null,
+    whole = false; // more than three warnings: all of them are shown
   const body = el('div', 'prep'),
     help = (u: Unit) => {
       sfx('open');
@@ -350,12 +351,21 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
               el(
                 'div',
                 'worries',
-                ...worries.slice(0, 3).map((q) => {
+                ...worries.slice(0, whole || worries.length === 4 ? 99 : 3).map((q) => {
                   const e = el('button', { type: 'button', class: 'worry', 'data-fix': q.u.id }, sign('danger'), el('span', {}, quotes(q.t!)), sign('next'));
                   e.addEventListener('click', () => help(q.u));
                   return e;
                 }),
-                worries.length > 3 ? el('p', {}, `And ${worries.length - 3} more, marked below.`) : null,
+                !whole && worries.length > 4
+                  ? button(
+                      `Show ${worries.length - 3} more`,
+                      () => {
+                        whole = true;
+                        paint();
+                      },
+                      { id: 'moreworries' },
+                    )
+                  : null,
               ),
             ]
           : []),
@@ -421,7 +431,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
     };
   const look = () => {
     page.veil.style.display = 'none';
-    fieldView(app, d, g.co, () => {
+    fieldView(app, d, g.co, { picked: few ? [...on] : null, lost: g.lost }, () => {
       page.veil.style.display = '';
     });
   };

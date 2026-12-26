@@ -1,7 +1,7 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
 import { cls, gain, grow, pair, perfect } from '../rules/battle.ts';
-import { carried, hero, start, type Company } from '../rules/setup.ts';
+import { carried, expected, hero, start, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
@@ -63,8 +63,8 @@ export function repair(q: unknown, slot: number): Game | null {
   if (!Array.isArray(g.done)) out.done = wonBy(g);
   out.next = g.next; // on the map there is nothing to come next, and a new game's prologue must not be put in its place
   out.co.units = out.co.units.filter((u) => u && CLASSES[u.cls]);
-  for (const u of out.co.units) u.items = (u.items ?? []).filter((i) => ITEMS[i.id]);
-  out.co.convoy = out.co.convoy.filter((i) => ITEMS[i.id]);
+  for (const u of out.co.units) u.items = things(u.items);
+  out.co.convoy = things(out.co.convoy);
   out.done = out.done.filter((d) => BATTLES[d]);
   if (!PLACES.some((p) => p.id === out.at)) out.at = 'larkmoor';
   if (!out.co.units.some((u) => u.lead)) return null;
@@ -78,12 +78,17 @@ export function repair(q: unknown, slot: number): Game | null {
   if (out.battle || !BATTLES[out.defeat?.id ?? '']) out.defeat = undefined;
   if (out.defeat) out.next = undefined;
   const now = out.battle ?? (out.defeat && out.round);
-  if (out.round && (out.round.id !== (out.battle?.id ?? out.defeat?.id) || out.round.turn !== now?.turn)) out.round = undefined;
+  if (out.round && (out.round.id !== (out.battle?.id ?? out.defeat?.id) || out.round.turn !== (now?.turn ?? 0) - (now?.dawn ? 1 : 0))) out.round = undefined;
   if (out.before && (out.before.id !== out.round?.id || out.before.turn !== out.round.turn - 1)) out.before = undefined;
   if (out.news && !BATTLES[out.news.id]) out.news = undefined;
   if (out.next && (!BATTLES[out.next.id] || out.done.includes(out.next.id))) out.next = undefined;
   return out;
 }
+/** only what is a thing: one that can't be read must not cost the whole game */
+const things = (l: unknown): Carried[] =>
+  (Array.isArray(l) ? (l as (Carried | null)[]) : [])
+    .filter((c): c is Carried => !!c && Object.hasOwn(ITEMS, c.id))
+    .map((c) => (Number.isFinite(c.uses) ? c : { ...c, uses: ITEMS[c.id]!.uses }));
 /** a part that isn't of the kind it should be is as in a new game; the rest stays */
 function sound<T extends object>(o: T, base: T) {
   for (const k of Object.keys(base) as (keyof T)[]) {
@@ -121,7 +126,7 @@ function heirloom(units: Unit[], wagon: Carried[], aside: Carried[] = []) {
 }
 /** a kept battle with everything a battle needs, or nothing: what is missing is as it is when that battle begins */
 function whole(b: Battle | undefined, g: Game): Battle | undefined {
-  if (!b || !BATTLES[b.id] || !Array.isArray(b.units) || !b.units.some((u) => u.lead) || b.units.some((u) => !CLASSES[u.cls])) return undefined;
+  if (!b || !BATTLES[b.id] || !Array.isArray(b.units) || !b.units.some((u) => u.lead) || b.units.some((u) => !CLASSES[u?.cls])) return undefined;
   const base = start(b.id, g.co, null),
     out = { ...base, ...b };
   sound(out, base);
@@ -129,7 +134,10 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
   if (!out.goal.kind || out.goal.kind === base.goal.kind) out.goal = base.goal; // (a battle goes by its rules as they are now)
   if (out.rows.length !== base.rows.length || out.rows.some((r) => typeof r !== 'string' || r.length !== base.rows[0]!.length)) out.rows = base.rows;
   out.report = Array.isArray(out.report) ? out.report.filter((n) => n && out.units.some((u) => u.id === n.who) && (!n.item || ITEMS[n.item])) : undefined;
-  for (const u of out.units) u.items = (u.items ?? []).filter((i) => ITEMS[i.id]);
+  for (const u of out.units) u.items = things(u.items);
+  out.convoy = things(out.convoy);
+  if (out.aside) for (const k of Object.keys(out.aside)) out.aside[k] = things(out.aside[k]);
+  if (out.phase === 'player' && expected(out).length) out.flags.more = true;
   heirloom(out.units, out.convoy, Object.values(out.aside ?? {}).flat());
   return out;
 }
@@ -180,23 +188,24 @@ export const onTrouble = (f: () => void) => {
 export const onClash = (f: (g: Game) => void) => {
   clash = f;
 };
-export function keep(g: Game, /** whatever is there now */ over = false) {
+export function keep(g: Game, /** whatever is there now */ over = false): boolean {
   const last = Number(read(stamp(g.slot)) ?? 0);
   if (!over && g.slot && last > g.saved) {
     if (stopped !== g) {
       stopped = g;
       clash?.(g);
     }
-    return;
+    return false;
   }
   stopped = null;
   g.saved = Math.max(Date.now(), last + 1);
   if (write(key(g.slot), JSON.stringify(g)) && write(stamp(g.slot), String(g.saved))) {
     trouble = false;
-    return;
+    return true;
   }
   if (!trouble) tell();
   trouble = true;
+  return false;
 }
 export function erase(slot: number) {
   write(key(slot), null);
@@ -206,13 +215,28 @@ export function erase(slot: number) {
 // one game that a new one took the place of can be brought back
 const ASIDE = `${KEY}.before.v1`;
 export const aside = (): Game | null => parse(read(ASIDE), 1);
-/** puts a game into a slot; the one that was there is set aside */
-export function settle(g: Game, slot: number) {
-  const old = load(slot) ? read(key(slot)) : null;
+/** puts a game into a slot. The one that was there is set aside first; if there is no room for that, nothing is replaced (false). */
+export function settle(g: Game, slot: number): boolean {
+  const text = read(key(slot)),
+    old = load(slot) ? text : null,
+    was = read(ASIDE);
+  if (text && !old && read(spoiled(slot)) !== text) return false;
+  if (old && !(write(ASIDE, old) && read(ASIDE) === old)) return false;
   g.slot = slot;
-  keep(g, true);
-  if (old) write(ASIDE, old);
+  if (keep(g, true) || !text) return true;
+  write(key(slot), text);
+  if (old) write(ASIDE, was);
+  return false;
 }
+/** what stands in a slot, as it is */
+export const raw = (slot: number) => read(key(slot));
+/** games that couldn't be read once and can be now: an update may have learned how */
+export const mended = (): Game[] =>
+  SLOTS.flatMap((n) => {
+    const t = read(spoiled(n)),
+      g = parse(t, n);
+    return g && SLOTS.every((q) => load(q)?.born !== g.born) ? [g] : [];
+  });
 export const newest = () =>
   SLOTS.map(load)
     .filter((g): g is Game => !!g)

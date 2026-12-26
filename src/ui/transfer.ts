@@ -6,9 +6,17 @@ import { sfx } from '../audio/sfx.ts';
 import { button, el } from './dom.ts';
 import { sheet } from './pages.ts';
 
-export async function sendOut(app: App, g: Game) {
-  const text = await pack(g),
-    box = el('textarea', { readonly: true, 'aria-label': 'The game as text' }),
+export const sendOut = async (app: App, g: Game) =>
+  give(
+    app,
+    await pack(g),
+    'Copy the text or save it as a file. On the other device, open the game, tap \u201cLoad a game\u201d and then \u201cBring in a game\u201d.',
+  );
+/** a game that can't be read, just as it is kept */
+export const sendRaw = (app: App, text: string) =>
+  give(app, text, "This game can't be read, but nothing of it has been thrown away. Save it as a file, and it may be possible to repair it.");
+function give(app: App, text: string, how: string) {
+  const box = el('textarea', { readonly: true, 'aria-label': 'The game as text' }),
     note = el('p', 'dim', '\u00a0');
   box.value = text;
   const copy = async () => {
@@ -29,19 +37,9 @@ export async function sendOut(app: App, g: Game) {
     setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
     note.textContent = 'Saved with your downloads.';
   };
-  sheet(
-    app,
-    'Copy this game',
-    el(
-      'div',
-      'carry',
-      el('p', {}, 'Copy the text or save it as a file. On the other device, open the game, tap \u201cLoad a game\u201d and then \u201cBring in a game\u201d.'),
-      box,
-      note,
-    ),
-    () => {},
-    { foot: [button('Save as a file', save, { id: 'tofile' }), button('Copy the text', () => void copy(), { class: 'main', id: 'copy' })] },
-  );
+  sheet(app, 'Copy this game', el('div', 'carry', el('p', {}, how), box, note), () => {}, {
+    foot: [button('Save as a file', save, { id: 'tofile' }), button('Copy the text', () => void copy(), { class: 'main', id: 'copy' })],
+  });
 }
 export function bringIn(app: App, got: (g: Game) => void) {
   const box = el('textarea', { 'aria-label': 'The text of the game', placeholder: 'Paste the text here' }),

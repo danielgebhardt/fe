@@ -104,6 +104,25 @@ must(
 await shot('fixed');
 await tap('#unfix');
 must((await p.locator('.worry').count()) === lean, 'and Undo takes it back');
+// everybody's things are worn out: every warning can be reached
+await p.evaluate(
+  `(() => { const g = __bn.game.g; window.__was = g.co.units.map((u) => u.items.map((c) => c.uses)); for (const u of g.co.units) for (const c of u.items) if (c.uses > 1) c.uses = 1; })()`,
+);
+await tap('#pcompany');
+await shot('labels');
+await tap('.page:last-of-type #close');
+const worn = await p.locator('.head .bang').count();
+must(worn > 4 && (await p.locator('.worry').count()) === 3, 'three warnings at first');
+await tap('#moreworries');
+must((await p.locator('.worry').count()) === worn, 'and all of them with one tap');
+await shot('worries');
+await p.locator('.worry').nth(3).tap();
+await go(0.4);
+must(await p.locator('.sheet .fixes, .page .fixes').count(), 'the fourth one opens, too');
+await tap('#fixcompany');
+await p.evaluate(`__bn.game.g.co.units.forEach((u, i) => u.items.forEach((c, k) => (c.uses = window.__was[i][k])))`);
+await tap('.page:last-of-type #close');
+must((await p.locator('.worry').count()) === lean, 'mended again');
 await tap('.head.must');
 must(/has to come/.test(await text('.notice')), 'it says who has to come');
 await shot('refused');

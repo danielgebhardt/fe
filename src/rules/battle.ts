@@ -249,6 +249,39 @@ export function train(u: Unit, kind: Kind, n: number): string | undefined {
   return now !== before ? now! : undefined;
 }
 
+/** who strikes when, if nobody falls and nothing breaks */
+export function strikes(f: Forecast): ('a' | 'd')[] {
+  const order: ('a' | 'd')[] = ['a'],
+    brave = (o: Odds) => !!o.weapon && !!item(o.weapon).brave;
+  if (brave(f.a)) order.push('a');
+  if (f.d.can) {
+    order.push('d');
+    if (brave(f.d)) order.push('d');
+  }
+  if (f.a.times >= 2 && (!brave(f.a) || f.a.times === 4)) {
+    order.push('a');
+    if (brave(f.a)) order.push('a');
+  } else if (f.d.can && f.d.times >= 2 && (!brave(f.d) || f.d.times === 4)) {
+    order.push('d');
+    if (brave(f.d)) order.push('d');
+  }
+  return order;
+}
+/** what a fight can cost both sides if every blow lands, one after the other: whoever is sure to have fallen by then doesn't strike any more */
+export function toll(f: Forecast, a: Unit, d: Unit): { a: number; d: number } {
+  const lost = { a: 0, d: 0 },
+    sure = { a: 0, d: 0 },
+    left = { a: landing(f.a), d: landing(f.d) };
+  for (const by of strikes(f)) {
+    const [u, v, o, to] = by === 'a' ? ([a, d, f.a, 'd'] as const) : ([d, a, f.d, 'a'] as const);
+    if (!o.can || left[by]-- <= 0) continue;
+    lost[to] += o.dmg;
+    if (o.hit >= 100) sure[to] = Math.min(sure[to] + o.dmg, u.mild && !v.lead ? v.hp - 1 : Infinity);
+    if (sure[to] >= v.hp) break;
+  }
+  return lost;
+}
+
 export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
   const f = forecast(b, a, w, d),
     out: Fight = {
@@ -273,20 +306,7 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
   }
   a.items.splice(a.items.indexOf(w), 1);
   a.items.unshift(w);
-  const order: ('a' | 'd')[] = ['a'],
-    brave = (o: Odds) => !!o.weapon && !!item(o.weapon).brave;
-  if (brave(f.a)) order.push('a');
-  if (f.d.can) {
-    order.push('d');
-    if (brave(f.d)) order.push('d');
-  }
-  if (f.a.times >= 2 && (!brave(f.a) || f.a.times === 4)) {
-    order.push('a');
-    if (brave(f.a)) order.push('a');
-  } else if (f.d.can && f.d.times >= 2 && (!brave(f.d) || f.d.times === 4)) {
-    order.push('d');
-    if (brave(f.d)) order.push('d');
-  }
+  const order = strikes(f);
   let dealtA = 0,
     dealtD = 0,
     broken: Record<string, boolean> = {};
