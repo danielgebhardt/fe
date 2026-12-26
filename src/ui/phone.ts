@@ -26,7 +26,7 @@ export function phone(app: App) {
   let armed = false; const inside = () => !document.querySelector('.title') || !!document.querySelector('#ui .veil:not(.out)');
   // the browser only tells a page about Back when there is an entry of its own to go back from, made after a touch
   window.addEventListener('click', () => setTimeout(() => { if (armed || !matchMedia('(pointer: coarse)').matches || !inside()) return; armed = true; history.pushState({ back: 1 }, ''); }), true);
-  window.addEventListener('popstate', () => { if (!armed) return; armed = false; if (!inside()) { history.back(); return; } press(app); setTimeout(() => { if (inside()) { armed = true; history.pushState({ back: 1 }, ''); } }, 300); });
+  window.addEventListener('popstate', () => { if (!armed) return; armed = false; if (!inside()) { history.back(); return; } press(app); const again = () => { if (!armed && inside()) { armed = true; history.pushState({ back: 1 }, ''); } }; again(); setTimeout(again, 300); }); // (at once, or a second Back right after the first would leave the game)
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat) press(app); });
   // three.js brings back what it knows of; the kept picture of the land has to be painted again
   app.canvas.addEventListener('webglcontextrestored', () => { app.stage.lost(); app.fit(); app.wake(1); });
