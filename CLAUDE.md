@@ -30,6 +30,7 @@
 - `npx tsx tools/through.ts "/?done=p0,c1&next=c2" --to=c2 [--scenes]` plays battles in a browser by tapping. `npx tsx tools/campaign.ts 24 [0|1]` plays the whole route on paper (1 = with side battles); a battle should be won about 90 to 100% by that simple player. `tools/first.ts`: who can be hurt before the player has moved.
 - `npx tsx tools/length.ts`: how long the game takes, live battles measured and the rest as planned.
 - `npx tsx e2e/supplies.ts [--size=360x640] [--shots=<dir>]`: giving, swapping, buying and selling by taps.
+- `npx tsx e2e/round.ts`: back to the start of the turn (`Game.round`, a copy of the battle made when the player's turn begins), also after closing the game and after a defeat. Nothing that happens in a battle may be written outside `Battle` before it is over, or going back would not undo it.
 - Pictures: `tools/maps.ts <dir> c1 …`, `tools/scenes.ts <dir> c1a …`, `tools/faces.ts out.png "who=…&moods=1"` (all SPOILERS), `tools/bout.ts` (one fight as a strip), `tools/walk.ts <dir> "<url>" "adv 3; tap 5,10; shot a; film f 12 .05"` (any script), `tools/cost.ts` (triangles and time per frame).
 - `npx tsx tools/sound.ts`: the load of the music may not climb while it plays, and sound comes back after the phone took it away. Every sound made of nodes needs `until(...)` in `engine.ts`, or it goes on costing time after it is over.
 - Any part at once: `/?done=p0,c1` (world map), `/?map=c3&mid` (a battle), `/?map=p0&scene=p0a`. `window.__bn` is the hook.

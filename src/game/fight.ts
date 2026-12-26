@@ -30,7 +30,7 @@ export class Fight implements Scene {
   view: MapView; fx: Fx; def: Def; state: State = 'busy'; danger = false;
   private dock = el('div', 'dock'); private bar = el('div', 'bar'); private plan: Plan | null = null; private aim: { d: Unit; w: Carried; kind: 'attack' | 'staff' | 'steal'; list: Unit[] } | null = null; private watched: string | null = null;
   private left = false; private hurry = false; private quoted = new Set<string>();
-  constructor(public app: App, public b: Battle, public co: Company, private done: (o: Outcome) => void, private keep: (b: Battle | null) => void) {
+  constructor(public app: App, public b: Battle, public co: Company, private done: (o: Outcome) => void, private keep: (b: Battle | null, /** the player's turn begins with this */ dawn?: boolean) => void) {
     this.def = BATTLES[b.id]!; app.stage.fade = 1; app.haste = 1;
     this.view = new MapView(app.stage, this.def, b.rows, undefined, R.seen(b)); this.view.sync(b.units); this.fx = new Fx(app.stage);
     app.scene = this; app.ui.replaceChildren(this.bar, this.dock); this.resize(); this.top();
@@ -138,7 +138,7 @@ export class Fight implements Scene {
     for (const n of news) { const u = R.byId(b, n.id)!; await this.view.show(u.x, u.y); if (n.heal) this.fx.heal(this.at(u)), sfx('heal'); this.fx.number(this.at(u), String(n.heal ?? n.hurt), n.heal ? 'heal' : 'hurt'); await this.app.wait(0.55); }
     if (side === 'player') {
       for (const a of arrivals(b, 'player', this.co)) { await this.arrive(a); }
-      this.keep(b); if (b.turn === 2) await teach(this.app, 'danger'); else if (b.turn === 3) await teach(this.app, 'ground');
+      this.keep(b, true); if (b.turn === 2) await teach(this.app, 'danger'); else if (b.turn === 3) await teach(this.app, 'ground');
       this.idle();
     } else { for (const a of side === 'enemy' ? arrivals(b, 'enemy') : []) await this.arrive(a); await this.others(); }
   }
@@ -466,8 +466,10 @@ export class Fight implements Scene {
     void import('../ui/battlemenu.ts').then((m) => m.battleMenu(this));
   }
   /** gives up on this battle */
-  leave(why: 'title' | 'again') { this.close(); this.onLeave?.(why); }
-  onLeave?: (why: 'title' | 'again') => void;
+  leave(why: 'title' | 'again' | 'round') { this.close(); this.onLeave?.(why); }
+  onLeave?: (why: 'title' | 'again' | 'round') => void;
+  /** how everything stood when the player's turn began, if that is known */
+  dawn: () => Battle | undefined = () => undefined;
 }
 export const an = (n: string, big = false) => `${big ? (/^[aeiou]/i.test(n) ? 'An' : 'A') : /^[aeiou]/i.test(n) ? 'an' : 'a'} ${n}`;
 export { start, faceOf, CAST };
