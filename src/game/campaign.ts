@@ -4,7 +4,8 @@ import { Atlas } from './atlas.ts';
 import { Fight, type Outcome } from './fight.ts';
 import { frame } from './duel.ts';
 import { MOODS } from './moods.ts';
-import { company, talk } from './talk.ts';
+import { talk } from './talk.ts';
+import { atHome } from '../story/script.ts';
 import { erase, fresh, homecoming, keep, load, newest, SLOTS, type Game } from './save.ts';
 import { hero, start } from '../rules/setup.ts';
 import { BATTLES } from '../story/battles.ts';
@@ -79,7 +80,7 @@ export class Campaign {
 
   // ------------------------------------------------------------------ from battle to battle
   /** tells the scenes who is there and who is gone */
-  private tell(g: Game) { company.here = new Set([...g.co.units.map((u) => u.id), ...g.lost.filter((id) => CAST[id]?.plot), ...Object.keys(CAST).filter((id) => !g.lost.includes(id) && !g.co.units.some((u) => u.id === id)).map((id) => `new:${id}`), ...g.done.map((id) => `won:${id}`)]); company.gone = new Set(g.lost.filter((id) => !CAST[id]?.plot)); }
+  private tell(g: Game) { atHome([...g.co.units.map((u) => u.id), ...g.lost.filter((id) => CAST[id]?.plot), ...Object.keys(CAST).filter((id) => !g.lost.includes(id) && !g.co.units.some((u) => u.id === id)).map((id) => `new:${id}`), ...g.done.map((id) => `won:${id}`)], g.lost.filter((id) => !CAST[id]?.plot)); }
   private async play(g: Game) {
     for (;;) {
       if (g.battle) { if ((await this.battle(g, true)) === 'title') return; continue; }
@@ -89,7 +90,7 @@ export class Campaign {
         if (g.done.includes(id)) { g.next = undefined; g.at = p.id; keep(g); continue; } // a floor of the tower, fought again
         if (d.after) await talk(this.app, d.after); await this.settle(g, id); continue;
       }
-      const a = (this.atlas = new Atlas(this.app, g)), way = await (async () => { const r = a.choose(); await this.news(g); return r; })();
+      this.tell(g); const a = (this.atlas = new Atlas(this.app, g)), way = await (async () => { const r = a.choose(); await this.news(g); return r; })();
       await this.app.fade(1, 0.45); a.close(); this.atlas = null;
       if (way === 'title') return; g.next = { id: way.go, part: 'before', picked: way.picked }; keep(g);
     }

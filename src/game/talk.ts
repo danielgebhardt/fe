@@ -1,13 +1,14 @@
 /**
  * People talking: over the map, or in a place of their own. A scene is a small play in lines:
  * `bg H green morning` (a place: letter of the ground, kind of country, light), `left edda` / `right garrick sad` (somebody comes in), `out edda` / `out all`,
- * `> text` (told, not said), `edda(angry): text`, `song night`, `sfx door`, `wait 1`, `shake`, `black`.
+ * `> text` (told, not said), `edda(angry): text`, `hob|edda: text` (the first of them who is there), `song night`, `sfx door`, `wait 1`, `shake`, `black`.
  */
 import type { App, Scene } from './app.ts';
 import { button, el, hide, quotes, show } from '../ui/dom.ts';
 import { picture, type Mood } from '../art/faces.ts';
 import { nameOf } from '../story/people.ts';
 import { SCENES } from '../story/scenes.ts';
+import { linesFor } from '../story/script.ts';
 import { arena, LINE, MIDDLE } from '../world/arena.ts';
 import type { Field } from '../world/field.ts';
 import { frame } from './duel.ts';
@@ -16,8 +17,6 @@ import { play } from '../audio/music.ts';
 import { sfx, type Sound } from '../audio/sfx.ts';
 import { settings } from './settings.ts';
 import { DZ, Stage } from '../gfx/stage.ts';
-/** who is with the company and who is gone for good: lines of the gone are left out, `if hob` looks here, and `if won:s2` whether a battle was won */
-export const company = { here: new Set<string>(), gone: new Set<string>() };
 export type Line = [who: string, text: string, mood?: Mood];
 type Side = 'left' | 'right';
 const MOOD_WORDS = new Set<Mood>(['plain', 'glad', 'sad', 'angry', 'shock', 'shut']);
@@ -40,11 +39,10 @@ class Speaker {
 }
 
 export async function talk(app: App, what: string | Line[], over?: Scene): Promise<void> {
-  const list = typeof what === 'string' ? (SCENES[what] ?? '').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('//')) : what.map(([w, t, m]) => `${w}${m ? `(${m})` : ''}: ${t}`);
+  const list = typeof what === 'string' ? linesFor(SCENES[what] ?? '') : what.map(([w, t, m]) => `${w}${m ? `(${m})` : ''}: ${t}`);
   if (!list.length) return;
   const s = app.stage, box = show(app.ui, el('div', `stage${list.some((l) => l.startsWith('bg ')) ? '' : ' over'}`)), cast = el('div', 'cast'), here = new Map<string, Speaker>(); box.append(cast); app.ui.classList.add('telling');
   const map = list.some((l) => l.startsWith('bg ')) ? s.leave() : null, before = app.scene; let skip = false, saying: Speaker | null = null, tapped: (() => void) | null = null;
-  let blind = 0; const absent = (id: string) => company.gone.has(id);
   const go = () => { const t = tapped; tapped = null; t?.(); }, tap = () => new Promise<void>((r) => { if (skip) r(); else tapped = r; });
   box.addEventListener('click', go);
   const long = list.filter((l) => /^(>|[\w:]+(\(\w+\))?:)/.test(l)).length > 3; if (long) box.append(button('Skip', () => { skip = true; go(); }, { class: 'skip', id: 'skip' }));
@@ -65,10 +63,7 @@ export async function talk(app: App, what: string | Line[], over?: Scene): Promi
   };
   let field: Field | null = null;
   for (const l of list) {
-    const [k, ...r] = l.split(' ') as [string, ...string[]]; if (skip && !/^(song|black|if|else|fi)$/.test(k)) continue;
-    if (k === 'if') { if (blind || !company.here.has(r[0]!)) blind++; continue; } if (k === 'else') { if (blind < 2) blind = blind ? 0 : 1; continue; } if (k === 'fi') { if (blind) blind--; continue; }
-    if (blind) continue;
-    if ((k === 'left' || k === 'right') && absent(r[0]!)) continue; const said = /^([\w:]+)(?:\(\w+\))?:$/.exec(k)?.[1]; if (said && absent(said)) continue;
+    const [k, ...r] = l.split(' ') as [string, ...string[]]; if (skip && !/^(song|black)$/.test(k)) continue;
     if (k === 'bg') {
       if (field) { await app.fade(1, 0.25); for (const p of [...here.values()]) leave(p); } else if (s.fade < 1) await app.fade(1, 0.25);
       if (field) Stage.discard(s.leave()); s.fresh(1); field = arena(s, r[0]!, r[1] ?? 'green', r[2] ?? 'day', Number(r[3] ?? ([...(typeof what === 'string' ? what : 'talk')].reduce((n, q) => n * 5 + q.charCodeAt(0), 1) % 211))); s.mood = { ...(MOODS[r[2] ?? 'day'] ?? MOODS.day!), vignette: 0.18 }; s.dirty(); app.scene = new Backdrop(app, field); s.cx = MIDDLE; s.cy = LINE * DZ * Math.sin(s.pitch); await app.fade(0, 0.45);

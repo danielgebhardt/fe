@@ -19,6 +19,7 @@ import { clearArenas, duel } from './duel.ts';
 import { DZ } from '../gfx/stage.ts';
 import { Fx } from './fx.ts';
 import { talk } from './talk.ts';
+import { onField } from '../story/script.ts';
 import { teach } from '../ui/teach.ts';
 import { gained, levelUp, notice } from '../ui/notes.ts';
 import { itemsPage } from '../ui/pages.ts';
@@ -117,7 +118,7 @@ export class Fight implements Scene {
       this.panel(); this.view.look(L.x, L.y, true);
       const card = show(this.app.ui, el('div', 'chapter', el('span', {}, d.no), el('h1', {}, d.name), el('i', {}), el('p', {}, d.goalText)));
       await this.app.wait(0.3); void this.app.fade(0, 0.9); await this.app.wait(1.9); hide(card); await this.app.wait(0.25);
-      if (d.opening) await talk(this.app, d.opening, this);
+      if (d.opening) await this.tell(d.opening);
       // where the foe is, once, before anybody has to decide
       const boss = b.units.find((u) => u.boss && u.hp > 0); if (boss) { await this.view.show(boss.x, boss.y); await this.app.wait(0.7); await this.view.show(L.x, L.y); }
       await this.placing();
@@ -173,7 +174,7 @@ export class Fight implements Scene {
     this.view.sync(this.b.units);
     for (const v of a.units) { const p = this.view.pieces.get(v.id)!; p.fade = 0.5; void this.app.tween(0.45, (k) => { p.fade = 0.5 * (1 - k); }); }
     sfx('join'); await this.app.wait(0.6);
-    if (a.scene) await talk(this.app, a.scene, this);
+    if (a.scene) await this.tell(a.scene);
   }
   /** everybody who isn't led by the player, one after the other */
   private async others() {
@@ -224,7 +225,9 @@ export class Fight implements Scene {
       await duel(this.app, this, { a: A, d: D, f, odds, ground: [R.letter(b, a.x, a.y), R.letter(b, d.x, d.y)] });
       this.away = false; this.bar.classList.remove('gone'); this.dock.classList.remove('gone');
     } else await this.quick(a, d, f);
+    const woke = (f.woke ?? []).map((id) => R.byId(b, id)!); for (const v of woke) v.carriedBy = undefined; // they are still seen for a moment
     for (const id of f.dead) { const u = R.byId(b, id)!; await this.last(u); }
+    if (woke.length) await this.woken(woke);
     this.view.sync(b.units); pa.rest(); pd.rest();
     for (const e of f.exp) { const u = R.byId(b, e.id)!; await gained(this.app, u, e.n, f.ups.find((x) => x.id === e.id)); const up = f.ups.find((x) => x.id === e.id); if (up) await levelUp(this.app, u, up); }
     for (const r of f.ranks) if (R.byId(b, r.id)!.side === 'player') await notice(this.app, `${R.byId(b, r.id)!.name} reached rank ${r.rank} with ${{ sword: 'swords', lance: 'lances', axe: 'axes', bow: 'bows', anima: 'the elements', light: 'light', dark: 'the dark', staff: 'staves' }[r.kind]}.`);
@@ -232,6 +235,15 @@ export class Fight implements Scene {
     if (great && !R.verdict(b)) play(b.phase === 'enemy' && !this.def.friendly ? this.def.foeSong ?? 'foe' : this.def.song);
     if (f.drop) await notice(this.app, [itemIcon(f.drop.item), `${R.byId(b, f.drop.to)!.name} got ${an(R.item(f.drop.item).name)}.`]);
   }
+  /** their captain has fallen: the tin goes out of their eyes, and they leave the field */
+  private async woken(list: Unit[]) {
+    const b = this.b; for (const v of list) this.fx.heal(this.at(v)); sfx('heal'); await this.app.wait(0.9);
+    await notice(this.app, `The tin goes out of ${list.length === 1 ? 'the last soldier\'s' : 'the soldiers\''} eyes. ${list.length === 1 ? 'One Sworn puts down a weapon' : `${list.length} Sworn put down their weapons`} and won\'t fight any more.`);
+    for (const v of list) { const p = this.view.pieces.get(v.id); if (p) p.fade = 0.7; }
+    await this.app.tween(0.6, (k) => { for (const v of list) { const p = this.view.pieces.get(v.id); if (p) p.fade = 0.7 * (1 - k) + 0.01; } }); for (const v of list) { R.depart(b, v); const p = this.view.pieces.get(v.id); if (p) p.fade = 0; } this.view.sync(b.units);
+  }
+  /** a scene in the middle of the battle: whoever isn't standing on the field has nothing to say */
+  private tell(scene: string) { onField(this.b, this.co.units.map((u) => u.id)); return talk(this.app, scene, this); }
   /** last words, and gone */
   private async last(u: Unit) {
     const q = this.def.quotes?.[u.id]?.dies, own = u.side === 'player' ? (this.b.casual || this.def.friendly ? CAST[u.id]?.hurts : CAST[u.id]?.dies ?? CAST[u.id]?.hurts) : undefined;
@@ -438,13 +450,13 @@ export class Fight implements Scene {
   private async use() { const A = this.aim!, u = this.plan!.u; if (this.state !== 'aim') return; this.state = 'busy'; this.panel(); this.left = true; if (A.kind === 'attack') await this.strike(u, A.w, A.d); else { this.light(new Map()); this.view.unpoint(); await this.mend(u, A.w, A.d); } await this.after(); }
   private async steal(d: Unit, c: Carried) { const u = this.plan!.u; this.state = 'busy'; this.panel(); d.items.splice(d.items.indexOf(c), 1); u.items.push({ id: c.id, uses: c.uses }); sfx('gold'); await notice(this.app, [itemIcon(c.id), `${u.name} took ${an(R.item(c).name)}.`]); const up = R.gain(this.b, u, 10); await gained(this.app, u, 10, up); if (up) await levelUp(this.app, u, up); await this.after(); }
   private async chat(t: NonNullable<Def['talks']>[number]) {
-    this.state = 'busy'; this.panel(); this.light(new Map()); this.b.flags[t.scene] = true; this.talkTo.clear(); await talk(this.app, t.scene, this);
+    this.state = 'busy'; this.panel(); this.light(new Map()); this.b.flags[t.scene] = true; this.talkTo.clear(); await this.tell(t.scene);
     if (t.join) { const v = R.byId(this.b, t.b)!; v.side = 'player'; v.ai = undefined; v.done = true; this.view.sync(this.b.units); sfx('join'); await notice(this.app, `${v.name} joins you.`); }
     await this.after();
   }
   private async visit(g: Gift, village: boolean) {
     const u = this.plan!.u, b = this.b, k = `${u.x},${u.y}`; this.state = 'busy'; this.panel(); this.light(new Map()); b.flags[`seen:${k}`] = true;
-    if (g.scene) await talk(this.app, g.scene, this); if (g.text.length) await talk(this.app, g.text.map((t) => [`villager:${this.b.id}_${u.x}_${u.y}`, t] as [string, string]), this);
+    if (g.scene) await this.tell(g.scene); if (g.text.length) await talk(this.app, g.text.map((t) => [`villager:${this.b.id}_${u.x}_${u.y}`, t] as [string, string]), this);
     this.view.field.change(b.rows, R.seen(b)); this.fx.dust([u.x + 0.5, 0.1, u.y + 0.95], 1, 1); sfx('land'); this.app.wake(); await this.app.wait(0.45); // a small banner stays at the door
     if (g.item) await this.give(u, g.item); if (g.gold) { b.gold += g.gold; sfx('gold'); await notice(this.app, `You got ${g.gold.toLocaleString('en-US')} gold.`); }
     if (g.join) { b.flags[k] = true; const h = this.co.units.find((q) => q.id === g.join) ?? (await import('../rules/setup.ts')).hero(g.join); const spot = this.free(u.x, u.y); const v = { ...structuredClone(h), x: spot[0], y: spot[1], side: 'player' as const, done: true, hp: h.stats.hp }; b.units.push(v); this.view.sync(b.units); sfx('join'); await notice(this.app, `${v.name} joins you.`); }
