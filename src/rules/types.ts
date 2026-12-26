@@ -7,7 +7,7 @@ export type Status = { kind: 'poison' | 'sleep' | 'silence' | 'ward'; turns: num
 export type Ai = 'charge' | 'wait' | 'hold' | 'loot' | 'raze' | 'heal' | 'none' | 'escape' | /** goes to a place of its own (`to`) and never fights */ 'walk' | /** makes for a tile (`to`) and only fights what is in the way */ 'seek' | /** stands guard and sees `sight` tiles far; once anybody was seen, all of these come */ 'watch' | /** runs for its place (`to`), around everybody, and never fights */ 'flee';
 export type Unit = {
   id: string; name: string; cls: string; level: number; exp: number; stats: Stats; hp: number; grow?: Stats; items: Carried[]; wexp: Partial<Record<Kind, number>>;
-  side: Side; x: number; y: number; done: boolean; /** steps already used this turn, for riders who go on after acting */ spent: number;
+  side: Side; x: number; y: number; done: boolean; /** steps already used this turn, for riders who go on after acting */ spent: number; /** `busy`: has traded or shopped, may still act but not walk; `ride`: has acted, may only ride on */ past?: 'busy' | 'ride';
   carries?: string; carriedBy?: string; status?: Status[]; ai?: Ai; /** wakes up when somebody comes this near */ sight?: number; boss?: boolean; lead?: boolean; look?: string; face?: string; sworn?: boolean;
   wins?: number; fights?: number; mov?: number; bonus?: { stat: string; n: number }[]; group?: number;
   /** where somebody who walks by themselves is going */ to?: [number, number]; /** no weapon does anything to this one */ iron?: boolean; /** never takes the last point of health from anybody but the lead */ mild?: boolean;

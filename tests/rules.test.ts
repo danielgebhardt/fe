@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { aid, batter, begin, byId, canRescue, canSteal, doorLeft, drop, expFor, fell, fight, forecast, gain, item, promote, reach, rescue, seen, take, terrain, triangle, verdict } from '../src/rules/battle.ts';
+import { aid, batter, begin, byId, canRescue, canSteal, doorLeft, drop, expFor, fell, fight, forecast, gain, item, path, promote, reach, rescue, seen, take, terrain, triangle, verdict } from '../src/rules/battle.ts';
 import { CLASSES, ITEMS } from '../src/rules/data.ts';
-import { carried, foe, hero, start, type Company } from '../src/rules/setup.ts';
+import { arrivals, carried, expected, foe, hero, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { fresh, homecoming, repair } from '../src/game/save.ts';
@@ -125,4 +125,19 @@ describe('doors, keys and full hands', () => {
     const b = setup(), f = byId(b, 'signe')!, t = byId(b, 'tamsin')!; rescue(f, t); f.x = t.x = 0; f.y = t.y = 0; f.hp = 0; fell(b, f);
     expect(t.carriedBy).toBeUndefined(); expect(terrain(b, t.x, t.y).cost.foot).toBeLessThan(90); expect(reach(b, t, { steps: 98, ignore: true }).all.size).toBeGreaterThan(11);
   });
+});
+
+describe('walking and arriving', () => {
+  it('the way past a friend goes over every tile, one after the other', () => {
+    const a = at(hero('tamsin'), 0, 0), f = at(hero('garrick'), 1, 0), b = field([a, f], ['.....', '~~~~.', '.....']);
+    const way = path(b, reach(b, a).stop, 3, 0); expect(way).toEqual([[0, 0], [1, 0], [2, 0], [3, 0]]);
+  });
+  it('foes who arrive are announced, and act from the next turn on', () => {
+    for (const d of Object.values(BATTLES)) for (const w of (d.waves ?? []).filter((q) => (q.side ?? 'enemy') === 'enemy')) {
+      const b = start(d.id, { units: [], bonds: {}, ranks: {}, gold: 0, convoy: [], casual: true }, null, 1); b.turn = w.turn;
+      const said = expected(b).length, came = arrivals(b, 'enemy').flatMap((x) => x.units).filter((u) => u.side === 'enemy');
+      expect(said, d.id).toBeGreaterThanOrEqual(came.length); expect(came.every((u) => u.done), d.id).toBe(true); begin(b, 'enemy'); expect(came.every((u) => !u.done), d.id).toBe(true);
+    }
+  });
+  it('what somebody may still do is forgotten when a new turn begins', () => { const a = at(hero('tamsin'), 0, 0), b = field([a]); a.past = 'busy'; begin(b, 'player'); expect(a.past).toBeUndefined(); });
 });

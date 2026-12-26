@@ -182,3 +182,11 @@ em.st { font-style: normal; font-size: 13px; padding: 1px 7px 2px; border-radius
 .carry p { margin-bottom: 10px; } .carry textarea { width: 100%; height: 120px; padding: 9px; border: 0; border-radius: 4px; resize: none; font: 14px/1.3 monospace; color: var(--text); background: #15132dcc; box-shadow: inset 0 0 0 1px #3d3a66; word-break: break-all; user-select: text; -webkit-user-select: text; }
 .booknote { margin: 12px 0 10px; color: var(--dim); } .row.book .bad { color: var(--red); } .act.off { opacity: .6; }
 .btn.two { min-height: 56px; } .btn.two b, .btn.two small { display: block; } .btn.two small { color: var(--dim); font-size: 14.5px; }
+/* the top of a battle: the goal can be tapped, danger and menu stand in the corner */
+button.goal { text-align: left; color: inherit; font: inherit; min-height: 46px; min-width: 0; } .corner { display: flex; gap: 6px; flex: none; } .bar { gap: 8px; }
+.tabs.three button { flex: 1; padding: 0 6px; } .goalbox .losing { color: #f3b3a6; margin-top: 2px; }
+.wp .tri { flex: none; font-size: 14px; } .wp span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.asks { cursor: pointer; } .asked { box-shadow: 0 0 0 5px #46437a, 0 0 0 6px var(--gold); border-radius: 3px; background-color: #46437a; } .row.asked { box-shadow: inset 0 0 0 1px var(--gold); }
+.told { margin: 10px 0 8px; padding: 8px 11px; border-radius: 4px; background: #15132dcc; box-shadow: inset 0 0 0 1px var(--gold); font-size: 16px; color: #e9e3f2; }
+.nogl { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; pointer-events: auto; } .nogl h1 { font: 600 52px/1 var(--big); color: var(--gold2); } .nogl p { max-width: 380px; }
+.dock:has(.forecast)::before { content: ''; position: absolute; z-index: -1; left: calc(-9px - var(--sl)); right: calc(-9px - var(--sr)); top: 40px; bottom: calc(-9px - var(--sb)); background: #100e24; } .wide .dock:has(.forecast)::before { display: none; }

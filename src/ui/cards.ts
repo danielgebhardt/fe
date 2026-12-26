@@ -1,13 +1,17 @@
 /** The panels that say something about a person, a weapon, a tile or a fight to come. */
-import { el, type Kid } from './dom.ts';
+import { add, el, type Kid } from './dom.ts';
+import { sfx } from '../audio/sfx.ts';
 import { itemIcon, kindIcon, sign } from '../art/icons.ts';
 import { face } from '../art/faces.ts';
-import { aid, armed, canUse, cls, doorLeft, isWeapon, item, key, movement, reach, speed, stat, terrain, triangle, type Forecast } from '../rules/battle.ts';
+import { aid, armed, canUse, cls, doorLeft, isWeapon, item, key, movement, reach, speed, stat, terrain, type Forecast } from '../rules/battle.ts';
 import { CLASSES, rankOf, STATS, type Kind, type Stat, type Terrain } from '../rules/data.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 
 export const STAT_NAME: Record<Stat, string> = { hp: 'Health', pow: 'Strength', skl: 'Skill', spd: 'Speed', lck: 'Luck', def: 'Defense', res: 'Resistance', con: 'Build' };
 export const STAT_SHORT: Record<Stat, string> = { hp: 'HP', pow: 'Str', skl: 'Skl', spd: 'Spd', lck: 'Lck', def: 'Def', res: 'Res', con: 'Bld' };
+/** what a number is for */
+const STAT_WHAT: Record<Stat, string> = { hp: 'How much somebody can take.', pow: 'Added to the might of the weapon: each point is one more damage.', skl: 'Each point adds 2 to Hit, and every second one adds 1 to Crit.', spd: 'Each point adds 2 to Avoid. Whoever is faster by 4 or more strikes twice.', lck: 'Adds to Avoid and a little to Hit, and makes a foe\'s critical blow less likely.', def: 'Taken off the damage of every blow from a weapon.', res: 'Taken off the damage of every blow from magic.', con: 'How heavy a weapon can be before it costs speed, and how heavy a friend can be to be carried.' };
+const SUM_WHAT: Record<string, string> = { Attack: 'Strength or magic together with the weapon in hand. The other side\'s Defense or Resistance is taken off.', Hit: 'The chance to hit out of 100, before the other side\'s Avoid is taken off.', Avoid: 'Taken off the other side\'s Hit. Good ground adds to it.', Crit: 'The chance of a blow with three times the damage, before the other side\'s Luck is taken off.', Move: 'How many tiles of open ground somebody can walk in a turn.' };
 export const powName = (u: Unit) => (cls(u).magic ? 'Magic' : 'Strength');
 export const KIND_NAME: Record<Kind, string> = { sword: 'Sword', lance: 'Lance', axe: 'Axe', bow: 'Bow', anima: 'Elements', light: 'Light', dark: 'Dark', staff: 'Staff' };
 
@@ -57,14 +61,28 @@ export function itemRow(c: Carried, o: { u?: Unit; on?: () => void; picked?: boo
   return e;
 }
 const arrow = (t: number) => (t ? el('i', { class: `tri ${t > 0 ? 'good' : 'bad'}` }, t > 0 ? '▲' : '▼') : null);
-/** the fight to come, side by side */
+/** the fight to come, side by side: whoever attacks on the right, where the company also stands in the fight itself */
 export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
   void b;
-  const lossA = f.d.can ? f.d.dmg * f.d.times : 0, lossD = f.a.dmg * f.a.times;
-  const side = (u: Unit, o: Forecast['a'], loss: number, right: boolean) => { const w = o.weapon ?? armed(u); return el('div', `fc ${u.side}${right ? ' right' : ''}`, el('div', 'mug', faceOf(u)), el('div', 'names', el('b', {}, u.name), el('span', 'wp', w ? [itemIcon(w.id), item(w).name, arrow(o.can ? o.tri : triangle(item(w), undefined))] : 'Unarmed')), el('div', 'health', el('b', {}, u.hp), loss > 0 ? [el('span', 'to', '→'), el('b', { class: u.hp - loss <= 0 ? 'zero' : '' }, Math.max((u === a ? d : a).mild && !u.lead ? 1 : 0, u.hp - loss))] : null), hpBar(u.hp, u.stats.hp, { after: u.hp - loss })); };
-  const num = (o: Forecast['a'], k: 'dmg' | 'hit' | 'crit') => (!o.can ? '–' : k === 'dmg' ? [String(o.dmg), o.times > 1 ? el('em', {}, `×${o.times}`) : null, o.eff ? el('em', 'eff', '!') : null] : `${o[k]}`);
-  const r = (label: string, k: 'dmg' | 'hit' | 'crit') => el('div', 'cmp', el('b', { class: k }, num(f.a, k)), el('span', {}, label), el('b', { class: k }, num(f.d, k)));
-  return el('div', 'forecast', d.iron ? el('p', 'warn', 'No weapon works on this one.') : null, el('div', 'sides', side(a, f.a, lossA, false), side(d, f.d, lossD, true)), el('div', 'nums', r('Damage', 'dmg'), r('Hit %', 'hit'), r('Crit %', 'crit')));
+  // a weapon that breaks doesn't strike again, whatever the speed
+  const most = (o: Forecast['a']) => Math.min(o.times, o.weapon?.uses ?? 9), breaks = f.a.can && f.a.weapon!.uses <= f.a.times;
+  const lossA = f.d.can ? f.d.dmg * most(f.d) : 0, lossD = f.a.dmg * most(f.a);
+  const side = (u: Unit, o: Forecast['a'], loss: number, right: boolean) => { const w = o.weapon ?? armed(u); return el('div', `fc ${u.side}${right ? ' right' : ''}`, el('div', 'mug', faceOf(u)), el('div', 'names', el('b', {}, u.name), el('span', 'wp', w ? [arrow(o.can ? o.tri : 0), itemIcon(w.id), el('span', {}, item(w).name)] : 'Unarmed')), el('div', 'health', el('b', {}, u.hp), loss > 0 ? [el('span', 'to', '→'), el('b', { class: u.hp - loss <= 0 ? 'zero' : '' }, Math.max((u === a ? d : a).mild && !u.lead ? 1 : 0, u.hp - loss))] : null), hpBar(u.hp, u.stats.hp, { after: u.hp - loss })); };
+  const num = (o: Forecast['a'], k: 'dmg' | 'hit' | 'crit') => (!o.can ? '–' : k === 'dmg' ? [String(o.dmg), most(o) > 1 ? el('em', {}, `×${most(o)}`) : null, o.eff ? el('em', 'eff', '!') : null] : `${o[k]}`);
+  const r = (label: string, k: 'dmg' | 'hit' | 'crit') => el('div', 'cmp', el('b', { class: k }, num(f.d, k)), el('span', {}, label), el('b', { class: k }, num(f.a, k)));
+  return el('div', 'forecast', d.iron ? el('p', 'warn', 'No weapon works on this one.') : null, breaks ? el('p', 'warn', f.a.weapon!.uses === 1 ? `${item(f.a.weapon!).name}: the next hit breaks it.` : `${item(f.a.weapon!).name}: only ${f.a.weapon!.uses} hits are left.`) : null, el('div', 'sides', side(d, f.d, lossD, false), side(a, f.a, lossA, true)), el('div', 'nums', r('Damage', 'dmg'), r('Hit %', 'hit'), r('Crit %', 'crit')));
+}
+const BEAT: Partial<Record<Kind, [string, string]>> = { sword: ['axes', 'lances'], axe: ['lances', 'swords'], lance: ['swords', 'axes'], anima: ['light', 'the dark'], light: ['the dark', 'the elements'], dark: ['the elements', 'light'] };
+/** all there is to know about a thing somebody carries */
+export function thingFacts(u: Unit | null, c: Carried): Kid[] {
+  const i = item(c), k = isWeapon(i) ? BEAT[i.kind as Kind] : undefined;
+  return isWeapon(i) ? [el('b', {}, weaponFacts(u, c)), el('br'), i.text, k ? ` ${i.reverse ? `Better against ${k[1]}, worse against ${k[0]}.` : `Better against ${k[0]}, worse against ${k[1]}.`}` : null] : [i.text];
+}
+/** a tap on one of these opens a line about it below them, a second tap closes it */
+function asks<T extends HTMLElement>(group: T, list: [HTMLElement, Kid | Kid[]][], inside = false): T {
+  let open: HTMLElement | null = null; const line = el('p', 'told');
+  for (const [e, what] of list) { e.classList.add('asks'); e.addEventListener('click', (q) => { q.stopPropagation(); sfx('tap'); open?.classList.remove('asked'); if (open === e) { open = null; line.remove(); return; } open = e; e.classList.add('asked'); line.replaceChildren(); add(line, what); (inside ? e : group).after(line); line.scrollIntoView({ block: 'nearest' }); }); }
+  return group;
 }
 /** the long page: everything about one person */
 export function unitPage(b: Battle | null, u: Unit, extra?: Kid) {
@@ -74,10 +92,10 @@ export function unitPage(b: Battle | null, u: Unit, extra?: Kid) {
   const atk = wi ? stat(u, 'pow') + wi.mt! : null, hit = wi ? wi.hit! + stat(u, 'skl') * 2 + Math.floor(stat(u, 'lck') / 2) + (help?.hit ?? 0) : null;
   return el('div', `page unitpage ${u.side}`,
     el('header', {}, el('div', 'mug big', faceOf(u)), el('div', {}, el('h2', {}, u.name), el('p', {}, `${c.name} · Level ${u.level}`), el('div', 'line', el('span', 'hp', el('small', {}, 'HP'), el('b', {}, u.hp), el('small', {}, `/${u.stats.hp}`)), hpBar(u.hp, u.stats.hp)), u.side === 'player' && el('div', 'line xp', el('small', {}, `Experience ${u.exp}`), el('div', 'xpbar', el('i', { style: `width:${u.exp}%` }))))),
-    el('div', 'bigs', n('Attack', atk ?? '–'), n('Hit', hit ?? '–'), n('Avoid', speed(u, wi) * 2 + stat(u, 'lck') + (help?.avo ?? 0)), n('Crit', wi ? wi.crit! + Math.floor(stat(u, 'skl') / 2) + (c.crit ?? 0) + (help?.crit ?? 0) : '–'), n('Move', movement(u))),
-    el('div', 'stats', ...S),
+    ((g) => asks(g, [...g.children].map((e) => [e as HTMLElement, SUM_WHAT[e.lastElementChild!.textContent!] ?? ''])))(el('div', 'bigs', n('Attack', atk ?? '–'), n('Hit', hit ?? '–'), n('Avoid', speed(u, wi) * 2 + stat(u, 'lck') + (help?.avo ?? 0)), n('Crit', wi ? wi.crit! + Math.floor(stat(u, 'skl') / 2) + (c.crit ?? 0) + (help?.crit ?? 0) : '–'), n('Move', movement(u)))),
+    asks(el('div', 'stats', ...S), S.map((e, i) => [e, STAT_WHAT[STATS.filter((s) => s !== 'hp')[i]!]])),
     el('div', 'ranks', ...(Object.entries(u.wexp) as [Kind, number][]).filter(([k]) => c.kinds[k] !== undefined).map(([k, v]) => el('span', { class: 'rank', title: KIND_NAME[k] }, kindIcon(k), KIND_NAME[k], ' ', el('b', {}, rankOf(v) ?? '–')))),
-    el('h3', {}, 'Carries'), el('div', 'list', ...(u.items.length ? u.items.map((i) => itemRow(i, { u, first: i === w })) : [el('p', 'dim', 'Nothing')])),
+    el('h3', {}, 'Carries'), ((rows) => asks(el('div', 'list', ...(rows.length ? rows : [el('p', 'dim', 'Nothing')])), rows.map((e, i) => [e, thingFacts(u, u.items[i]!)]), true))(u.items.map((i) => itemRow(i, { u, first: i === w }))),
     el('p', 'dim about', CLASSES[u.cls]!.text), extra);
 }
 export const act = (icon: string, label: string, on: () => void, o: { class?: string; off?: boolean } = {}) => el('button', { class: `act ${o.class ?? ''}${o.off ? ' off' : ''}`, type: 'button', on: (e) => { e.stopPropagation(); on(); } }, sign(icon), el('span', {}, label));

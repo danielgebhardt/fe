@@ -12,6 +12,7 @@ import { brings, RULES, useful } from '../rules/tower.ts';
 import { item } from '../rules/battle.ts';
 import type { Place } from '../story/route.ts';
 import { itemIcon } from '../art/icons.ts';
+import { losing } from './battlemenu.ts';
 import { button, el, hide, quotes, show } from './dom.ts';
 import { unitPage } from './cards.ts';
 import { sheet } from './pages.ts';
@@ -66,7 +67,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
   const later = joins(d), all = g.co.units.filter((u) => !later.has(u.id)), fixed = Object.values(d.start), mine = new Set(all.map((u) => u.id)), must = new Set(fixed.filter((id) => mine.has(id))), slots = (d.slots ?? 99) - (fixed.length - must.size), few = all.length > slots;
   const rule = d.rule, free = slots - [...must].length, on = new Set(all.filter((u) => must.has(u.id)).map((u) => u.id)); for (const u of rule ? [...all].sort((p, q) => Number(useful(rule, q)) - Number(useful(rule, p))) : all) if (!on.has(u.id) && on.size < slots && [...on].filter((x) => !must.has(x)).length < free) on.add(u.id);
   const body = el('div', 'prep'), paint = () => {
-    body.replaceChildren(el('div', 'goalbox', rule ? el('em', 'says', quotes(RULES[rule].sign)) : null, el('b', {}, d.goalText), el('span', {}, quotes(d.how ?? d.lose ?? 'Lost if Tamsin falls.'))),
+    body.replaceChildren(el('div', 'goalbox', rule ? el('em', 'says', quotes(RULES[rule].sign)) : null, el('b', {}, d.goalText), d.how ? el('span', {}, quotes(d.how)) : null, el('span', 'losing', quotes(losing(d)))),
       el('h3', {}, few ? `Who comes along? ${on.size} of ${slots}` : 'Everybody comes along'),
       el('div', 'crowd', ...all.map((u) => { const e = el('button', { type: 'button', class: `head${on.has(u.id) ? ' on' : ''}${must.has(u.id) ? ' must' : ''}` }, el('div', 'mug', face(u.id)), el('b', {}, u.name), el('small', {}, `Lv ${u.level}`), rule ? el('span', 'takes', ...(brings(rule, u).length ? brings(rule, u).slice(0, 4).map((c) => itemIcon(c.id)) : ['nothing'])) : null); e.addEventListener('click', () => { if (!few || must.has(u.id)) { sfx('warn'); return; } if (on.has(u.id)) on.delete(u.id); else if (on.size < slots) on.add(u.id); else { sfx('warn'); return; } sfx('tap'); paint(); }); return e; })));
   };

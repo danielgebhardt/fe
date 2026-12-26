@@ -98,7 +98,7 @@ export class Campaign {
       if (g.battle) { if ((await this.battle(g, true)) === 'title') return; continue; }
       if (g.next) {
         this.tell(g); const { id, part, picked } = g.next, d = BATTLES[id]!, p = byBattle(id);
-        if (part === 'before') { for (const h of p.joins ?? []) if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) g.co.units.push(hero(h)); if (d.before && !g.done.includes(id)) await talk(this.app, d.before); if ((await this.battle(g, false, picked)) === 'title') return; continue; }
+        if (part === 'before') { for (const h of p.joins ?? []) if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) g.co.units.push(hero(h)); if (d.before && !g.done.includes(id) && this.heard !== id) await talk(this.app, d.before); if ((await this.battle(g, false, picked)) === 'title') return; continue; }
         if (g.done.includes(id)) { g.next = undefined; g.at = p.id; keep(g); continue; } // a floor of the tower, fought again
         if (d.after) await talk(this.app, d.after); await this.settle(g, id); continue;
       }
@@ -115,6 +115,8 @@ export class Campaign {
     if (!g.done.includes(id)) g.done.push(id); g.next = undefined; if (p.at) g.at = p.id; keep(g);
     this.told = id;
   }
+  /** the scene before this battle has been seen a moment ago, and the player only went back to bring other people */
+  private heard: string | null = null;
   private told: string | null = null; private came: string | null = null;
   private async news(g: Game) {
     const id = this.told; this.told = null; if (!id) return; await this.app.wait(0.8); const d = BATTLES[id]!, p = byBattle(id);
@@ -137,8 +139,8 @@ export class Campaign {
         g.round = g.before = undefined; const { came } = homecoming(g, o.b); g.next = { id, part: 'after', picked: null, saw: SAW.filter((q) => o.b.flags[q]) }; keep(g); void came; done('on');
       };
       const f = (this.fight = new Fight(this.app, b, g.co, (o) => void over(o), (q, dawn) => { if (q) { g.battle = q; if (dawn) { g.before = g.round?.id === q.id && g.round.turn === q.turn - 1 ? g.round : undefined; g.round = structuredClone(q); } keep(g); } }));
-      f.dawn = () => g.round; f.eve = () => g.before;
-      f.onLeave = (why) => { this.fight = null; if (why === 'title') { g.battle = f.b; keep(g); done('title'); } else if (why === 'round' || why === 'before') void this.again(g, why === 'round' ? g.round! : g.before!).then(done); else { g.battle = undefined; g.next = { id, part: 'before', picked: who }; void this.battle(g, false, who).then(done); } };
+      f.dawn = () => g.round; f.eve = () => g.before; f.canChoose = g.done.length > 0;
+      f.onLeave = (why) => { this.fight = null; if (why === 'title') { g.battle = f.b; keep(g); done('title'); } else if (why === 'map') { this.heard = id; g.battle = g.next = g.round = g.before = undefined; keep(g); done('on'); } else if (why === 'round' || why === 'before') void this.again(g, why === 'round' ? g.round! : g.before!).then(done); else { g.battle = undefined; g.next = { id, part: 'before', picked: who }; void this.battle(g, false, who).then(done); } };
       void f.run(!resume);
     });
   }

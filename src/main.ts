@@ -6,10 +6,18 @@ import { hero, start } from './rules/setup.ts';
 import { CAST } from './story/cast.ts';
 import { ask } from './ui/ask.ts';
 import { phone } from './ui/phone.ts';
+import { GAME_NAME } from './name.ts';
 import { keep, onClash, onTrouble } from './game/save.ts';
 import { button, el, quotes, show } from './ui/dom.ts';
 if (import.meta.env.PROD && 'serviceWorker' in navigator) window.addEventListener('load', () => void navigator.serviceWorker.register('sw.js').catch(() => {}));
-const app = new App(), q = new URLSearchParams(location.search);
+/** no picture without the graphics card: say so, in words that don't need it */
+function begin(): App {
+  try { return new App(); } catch (e) {
+    console.error(e); document.querySelector('#ui')!.replaceChildren(el('div', 'nogl', el('h1', {}, GAME_NAME), el('p', {}, quotes('The game can\'t draw its picture, because the browser didn\'t give it the graphics card (WebGL 2). Closing other tabs or starting the browser again often helps.')), button('Try again', () => location.reload(), { class: 'main', id: 'again' })));
+    throw e;
+  }
+}
+const app = begin(), q = new URLSearchParams(location.search);
 (window as unknown as { __bn: unknown }).__bn = { app };
 phone(app);
 // something nobody thought of: say so, and offer the way back to the last thing that was kept

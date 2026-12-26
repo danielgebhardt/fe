@@ -7,7 +7,7 @@ import { canUse } from './battle.ts';
 export type Rule = 'far' | 'bare' | 'turned' | 'one';
 /** `sign` = what is written at the door, `short` = the reminder at the top of the screen */
 export const RULES: Record<Rule, { sign: string; short: string }> = {
-  far: { sign: 'Only what strikes from two tiles away. Everything else waits downstairs.', short: 'Only what strikes from two tiles away' },
+  far: { sign: 'Only weapons that strike from two tiles away. Staves and bottles may come along, too.', short: 'Only weapons that strike from two tiles away' },
   bare: { sign: 'Nobody heals anybody. No staves, no bottles.', short: 'No healing' },
   turned: { sign: 'The weapon triangle is turned around. Swords beat lances, lances beat axes, and axes beat swords. Magic, too.', short: 'The weapon triangle is turned around' },
   one: { sign: 'Everybody brings one weapon or one staff: the first one in their bag.', short: 'One weapon or staff each' },
