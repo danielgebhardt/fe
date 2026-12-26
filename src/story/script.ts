@@ -1,0 +1,36 @@
+/** Who can speak in a scene, and what is left of its text for them. Pure, so that every scene can be read without anybody who may be missing (`tests/cast.test.ts`). */
+import { byId, gone as left } from '../rules/battle.ts';
+import type { Battle } from '../rules/types.ts';
+import { CAST } from './cast.ts';
+
+/** who is with the company and who can't speak: lines of the gone are left out, `if hob` looks at who is here, and `if won:s2` whether a battle was won */
+export type Company = { here: Set<string>; gone: Set<string> };
+export const company: Company = { here: new Set(), gone: new Set() };
+/** as the campaign knows it, between battles */
+let home: Company = { here: new Set(), gone: new Set() };
+export function atHome(here: Iterable<string>, gone: Iterable<string>) { home = { here: new Set(here), gone: new Set(gone) }; company.here = new Set(home.here); company.gone = new Set(home.gone); }
+/** in the middle of a battle only those speak who stand on the field: not the fallen, not those who stayed behind, not those who have left it already */
+export function onField(b: Battle, members: string[]) {
+  const stands = (id: string) => { const u = byId(b, id); return !!u && u.hp > 0 && !left(b, u); }, ours = new Set([...members, ...b.units.filter((u) => u.side === 'player').map((u) => u.id)]);
+  company.gone = new Set([...home.gone, ...[...ours].filter((id) => !stands(id))]);
+  company.here = new Set([...[...home.here].filter((id) => !company.gone.has(id)), ...b.units.filter((u) => CAST[u.id] && stands(u.id)).map((u) => u.id)]);
+}
+/**
+ * The lines that are left for these people. `if hob` ... `else` ... `fi` holds what only makes sense when somebody is along (`if hob|edda`: one of them is enough),
+ * and `hob|edda|tamsin(sad): text` is said by the first of them who can.
+ */
+export function linesFor(text: string, who: Company = company): string[] {
+  const out: string[] = []; let blind = 0;
+  for (const l of text.split('\n').map((q) => q.trim())) {
+    if (!l || l.startsWith('//')) continue; const [k, ...r] = l.split(' ') as [string, ...string[]];
+    if (k === 'if') { if (blind || !r[0]!.split('|').some((q) => who.here.has(q))) blind++; continue; }
+    if (k === 'else') { if (blind < 2) blind = blind ? 0 : 1; continue; }
+    if (k === 'fi') { if (blind) blind--; continue; }
+    if (blind) continue;
+    const said = /^([\w|]+)((?:\(\w+\))?: .*)$/.exec(l), first = (ids: string) => ids.split('|').find((q) => !who.gone.has(q));
+    if (said) { const id = first(said[1]!); if (id) out.push(id + said[2]!); continue; }
+    if (k === 'left' || k === 'right') { const id = first(r[0]!); if (id) out.push([k, id, ...r.slice(1)].join(' ')); continue; }
+    out.push(l);
+  }
+  return out;
+}

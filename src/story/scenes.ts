@@ -1,6 +1,8 @@
 /**
  * Every scene of the story (SPOILERS), as small plays; the words are explained in game/talk.ts.
- * Lines of somebody who has fallen for good are left out by themselves; `if magnus` ... `else` ... `fi` holds what only makes sense when they are along.
+ * Lines of somebody who has fallen for good are left out by themselves, and in the middle of a battle those of everybody who isn't standing on the field.
+ * `if magnus` ... `else` ... `fi` holds what only makes sense when they are along; `hob|edda: text` is said by the first of them who is there.
+ * Whoever may be missing speaks and is spoken to only inside such an `if` (`tests/cast.test.ts`).
  */
 export const SCENES: Record<string, string> = {
   // ================================================================ Prologue
@@ -314,7 +316,7 @@ vole: Lady Hale! My name is Vole. I have ridden two horses to death for that fla
 vole: Hand it down here, and all of you may go home to bed.
 tamsin: People keep telling me it's just an old piece of cloth!
 vole: Then you won't miss it.
-garrick: Hold your places. He talks because he is late. It is almost morning.
+garrick|edda|hob|tamsin: Hold your places. She talks because she is late. It is almost morning.
 `,
   c4c: `
 bg C green morning
@@ -382,7 +384,7 @@ edda: I think that he's saying sorry to them.
 `,
   c5b: `
 emeric(shock): Oh no. Oh, good! No, wait, are you with them? You don't have the eyes. Forgive me, I'm so sorry, HELP!
-lucan: Master Quill! Stay where you are!
+lucan|signe|tamsin: Master Quill! Stay where you are!
 emeric: I'd love to! They won't let me!
 tin(sad): Run... please... I can't... hold my arm back...
 tamsin(shock): He's crying. He's crying, and he's still coming at us.
@@ -519,8 +521,8 @@ hob: That's a door, my lady. I can be a door.
 fi
 `,
   c7b: `
-edda: I count two of them on the road, and more by the bridge. They don't even look this way. They're all looking at the sea.
-lucan: The gate goes up and down by itself, for the salt carts. If we stand in front of it at the right moment, we don't have to break anything.
+edda|finch|hob|tamsin: I count two of them on the road, and more by the bridge. They don't even look this way. They're all looking at the sea.
+lucan|emeric|tamsin: The gate goes up and down by itself, for the salt carts. If we stand in front of it at the right moment, we don't have to break anything.
 tamsin: Then everybody gets to the other side, and everybody goes on to the end of the road. I'm not leaving anyone on this beach.
 `,
   c7d: `
@@ -538,11 +540,11 @@ rhosyn(angry): Thimble, no. Left. The other left.
 > A wyvern comes in low over the water, and stops right above the surf. Its rider looks down at the banner for a long time.
 rhosyn: I have orders to keep you on this side of the gate. That's what the paper says. It's a very clear paper.
 rhosyn(shut): ...I haven't slept in four days. So I'm going to sit here and read it again.
-edda: Is she going to attack us?
+edda|finch|hob|corbin|linnet|tamsin: Is she going to attack us?
 if signe
 signe: With her reins hanging like that? She doesn't want to be here. Somebody should go over and talk to her.
 else
-lucan: Not with her reins hanging like that. Somebody should go over and talk to her.
+lucan|emeric|wystan|magnus|nadira|tamsin: Not with her reins hanging like that. Somebody should go over and talk to her.
 fi
 `,
   c7t: `
@@ -677,8 +679,8 @@ edda(sad): Thirty-one. I've got thirty-one. I'll do it again tonight, and you ca
 fi
 `,
   c8b: `
-lucan: There. The sea is out.
-rhosyn: Those ponies won't walk past somebody with an axe. If we clear the way in front of them, they'll do the rest by themselves.
+lucan|edda|hob|tamsin: There. The sea is out.
+rhosyn|magnus|corbin|edda|tamsin: Those ponies won't walk past somebody with an axe. If we clear the way in front of them, they'll do the rest by themselves.
 tamsin: Then we go first. And nobody stays on the wet sand when the water comes back.
 `,
   c8c: `
@@ -761,8 +763,15 @@ black
 perpetua: Everybody is in the chapel. The little ones think that it's a game. That door has to stay shut until dark, and then the sea will send those ships home for me.
 tamsin: We need something to block the ways in.
 perpetua: Take the benches. They're ugly benches, and I've sat on them for fifty years.
+if finch
+if linnet
 finch(sad): Linnet? If she reads out my name again...
 linnet: Then you stay behind me. That's how it works. I'm older.
+else
+finch(sad): What if she reads out my name again?
+tamsin: Then you stay behind me, and she can read it to my face.
+fi
+fi
 `,
   c9c: `
 bg n green dusk
@@ -995,8 +1004,18 @@ finch: To the water. She always runs to the water. There'll be a boat at the end
 black
 `,
   s5b: `
+if finch
 finch: There! On the roof... no, she's down. She's on the high street already.
+if linnet
 linnet: She won't stop for a stranger. It has to be one of us two.
+else
+finch: She won't stop for a stranger. It has to be me.
+fi
+else
+if linnet
+linnet: There, on the high street! She won't stop for a stranger. It has to be me.
+fi
+fi
 tamsin: Then the rest of us will stand in her way. And stay out of sight. If one guard sees us, all of them will come.
 `,
   s5t: `

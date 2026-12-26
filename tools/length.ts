@@ -19,7 +19,7 @@ const PLAN: Record<string, Plan> = {
 /** side battles and floors of the tower are all of a size */
 const SIDE: Plan = [8, 14, 6, 350], FLOOR: Plan = [6, 10, 5, 60], SIDES = 15, FLOORS = 12;
 const time = ([n, f, t, w]: Plan, between = BETWEEN) => (t * (n * OURS + f * AWAKE * THEIRS)) / 60 + w / READ + between;
-const words = (s?: string) => (s ? SCENES[s]!.split('\n').filter((l) => /^(>|[\w:]+(\(\w+\))?: )/.test(l.trim())).join(' ').split(/\s+/).length : 0);
+const words = (s?: string) => (s ? SCENES[s]!.split('\n').filter((l) => /^(>|[\w:|]+(\(\w+\))?: )/.test(l.trim())).join(' ').split(/\s+/).length : 0);
 const ORDER = WHOLE, FIRST = COMES;
 const RUNS = 6, seen: Record<string, Plan> = {};
 for (let s = 1; s <= RUNS; s++) {

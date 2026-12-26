@@ -17,11 +17,11 @@ describe('scenes', () => {
     for (const l of text.split('\n').map((q) => q.trim()).filter(Boolean)) {
       const [k, ...r] = l.split(' ') as [string, ...string[]];
       if (k === 'bg') { expect(GROUNDS.includes(r[1] ?? 'green') || r[1] === 'green', l).toBe(true); on.length = 0; continue; }
-      if (k === 'left' || k === 'right') { expect(known(r[0]!), l).toBe(true); expect(r.length < 2 || MOODS.includes(r[1]!), l).toBe(true); continue; }
+      if (k === 'left' || k === 'right') { expect(r[0]!.split('|').every(known), l).toBe(true); expect(r.length < 2 || MOODS.includes(r[1]!), l).toBe(true); continue; }
       if (k === 'out') { for (const q of r) expect(q === 'all' || known(q), l).toBe(true); continue; }
-      if (k === 'if') { open++; expect(r[0]!.startsWith('won:') ? !!BATTLES[r[0]!.slice(4)] : known(r[0]!.replace('new:', '')), l).toBe(true); continue; } if (k === 'fi') { open--; continue; } if (['else', 'song', 'sfx', 'wait', 'shake', 'black'].includes(k)) continue;
+      if (k === 'if') { open++; expect(r[0]!.startsWith('won:') ? !!BATTLES[r[0]!.slice(4)] : r[0]!.split('|').every((q) => known(q.replace('new:', ''))), l).toBe(true); continue; } if (k === 'fi') { open--; continue; } if (['else', 'song', 'sfx', 'wait', 'shake', 'black'].includes(k)) continue;
       if (k === '>') { expect(l.length, l).toBeLessThan(215); continue; }
-      const m = /^([\w:]+)(?:\((\w+)\))?: (.*)$/.exec(l); expect(m, l).toBeTruthy(); expect(known(m![1]!), l).toBe(true); if (m![2]) expect(MOODS.includes(m![2]), l).toBe(true); expect(m![3]!.length, `${l} (${m![3]!.length})`).toBeLessThan(185); expect(nameOf(m![1]!)).not.toBe(m![1]);
+      const m = /^([\w:|]+)(?:\((\w+)\))?: (.*)$/.exec(l); expect(m, l).toBeTruthy(); expect(m![1]!.split('|').every(known), l).toBe(true); if (m![2]) expect(MOODS.includes(m![2]), l).toBe(true); expect(m![3]!.length, `${l} (${m![3]!.length})`).toBeLessThan(185); for (const q of m![1]!.split('|')) expect(nameOf(q)).not.toBe(q);
     }
     expect(open).toBe(0);
   });

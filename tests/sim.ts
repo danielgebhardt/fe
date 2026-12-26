@@ -54,7 +54,7 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
     for (const c of staves(u)) for (const v of near) if (canHelp(c, v) && inRange(item(c), dist({ x, y }, v)) && v.hp < v.stats.hp * 0.75) put((v.stats.hp - v.hp) * 1.6 + 8 - fear(x, y), x, y, { k: 'staff', c, v });
     const pot = u.items.find((c) => item(c).use === 'heal'); if (pot && u.hp < u.stats.hp * 0.5 && canDrink(u, item(pot))) put(20 - fear(x, y) + f, x, y, { k: 'drink', c: pot });
     // otherwise come closer, but only as far as is wise
-    const goal: { x: number; y: number }[] = prey ? ahead : seize && u.lead && bossDead ? [seize] : hold ? [] : d.goal.kind === 'free' && shut(b).length && pass === 2 ? shut(b) : b.units.filter((v) => v.side === 'enemy' && v.hp > 0);
+    const goal: { x: number; y: number }[] = prey ? ahead : seize && u.lead && bossDead ? [seize] : hold ? [] : d.goal.kind === 'free' && shut(b).length && pass === 2 ? shut(b) : b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy);
     if (way) { if (pass === 2) put(-fear(x, y) * 0.9 + f - (way.get(k) ?? 40) * 3, x, y, { k: 'wait' }); } else if (pass === 2 || !goal.length) put(-fear(x, y) * 1.1 + f - (goal.length ? Math.min(...goal.map((g) => dist(g, { x, y }))) * (b.turn > 12 ? 2.4 : 1.2) : 0), x, y, { k: 'wait' });
   }
   return best;

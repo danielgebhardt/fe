@@ -60,6 +60,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): { u
     if (w.turn !== b.turn || (w.side ?? 'enemy') !== side) continue;
     const units: Unit[] = [];
     for (const [k, x0, y0] of w.who) {
+      if (b.flags.awake && d.foes[k]?.sworn && !d.foes[k]!.iron) continue; // nobody is left to hold these
       const free = (x: number, y: number) => y >= 0 && y < b.rows.length && x >= 0 && x < b.rows[0]!.length && !b.units.some((u) => u.hp > 0 && !u.carriedBy && u.x === x && u.y === y) && !'~^#KvcGBb'.includes(b.rows[y]![x]!);
       let at: [number, number] | null = null;
       for (let r = 0; r < 4 && !at; r++) for (let dx = -r; dx <= r && !at; dx++) for (let dy = -(r - Math.abs(dx)); dy <= r - Math.abs(dx) && !at; dy++) if (free(x0 + dx, y0 + dy)) at = [x0 + dx, y0 + dy];
