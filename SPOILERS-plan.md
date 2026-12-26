@@ -118,8 +118,8 @@ Chapter 25 needs a friend for everybody, so nobody may be without a pair that li
 - Gold: 3,000 to 6,000 a chapter, so that arming twelve people is possible and buying everything isn't.
 
 ## The country
-The map of the world grows to the west by about 18 columns; saves keep the name of a place and not its position, so nothing breaks (`way` in `atlas.ts` has the pass at a fixed tile, which moves along). In today's columns:
-Salt Road (15,7), Low Water (17,14), Saint Avis (13,21), Drowned Tomb (16,23), tower (16,25), West Road (-2,16), Two Banks (-4,19), Shepherds' Hill (-6,22), Fenwick with the bells (-5,11), towpath (-9,18), Kingsmoot (2,14), Harrow Field (-1,9), the wide water of the Ash (-10,19), Calloway on its island (-14,18).
+The map of the world has its western half since chapter 9 (18 columns; saves keep the name of a place and not its position; `way` in `atlas.ts` has the pass at a fixed tile). Roads, river, fen and capital are drawn; the places come with their battles, at about:
+Drowned Tomb (34,23), West Road (16,16), Two Banks (14,19), Shepherds' Hill (12,22), Fenwick with the bells (13,11), towpath (9,18), Kingsmoot (20,14), Harrow Field (17,9), the wide water of the Ash (8,19), Calloway on its island (4,18).
 Old places are visited again: the Old Watch (17), Pomfret's Keep (18), Larkmoor (20). A place then needs more than one battle, which `PLACES` can't do yet.
 Shops stay open. The year goes on: June, July (9, 10), August (11 to 13), September (14 to 16), October (17 to 20), November (21 to 23), first snow (24).
 

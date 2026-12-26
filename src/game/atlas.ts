@@ -46,7 +46,7 @@ export class Atlas implements Scene {
   /** along the roads from one place to another */
   private way(a: Place, b: Place): [number, number][] {
     const k = (x: number, y: number) => y * 100 + x, from = new Map<number, number>([[k(...a.at), -1]]), q: [number, number][] = [a.at];
-    for (let i = 0; i < q.length; i++) { const [x, y] = q[i]!; if (x === b.at[0] && y === b.at[1]) break; for (const [i2, j2] of [[0, 1], [0, -1], [1, 0], [-1, 0]] as const) { const u = x + i2, v = y + j2; if (':|=C'.includes(LAND[v]?.[u] ?? '#') && !from.has(k(u, v)) && !(LAND[v]![u] === 'C' && !(u === 9 && v === 6))) { from.set(k(u, v), k(x, y)); q.push([u, v]); } } }
+    for (let i = 0; i < q.length; i++) { const [x, y] = q[i]!; if (x === b.at[0] && y === b.at[1]) break; for (const [i2, j2] of [[0, 1], [0, -1], [1, 0], [-1, 0]] as const) { const u = x + i2, v = y + j2; if (':|=C'.includes(LAND[v]?.[u] ?? '#') && !from.has(k(u, v)) && !(LAND[v]![u] === 'C' && !(u === 27 && v === 6))) { from.set(k(u, v), k(x, y)); q.push([u, v]); } } }
     const out: [number, number][] = []; let c = k(...b.at); while (c >= 0 && from.has(c)) { out.unshift([c % 100, Math.floor(c / 100)]); c = from.get(c)!; } return out;
   }
   private async travel(to: Place) {
