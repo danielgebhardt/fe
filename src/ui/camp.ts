@@ -60,6 +60,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
 }
 export function campMenu(app: App, g: Game, leave: () => void) {
   const h = Math.floor(g.seconds / 3600), m = Math.floor(g.seconds / 60) % 60;
-  const page = sheet(app, 'Menu', el('div', 'bmenu', el('div', 'tally', el('span', {}, el('b', {}, g.done.length), 'battles won'), el('span', {}, el('b', {}, g.turns), 'turns'), el('span', {}, el('b', {}, `${h}:${String(m).padStart(2, '0')}`), 'played')), el('p', 'dim', g.co.casual ? 'Casual: whoever falls is back after the battle.' : 'Classic: whoever falls is gone for good.'), el('h3', {}, 'Settings'), settingsList(), el('p', 'dim', 'Everything is saved by itself, also in the middle of a battle.'), el('div', 'keys', button('Back to the title', () => { page.close(); keep(g); leave(); }, { id: 'totitle' }))), () => {});
+  keep(g);
+  const page = sheet(app, 'Menu', el('div', 'bmenu', el('p', 'saved', sign('save'), el('span', {}, el('b', {}, 'Your game is saved.'), ' It saves by itself after everything you do, also in the middle of a battle.')), el('div', 'tally', el('span', {}, el('b', {}, g.done.length), 'battles won'), el('span', {}, el('b', {}, g.turns), 'turns'), el('span', {}, el('b', {}, `${h}:${String(m).padStart(2, '0')}`), 'played')), el('p', 'dim', g.co.casual ? 'Casual: whoever falls is back after the battle.' : 'Classic: whoever falls is gone for good.'), el('h3', {}, 'Settings'), settingsList(), el('div', 'keys', button('Save and go to the title', () => { page.close(); keep(g); leave(); }, { id: 'totitle' }))), () => {});
 }
 export { BATTLES, CAST };

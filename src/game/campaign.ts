@@ -44,7 +44,9 @@ class TitleScene implements Scene {
 }
 export class Campaign {
   g: Game | null = null; fight: Fight | null = null; atlas: Atlas | null = null;
-  constructor(public app: App) { setInterval(() => { if (this.g && !document.hidden && !app.manual) this.g.seconds++; }, 1000); }
+  constructor(public app: App) { setInterval(() => { if (this.g && !document.hidden && !app.manual) this.g.seconds++; }, 1000);
+    // a battle is kept after every step; on the map it is kept once more when the phone goes away, whatever page is open
+    document.addEventListener('visibilitychange', () => { if (document.hidden && this.g && this.atlas) keep(this.g); }); }
   /** goes straight into a given game (for looking at things) */
   async from(g: Game) { this.g = g; await this.play(g); await this.run(); }
   async run() { for (;;) { this.g = await this.title(); await this.play(this.g); this.g = null; } }
@@ -62,7 +64,7 @@ export class Campaign {
   }
   private books(why: 'new' | 'load', go: (g: Game) => void) {
     const app = this.app, body = el('div', 'list'), paint = () => body.replaceChildren(...SLOTS.map((n) => {
-      const g = load(n), e = el('button', { class: `row book${g ? '' : ' none'}`, type: 'button' }, el('b', 'no', String(n)), el('span', 'label', el('b', {}, g ? where(g) : 'Empty'), g ? el('small', {}, about(g)) : null), g ? el('span', 'heads', ...g.co.units.slice(0, 4).map((u) => el('span', 'mug', face(u.id)))) : null);
+      const g = load(n), e = el('button', { class: `row book${g ? '' : ' none'}`, type: 'button' }, el('b', 'no', String(n)), el('span', 'label', el('b', {}, g ? where(g) : 'Empty'), g ? el('small', {}, played(g)) : null), g ? el('span', 'heads', ...g.co.units.slice(0, 4).map((u) => el('span', 'mug', face(u.id)))) : null);
       e.addEventListener('click', () => void (async () => { if (why === 'load') { if (g) { page.close(); go(g); } return; } if (g && !(await ask(app, `Slot ${n} already has a game (${where(g)}). Replace it?`, 'Replace it', 'Keep it'))) return; page.close(); this.mode(n, go); })());
       const row = el('div', 'bookrow', e); if (g && why === 'load') row.append(button(sign('close'), () => void ask(app, `Erase the game in slot ${n} for good?`, 'Erase it', 'Keep it').then((ok) => { if (ok) { erase(n); paint(); } }), { class: 'x' })); return row;
     }));
@@ -127,5 +129,6 @@ export class Campaign {
   }
 }
 const where = (g: Game) => { const id = g.battle?.id ?? g.next?.id ?? nextOf(g.done)?.battle; return id ? `${BATTLES[id]!.no}: ${BATTLES[id]!.name}` : 'The road so far'; };
-const about = (g: Game) => `${where(g)} · ${Math.floor(g.seconds / 3600)}:${String(Math.floor(g.seconds / 60) % 60).padStart(2, '0')}${g.co.casual ? ' · Casual' : ''}`;
+const played = (g: Game) => `${Math.floor(g.seconds / 3600)}:${String(Math.floor(g.seconds / 60) % 60).padStart(2, '0')}${g.co.casual ? ' · Casual' : ' · Classic'}`;
+const about = (g: Game) => `${where(g)} · ${played(g)}`;
 export { Figure, itemIcon, LINE, DZ };

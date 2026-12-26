@@ -6,6 +6,9 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { chromium } from 'playwright';
+import { KEY } from '../src/name.ts';
+import { trial } from '../src/game/trial.ts';
+import { start } from '../src/rules/setup.ts';
 const must = (ok: unknown, what: string) => { if (!ok) throw new Error(`NOT: ${what}`); console.log(`ok  ${what}`); };
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const HOME = '/game/', site = createServer((req, res) => {
@@ -38,5 +41,14 @@ try {
   const before = await look(); must(new Set(before).size > 60, 'there is a picture');
   await p.evaluate(() => { const c = document.querySelector('canvas')!, x = (c.getContext('webgl2') as WebGL2RenderingContext).getExtension('WEBGL_lose_context')!; x.loseContext(); return new Promise<void>((r) => setTimeout(() => { c.addEventListener('webglcontextrestored', () => setTimeout(r, 200), { once: true }); x.restoreContext(); }, 300)); });
   const after = await look(); let off = 0; const where = new Set<string>(); for (let i = 0; i < before.length; i++) if (Math.abs(before[i]! - after[i]!) > 12) { off++; const q = i >> 2; where.add(`${Math.floor((q % 206) / 20)},${Math.floor(q / 206 / 20)}`); } must(off / before.length < 0.01, `the picture is back after the graphics card was taken away (${((off / before.length) * 100).toFixed(2)}% differs, ${[...where].slice(0, 12).join(' ')})`);
+  // the clock goes on by hand until something is there
+  const until = async (q: string) => { for (let i = 0; i < 25 && !(await there(q)); i++) { await go(0.5); await p.waitForTimeout(60); } return !!(await there(q)); };
+  // closed on the map, a game opens on the map again; so does one that was once sent back into the prologue
+  const book = { ...trial(['p0', 'c1']), slot: 1, seconds: 1620, saved: Date.now() + 1e6 }; book.co.gold = 4321;
+  for (const [name, g] of [['closed on the map', book], ['sent back to the prologue', { ...book, next: { id: 'p0', part: 'before', picked: null } }], ['in the middle of a second prologue', { ...book, battle: start('p0', book.co, null) }]] as const) {
+    await p.evaluate(([k, t]) => localStorage.setItem(k!, t!), [`${KEY}.save1.v1`, JSON.stringify(g)]); await p.reload(); await ready(); await p.waitForSelector('#continue');
+    must(!/Prologue/.test(await p.locator('#continue').innerText()), `a game ${name} doesn't say Prologue`); await tap('#continue'); must(await until('#company'), `a game ${name} goes on on the map`); must(/4,321/.test(await p.locator('.goal').innerText()), 'with its gold');
+    if (g === book) { for (let i = 0; i < 15 && !(await there('.page')); i++) { if (!(await maybe('#got')) && !(await there('.veil'))) await maybe('#menu'); await p.waitForTimeout(250); } must(await there('.page'), 'its menu opens once the tips are read'); must(/saved/.test(await p.locator('.page').innerText()), 'the menu there says that it is saved'); for (let i = 0; i < 15 && (await there('#company')); i++) { if (!(await maybe('#got'))) await maybe('#totitle'); await p.waitForTimeout(250); } must(await until('#continue'), 'and leads to the title'); const t = JSON.parse((await p.evaluate((k) => localStorage.getItem(k), `${KEY}.save1.v1`))!) as { done: string[]; next?: unknown; co: { gold: number } }; must(t.done.join() === 'p0,c1' && !t.next && t.co.gold === 4321, 'what is kept is still the same game'); }
+  }
   must(!wrong.length, `no errors ${wrong.join(' | ')}`);
 } finally { await b.close(); site.close(); }
