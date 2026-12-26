@@ -13,7 +13,7 @@ export type Def = {
   start: Record<string, string>; slots?: number; waves?: Wave[]; houses?: Record<string, Gift>; villages?: Record<string, Gift>; chests?: Record<string, string>; shops?: Record<string, string[]>;
   talks?: { a: string; b: string; scene: string; join?: boolean }[]; quotes?: Record<string, { fight?: string; dies?: string }>;
   mood: string; ground?: string; song: string; foeSong?: string; before?: string; after?: string; opening?: string; gold?: number; friendly?: boolean; side?: boolean; seed?: number; inside?: boolean; events?: { turn: number; scene: string }[];
-  /** ground that changes from turn to turn */ flow?: Flow; /** what is said when it was lost some other way than by Tamsin's fall */ lose?: string; lostText?: string; /** a thank-you if nothing at all was lost */ /** what the company finds afterwards, whatever happened */ prize?: { item: string; text: string }; extra?: { text: string; item?: string; gold?: number }; /** one foe that comes on and can't be stopped: the tiles it reaches next turn always show */ hunter?: string;
+  /** ground that changes from turn to turn */ flow?: Flow; /** what is said when it was lost some other way than by Tamsin's fall */ lose?: string; lostText?: string; /** a thank-you if nothing at all was lost */ /** what the company finds afterwards, whatever happened */ prize?: { item: string; text: string }; extra?: { text: string; item?: string; gold?: number }; /** `by` reads out a name each turn, and every foe goes for that person; `first` on the first turn */ names?: { by: string; first?: string }; /** one foe that comes on and can't be stopped: the tiles it reaches next turn always show */ hunter?: string;
 };
 const brig = (lv: number, o: Partial<Foe> = {}): Foe => ({ cls: 'brigand', lv, items: ['ironaxe'], ...o });
 export const BATTLES: Record<string, Def> = {};
@@ -659,6 +659,67 @@ add({
 }
 
 add({
+  id: 'c9', no: 'Chapter 9', name: 'Saint Avis', place: 'Saint Avis',
+  rows: [
+    'ffff.^^^^^^^f.fs~~',
+    'f.f..^AAAAA^.fs~~~',
+    '.f...^AAAAA^..s~~~',
+    'f.####AnnnA####s~~',
+    '..#f....:.gg.f#sPP',
+    'f.#.....:.g.g.#sPP',
+    '..#kkk..:.gg..#sPP',
+    '.:#kkk..:.....#sPP',
+    ':::::::::::::::s~~',
+    '........:.....#ss~',
+    'f.#.e...:...e.#.s~',
+    '..#He..:::..eH#.ss',
+    '.f#.e...:...e.#..s',
+    '..######::#####...',
+    '..f.....::..f.....',
+    '.ff....::....f.f..',
+    '......::...T......',
+    '.f..:::....f...f..',
+    'ff..::...f....ff..',
+    'f...::..f......fff'],
+  marks: [
+    '                  ',
+    '                  ',
+    '                  ',
+    '        2         ',
+    '       ---      a ',
+    '      + 3 +     s ',
+    '       +++        ',
+    'q     +41 +     m ',
+    'c =   ++ ++   -   ',
+    'x =     +         ',
+    '                  ',
+    '                  ',
+    '                  ',
+    '        ==        ',
+    '                  ',
+    '      l   l       ',
+    '     k  x         ',
+    '        B k       ',
+    '                  ',
+    '                  '],
+  start: { 1: 'tamsin', 2: 'perpetua', 3: 'linnet', 4: 'finch' }, slots: 11,
+  foes: {
+    l: { cls: 'soldier', lv: 11, items: ['steellance'], ai: 'seek', to: [8, 3], sworn: true }, x: { cls: 'fighter', lv: 10, items: ['steelaxe'], ai: 'seek', to: [8, 3] }, q: { cls: 'mercenary', lv: 10, items: ['steelsword'], ai: 'seek', to: [8, 3] }, c: { cls: 'cavalier', lv: 10, items: ['steellance', 'ironsword'] },
+    s: { cls: 'soldier', lv: 11, items: ['ironlance'], ai: 'seek', to: [8, 3], sworn: true }, a: { cls: 'archer', lv: 10, items: ['steelbow'], sworn: true }, m: { cls: 'mage', lv: 10, items: ['bolt'] }, k: { cls: 'knight', lv: 11, items: ['steellance'], ai: 'wait', sight: 4, sworn: true }, K: { cls: 'knight', lv: 11, items: ['steellance'], ai: 'seek', to: [8, 3], sworn: true },
+    h: { cls: 'hexer', lv: 10, items: ['gloom'] }, g: { cls: 'gryphon', lv: 10, items: ['steellance'], sworn: true }, p: { cls: 'cleric', lv: 10, items: ['mend'], ai: 'heal' }, H: { cls: 'cavalier', lv: 11, items: ['steellance'], ai: 'seek', to: [8, 3] },
+    B: { cls: 'bishop', lv: 3, items: ['!crest'], ai: 'none', name: 'Justiciar Locke', id: 'locke', boss: true, face: 'locke', plus: { hp: 6, def: 5 } },
+  },
+  waves: [
+    { turn: 2, who: [['s', 15, 6], ['x', 15, 7]], note: 'More of them are coming off the ship.' }, { turn: 3, who: [['q', 0, 8], ['h', 0, 9]] }, { turn: 4, who: [['K', 8, 19], ['l', 5, 19], ['p', 4, 18]], note: 'A column is coming up the south road.' },
+    { turn: 5, who: [['g', 17, 9], ['s', 15, 5]] }, { turn: 6, who: [['H', 0, 8], ['H', 5, 19]], note: 'Riders, on two sides!' }, { turn: 7, who: [['x', 15, 7], ['q', 0, 9]] }],
+  goal: { kind: 'guard', x: 8, y: 3, turns: 8 }, goalText: 'Keep the chapel door for 8 turns', how: 'No foe may set foot on the gold tile in front of the chapel. The battle ends when turn 8 is over. Some of the foes don\'t care about you and only want to get to the door. The justiciar doesn\'t fight, but whoever she names is everybody\'s target for one turn.',
+  lose: 'Lost if a foe reaches the chapel door, or if Tamsin falls.', lostText: 'The chapel door is open. Somebody reads the first name from the list, very quietly, and a small voice says "Here."', names: { by: 'locke', first: 'finch' },
+  mood: 'gold', song: 'siege', before: 'c9a', opening: 'c9b', after: 'c9c', gold: 3000,
+  houses: { '3,11': { text: ['This is the kitchen, and I\'m not hiding, I\'m stirring. Somebody has to. There will be forty hungry people in that chapel when this is over.', 'Take the good bottle. Mother Perpetua says that it\'s for emergencies. She has said that for thirty years.'], item: 'elixir' }, '13,11': { text: ['I keep the storeroom. Forty beds, eighty blankets, and one spear that somebody left here instead of paying.', 'It\'s for riders, I think. It has always been in the way.'], item: 'horselance' } },
+  quotes: { locke: { fight: 'Striking a justiciar. That\'s a separate list.', dies: 'The list... is in triplicate...' }, perpetua: { fight: 'Speak up, dear. I didn\'t hear a word of that.' } },
+});
+
+add({
   id: 's4', no: 'Side battle', name: 'Butter\'s Cliff', place: 'Butter\'s Cliff', side: true,
   rows: [
     '^^^^^^^^^^^^^^',
@@ -709,4 +770,58 @@ add({
   houses: Object.fromEntries((['4,1', '11,2', '2,9', '13,9'] as const).map((k, i) => [k, { text: [], scene: `s4p${i + 1}` }])),
   quotes: { crake: { fight: 'Mind the hat, dear. There are eleven kinds of feather in this hat, and one of them could be yours.', dies: 'My hat... somebody pick up... my hat...' } },
 });
-export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'];
+add({
+  id: 's5', no: 'Side battle', name: 'The Bird Who Flew', place: 'Lantern Quay', side: true,
+  rows: [
+    'jjjjjjjjjjjjjjjj',
+    'j..::::::::::..j',
+    'j.jj:jjj:jj:jj.j',
+    'j.jj:jjj:jj:jj.j',
+    'j::::::::::::::j',
+    'jj:jj.jj:jj:jjjj',
+    'jj:jj.jj:jj:jjjj',
+    'j:::::::::::...j',
+    'j.jj.:...:.jj:jj',
+    'j.jj.:.H.:.jj:jj',
+    'j.jj.:...:.jj:jj',
+    'j::::::::::::::j',
+    'jj:jjj:jj:jjj:jj',
+    'jj:jjj:jj:jjj:jj',
+    'j::::::::::::::j',
+    'ssssssssssssssss',
+    'sss|~~~~~~~~ssss',
+    '~~~|~~~~~~~~~~~~',
+    '~~~|~~~~~~~~~~~~'],
+  marks: [
+    '                ',
+    '             W  ',
+    '                ',
+    '                ',
+    '   l     m      ',
+    '                ',
+    '                ',
+    '          l     ',
+    '                ',
+    '                ',
+    '      a         ',
+    '       l     ++ ',
+    '                ',
+    '                ',
+    '  l   m    ++1+ ',
+    '           3+2  ',
+    '                ',
+    '                ',
+    '                '],
+  start: { 1: 'tamsin', 2: 'linnet', 3: 'finch' }, slots: 8,
+  foes: {
+    W: { cls: 'thief', lv: 13, items: [], hero: 'wren', ai: 'flee', to: [3, 18], iron: true, mov: -1 },
+    l: { cls: 'soldier', lv: 11, items: ['steellance'], ai: 'watch', sight: 3 }, m: { cls: 'mercenary', lv: 11, items: ['steelsword'], ai: 'watch', sight: 3 }, a: { cls: 'archer', lv: 10, items: ['steelbow'], ai: 'watch', sight: 4 }, k: { cls: 'knight', lv: 11, items: ['steellance'] }, x: { cls: 'fighter', lv: 11, items: ['steelaxe'] },
+  },
+  goal: { kind: 'catch', id: 'wren' }, goalText: 'Finch or Linnet has to talk to the thief', how: 'She runs for the boat at the end of the pier, and she goes around everybody in her way. Stand in the streets to slow her down. Only Finch and Linnet can talk to her. No weapon can hit her.',
+  lose: 'Lost if she reaches the boat, or if Tamsin falls.', lostText: 'The boat is already out on the black water. She doesn\'t look back. She never did.', prize: { item: 'boots', text: 'She didn\'t come with empty hands. There is a pair of Seven-League Boots in the wagon now, and nobody asks.' },
+  mood: 'night', song: 'night', before: 's5a', opening: 's5b', after: 's5c', gold: 1500,
+  houses: { '7,9': { text: ['Shh! They have been watching the streets all week, because somebody keeps robbing the tax house. Good for her, I say.', 'They look very hard at whatever is right in front of them. But not one of them can see through a wall.'], item: 'elixir' } },
+  talks: [{ a: 'finch', b: 'wren', scene: 's5t', join: true }, { a: 'linnet', b: 'wren', scene: 's5l', join: true }],
+  quotes: {},
+});
+export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'];

@@ -9,7 +9,7 @@ import { play } from '../audio/music.ts';
 import { BATTLES, type Def, type Gift } from '../story/battles.ts';
 import * as R from '../rules/battle.ts';
 import { think, threat, type Order } from '../rules/ai.ts';
-import { coming, flowName, lasts, shift, smash } from '../rules/ground.ts';
+import { bars, call, carryBar, coming, flowName, lasts, marked, shift, smash } from '../rules/ground.ts';
 import { arrivals, carried, places, start, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { CAST } from '../story/cast.ts';
@@ -69,6 +69,7 @@ export class Fight implements Scene {
       const badge = (bg: string, fg: string, art: string[], dx = 0, dy = 0) => { const w = art[0]!.length, x0 = X + (dx - Math.floor(w / 2)) * z, y0 = top + dy * z; for (let j = 0; j < art.length; j++) for (let i = 0; i < w; i++) { const q = art[j]![i]; if (q === ' ' || !q) continue; c.fillStyle = q === '#' ? fg : bg; c.fillRect(x0 + i * z, y0 + j * z, z, z); } };
       if (u.boss) badge('#2a1020', '#ffd864', ['.........', '.#..#..#.', '.##.#.##.', '.#######.', '.#######.', '.........'], 0, -11);
       else if (u.side === 'enemy' && u.items.some((i) => i.drop)) badge('#2a1020', '#ffe08a', ['.....', '.###.', '..#..', '.....'], 8, 2);
+      if (marked(this.b) === u.id) badge('#7a1430', '#fff2d8', ['.......', '.#####.', '.#...#.', '.#####.', '.#...#.', '.#####.', '.......', '  ...  '], 0, -10 - T);
       if (u.carries) badge('#14203a', '#9fe0ff', ['.......', '.#...#.', '.##.##.', '..###..', '...#...', '.......'], 9, 4);
       if (u.status?.length) badge('#2b1440', '#d79bff', ['.....', '.#.#.', '..#..', '.#.#.', '.....'], -9, 4);
       if (this.talkTo.has(u.id)) badge('#fff6dc', '#3a2436', ['.........', '...#.#.#.', '.........', '  ..     '], 0, -6 - T);
@@ -78,7 +79,7 @@ export class Fight implements Scene {
   private talkTo = new Set<string>();
   private top() {
     const b = this.b, g = b.goal, t = g.kind === 'hold' || g.kind === 'guard' ? `Turn ${Math.min(b.turn, g.turns)} of ${g.turns}` : `Turn ${b.turn}`;
-    this.bar.replaceChildren(el('div', 'goal', el('b', {}, t), el('span', {}, this.def.goalText), R.tally(b) ? el('em', 'flow', R.tally(b)) : null, this.def.flow ? this.flowing() : null), button(sign('menu'), () => this.menu(), { class: 'round', id: 'menu' }));
+    this.bar.replaceChildren(el('div', 'goal', el('b', {}, t), el('span', {}, this.def.goalText), R.tally(b) ? el('em', 'flow', R.tally(b)) : null, this.def.flow ? this.flowing() : null, marked(b) ? el('em', 'flow soon', `Named this turn: ${R.byId(b, marked(b)!)!.name}`) : null), button(sign('menu'), () => this.menu(), { class: 'round', id: 'menu' }));
   }
   /** how the ground stands, and what the next turn does to it */
   private flowing() { const n = lasts(this.b); return el('em', `flow${n === 1 ? ' soon' : ''}`, n === 0 ? flowName(this.b) : n === 1 ? `${flowName(this.b)} until this turn ends` : `${flowName(this.b)} for ${n} more turns`); }
@@ -96,12 +97,14 @@ export class Fight implements Scene {
   // ------------------------------------------------------------------ light on the tiles
   private lit = new Map<number, Tint>();
   private foeLit = false;
-  private light(tiles: Map<number, Tint> = this.lit, foe = tiles === this.lit && this.foeLit) { this.lit = tiles; this.foeLit = foe; const hunter = this.def.hunter ? R.byId(this.b, this.def.hunter) : undefined, soft = this.danger ? this.threats() : hunter && hunter.hp > 0 ? new Set(threat(this.b, hunter)) : undefined; this.view.hint(this.def.flow ? coming(this.b) : []); if (this.def.goal.kind === 'free') this.view.aims(R.shut(this.b));
+  private light(tiles: Map<number, Tint> = this.lit, foe = tiles === this.lit && this.foeLit) { this.lit = tiles; this.foeLit = foe; const soft = this.danger ? this.threats() : this.always(); this.view.hint(this.def.flow ? coming(this.b) : []); if (this.def.goal.kind === 'free') this.view.aims(R.shut(this.b));
     // deep water says something only if somebody it concerns can be over it: ours for danger, the other side for a blow
     const flies = (ours: boolean) => this.b.units.some((u) => u.hp > 0 && !u.carriedBy && (u.side === 'enemy') !== ours && R.cls(u).type === 'fly'), deep = (k: number) => { const [x, y] = R.unkey(this.b, k); return this.b.rows[y]![x] === '~'; };
     const ours = flies(true), blow = foe ? ours : flies(false), seen = new Map([...tiles].filter(([k, t]) => t === 'move' || (t === 'hit' ? blow : ours) || !deep(k)));
     this.view.light(seen, soft && !ours ? new Set([...soft].filter((k) => !deep(k))) : soft, !foe); this.app.wake(); }
-  private threats() { const s = new Set<number>(); for (const u of this.b.units) if (u.side === 'enemy' && u.hp > 0) for (const k of threat(this.b, u)) s.add(k); return s; }
+  /** tiles that always show: how far somebody comes whom nothing stops, and what guards see who haven't noticed anybody yet */
+  private always(): Set<number> | undefined { const h = this.def.hunter ? R.byId(this.b, this.def.hunter) : undefined, v = R.views(this.b), s = new Set([...(h && h.hp > 0 ? threat(this.b, h) : []), ...v]); return s.size ? s : undefined; }
+  private threats() { const s = new Set<number>(); for (const u of this.b.units) if (u.side === 'enemy' && u.hp > 0) for (const k of threat(this.b, u)) s.add(k); for (const k of this.always() ?? []) s.add(k); return s; }
   toggleDanger() { this.danger = !this.danger; this.light(); if (this.state === 'idle') this.idle(); }
   private around(x: number, y: number, r: [number, number], f: (k: number, x: number, y: number) => void) { for (let dx = -r[1]; dx <= r[1]; dx++) for (let dy = -(r[1] - Math.abs(dx)); dy <= r[1] - Math.abs(dx); dy++) if (Math.abs(dx) + Math.abs(dy) >= r[0] && R.inside(this.b, x + dx, y + dy)) f(R.key(this.b, x + dx, y + dy), x + dx, y + dy); }
 
@@ -121,16 +124,20 @@ export class Fight implements Scene {
     } else { await this.app.fade(0, 0.5); if (b.phase === 'player') this.idle(); else await this.others(); }
   }
   /** before the first turn: who stands where */
-  private placing(): Promise<void> {
+  private async placing(): Promise<void> {
+    const walls = bars(this.def).all; if (walls.length) await teach(this.app, 'bars');
+    const free0 = (x: number, y: number) => walls.some(([i, j]) => i === x && j === y), barAt = (x: number, y: number) => free0(x, y) && this.b.rows[y]![x] === 'B';
     const { free } = places(this.def), own = this.b.units.filter((u) => u.side === 'player'), spots = free.filter(([x, y]) => R.terrain(this.b, x, y).cost.foot < 99), can = new Set(spots.map(([x, y]) => R.key(this.b, x, y)));
     const movable = own.filter((u) => can.has(R.key(this.b, u.x, u.y)));
-    if (movable.length < 2) return Promise.resolve();
+    if (movable.length < 2 && !walls.length) return;
     return new Promise((ready) => {
-      let first: Unit | null = null; this.state = 'place';
-      const paint = () => this.light(new Map(spots.map(([x, y]) => [R.key(this.b, x, y), 'place'] as [number, Tint])));
-      const note = () => this.panel(el('div', 'card tip', el('b', 'name', 'Places'), el('span', {}, first ? `Tap where ${first.name} should stand.` : 'Tap two people or places to swap them.')), el('div', 'keys', button([sign('danger'), 'Danger'], () => { this.toggleDanger(); paint(); note(); }, { class: this.danger ? 'on' : '' }), button([sign('fight'), 'Begin'], () => { this.placeTap = null; this.view.unpoint(); this.light(new Map()); this.panel(); ready(); }, { class: 'main', id: 'begin' })));
+      let first: Unit | null = null, bar: [number, number] | null = null; this.state = 'place';
+      const paint = () => this.light(new Map(spots.map(([x, y]) => [R.key(this.b, x, y), 'place'] as [number, Tint]).concat(walls.map(([x, y]) => [R.key(this.b, x, y), 'goal'] as [number, Tint]))));
+      const note = () => this.panel(el('div', 'card tip', el('b', 'name', 'Places'), el('span', {}, first ? `Tap where ${first.name} should stand.` : bar ? 'Tap the gold tile where this barricade should stand.' : walls.length ? 'Tap two people to swap them. Tap a barricade and a gold tile to move it.' : 'Tap two people or places to swap them.')), el('div', 'keys', button([sign('danger'), 'Danger'], () => { this.toggleDanger(); paint(); note(); }, { class: this.danger ? 'on' : '' }), button([sign('fight'), 'Begin'], () => { this.placeTap = null; this.view.unpoint(); this.light(new Map()); this.panel(); ready(); }, { class: 'main', id: 'begin' })));
       this.placeTap = (x, y) => {
         const k = R.key(this.b, x, y), u = R.unitAt(this.b, x, y);
+        if (bar) { const from = bar; bar = null; this.view.unpoint(); if (free0(x, y) && !barAt(x, y) && !u) { carryBar(this.b, from, [x, y]); this.view.field.change(this.b.rows, R.seen(this.b)); sfx('block'); this.fx.dust([x + 0.5, 0.1, y + 0.9], 1, 1); } paint(); note(); return; }
+        if (!first && barAt(x, y)) { bar = [x, y]; this.view.point(x, y); sfx('pick'); note(); return; }
         if (first) { if (can.has(k) && (u || !u) && !(u && u === first)) { const a = first; if (u) { u.x = a.x; u.y = a.y; } a.x = x; a.y = y; sfx('pick'); this.view.sync(this.b.units); } this.view.pieces.get(first.id)!.keen = false; first = null; this.view.unpoint(); note(); return; }
         if (u && u.side === 'player' && can.has(k)) { first = u; this.view.pieces.get(u.id)!.keen = true; this.view.point(x, y); sfx('pick'); note(); }
         else if (u) { this.panel(unitCard(u), el('div', 'keys', button([sign('fight'), 'Begin'], () => { this.placeTap = null; this.light(new Map()); this.panel(); ready(); }, { class: 'main' }))); this.reachOf(u); }
@@ -146,16 +153,17 @@ export class Fight implements Scene {
     const b = this.b; this.state = 'busy'; this.panel(); this.light(new Map()); this.view.unpoint(); this.top();
     if (side !== 'player' && !b.units.some((u) => u.side === side && u.hp > 0 && !u.carriedBy) && side === 'ally') return this.phase('player');
     if (side === 'player') await this.turnGround();
-    const news = R.begin(b, side); this.view.sync(b.units);
-    if (side === 'player') { const L = this.first(); play(this.def.song); void this.view.show(L.x, L.y); }
+    const calm = !b.flags.alarm, named = side === 'player' ? call(b) : undefined, news = R.begin(b, side); this.view.sync(b.units); if (named) this.top();
+    if (side === 'player') { const L = named ?? this.first(); play(this.def.song); void this.view.show(L.x, L.y); }
     const name = { player: 'Your turn', enemy: this.def.friendly ? 'Their turn' : 'Enemy turn', ally: 'Allies' }[side];
     const flag = show(this.app.ui, el('div', `phase ${side}`, el('i', {}), el('b', {}, name), el('i', {}))); sfx('turn'); await this.app.wait(0.95 / settings.speed); hide(flag);
     for (const n of news) { const u = R.byId(b, n.id)!; await this.view.show(u.x, u.y); if (n.heal) this.fx.heal(this.at(u)), sfx('heal'); this.fx.number(this.at(u), String(n.heal ?? n.hurt), n.heal ? 'heal' : 'hurt'); await this.app.wait(0.55); }
     if (side === 'player') {
       for (const a of arrivals(b, 'player', this.co)) { await this.arrive(a); }
-      this.keep(b, true); if (b.turn === 1 && this.def.goal.kind === 'leave') await teach(this.app, 'leave'); if (b.turn === 1 && this.def.goal.kind === 'bring') await teach(this.app, 'bring'); if (b.turn === 1 && this.def.flow) await teach(this.app, this.def.flow.kind); if (this.def.hunter && R.byId(b, this.def.hunter)) await teach(this.app, 'hunter'); if (b.turn === 2) await teach(this.app, 'danger'); else if (b.turn === 3) await teach(this.app, 'ground');
+      if (named) { const by = R.byId(b, this.def.names!.by)!; sfx('open'); await notice(this.app, `${by.name} reads out a name: ${named.name}.`); if (b.turn === 1) await teach(this.app, 'names'); }
+      this.keep(b, true); if (b.turn === 1 && this.def.goal.kind === 'leave') await teach(this.app, 'leave'); if (b.turn === 1 && this.def.goal.kind === 'bring') await teach(this.app, 'bring'); if (b.turn === 1 && R.views(b).size) await teach(this.app, 'views'); if (b.turn === 1 && this.def.flow) await teach(this.app, this.def.flow.kind); if (this.def.hunter && R.byId(b, this.def.hunter)) await teach(this.app, 'hunter'); if (b.turn === 2) await teach(this.app, 'danger'); else if (b.turn === 3) await teach(this.app, 'ground');
       this.idle();
-    } else { for (const a of side === 'enemy' ? arrivals(b, 'enemy') : []) await this.arrive(a); await this.others(); }
+    } else { if (calm && b.flags.alarm) { this.light(new Map()); sfx('turn'); await notice(this.app, 'The guards have seen somebody. They all come now.'); } for (const a of side === 'enemy' ? arrivals(b, 'enemy') : []) await this.arrive(a); await this.others(); }
   }
   private async arrive(a: { units: Unit[]; note?: string; scene?: string }) {
     if (!a.units.length) return;

@@ -233,6 +233,43 @@ export function castle(m: Mesh, g: Grid, tx: number, ty: number, y: number, s: S
   if (!is(0, 1) && !gate && (tx % 2 === 0)) m.box(x, y + 0.55, z + D / 2 + 0.005, 0.11, 0.24, 0.03, { ramp: 'glow', pat: 'glow', tone: -1.1, id });
   if (gate) { const zf = z + D / 2; for (const q of [-1, 1]) { m.box(x + q * 0.42, y - 0.1, zf + 0.06, 0.2, 1.5, 0.24, pa); m.lathe(x + q * 0.42, y + 1.4, zf + 0.06, [[0.17, 0], [0.01, 0.4]], { ramp: 'roofblue', pat: 'tiles', id }, { seg: 4, flat: true, cap: false }); } m.box(x, y, zf + 0.03, 0.66, 0.86, 0.05, { ramp: 'wood', pat: 'planks', tone: -0.5, id }); m.box(x, y + 0.84, zf + 0.06, 0.7, 0.1, 0.12, { ramp: 'gold', id }); for (const h of [0.2, 0.55]) m.box(x, y + h, zf + 0.07, 0.66, 0.05, 0.02, { ramp: 'iron', tone: 0.4, id }); banner(m, x, y + 1.18, zf + 0.02, s.banner, id); }
 }
+/** a chapel five tiles wide and three deep, its front toward the viewer: a nave under a steep roof, an aisle on each side, a bell tower on the left and a deep porch; `x`, `z` = its upper left corner */
+export function chapel(m: Mesh, x: number, y: number, z: number) {
+  const id = newId(), W: Paint = { ramp: 'stonewarm', pat: 'masonry', id }, cap: Paint = { ramp: 'stonewarm', tone: 0.7, id }, cx = x + 2.5, zb = z + 0.15, zf = z + 2 * D + 0.1, H = 1.15, R = 1.15, n = 1.12;
+  const glow = (gx: number, gy: number, gz: number, w: number, h: number) => { m.box(gx, gy - 0.03, gz, w + 0.07, h + 0.06, 0.02, cap); m.box(gx, gy, gz + 0.012, w, h, 0.02, { ramp: 'glow', pat: 'glow', tone: -0.7, id }); m.lathe(gx, gy + h, gz + 0.002, [[w / 2, 0], [0.01, w * 0.7]], { ramp: 'glow', pat: 'glow', tone: -0.7, id }, { seg: 8, cap: false }); };
+  // the aisles, lower, with a lean-to roof each
+  for (const s of [-1, 1]) {
+    const o = cx + s * 1.78, len = zf + 0.42 - zb; m.box(o, y - 0.2, zb + len / 2, 1.24, 0.84, len, W); const u = cx + s * (n - 0.02), v = cx + s * 2.48, a = y + 1.06, b = y + 0.6;
+    const q: V3[] = [[v, b, zb - 0.04], [v, b, zb + len + 0.08], [u, a, zb + len + 0.08], [u, a, zb - 0.04]]; m.face(s > 0 ? q : [...q].reverse(), { ramp: 'slate', pat: 'tiles', id }, s > 0 ? [[0, 0], [len, 0], [len, 1.4], [0, 1.4]] : [[0, 1.4], [len, 1.4], [len, 0], [0, 0]], [s * 0.4, 1, 0]);
+    m.face([[Math.min(u, v), y + 0.55, zb + len], [Math.max(u, v), y + 0.55, zb + len], s > 0 ? [v, b, zb + len] : [u, a, zb + len], s > 0 ? [u, a, zb + len] : [v, b, zb + len]], W, undefined, [0, 0, 1]); m.tube([[v, b, zb + len + 0.07], [u, a, zb + len + 0.07]], [0.035, 0.035], cap, { seg: 5 });
+    glow(o + s * 0.05, y + 0.22, zb + len, 0.16, 0.22);
+  }
+  // the nave: walls, the front with its rose window, and the roof whose ridge runs away from the viewer
+  m.box(cx, y - 0.2, (zb + zf) / 2, 2 * n, H + 0.2, zf - zb, W);
+  m.face([[cx - n, y + H, zf], [cx + n, y + H, zf], [cx, y + H + R, zf]], W, undefined, [0, 0, 1]);
+  for (const s of [-1, 1]) { const e: V3[] = [[cx + s * (n + 0.1), y + H - 0.1, zb - 0.05], [cx + s * (n + 0.1), y + H - 0.1, zf + 0.1], [cx, y + H + R + 0.02, zf + 0.1], [cx, y + H + R + 0.02, zb - 0.05]]; m.face(s > 0 ? e : [...e].reverse(), { ramp: 'roofblue', pat: 'tiles', id }, s > 0 ? [[0, 0], [2.4, 0], [2.4, 1.7], [0, 1.7]] : [[0, 1.7], [2.4, 1.7], [2.4, 0], [0, 0]], [s, 0.9, 0]); m.tube([[cx + s * (n + 0.1), y + H - 0.1, zf + 0.1], [cx, y + H + R + 0.03, zf + 0.1]], [0.05, 0.05], cap, { seg: 6 }); }
+  m.box(cx, y + H + R, (zb + zf) / 2, 0.09, 0.07, zf - zb + 0.2, { ramp: 'roofblue', tone: 0.8, id });
+  const ry = y + H + 0.2, ring = (r: number, d: number): V3[] => Array.from({ length: 14 }, (_, i) => [cx + Math.cos((i / 14) * 6.283) * r, ry + Math.sin((i / 14) * 6.283) * r, zf + d]); m.face(ring(0.37, 0.012), cap, undefined, [0, 0, 1]); m.face(ring(0.3, 0.02), { ramp: 'glow', pat: 'glow', tone: -0.4, id }, undefined, [0, 0, 1]); for (let i = 0; i < 4; i++) { const a = (i / 4) * 3.1416; m.tube([[cx - Math.cos(a) * 0.3, ry - Math.sin(a) * 0.3, zf + 0.03], [cx + Math.cos(a) * 0.3, ry + Math.sin(a) * 0.3, zf + 0.03]], [0.014, 0.014], cap, { seg: 4 }); }
+  m.ball(cx, ry, zf + 0.03, 0.06, 0.06, 0.03, cap, 7, 5); m.box(cx, y + H + R + 0.06, zf + 0.06, 0.035, 0.3, 0.035, { ramp: 'gold', tone: 0.5, id }); m.box(cx, y + H + R + 0.2, zf + 0.06, 0.17, 0.035, 0.035, { ramp: 'gold', tone: 0.5, id });
+  // the doors under a round arch, and three broad steps down to the yard
+  m.box(cx, y - 0.02, zf, 0.86, 0.82, 0.06, cap); m.lathe(cx, y + 0.78, zf + 0.001, [[0.43, 0], [0.01, 0.34]], cap, { seg: 9, cap: false }); m.box(cx, y, zf + 0.03, 0.64, 0.8, 0.04, { ramp: 'wood', pat: 'planks', tone: -0.3, id }); m.box(cx, y, zf + 0.056, 0.025, 0.8, 0.01, { ramp: 'black', id }); for (const h of [0.2, 0.56]) m.box(cx, y + h, zf + 0.056, 0.6, 0.045, 0.015, { ramp: 'iron', tone: 0.3, id }); for (const s of [-1, 1]) m.ball(cx + s * 0.07, y + 0.4, zf + 0.07, 0.025, 0.03, 0.02, { ramp: 'gold', tone: 0.8, id }, 6, 4);
+  for (let i = 0; i < 3; i++) m.box(cx, y - 0.1, zf + 0.14 + i * 0.16, 2.9 - i * 0.05, 0.16 - i * 0.045, 0.2, { ramp: 'stonewarm', pat: 'floor', tone: 0.3 - i * 0.1, id });
+  // the bell tower stands at the front left corner; in its open top hangs the bell
+  const tx = x + 0.62, tz = zf - 0.12, q = newId(), T: Paint = { ramp: 'stonewarm', pat: 'masonry', id: q }, C: Paint = { ramp: 'stonewarm', tone: 0.7, id: q }, h = 2.1;
+  m.box(tx, y - 0.2, tz, 0.96, h + 0.2, 0.96, T); for (const k of [0.95, h]) m.box(tx, y + k, tz, 1.06, 0.08, 1.06, C); m.box(tx, y + 1.2, tz + 0.485, 0.14, 0.34, 0.02, { ramp: 'black', id: q }); m.box(tx, y + 0.3, tz + 0.485, 0.14, 0.3, 0.02, { ramp: 'black', id: q });
+  for (const a of [-1, 1]) for (const b of [-1, 1]) m.box(tx + a * 0.38, y + h + 0.08, tz + b * 0.38, 0.18, 0.62, 0.18, T); m.box(tx, y + h + 0.68, tz, 1.08, 0.09, 1.08, C); spire(m, tx, y + h + 0.77, tz, 0.74, 1, 'roofblue', q); m.box(tx, y + h + 1.7, tz, 0.03, 0.24, 0.03, { ramp: 'gold', tone: 0.5, id: q }); m.box(tx, y + h + 1.82, tz, 0.13, 0.03, 0.03, { ramp: 'gold', tone: 0.5, id: q });
+  m.box(tx, y + h + 0.6, tz, 0.7, 0.06, 0.07, { ramp: 'timber', id: q }); m.lathe(tx, y + h + 0.2, tz, [[0.25, 0], [0.2, 0.1], [0.14, 0.3], [0.05, 0.4]], { ramp: 'gold', tone: 0.1, id: newId() }, { seg: 12 }); m.ball(tx, y + h + 0.18, tz, 0.05, 0.06, 0.05, { ramp: 'iron', id: q }, 6, 4);
+}
+/** the houses of a town, wall to wall; `x`, `y` = a tile of the block, drawn by itself so that any shape of block works */
+export function townhouse(m: Mesh, rnd: Rnd, g: Grid, tx: number, ty: number, y: number, smoke: Smoke) {
+  const is = (i: number, j: number) => g.at(tx + i, ty + j) === 'j', k = hash2(tx, ty, 31), front = !is(0, 1), h = 0.62 + hash2(tx, ty, 7) * 0.26, pair = hash2(tx >> 1, ty, 53), roof = pair > 0.62 ? 'slate' : pair < 0.1 ? 'thatch' : 'roofred', wall = (['plaster', 'linen', 'stonewarm', 'plaster'] as const)[Math.floor(hash2(tx, ty, 5) * 4)]!, id = newId(), x = tx + 0.5, z = (ty + 0.5) * D, w = 0.98;
+  m.box(x, y - 0.1, z, w, h + 0.1, D * 0.92, { ramp: wall, pat: wall === 'stonewarm' ? 'masonry' : 'none', id }); gable(m, x, y + h, z, w - 0.06, D * 0.86, 0.34 + k * 0.12, roof, id, { over: 0.05, pat: roof === 'thatch' ? 'thatch' : 'tiles' });
+  if (rnd() > 0.5) { const c = x + (rnd() - 0.5) * 0.5; m.box(c, y + h + 0.1, z - 0.1, 0.12, 0.42, 0.12, { ramp: 'stone', pat: 'masonry', id }); if (rnd() > 0.5) smoke.push([c, y + h + 0.54, z - 0.1]); }
+  if (!front) return;
+  const zf = z + D * 0.46, t: Paint = { ramp: 'timber', tone: -0.1, id }; for (const s of [-0.46, 0.46]) m.box(x + s, y - 0.04, zf, 0.05, h + 0.04, 0.03, t); m.box(x, y + h * 0.52, zf, w, 0.05, 0.03, t);
+  const lit = hash2(tx, ty, 17) > 0.5; for (const s of [-0.22, 0.22]) { m.box(x + s, y + h * 0.62, zf + 0.002, 0.2, 0.2, 0.03, t); m.box(x + s, y + h * 0.62 + 0.025, zf + 0.014, 0.15, 0.15, 0.03, lit ? { ramp: 'glow', pat: 'glow', tone: -0.6, id } : { ramp: 'navy', tone: -0.4, id }); }
+  if (k > 0.35) m.box(x - 0.2, y - 0.02, zf + 0.005, 0.2, 0.34, 0.03, { ramp: 'wood', pat: 'planks', tone: -0.4, id }); if (k > 0.35) m.box(x + 0.22, y + 0.1, zf + 0.004, 0.2, 0.18, 0.03, t);
+}
 /** a gate in the mountains, or a gate house on its own */
 export function gatehouse(m: Mesh, x: number, y: number, z: number, ramp: Ramp, roof: Ramp, ban: Ramp) {
   const id = newId(), pa: Paint = { ramp, pat: 'masonry', id };

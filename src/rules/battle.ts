@@ -251,9 +251,24 @@ export const canSteal = (u: Unit, v: Unit) => !!cls(u).steal && foes(u, v) && st
 // ------------------------------------------------------------------ turns
 export type Dawn = { id: string; heal?: number; hurt?: number }[];
 /** a side's turn begins: forts heal, poison bites, sleepers wake */
+/** the tiles the guards see from where they stand; walls and houses are in their way. Nobody is watched any more once the alarm is up. */
+export function views(b: Battle): Set<number> {
+  const out = new Set<number>(); if (b.flags.alarm) return out;
+  const blind = (x: number, y: number) => 'vVHM#DjA'.includes(b.rows[y]![x]!) || terrain(b, x, y).cost.fly >= 99;
+  for (const u of b.units) {
+    if (u.ai !== 'watch' || u.hp <= 0 || u.status?.some((s) => s.kind === 'sleep')) continue; const n = u.sight ?? 3;
+    for (let dy = -n; dy <= n; dy++) for (let dx = -(n - Math.abs(dy)); dx <= n - Math.abs(dy); dx++) {
+      const x = u.x + dx, y = u.y + dy, k = Math.max(Math.abs(dx), Math.abs(dy)); if (!inside(b, x, y) || blind(x, y)) continue;
+      let clear = true; for (let i = 1; i < k && clear; i++) clear = !blind(Math.round(u.x + (dx * i) / k), Math.round(u.y + (dy * i) / k));
+      if (clear) out.add(key(b, x, y));
+    }
+  }
+  return out;
+}
 export function begin(b: Battle, side: Side): Dawn {
   const out: Dawn = [];
   b.phase = side;
+  if (side === 'enemy' && !b.flags.alarm && b.units.some((u) => u.ai === 'watch' && u.hp > 0)) { const seen = views(b); if (b.units.some((u) => (u.side === 'player' && u.hp > 0 && !u.carriedBy && seen.has(key(b, u.x, u.y))) || (u.ai === 'watch' && u.hp > 0 && u.hp < u.stats.hp))) b.flags.alarm = true; }
   for (const u of b.units) {
     if (u.side !== side || u.hp <= 0) continue;
     u.done = false; u.spent = 0;
@@ -284,6 +299,7 @@ export function verdict(b: Battle): 'won' | 'lost' | undefined {
   if (g.kind === 'bring') { const safe = b.units.filter((u) => u.to && u.side === 'ally' && u.carriedBy === OUT).length, there = b.units.filter((u) => u.to && u.side === 'ally' && u.hp > 0).length; if (there < g.need) return 'lost'; if (safe === there) return 'won'; }
   if (g.kind === 'free') { const { open, left } = pens(b); if (open + left < g.need) return 'lost'; if (!left) return 'won'; }
   if (g.kind === 'guard') { const v = unitAt(b, g.x, g.y); if (v?.side === 'enemy') return 'lost'; if (b.turn > g.turns || (!foesLeft.length && !b.flags.more)) return 'won'; }
+  if (g.kind === 'catch') { const v = byId(b, g.id); if (v?.side === 'player') return 'won'; if (!v || v.hp <= 0) return 'lost'; }
   if (b.flags.seized || b.flags.escaped) return 'won';
   return;
 }

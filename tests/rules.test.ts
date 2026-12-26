@@ -95,7 +95,7 @@ describe('from battle to battle', () => {
   });
   it('everybody who was picked has a place', () => {
     const co: Company = { ...fresh(1, true).co, units: ['tamsin', 'garrick', 'edda', 'hob', 'corbin', 'wystan', 'finch', 'linnet', 'magnus', 'nadira', 'lucan', 'signe', 'emeric'].map(hero) };
-    for (const d of Object.values(BATTLES)) { const b = start(d.id, co, null, 1), mine = b.units.filter((u) => u.side === 'player' && co.units.some((q) => q.id === u.id)); expect(mine.length, d.id).toBe(Math.min(d.slots ?? 3, co.units.length)); }
+    for (const d of Object.values(BATTLES)) { const b = start(d.id, co, null, 1), mine = b.units.filter((u) => u.side === 'player' && co.units.some((q) => q.id === u.id)); expect(mine.length, d.id).toBe(Math.min((d.slots ?? 3) - Object.values(d.start).filter((q) => !co.units.some((u) => u.id === q)).length, co.units.length)); }
   });
   it('a game survives being written down, also in the middle of a battle', () => {
     const g = fresh(2, false); g.battle = start('p0', g.co, null, 3); g.next = undefined; const r = repair(JSON.parse(JSON.stringify(g)), 2)!; expect(r.battle!.units.length).toBe(g.battle.units.length); expect(r.co.units.length).toBe(3);

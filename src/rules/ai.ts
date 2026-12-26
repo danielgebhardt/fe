@@ -1,6 +1,6 @@
 /** What the other side does: one unit at a time, one order at a time. */
 import { byId, canHelp, cls, dist, foes, forecast, inRange, item, key, movement, path, reach, staves, stat, terrain, unitAt, unkey, weapons, letter, type Reach } from './battle.ts';
-import { ebb, floods, lasts } from './ground.ts';
+import { ebb, floods, lasts, marked } from './ground.ts';
 import type { Battle, Carried, Unit } from './types.ts';
 
 export type Order = { id: string; path: [number, number][]; act: { kind: 'attack'; target: string; weapon: Carried } | { kind: 'staff'; target: string; staff: Carried } | { kind: 'raze'; x: number; y: number } | { kind: 'loot'; x: number; y: number } | { kind: 'smash'; x: number; y: number } | { kind: 'leave' } | { kind: 'wait' } };
@@ -10,7 +10,7 @@ function worth(b: Battle, u: Unit, w: Carried, v: Unit, x: number, y: number): n
   const f = forecast(b, u, w, v, x, y), hits = f.a.times, p = f.a.hit / 100, kill = f.a.dmg * hits >= v.hp;
   if (f.a.dmg <= 0) return f.a.hit > 0 && u.boss !== true ? -5 : -99;
   let s = Math.min(v.hp, f.a.dmg * hits) * p * 1.6 + (f.a.dmg >= v.hp ? 28 * p : kill ? 18 * p * p : 0) + (f.a.crit / 100) * 8;
-  s += v.lead ? 6 : 0; s += b.mark === v.id && u.side === 'enemy' ? 60 : 0; s += cls(v).magic || !weapons(v).length ? 3 : 0;
+  s += v.lead ? 6 : 0; s += u.side === 'enemy' && marked(b) === v.id ? 60 : 0; s += cls(v).magic || !weapons(v).length ? 3 : 0;
   s -= f.d.can ? Math.min(u.hp, f.d.dmg * f.d.times) * (f.d.hit / 100) * 0.35 : -4;
   const t = terrain(b, x, y); return s + t.avo * 0.06 + t.def * 0.8;
 }
@@ -73,10 +73,24 @@ function seek(b: Battle, u: Unit, stop: Reach, hit: Order | null, wait: Order): 
   return i > 0 ? { id: u.id, path: walk, act: { kind: 'wait' } } : hit ?? wait;
 }
 
+/** runs for `to`: around everybody as far as there is a way that isn't beside one of them, else as close as it gets */
+function flee(b: Battle, u: Unit, wait: Order): Order {
+  if (!u.to) return wait;
+  const stop = reach(b, u).stop; if (stop.has(key(b, ...u.to))) return { id: u.id, path: path(b, stop, ...u.to), act: { kind: 'leave' } };
+  const near = (x: number, y: number) => b.units.some((v) => v.hp > 0 && !v.carriedBy && foes(u, v) && dist(v, { x, y }) <= 1), shy = { ...b, rows: b.rows.map((r, y) => [...r].map((c, x) => (near(x, y) && !(x === u.x && y === u.y) ? '#' : c)).join('')) };
+  for (const [q, o] of [[shy, {}], [b, {}], [b, { ignore: true }]] as const) {
+    const far = reach(q, u, { steps: 98, ...o }).all; if (!far.has(key(b, ...u.to))) continue;
+    const way = path(q, far, ...u.to); for (let i = way.length - 1; i > 0; i--) if (stop.has(key(b, ...way[i]!))) return { id: u.id, path: path(b, stop, ...way[i]!), act: { kind: 'wait' } };
+  }
+  return wait;
+}
+
 export function think(b: Battle, u: Unit): Order {
   const ai = u.ai ?? 'charge', here: [number, number][] = [[u.x, u.y]], wait: Order = { id: u.id, path: here, act: { kind: 'wait' } };
   if (ai === 'none') return wait;
   if (ai === 'walk') return stroll(b, u, wait);
+  if (ai === 'flee') return flee(b, u, wait);
+  if (ai === 'watch' && !b.flags.alarm) return wait;
   const full = reach(b, u).stop, stop: Reach = ai === 'hold' ? new Map([[key(b, u.x, u.y), { cost: 0, from: null }]]) : full;
   // healers look after their own first
   const st = staves(u);
@@ -100,7 +114,7 @@ export function think(b: Battle, u: Unit): Order {
   const targets = b.units.filter((v) => v.hp > 0 && !v.carriedBy && foes(u, v));
   if (ai === 'wait') { const s = u.sight ?? 0; if (!targets.some((v) => dist(u, v) <= s)) return wait; }
   if (ai === 'heal') { const p = toward(b, u, stop, b.units.filter((v) => v !== u && !foes(u, v) && v.hp > 0 && v.hp < v.stats.hp).map((v) => [v.x, v.y])); return p ? { id: u.id, path: p, act: { kind: 'wait' } } : wait; }
-  const named = u.side === 'enemy' ? targets.filter((v) => v.id === b.mark) : [], p = toward(b, u, stop, (named.length ? named : targets).map((v) => [v.x, v.y]));
+  const named = u.side === 'enemy' ? targets.filter((v) => v.id === marked(b)) : [], p = toward(b, u, stop, (named.length ? named : targets).map((v) => [v.x, v.y]));
   if (!p) return wait;
   // a caster or an archer doesn't walk right up to a sword it can't hurt first
   const [x, y] = p[p.length - 1]!;

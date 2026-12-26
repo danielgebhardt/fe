@@ -20,7 +20,7 @@ describe('maps', () => {
       for (const c of u.items) if (isWeapon(item(c)) && !c.drop) expect(canUse(u, item(c)), `${u.name} ${c.id}`).toBe(true);
       think(b, u);
     }
-    for (const u of b.units) if (u.side === 'enemy' && !['heal'].includes(u.ai ?? '')) expect(weapons(u).length, u.name).toBeGreaterThan(0);
+    for (const u of b.units) if (u.side === 'enemy' && !['heal', 'none', 'flee'].includes(u.ai ?? '')) expect(weapons(u).length, u.name).toBeGreaterThan(0);
     // open every door: the leader must be able to get to everything
     const open = { ...b, rows: b.rows.map((r) => r.replaceAll('D', 'i')), units: [lead] }, r = reach(open, { ...lead }, { steps: 98 }).all, get = (at: string) => { const [x, y] = at.split(',').map(Number) as [number, number]; expect(r.has(key(b, x, y)), `${at} out of reach`).toBe(true); return d.rows[y]![x]!; };
     if ('x' in d.goal) get(`${d.goal.x},${d.goal.y}`);
