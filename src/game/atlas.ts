@@ -16,80 +16,384 @@ import { quotes } from '../ui/dom.ts';
 import { keep } from './save.ts';
 import { teach } from '../ui/teach.ts';
 
-const LANDDEF: Def = { id: 'world', no: '', name: '', place: '', rows: LAND, marks: [], foes: {}, goal: { kind: 'rout' }, goalText: '', start: {}, mood: 'day', song: 'road' };
-const FLAG = ['.oooooo.', 'oaaaabbo', 'oaaaaabo', 'oaaaabo.', 'oaaaaabo', 'oaaaabbo', 'oooooo..', 'op......', 'op......', 'op......', 'op......', 'op......', 'op......', 'oo......'];
+const LANDDEF: Def = {
+  id: 'world',
+  no: '',
+  name: '',
+  place: '',
+  rows: LAND,
+  marks: [],
+  foes: {},
+  goal: { kind: 'rout' },
+  goalText: '',
+  start: {},
+  mood: 'day',
+  song: 'road',
+};
+const FLAG = [
+  '.oooooo.',
+  'oaaaabbo',
+  'oaaaaabo',
+  'oaaaabo.',
+  'oaaaaabo',
+  'oaaaabbo',
+  'oooooo..',
+  'op......',
+  'op......',
+  'op......',
+  'op......',
+  'op......',
+  'op......',
+  'oo......',
+];
 const BAG = ['..oo...', '.obbo..', '..oo...', '.oaao..', 'oaaaao.', 'oabbao.', 'oaaaao.', '.oooo..'];
 type Pick = { go: string; picked: string[] | null } | 'title';
 /** The land takes long to work out, so that is done once, bit by bit while nobody is waiting (`expectCountry`), and kept as long as the game is open. */
 let kept: { ground: Groundwork; work: Generator<void, Groundwork> | null } | null = null;
-const fits = (m: MapPicture) => { const [a, b] = m.margin!, [x, y] = kept?.ground.map.margin ?? [0, 0]; return !!kept && a <= x && b <= y; };
-const begin = (map: MapPicture) => { const ground = new Groundwork({ ...map }); kept = { ground, work: ground.work() }; };
+const fits = (m: MapPicture) => {
+  const [a, b] = m.margin!,
+    [x, y] = kept?.ground.map.margin ?? [0, 0];
+  return !!kept && a <= x && b <= y;
+};
+const begin = (map: MapPicture) => {
+  const ground = new Groundwork({ ...map });
+  kept = { ground, work: ground.work() };
+};
 function country(map: MapPicture): Groundwork {
-  if (!fits(map)) begin(map); const { ground, work } = kept!; if (work) finish(work); kept!.work = null;
+  if (!fits(map)) begin(map);
+  const { ground, work } = kept!;
+  if (work) finish(work);
+  kept!.work = null;
   // a phone with little memory is likelier to close a game that keeps a lot
   if (((navigator as { deviceMemory?: number }).deviceMemory ?? 8) < 3) kept = null;
-  map.margin = ground.map.margin; return ground;
+  map.margin = ground.map.margin;
+  return ground;
 }
 export function expectCountry(app: App) {
-  const map = picture(app.stage, LANDDEF, LAND, 22); if (!fits(map)) begin(map);
-  app.spare = () => { const k = kept; if (!k?.work) return true; if (!k.work.next().done) return false; k.work = null; return true; };
+  const map = picture(app.stage, LANDDEF, LAND, 22);
+  if (!fits(map)) begin(map);
+  app.spare = () => {
+    const k = kept;
+    if (!k?.work) return true;
+    if (!k.work.next().done) return false;
+    k.work = null;
+    return true;
+  };
 }
 export class Atlas implements Scene {
-  view: MapView; private at: Place; private sel: Place; private walking = false; private dock = el('div', 'dock'); private bar = el('div', 'bar'); private done!: (p: Pick) => void; busyNow = false;
-  constructor(private app: App, private g: Game) {
-    app.haste = 1; this.view = new MapView(app.stage, LANDDEF, LAND, 22, undefined, 0, country); this.at = this.sel = place(g.at);
-    const L = g.co.units.find((u) => u.lead)!; this.view.sync([{ ...L, x: this.at.at[0], y: this.at.at[1], done: false }]); const p = this.view.pieces.get(L.id)!; p.keen = false;
-    app.scene = this; app.ui.replaceChildren(this.bar, this.dock); this.resize(); this.view.look(...this.at.at, true); play('road');
+  view: MapView;
+  private at: Place;
+  private sel: Place;
+  private walking = false;
+  private dock = el('div', 'dock');
+  private bar = el('div', 'bar');
+  private done!: (p: Pick) => void;
+  busyNow = false;
+  constructor(
+    private app: App,
+    private g: Game,
+  ) {
+    app.haste = 1;
+    this.view = new MapView(app.stage, LANDDEF, LAND, 22, undefined, 0, country);
+    this.at = this.sel = place(g.at);
+    const L = g.co.units.find((u) => u.lead)!;
+    this.view.sync([{ ...L, x: this.at.at[0], y: this.at.at[1], done: false }]);
+    const p = this.view.pieces.get(L.id)!;
+    p.keen = false;
+    app.scene = this;
+    app.ui.replaceChildren(this.bar, this.dock);
+    this.resize();
+    this.view.look(...this.at.at, true);
+    play('road');
   }
-  get busy() { return this.view.busy || this.walking; }
-  resize() { const wide = innerWidth > innerHeight * 1.05; this.view.pad = wide ? { top: 40, bottom: 12 } : { top: 50, bottom: 210 }; this.view.padRight = wide ? 330 : 0; this.view.settle(); }
-  step(dt: number) { this.view.haste = 1; this.view.step(dt); const p = [...this.view.pieces.values()][0]; if (this.walking && p) this.view.look(p.x, p.y); }
-  drag(dx: number, dy: number) { if (!this.walking) this.view.drag(dx, dy); }
-  private flags() { return PLACES.filter((p) => open(p, this.g.done, this.g.lost)); }
+  get busy() {
+    return this.view.busy || this.walking;
+  }
+  resize() {
+    const wide = innerWidth > innerHeight * 1.05;
+    this.view.pad = wide ? { top: 40, bottom: 12 } : { top: 50, bottom: 210 };
+    this.view.padRight = wide ? 330 : 0;
+    this.view.settle();
+  }
+  step(dt: number) {
+    this.view.haste = 1;
+    this.view.step(dt);
+    const p = [...this.view.pieces.values()][0];
+    if (this.walking && p) this.view.look(p.x, p.y);
+  }
+  drag(dx: number, dy: number) {
+    if (!this.walking) this.view.drag(dx, dy);
+  }
+  private flags() {
+    return PLACES.filter((p) => open(p, this.g.done, this.g.lost));
+  }
   tap(sx: number, sy: number) {
-    if (this.walking) return; const [x, y] = this.view.tile(sx, sy); let best: Place | null = null, d = 2.4;
-    for (const p of this.flags()) { const q = Math.min(Math.hypot(p.at[0] - x, p.at[1] - y), Math.hypot(p.at[0] - x, p.at[1] - 1 - y)); if (q < d) { d = q; best = p; } }
-    if (best) { sfx('pick'); this.sel = best; this.view.look(...best.at); this.paint(); }
+    if (this.walking) return;
+    const [x, y] = this.view.tile(sx, sy);
+    let best: Place | null = null,
+      d = 2.4;
+    for (const p of this.flags()) {
+      const q = Math.min(Math.hypot(p.at[0] - x, p.at[1] - y), Math.hypot(p.at[0] - x, p.at[1] - 1 - y));
+      if (q < d) {
+        d = q;
+        best = p;
+      }
+    }
+    if (best) {
+      sfx('pick');
+      this.sel = best;
+      this.view.look(...best.at);
+      this.paint();
+    }
   }
   over(c: CanvasRenderingContext2D, k: number) {
     const names: { p: Place; x: number; y: number; first: number }[] = [];
-    const s = this.app.stage, z = s.zoom, next = nextOf(this.g.done), t = s.time;
+    const s = this.app.stage,
+      z = s.zoom,
+      next = nextOf(this.g.done),
+      t = s.time;
     for (const p of this.flags()) {
-      const [px, py] = p.at, [x, y] = s.screenAt(px + 0.5, py + 0.55, this.view.field.land.height(px + 0.5, py + 0.55)), won = p.floors ? p.floors.every((q) => this.g.done.includes(q)) : !p.battle || this.g.done.includes(p.battle), fresh = p === next, hop = fresh ? Math.round(Math.abs(Math.sin(t * 3)) * 3) : 0;
-      const X = Math.round((x * k) / z) * z + 9 * z, Y = Math.round((y * k) / z) * z - (14 + hop) * z, C: Record<string, string> = { o: '#1b1428', p: '#d9b070', a: won ? '#7f8cb0' : p.side || p.floors ? '#4fae72' : '#e0475a', b: won ? '#5d6890' : p.side || p.floors ? '#2f8258' : '#a82a4b' };
-      if (this.walking || p !== this.at || p === next) FLAG.forEach((r, j) => [...r].forEach((q, i) => { if (q !== '.') { const w = j < 7 ? Math.round(Math.sin(t * 4 + i * 0.7) * 0.6 * (i / 7)) : 0; c.fillStyle = C[q]!; c.fillRect(X + i * z, Y + (j + w) * z, z, z); } }));
-      if (p.goods && won) BAG.forEach((r, j) => [...r].forEach((q, i) => { if (q !== '.') { c.fillStyle = q === 'o' ? '#1b1428' : q === 'a' ? '#f0c95e' : '#c08a35'; c.fillRect(X + (i - 7) * z, Y + (j + 6) * z, z, z); } }));
-      if (p === this.sel || fresh || (won && (!p.battle || p.floors || this.g.done.includes(p.battle)))) names.push({ p, x: x * k, y: Math.round((y * k) / z) * z + 15 * z, first: p === this.sel ? 0 : fresh ? 1 : 2 });
+      const [px, py] = p.at,
+        [x, y] = s.screenAt(px + 0.5, py + 0.55, this.view.field.land.height(px + 0.5, py + 0.55)),
+        won = p.floors ? p.floors.every((q) => this.g.done.includes(q)) : !p.battle || this.g.done.includes(p.battle),
+        fresh = p === next,
+        hop = fresh ? Math.round(Math.abs(Math.sin(t * 3)) * 3) : 0;
+      const X = Math.round((x * k) / z) * z + 9 * z,
+        Y = Math.round((y * k) / z) * z - (14 + hop) * z,
+        C: Record<string, string> = {
+          o: '#1b1428',
+          p: '#d9b070',
+          a: won ? '#7f8cb0' : p.side || p.floors ? '#4fae72' : '#e0475a',
+          b: won ? '#5d6890' : p.side || p.floors ? '#2f8258' : '#a82a4b',
+        };
+      if (this.walking || p !== this.at || p === next)
+        FLAG.forEach((r, j) =>
+          [...r].forEach((q, i) => {
+            if (q !== '.') {
+              const w = j < 7 ? Math.round(Math.sin(t * 4 + i * 0.7) * 0.6 * (i / 7)) : 0;
+              c.fillStyle = C[q]!;
+              c.fillRect(X + i * z, Y + (j + w) * z, z, z);
+            }
+          }),
+        );
+      if (p.goods && won)
+        BAG.forEach((r, j) =>
+          [...r].forEach((q, i) => {
+            if (q !== '.') {
+              c.fillStyle = q === 'o' ? '#1b1428' : q === 'a' ? '#f0c95e' : '#c08a35';
+              c.fillRect(X + (i - 7) * z, Y + (j + 6) * z, z, z);
+            }
+          }),
+        );
+      if (p === this.sel || fresh || (won && (!p.battle || p.floors || this.g.done.includes(p.battle))))
+        names.push({ p, x: x * k, y: Math.round((y * k) / z) * z + 15 * z, first: p === this.sel ? 0 : fresh ? 1 : 2 });
     }
     // names that would lie over another one are left out, the chosen place first
-    const f = Math.round(15 * k), put: [number, number, number][] = []; c.font = `700 ${f}px "Alegreya Sans"`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 4 * k; c.strokeStyle = '#171226';
+    const f = Math.round(15 * k),
+      put: [number, number, number][] = [];
+    c.font = `700 ${f}px "Alegreya Sans"`;
+    c.textAlign = 'center';
+    c.lineJoin = 'round';
+    c.lineWidth = 4 * k;
+    c.strokeStyle = '#171226';
     for (const { p, x, y } of names.sort((a, b) => a.first - b.first)) {
-      const n = quotes(p.name), w = c.measureText(n).width / 2 + 4 * k; if (put.some(([X, Y, W]) => Math.abs(X - x) < W + w && Math.abs(Y - y) < f * 1.1)) continue; put.push([x, y, w]);
-      c.strokeText(n, x, y); c.fillStyle = p === this.sel ? '#ffe9ad' : '#f3eee0'; c.fillText(n, x, y);
+      const n = quotes(p.name),
+        w = c.measureText(n).width / 2 + 4 * k;
+      if (put.some(([X, Y, W]) => Math.abs(X - x) < W + w && Math.abs(Y - y) < f * 1.1)) continue;
+      put.push([x, y, w]);
+      c.strokeText(n, x, y);
+      c.fillStyle = p === this.sel ? '#ffe9ad' : '#f3eee0';
+      c.fillText(n, x, y);
     }
   }
   /** along the roads from one place to another */
   private way(a: Place, b: Place): [number, number][] {
-    const k = (x: number, y: number) => y * 100 + x, from = new Map<number, number>([[k(...a.at), -1]]), q: [number, number][] = [a.at];
-    for (let i = 0; i < q.length; i++) { const [x, y] = q[i]!; if (x === b.at[0] && y === b.at[1]) break; for (const [i2, j2] of [[0, 1], [0, -1], [1, 0], [-1, 0]] as const) { const u = x + i2, v = y + j2; if (':|=C'.includes(LAND[v]?.[u] ?? '#') && !from.has(k(u, v)) && !(LAND[v]![u] === 'C' && !(u === 27 && v === 6))) { from.set(k(u, v), k(x, y)); q.push([u, v]); } } }
-    const out: [number, number][] = []; let c = k(...b.at); while (c >= 0 && from.has(c)) { out.unshift([c % 100, Math.floor(c / 100)]); c = from.get(c)!; } return out;
+    const k = (x: number, y: number) => y * 100 + x,
+      from = new Map<number, number>([[k(...a.at), -1]]),
+      q: [number, number][] = [a.at];
+    for (let i = 0; i < q.length; i++) {
+      const [x, y] = q[i]!;
+      if (x === b.at[0] && y === b.at[1]) break;
+      for (const [i2, j2] of [
+        [0, 1],
+        [0, -1],
+        [1, 0],
+        [-1, 0],
+      ] as const) {
+        const u = x + i2,
+          v = y + j2;
+        if (':|=C'.includes(LAND[v]?.[u] ?? '#') && !from.has(k(u, v)) && !(LAND[v]![u] === 'C' && !(u === 27 && v === 6))) {
+          from.set(k(u, v), k(x, y));
+          q.push([u, v]);
+        }
+      }
+    }
+    const out: [number, number][] = [];
+    let c = k(...b.at);
+    while (c >= 0 && from.has(c)) {
+      out.unshift([c % 100, Math.floor(c / 100)]);
+      c = from.get(c)!;
+    }
+    return out;
   }
   private async travel(to: Place) {
-    if (to === this.at) return; this.walking = true; this.paint(); const w = this.way(this.at, to), p = [...this.view.pieces.values()][0]!; if (w.length > 1) await p.walk(w); this.at = to; this.g.at = to.id; this.walking = false; keep(this.g);
+    if (to === this.at) return;
+    this.walking = true;
+    this.paint();
+    const w = this.way(this.at, to),
+      p = [...this.view.pieces.values()][0]!;
+    if (w.length > 1) await p.walk(w);
+    this.at = to;
+    this.g.at = to.id;
+    this.walking = false;
+    keep(this.g);
   }
-  choose(): Promise<Pick> { const n = nextOf(this.g.done); void this.app.fade(0, 0.5); if (n) void this.app.wait(0.5).then(() => { this.sel = n; this.view.look(...n.at); this.paint(); return this.app.wait(0.8); }).then(() => teach(this.app, 'wear')).then(() => (this.g.done.length > 1 ? teach(this.app, 'friends') : undefined)); else this.paint(); return new Promise((r) => { this.done = r; }); }
-  private end(p: Pick) { this.done(p); }
+  choose(): Promise<Pick> {
+    const n = nextOf(this.g.done);
+    void this.app.fade(0, 0.5);
+    if (n)
+      void this.app
+        .wait(0.5)
+        .then(() => {
+          this.sel = n;
+          this.view.look(...n.at);
+          this.paint();
+          return this.app.wait(0.8);
+        })
+        .then(() => teach(this.app, 'wear'))
+        .then(() => (this.g.done.length > 1 ? teach(this.app, 'friends') : undefined));
+    else this.paint();
+    return new Promise((r) => {
+      this.done = r;
+    });
+  }
+  private end(p: Pick) {
+    this.done(p);
+  }
   private paint() {
-    const g = this.g, p = this.sel, d = p.battle && !g.done.includes(p.battle) ? BATTLES[p.battle]! : null, shut = this.walking, talks = talksOpen(g).length;
-    this.bar.replaceChildren(el('div', 'goal', el('b', {}, 'Estmark'), el('span', {}, `${g.co.gold.toLocaleString('en-US')} gold`)), button(sign('menu'), () => { if (!shut) campMenu(this.app, g, () => this.end('title')); }, { class: 'round', id: 'menu' }));
-    if (shut) { this.dock.replaceChildren(); this.dock.classList.add('empty'); return; } this.dock.classList.remove('empty');
-    const here = p === this.at, keys: HTMLElement[] = [];
-    if (d) keys.push(button([sign('attack'), 'March'], () => void this.travel(p).then(() => { this.paint(); prepare(this.app, g, d, (picked) => this.end({ go: d.id, picked }), () => this.paint()); }), { class: 'red go', id: 'march' }));
-    else if (p.floors) keys.push(button([sign('attack'), 'Go up'], () => void this.travel(p).then(() => { this.paint(); towerPage(this.app, g, p, (go, picked) => this.end({ go, picked }), () => this.paint()); }), { class: 'red go', id: 'tower' }));
-    else if (p.goods) keys.push(button([sign('shop'), here ? 'Shop' : 'Go and shop'], () => void this.travel(p).then(() => { this.paint(); shopPage(this.app, g.co, g.co.units, p.goods!, () => { keep(g); this.paint(); }, () => keep(g), p.special ? { id: p.special, sold: () => g.seen.includes(`sold:${p.id}`), mark: (sold) => { g.seen = g.seen.filter((q) => q !== `sold:${p.id}`); if (sold) g.seen.push(`sold:${p.id}`); } } : undefined); }), { class: 'main go', id: 'shop' }));
+    const g = this.g,
+      p = this.sel,
+      d = p.battle && !g.done.includes(p.battle) ? BATTLES[p.battle]! : null,
+      shut = this.walking,
+      talks = talksOpen(g).length;
+    this.bar.replaceChildren(
+      el('div', 'goal', el('b', {}, 'Estmark'), el('span', {}, `${g.co.gold.toLocaleString('en-US')} gold`)),
+      button(
+        sign('menu'),
+        () => {
+          if (!shut) campMenu(this.app, g, () => this.end('title'));
+        },
+        { class: 'round', id: 'menu' },
+      ),
+    );
+    if (shut) {
+      this.dock.replaceChildren();
+      this.dock.classList.add('empty');
+      return;
+    }
+    this.dock.classList.remove('empty');
+    const here = p === this.at,
+      keys: HTMLElement[] = [];
+    if (d)
+      keys.push(
+        button(
+          [sign('attack'), 'March'],
+          () =>
+            void this.travel(p).then(() => {
+              this.paint();
+              prepare(
+                this.app,
+                g,
+                d,
+                (picked) => this.end({ go: d.id, picked }),
+                () => this.paint(),
+              );
+            }),
+          { class: 'red go', id: 'march' },
+        ),
+      );
+    else if (p.floors)
+      keys.push(
+        button(
+          [sign('attack'), 'Go up'],
+          () =>
+            void this.travel(p).then(() => {
+              this.paint();
+              towerPage(
+                this.app,
+                g,
+                p,
+                (go, picked) => this.end({ go, picked }),
+                () => this.paint(),
+              );
+            }),
+          { class: 'red go', id: 'tower' },
+        ),
+      );
+    else if (p.goods)
+      keys.push(
+        button(
+          [sign('shop'), here ? 'Shop' : 'Go and shop'],
+          () =>
+            void this.travel(p).then(() => {
+              this.paint();
+              shopPage(
+                this.app,
+                g.co,
+                g.co.units,
+                p.goods!,
+                () => {
+                  keep(g);
+                  this.paint();
+                },
+                () => keep(g),
+                p.special
+                  ? {
+                      id: p.special,
+                      sold: () => g.seen.includes(`sold:${p.id}`),
+                      mark: (sold) => {
+                        g.seen = g.seen.filter((q) => q !== `sold:${p.id}`);
+                        if (sold) g.seen.push(`sold:${p.id}`);
+                      },
+                    }
+                  : undefined,
+              );
+            }),
+          { class: 'main go', id: 'shop' },
+        ),
+      );
     else if (!here) keys.push(button('Go there', () => void this.travel(p).then(() => this.paint()), { class: 'go', id: 'walk' }));
-    this.dock.replaceChildren(el('div', 'card spot', el('div', 'line', el('b', 'name', quotes(d ? d.name : p.name)), el('span', 'cls', d ? d.no : p.floors ? `${p.floors.filter((q) => g.done.includes(q)).length} of ${p.floors.length} floors won` : 'Safe')), el('span', {}, quotes(!d && p.after ? p.after : p.text)), d ? el('div', 'line facts', el('span', {}, el('b', {}, d.goalText)), d.friendly ? el('span', {}, 'Nobody gets hurt for good') : null) : null),
-      ...(keys.length ? [el('div', 'keys', ...keys)] : []), el('div', 'keys', button('Company', () => companyPage(this.app, g, () => this.paint()), { id: 'company' }), button(['Friends', talks ? el('em', 'count', talks) : null], () => friendsPage(this.app, g, () => this.paint()), { id: 'friends', class: talks ? 'pulse' : '' })));
+    this.dock.replaceChildren(
+      el(
+        'div',
+        'card spot',
+        el(
+          'div',
+          'line',
+          el('b', 'name', quotes(d ? d.name : p.name)),
+          el('span', 'cls', d ? d.no : p.floors ? `${p.floors.filter((q) => g.done.includes(q)).length} of ${p.floors.length} floors won` : 'Safe'),
+        ),
+        el('span', {}, quotes(!d && p.after ? p.after : p.text)),
+        d ? el('div', 'line facts', el('span', {}, el('b', {}, d.goalText)), d.friendly ? el('span', {}, 'Nobody gets hurt for good') : null) : null,
+      ),
+      ...(keys.length ? [el('div', 'keys', ...keys)] : []),
+      el(
+        'div',
+        'keys',
+        button('Company', () => companyPage(this.app, g, () => this.paint()), { id: 'company' }),
+        button(['Friends', talks ? el('em', 'count', talks) : null], () => friendsPage(this.app, g, () => this.paint()), {
+          id: 'friends',
+          class: talks ? 'pulse' : '',
+        }),
+      ),
+    );
   }
-  close() { this.app.ui.replaceChildren(); this.view.dispose(); const s = this.app.stage, was = s.leave(); s.fresh(0); (s.constructor as typeof import('../gfx/stage.ts').Stage).discard(was); }
+  close() {
+    this.app.ui.replaceChildren();
+    this.view.dispose();
+    const s = this.app.stage,
+      was = s.leave();
+    s.fresh(0);
+    (s.constructor as typeof import('../gfx/stage.ts').Stage).discard(was);
+  }
 }

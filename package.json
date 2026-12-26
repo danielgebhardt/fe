@@ -10,7 +10,8 @@
     "check": "tsc --noEmit -p .",
     "build": "tsc --noEmit -p . && vite build",
     "test": "vitest run",
-    "e2e": "tsx e2e/all.ts"
+    "e2e": "tsx e2e/all.ts",
+    "format": "prettier --log-level warn --write ."
   },
   "dependencies": {
     "@fontsource/alegreya": "6.0.0",
@@ -22,6 +23,7 @@
     "@types/node": "26.6.12",
     "@types/three": "0.188.0",
     "playwright": "1.66.1",
+    "prettier": "3.10.3",
     "tsx": "4.23.16",
     "typescript": "7.1.2",
     "vite": "8.4.4",

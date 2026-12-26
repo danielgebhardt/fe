@@ -9,30 +9,104 @@ import { availableParallelism } from 'node:os';
 import { battle, choose, KIND, life, WHOLE } from './person.ts';
 
 type Line = { id: string; kind: string; won: boolean; turns: number; fell: number; first: number; low: number; quiet: number; tail: number; who: string[] };
-const [want = 'all', games = '12', fights = '3'] = process.argv.slice(2), ids = [...WHOLE, 't1', 't2', 't3', 't4'].filter((id) => want === 'all' || want.split(',').includes(id));
+const [want = 'all', games = '12', fights = '3'] = process.argv.slice(2),
+  ids = [...WHOLE, 't1', 't2', 't3', 't4'].filter((id) => want === 'all' || want.split(',').includes(id));
 
 if (process.send) {
-  const part = Number(process.env.PART), parts = Number(process.env.PARTS); let n = 0;
-  for (const kind of ['careful', 'plain', 'careless']) for (let seed = 1; seed <= Number(games); seed++) {
-    if (n++ % parts !== part) continue;
-    const w = KIND[kind]!, sides = process.env.ONLY ? process.env.ONLY === 'sides' : seed % 2 === 0 || ids.every((id) => id.startsWith('s')), out: Line[] = [];
-    life(w, { sides, casual: true, seed, tower: ids.some((id) => id.startsWith('t')), until: ids.at(-1), each: (g, id) => {
-      if (!ids.includes(id)) return;
-      for (let i = 0; i < Number(fights); i++) {
-        const c = structuredClone({ ...g, log: [] }), r = battle(id, c.co, w, (seed * 911 + i * 7919 + id.charCodeAt(0) * 53 + id.charCodeAt(1) * 1013) >>> 0, { picked: choose(c, w, id), lost: c.lost });
-        out.push({ id, kind, won: r.won, turns: r.turns, fell: r.fallen.length, first: r.fallen.filter((f) => f.first).length, low: r.avg, quiet: r.quiet, tail: r.tail, who: r.fallen.map((f) => `${f.id} by ${f.by.replace(/\d+$/, '')} (${f.wpn})`) });
-      }
-    } });
-    process.send!(out);
-  }
+  const part = Number(process.env.PART),
+    parts = Number(process.env.PARTS);
+  let n = 0;
+  for (const kind of ['careful', 'plain', 'careless'])
+    for (let seed = 1; seed <= Number(games); seed++) {
+      if (n++ % parts !== part) continue;
+      const w = KIND[kind]!,
+        sides = process.env.ONLY ? process.env.ONLY === 'sides' : seed % 2 === 0 || ids.every((id) => id.startsWith('s')),
+        out: Line[] = [];
+      life(w, {
+        sides,
+        casual: true,
+        seed,
+        tower: ids.some((id) => id.startsWith('t')),
+        until: ids.at(-1),
+        each: (g, id) => {
+          if (!ids.includes(id)) return;
+          for (let i = 0; i < Number(fights); i++) {
+            const c = structuredClone({ ...g, log: [] }),
+              r = battle(id, c.co, w, (seed * 911 + i * 7919 + id.charCodeAt(0) * 53 + id.charCodeAt(1) * 1013) >>> 0, {
+                picked: choose(c, w, id),
+                lost: c.lost,
+              });
+            out.push({
+              id,
+              kind,
+              won: r.won,
+              turns: r.turns,
+              fell: r.fallen.length,
+              first: r.fallen.filter((f) => f.first).length,
+              low: r.avg,
+              quiet: r.quiet,
+              tail: r.tail,
+              who: r.fallen.map((f) => `${f.id} by ${f.by.replace(/\d+$/, '')} (${f.wpn})`),
+            });
+          }
+        },
+      });
+      process.send!(out);
+    }
   process.disconnect!();
 } else {
-  const parts = Math.min(availableParallelism(), 4), all: Line[] = [];
-  await Promise.all(Array.from({ length: parts }, (_, i) => new Promise<void>((done, fail) => { const c = fork(process.argv[1]!, process.argv.slice(2), { env: { ...process.env, PART: String(i), PARTS: String(parts) } }); c.on('message', (m) => all.push(...(m as Line[]))); c.on('exit', (code) => (code ? fail(new Error(`part ${i} failed`)) : done())); })));
+  const parts = Math.min(availableParallelism(), 4),
+    all: Line[] = [];
+  await Promise.all(
+    Array.from(
+      { length: parts },
+      (_, i) =>
+        new Promise<void>((done, fail) => {
+          const c = fork(process.argv[1]!, process.argv.slice(2), { env: { ...process.env, PART: String(i), PARTS: String(parts) } });
+          c.on('message', (m) => all.push(...(m as Line[])));
+          c.on('exit', (code) => (code ? fail(new Error(`part ${i} failed`)) : done()));
+        }),
+    ),
+  );
   const mean = (l: Line[], f: (q: Line) => number) => l.reduce((s, q) => s + f(q), 0) / Math.max(1, l.length);
   console.log('id   kind      won  turns  fell  first  low   quiet  tail');
   for (const id of ids) {
-    for (const kind of ['careful', 'plain', 'careless']) { const l = all.filter((q) => q.id === id && q.kind === kind); if (l.length) console.log(id.padEnd(4), kind.padEnd(9), `${(100 * mean(l, (q) => Number(q.won))).toFixed(0)}%`.padEnd(5), mean(l, (q) => q.turns).toFixed(1).padEnd(6), mean(l, (q) => q.fell).toFixed(1).padEnd(5), mean(l, (q) => q.first).toFixed(1).padEnd(6), mean(l, (q) => q.low).toFixed(2).padEnd(5), mean(l, (q) => q.quiet).toFixed(1).padEnd(6), mean(l, (q) => q.tail).toFixed(1)); }
-    if (process.env.SEE) { const c: Record<string, number> = {}; for (const q of all) if (q.id === id) for (const w of q.who) c[w] = (c[w] ?? 0) + 1; console.log('    ', Object.entries(c).sort((p, q) => q[1] - p[1]).slice(0, 8).map(([k, v]) => `${k} ${v}`).join(', ')); }
+    for (const kind of ['careful', 'plain', 'careless']) {
+      const l = all.filter((q) => q.id === id && q.kind === kind);
+      if (l.length)
+        console.log(
+          id.padEnd(4),
+          kind.padEnd(9),
+          `${(100 * mean(l, (q) => Number(q.won))).toFixed(0)}%`.padEnd(5),
+          mean(l, (q) => q.turns)
+            .toFixed(1)
+            .padEnd(6),
+          mean(l, (q) => q.fell)
+            .toFixed(1)
+            .padEnd(5),
+          mean(l, (q) => q.first)
+            .toFixed(1)
+            .padEnd(6),
+          mean(l, (q) => q.low)
+            .toFixed(2)
+            .padEnd(5),
+          mean(l, (q) => q.quiet)
+            .toFixed(1)
+            .padEnd(6),
+          mean(l, (q) => q.tail).toFixed(1),
+        );
+    }
+    if (process.env.SEE) {
+      const c: Record<string, number> = {};
+      for (const q of all) if (q.id === id) for (const w of q.who) c[w] = (c[w] ?? 0) + 1;
+      console.log(
+        '    ',
+        Object.entries(c)
+          .sort((p, q) => q[1] - p[1])
+          .slice(0, 8)
+          .map(([k, v]) => `${k} ${v}`)
+          .join(', '),
+      );
+    }
   }
 }

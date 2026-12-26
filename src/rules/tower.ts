@@ -9,19 +9,41 @@ export type Rule = 'far' | 'bare' | 'turned' | 'one';
 export const RULES: Record<Rule, { sign: string; short: string }> = {
   far: { sign: 'Only weapons that strike from two tiles away. Staves and bottles may come along, too.', short: 'Only weapons that strike from two tiles away' },
   bare: { sign: 'Nobody heals anybody. No staves, no bottles.', short: 'No healing' },
-  turned: { sign: 'The weapon triangle is turned around. Swords beat lances, lances beat axes, and axes beat swords. Magic, too.', short: 'The weapon triangle is turned around' },
+  turned: {
+    sign: 'The weapon triangle is turned around. Swords beat lances, lances beat axes, and axes beat swords. Magic, too.',
+    short: 'The weapon triangle is turned around',
+  },
   one: { sign: 'Everybody brings one weapon or one staff: the first one in their bag.', short: 'One weapon or staff each' },
 };
 const tool = (i: Item) => i.kind !== 'use' && i.kind !== 'key';
 /** what somebody may take upstairs: things to fight with, and bottles. Crests, charms and keys are safer downstairs. */
 export function brings(rule: Rule, u: Unit): Carried[] {
-  const can = u.items.filter((c) => { const i = ITEMS[c.id]!; return canUse(u, i) && (tool(i) || i.use === 'heal' || i.use === 'cure'); });
-  if (rule === 'far') return can.filter((c) => { const i = ITEMS[c.id]!; return i.kind !== 'staff' ? !tool(i) || i.range![1] >= 2 : true; });
-  if (rule === 'bare') return can.filter((c) => { const i = ITEMS[c.id]!; return tool(i) && !(i.kind === 'staff' && (i.heal || ['heal', 'physic'].includes(i.staff ?? ''))); });
+  const can = u.items.filter((c) => {
+    const i = ITEMS[c.id]!;
+    return canUse(u, i) && (tool(i) || i.use === 'heal' || i.use === 'cure');
+  });
+  if (rule === 'far')
+    return can.filter((c) => {
+      const i = ITEMS[c.id]!;
+      return i.kind !== 'staff' ? !tool(i) || i.range![1] >= 2 : true;
+    });
+  if (rule === 'bare')
+    return can.filter((c) => {
+      const i = ITEMS[c.id]!;
+      return tool(i) && !(i.kind === 'staff' && (i.heal || ['heal', 'physic'].includes(i.staff ?? '')));
+    });
   if (rule === 'one') return can.filter((c) => tool(ITEMS[c.id]!)).slice(0, 1);
   return can;
 }
 /** has something to do up there besides standing about */
 export const useful = (rule: Rule, u: Unit) => brings(rule, u).some((c) => tool(ITEMS[c.id]!));
 /** leaves the rest downstairs, and writes down who brought what */
-export function checkIn(b: Battle, rule: Rule) { b.rule = rule; b.aside = {}; for (const u of b.units) if (u.side === 'player') { b.aside[u.id] = u.items.map((c) => ({ ...c })); u.items = brings(rule, u); } }
+export function checkIn(b: Battle, rule: Rule) {
+  b.rule = rule;
+  b.aside = {};
+  for (const u of b.units)
+    if (u.side === 'player') {
+      b.aside[u.id] = u.items.map((c) => ({ ...c }));
+      u.items = brings(rule, u);
+    }
+}

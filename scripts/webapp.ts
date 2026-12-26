@@ -18,8 +18,15 @@ const icons = (): Record<string, Buffer> => ({
 });
 const manifest = () =>
   JSON.stringify({
-    name: GAME_NAME, short_name: GAME_NAME, description: 'A tactics RPG for the phone.', id: './', start_url: './', scope: './',
-    display: 'fullscreen', background_color: BG, theme_color: BG,
+    name: GAME_NAME,
+    short_name: GAME_NAME,
+    description: 'A tactics RPG for the phone.',
+    id: './',
+    start_url: './',
+    scope: './',
+    display: 'fullscreen',
+    background_color: BG,
+    theme_color: BG,
     icons: [
       { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

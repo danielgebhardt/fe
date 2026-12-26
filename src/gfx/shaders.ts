@@ -186,7 +186,9 @@ bool pattern(float kind, vec2 uv, vec3 p, vec3 n, float seed, inout float ramp, 
 
 export const G_FRAG = (rows: Record<string, number>) => /* glsl */ `
 ${COMMON}
-${Object.entries(rows).map(([k, v]) => `const float ${k} = ${v}.;`).join('\n')}
+${Object.entries(rows)
+  .map(([k, v]) => `const float ${k} = ${v}.;`)
+  .join('\n')}
 ${PATTERNS}
 in vec3 vN, vP; in vec2 vUv; flat in vec4 vMat; flat in float vSeed;
 uniform float kindBase;
@@ -202,7 +204,9 @@ void main(){
 
 export const SHADOW_FRAG = (rows: Record<string, number>) => /* glsl */ `
 ${COMMON}
-${Object.entries(rows).map(([k, v]) => `const float ${k} = ${v}.;`).join('\n')}
+${Object.entries(rows)
+  .map(([k, v]) => `const float ${k} = ${v}.;`)
+  .join('\n')}
 ${PATTERNS}
 in vec3 vN, vP; in vec2 vUv; flat in vec4 vMat; flat in float vSeed;
 out vec4 o;

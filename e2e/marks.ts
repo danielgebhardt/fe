@@ -1,4 +1,5 @@
 /** Whether the tiles somebody can walk to, attack or be attacked on can be seen on every kind of ground: compares the picture with and without each mark (`npx tsx e2e/marks.ts [c1,c2,…]`, needs `npm run dev`). */
+import { availableParallelism } from 'node:os';
 import { launch } from './browser.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { TERRAIN } from '../src/rules/data.ts';
@@ -18,14 +19,33 @@ const measure = `(() => { const f = __bn.fight, b = f.b, A = __bn.app, S = A.sta
       const far = (p, q) => { let s = 0, n = 0; for (let i = -k * .42; i < k * .42; i += 4) for (let j = -k * .42; j < k * .42; j += 4) { const a = (Math.round(sy + j) * cv.width + Math.round(sx + i)) * 4, u = lab(p[a], p[a + 1], p[a + 2]), v = lab(q[a], q[a + 1], q[a + 2]); s += Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]); n++; } return s / n; }, e = out[b.rows[y][x]] ??= { n: 0, walk: 0, hit: 0, both: 0 };
       e.n++; e.walk += far(none, walk); e.hit += far(none, hit); e.both += far(walk, both); }
   } return out; })()`;
-let bad = 0; const queue = [...ids];
+let bad = 0;
+const queue = [...ids];
 const worker = async () => {
   for (let id = queue.shift(); id; id = queue.shift()) {
-    const c = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1 }), p = await c.newPage(); await p.addInitScript('window.__manual = true; window.__name = (f) => f');
-    await p.goto(`http://localhost:5210/?map=${id}&mid`); await p.waitForFunction('window.__bn?.ready');
-    await p.evaluate(async () => { const a = (window as never as { __bn: { app: { frame(d: number, on: boolean): void } } }).__bn.app; for (let i = 0; i < 24; i++) { a.frame(0.05, false); for (let k = 0; k < 12; k++) await null; } }); const r = (await p.evaluate(measure)) as Seen; await c.close();
-    const wrong = Object.entries(r).filter(([l]) => Math.min(TERRAIN[l]?.cost.foot ?? 99, TERRAIN[l]?.cost.horse ?? 99) < 99).map(([l, e]) => [l, e.walk / e.n, e.hit / e.n, e.both / e.n] as const).filter(([, w, h, d]) => w < LEAST || h < LEAST || d < LEAST * 0.7);
-    bad += wrong.length; console.log(wrong.length ? 'NO' : 'ok', id, wrong.map(([l, ...n]) => `"${l}" ${n.map((v) => v.toFixed(0)).join('/')}`).join(', '));
+    const c = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1 }),
+      p = await c.newPage();
+    await p.addInitScript('window.__manual = true; window.__name = (f) => f');
+    await p.goto(`http://localhost:5210/?map=${id}&mid`);
+    await p.waitForFunction('window.__bn?.ready');
+    await p.evaluate(async () => {
+      const a = (window as never as { __bn: { app: { frame(d: number, on: boolean): void } } }).__bn.app;
+      for (let i = 0; i < 24; i++) {
+        a.frame(0.05, false);
+        for (let k = 0; k < 12; k++) await null;
+      }
+    });
+    const r = (await p.evaluate(measure)) as Seen;
+    await c.close();
+    const wrong = Object.entries(r)
+      .filter(([l]) => Math.min(TERRAIN[l]?.cost.foot ?? 99, TERRAIN[l]?.cost.horse ?? 99) < 99)
+      .map(([l, e]) => [l, e.walk / e.n, e.hit / e.n, e.both / e.n] as const)
+      .filter(([, w, h, d]) => w < LEAST || h < LEAST || d < LEAST * 0.7);
+    bad += wrong.length;
+    console.log(wrong.length ? 'NO' : 'ok', id, wrong.map(([l, ...n]) => `"${l}" ${n.map((v) => v.toFixed(0)).join('/')}`).join(', '));
   }
 };
-await Promise.all([1, 2, 3, 4].map(worker)); await b.close(); if (bad) process.exit(1);
+// a page keeps about two cores busy
+await Promise.all(Array.from({ length: Math.max(1, availableParallelism() >> 1) }, worker));
+await b.close();
+if (bad) process.exit(1);

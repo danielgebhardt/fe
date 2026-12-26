@@ -8,33 +8,81 @@ import { BATTLES } from '../story/battles.ts';
 import { ITEMS, CLASSES } from '../rules/data.ts';
 import { PLACES, type Place } from '../story/route.ts';
 export type Game = {
-  v: 1; slot: number; co: Company; /** battles won */ done: string[]; /** the place the company stands at */ at: string; seconds: number; turns: number; born: number; saved: number;
-  /** on the way into or out of a battle: what has to be told next */ next?: { id: string; part: 'before' | 'after'; picked: string[] | null; /** what happened in the battle that the scene afterwards asks about (`if saw:awake`) */ saw?: string[] };
-  battle?: Battle; /** the same battle as it stood when the player's turn began, to go back to */ round?: Battle; /** and as it stood one turn before that */ before?: Battle; /** lost, and nothing chosen yet: the way back is still open */ defeat?: { id: string; picked: string[] | null; why?: string }; picked?: string[] | null; /** what has been said or shown once */ seen: string[]; /** who came along the last time there was a choice, and who had been asked by then: a new face is always suggested once */ last: string[]; known: string[]; /** what a battle earned and nobody has been told yet */ news?: { id: string; came?: string }; /** who fell for good */ lost: string[];
+  v: 1;
+  slot: number;
+  co: Company;
+  /** battles won */ done: string[];
+  /** the place the company stands at */ at: string;
+  seconds: number;
+  turns: number;
+  born: number;
+  saved: number;
+  /** on the way into or out of a battle: what has to be told next */ next?: {
+    id: string;
+    part: 'before' | 'after';
+    picked: string[] | null;
+    /** what happened in the battle that the scene afterwards asks about (`if saw:awake`) */ saw?: string[];
+  };
+  battle?: Battle;
+  /** the same battle as it stood when the player's turn began, to go back to */ round?: Battle;
+  /** and as it stood one turn before that */ before?: Battle;
+  /** lost, and nothing chosen yet: the way back is still open */ defeat?: { id: string; picked: string[] | null; why?: string };
+  picked?: string[] | null;
+  /** what has been said or shown once */ seen: string[];
+  /** who came along the last time there was a choice, and who had been asked by then: a new face is always suggested once */ last: string[];
+  known: string[];
+  /** what a battle earned and nobody has been told yet */ news?: { id: string; came?: string };
+  /** who fell for good */ lost: string[];
 };
 export const SLOTS = [1, 2, 3];
 const key = (n: number) => `${KEY}.save${n}.v1`; // book 0 is only for trials
-export const fresh = (slot: number, casual: boolean): Game => ({ v: 1, slot, co: { units: ['tamsin', 'garrick', 'edda'].map(hero), bonds: {}, ranks: {}, gold: 0, convoy: [], casual }, done: [], at: 'larkmoor', seconds: 0, turns: 0, born: Date.now(), saved: 0, seen: [], lost: [], last: [], known: [], next: { id: 'p0', part: 'before', picked: null } });
+export const fresh = (slot: number, casual: boolean): Game => ({
+  v: 1,
+  slot,
+  co: { units: ['tamsin', 'garrick', 'edda'].map(hero), bonds: {}, ranks: {}, gold: 0, convoy: [], casual },
+  done: [],
+  at: 'larkmoor',
+  seconds: 0,
+  turns: 0,
+  born: Date.now(),
+  saved: 0,
+  seen: [],
+  lost: [],
+  last: [],
+  known: [],
+  next: { id: 'p0', part: 'before', picked: null },
+});
 /** puts a kept game right, whatever version wrote it; nothing at all = it can't be read */
 export function repair(q: unknown, slot: number): Game | null {
-  const g = q as Game; if (!g || g.v !== 1 || !g.co || !Array.isArray(g.co.units)) return null;
-  const base = fresh(slot, !!g.co.casual), out: Game = { ...base, ...g, slot, co: { ...base.co, ...g.co } };
-  sound(out, base); sound(out.co, base.co); if (!Array.isArray(g.done)) out.done = wonBy(g);
+  const g = q as Game;
+  if (!g || g.v !== 1 || !g.co || !Array.isArray(g.co.units)) return null;
+  const base = fresh(slot, !!g.co.casual),
+    out: Game = { ...base, ...g, slot, co: { ...base.co, ...g.co } };
+  sound(out, base);
+  sound(out.co, base.co);
+  if (!Array.isArray(g.done)) out.done = wonBy(g);
   out.next = g.next; // on the map there is nothing to come next, and a new game's prologue must not be put in its place
-  out.co.units = out.co.units.filter((u) => u && CLASSES[u.cls]); for (const u of out.co.units) u.items = (u.items ?? []).filter((i) => ITEMS[i.id]);
-  out.co.convoy = out.co.convoy.filter((i) => ITEMS[i.id]); out.done = out.done.filter((d) => BATTLES[d]); if (!PLACES.some((p) => p.id === out.at)) out.at = 'larkmoor';
+  out.co.units = out.co.units.filter((u) => u && CLASSES[u.cls]);
+  for (const u of out.co.units) u.items = (u.items ?? []).filter((i) => ITEMS[i.id]);
+  out.co.convoy = out.co.convoy.filter((i) => ITEMS[i.id]);
+  out.done = out.done.filter((d) => BATTLES[d]);
+  if (!PLACES.some((p) => p.id === out.at)) out.at = 'larkmoor';
   if (!out.co.units.some((u) => u.lead)) return null;
   heirloom(out.co.units, out.co.convoy);
   for (const k of ['battle', 'round', 'before'] as const) out[k] = whole(out[k], out);
   // a battle that is won never comes again: games kept on the map were once sent back into the prologue (only the floors of the tower can be fought again)
-  if (out.battle && out.done.includes(out.battle.id) && !out.battle.rule) { out.battle = undefined; out.picked = null; }
+  if (out.battle && out.done.includes(out.battle.id) && !out.battle.rule) {
+    out.battle = undefined;
+    out.picked = null;
+  }
   if (out.battle || !BATTLES[out.defeat?.id ?? '']) out.defeat = undefined;
   if (out.defeat) out.next = undefined;
   const now = out.battle ?? (out.defeat && out.round);
   if (out.round && (out.round.id !== (out.battle?.id ?? out.defeat?.id) || out.round.turn !== now?.turn)) out.round = undefined;
   if (out.before && (out.before.id !== out.round?.id || out.before.turn !== out.round.turn - 1)) out.before = undefined;
   if (out.news && !BATTLES[out.news.id]) out.news = undefined;
-  if (out.next && (!BATTLES[out.next.id] || out.done.includes(out.next.id))) out.next = undefined; return out;
+  if (out.next && (!BATTLES[out.next.id] || out.done.includes(out.next.id))) out.next = undefined;
+  return out;
 }
 /** a part that isn't of the kind it should be is as in a new game; the rest stays */
 function sound<T extends object>(o: T, base: T) {
@@ -45,24 +93,39 @@ function sound<T extends object>(o: T, base: T) {
 }
 /** the battles that must have been won, going by where the company is */
 function wonBy(g: Game): string[] {
-  const out = new Set<string>(), add = (p?: Place) => { for (const id of p?.needs ?? []) if (!out.has(id)) { out.add(id); add(PLACES.find((q) => q.battle === id)); } };
+  const out = new Set<string>(),
+    add = (p?: Place) => {
+      for (const id of p?.needs ?? [])
+        if (!out.has(id)) {
+          out.add(id);
+          add(PLACES.find((q) => q.battle === id));
+        }
+    };
   const id = g.battle?.id ?? g.next?.id ?? g.defeat?.id;
   if (id) add(PLACES.find((p) => p.battle === id || p.floors?.includes(id)));
-  else { const p = PLACES.find((q) => q.id === g.at); add(p); if (p?.battle && !p.side) out.add(p.battle); }
+  else {
+    const p = PLACES.find((q) => q.id === g.at);
+    add(p);
+    if (p?.battle && !p.side) out.add(p.battle);
+  }
   return [...out];
 }
 /** what never wears out is as good as new, also in a game in which it was once worn down or used up */
 function heirloom(units: Unit[], wagon: Carried[], aside: Carried[] = []) {
-  for (const i of Object.values(ITEMS)) if (i.lasting && units.some((u) => u.id === i.only)) {
-    const all = [...units.flatMap((u) => u.items), ...wagon, ...aside].filter((c) => c.id === i.id);
-    if (all.length) for (const c of all) c.uses = i.uses; else wagon.push({ id: i.id, uses: i.uses });
-  }
+  for (const i of Object.values(ITEMS))
+    if (i.lasting && units.some((u) => u.id === i.only)) {
+      const all = [...units.flatMap((u) => u.items), ...wagon, ...aside].filter((c) => c.id === i.id);
+      if (all.length) for (const c of all) c.uses = i.uses;
+      else wagon.push({ id: i.id, uses: i.uses });
+    }
 }
 /** a kept battle with everything a battle needs, or nothing: what is missing is as it is when that battle begins */
 function whole(b: Battle | undefined, g: Game): Battle | undefined {
   if (!b || !BATTLES[b.id] || !Array.isArray(b.units) || !b.units.some((u) => u.lead) || b.units.some((u) => !CLASSES[u.cls])) return undefined;
-  const base = start(b.id, g.co, null), out = { ...base, ...b };
-  sound(out, base); if (!['player', 'enemy', 'ally'].includes(out.phase)) out.phase = 'player';
+  const base = start(b.id, g.co, null),
+    out = { ...base, ...b };
+  sound(out, base);
+  if (!['player', 'enemy', 'ally'].includes(out.phase)) out.phase = 'player';
   if (!out.goal.kind || out.goal.kind === base.goal.kind) out.goal = base.goal; // (a battle goes by its rules as they are now)
   if (out.rows.length !== base.rows.length || out.rows.some((r) => typeof r !== 'string' || r.length !== base.rows[0]!.length)) out.rows = base.rows;
   out.report = Array.isArray(out.report) ? out.report.filter((n) => n && out.units.some((u) => u.id === n.who) && (!n.item || ITEMS[n.item])) : undefined;
@@ -70,13 +133,34 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
   heirloom(out.units, out.convoy, Object.values(out.aside ?? {}).flat());
   return out;
 }
-const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
-const write = (k: string, t: string | null) => { try { if (t === null) localStorage.removeItem(k); else localStorage.setItem(k, t); return true; } catch { return false; } };
-const parse = (t: string | null, slot: number) => { try { return t ? repair(JSON.parse(t), slot) : null; } catch { return null; } };
+const read = (k: string) => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const write = (k: string, t: string | null) => {
+  try {
+    if (t === null) localStorage.removeItem(k);
+    else localStorage.setItem(k, t);
+    return true;
+  } catch {
+    return false;
+  }
+};
+const parse = (t: string | null, slot: number) => {
+  try {
+    return t ? repair(JSON.parse(t), slot) : null;
+  } catch {
+    return null;
+  }
+};
 /** a text that can't be read is copied before anything can be written over it */
 const spoiled = (slot: number) => `${KEY}.damaged.${slot}.v1`;
 export function load(slot: number): Game | null {
-  const t = read(key(slot)), g = parse(t, slot);
+  const t = read(key(slot)),
+    g = parse(t, slot);
   if (t && !g && read(spoiled(slot)) !== t) write(spoiled(slot), t);
   return g;
 }
@@ -85,50 +169,126 @@ export const damaged = (slot: number) => !!read(key(slot)) && !load(slot);
 
 // when each slot was last written, by whatever window did it: a second window with an older game must not write over a newer one
 const stamp = (slot: number) => `${KEY}.stamp.${slot}.v1`;
-let trouble = false, tell = () => {}, clash: ((g: Game) => void) | null = null, stopped: Game | null = null;
-export const onTrouble = (f: () => void) => { tell = f; };
+let trouble = false,
+  tell = () => {},
+  clash: ((g: Game) => void) | null = null,
+  stopped: Game | null = null;
+export const onTrouble = (f: () => void) => {
+  tell = f;
+};
 /** somebody else has written in this slot since this window did; nothing more is written until `keep(g, true)` */
-export const onClash = (f: (g: Game) => void) => { clash = f; };
+export const onClash = (f: (g: Game) => void) => {
+  clash = f;
+};
 export function keep(g: Game, /** whatever is there now */ over = false) {
   const last = Number(read(stamp(g.slot)) ?? 0);
-  if (!over && g.slot && last > g.saved) { if (stopped !== g) { stopped = g; clash?.(g); } return; }
-  stopped = null; g.saved = Math.max(Date.now(), last + 1);
-  if (write(key(g.slot), JSON.stringify(g)) && write(stamp(g.slot), String(g.saved))) { trouble = false; return; }
-  if (!trouble) tell(); trouble = true;
+  if (!over && g.slot && last > g.saved) {
+    if (stopped !== g) {
+      stopped = g;
+      clash?.(g);
+    }
+    return;
+  }
+  stopped = null;
+  g.saved = Math.max(Date.now(), last + 1);
+  if (write(key(g.slot), JSON.stringify(g)) && write(stamp(g.slot), String(g.saved))) {
+    trouble = false;
+    return;
+  }
+  if (!trouble) tell();
+  trouble = true;
 }
-export function erase(slot: number) { write(key(slot), null); write(stamp(slot), String(Math.max(Date.now(), Number(read(stamp(slot)) ?? 0) + 1))); }
+export function erase(slot: number) {
+  write(key(slot), null);
+  write(stamp(slot), String(Math.max(Date.now(), Number(read(stamp(slot)) ?? 0) + 1)));
+}
 
 // one game that a new one took the place of can be brought back
 const ASIDE = `${KEY}.before.v1`;
 export const aside = (): Game | null => parse(read(ASIDE), 1);
 /** puts a game into a slot; the one that was there is set aside */
 export function settle(g: Game, slot: number) {
-  const old = load(slot) ? read(key(slot)) : null; g.slot = slot;
-  keep(g, true); if (old) write(ASIDE, old);
+  const old = load(slot) ? read(key(slot)) : null;
+  g.slot = slot;
+  keep(g, true);
+  if (old) write(ASIDE, old);
 }
-export const newest = () => SLOTS.map(load).filter((g): g is Game => !!g).sort((a, b) => b.saved - a.saved)[0] ?? null;
+export const newest = () =>
+  SLOTS.map(load)
+    .filter((g): g is Game => !!g)
+    .sort((a, b) => b.saved - a.saved)[0] ?? null;
 /** how far somebody has come: a promotion begins at level 1 again */
 export const rank = (u: Unit) => u.level + (cls(u).tier === 2 ? 10 : 0);
 /** whoever stays at home practices: never more than two levels behind the others, as far as their level goes */
 export function catchUp(g: Game, fought: Set<string>, b: Battle) {
-  const went = g.co.units.filter((u) => fought.has(u.id)); if (!went.length) return;
+  const went = g.co.units.filter((u) => fought.has(u.id));
+  if (!went.length) return;
   // the one in the middle counts, so that a single veteran pulls nobody up
-  const all = went.map(rank).sort((p, q) => p - q), goal = all[(all.length - 1) >> 1]! - 2;
-  for (const u of g.co.units) if (!fought.has(u.id)) { while (rank(u) < goal && u.level < 20) { const exp = u.exp; u.exp = 0; gain(b, u, 100); u.exp = exp; } u.hp = u.stats.hp; }
+  const all = went.map(rank).sort((p, q) => p - q),
+    goal = all[(all.length - 1) >> 1]! - 2;
+  for (const u of g.co.units)
+    if (!fought.has(u.id)) {
+      while (rank(u) < goal && u.level < 20) {
+        const exp = u.exp;
+        u.exp = 0;
+        gain(b, u, 100);
+        u.exp = exp;
+      }
+      u.hp = u.stats.hp;
+    }
 }
 /** friends who come through the same battle get a little closer, wherever they stood */
-function together(b: Battle) { const p = b.units.filter((u) => u.side === 'player' && u.hp > 0 && CAST[u.id]); for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) if (BONDS[pair(p[i]!.id, p[j]!.id)]) grow(b, p[i]!.id, p[j]!.id, 1); }
+function together(b: Battle) {
+  const p = b.units.filter((u) => u.side === 'player' && u.hp > 0 && CAST[u.id]);
+  for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) if (BONDS[pair(p[i]!.id, p[j]!.id)]) grow(b, p[i]!.id, p[j]!.id, 1);
+}
 /** a battle is over: who comes home, and with what */
 export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[] } {
-  const co = g.co, left: Company['convoy'] = [], before = new Set(co.units.map((u) => u.id)), fell: string[] = [], came: string[] = [], casual = co.casual || !!BATTLES[b.id]!.friendly;
+  const co = g.co,
+    left: Company['convoy'] = [],
+    before = new Set(co.units.map((u) => u.id)),
+    fell: string[] = [],
+    came: string[] = [],
+    casual = co.casual || !!BATTLES[b.id]!.friendly;
   for (const u of b.units) {
     if (u.side !== 'player') continue;
-    const v = structuredClone(u); if (b.aside?.[u.id]) v.items = b.aside[u.id]!.map((c) => ({ ...c })); v.hp = v.stats.hp; v.done = false; v.spent = 0; v.x = v.y = 0; v.bonus = undefined; v.status = undefined; v.carries = v.carriedBy = undefined; v.ai = undefined; v.sight = undefined;
+    const v = structuredClone(u);
+    if (b.aside?.[u.id]) v.items = b.aside[u.id]!.map((c) => ({ ...c }));
+    v.hp = v.stats.hp;
+    v.done = false;
+    v.spent = 0;
+    v.x = v.y = 0;
+    v.bonus = undefined;
+    v.status = undefined;
+    v.carries = v.carriedBy = undefined;
+    v.ai = undefined;
+    v.sight = undefined;
     const i = co.units.findIndex((q) => q.id === u.id);
-    if (u.hp <= 0 && !casual && !u.lead) { fell.push(u.id); if (i >= 0) co.units.splice(i, 1); left.push(...v.items); if (!g.lost.includes(u.id)) g.lost.push(u.id); continue; }
-    if (i >= 0) co.units[i] = v; else co.units.push(v); if (!before.has(u.id)) came.push(u.id);
+    if (u.hp <= 0 && !casual && !u.lead) {
+      fell.push(u.id);
+      if (i >= 0) co.units.splice(i, 1);
+      left.push(...v.items);
+      if (!g.lost.includes(u.id)) g.lost.push(u.id);
+      continue;
+    }
+    if (i >= 0) co.units[i] = v;
+    else co.units.push(v);
+    if (!before.has(u.id)) came.push(u.id);
   }
-  const home = new Set(b.units.filter((u) => u.side === 'player').map((u) => u.id)); together(b); catchUp(g, home, b);
-  co.bonds = { ...b.bonds }; co.ranks = { ...b.ranks }; const again = g.done.includes(b.id) /* a floor of the tower: the prize is given once */, extra = perfect(b) ? BATTLES[b.id]!.extra : undefined; co.gold = b.gold + (again ? 0 : (BATTLES[b.id]!.gold ?? 0) + (extra?.gold ?? 0)); co.convoy = [...b.convoy.map((c) => ({ ...c })), ...left, ...(again ? [] : [extra?.item, BATTLES[b.id]!.prize?.item]).flatMap((i) => (i ? [carried(i)] : []))]; if (extra) g.seen.push(`all:${b.id}`); g.turns += b.turn;
+  const home = new Set(b.units.filter((u) => u.side === 'player').map((u) => u.id));
+  together(b);
+  catchUp(g, home, b);
+  co.bonds = { ...b.bonds };
+  co.ranks = { ...b.ranks };
+  const again = g.done.includes(b.id) /* a floor of the tower: the prize is given once */,
+    extra = perfect(b) ? BATTLES[b.id]!.extra : undefined;
+  co.gold = b.gold + (again ? 0 : (BATTLES[b.id]!.gold ?? 0) + (extra?.gold ?? 0));
+  co.convoy = [
+    ...b.convoy.map((c) => ({ ...c })),
+    ...left,
+    ...(again ? [] : [extra?.item, BATTLES[b.id]!.prize?.item]).flatMap((i) => (i ? [carried(i)] : [])),
+  ];
+  if (extra) g.seen.push(`all:${b.id}`);
+  g.turns += b.turn;
   return { fell, came };
 }

@@ -9,38 +9,197 @@ import { sfx } from '../audio/sfx.ts';
 const swatch = (c: string, t: string) => el('span', 'swatch', el('i', c), t);
 export const wheel = (...k: [string, string, string][]) => k.map(([a, say, b]) => el('p', 'wheel', kindIcon(a), say, kindIcon(b)));
 export const LESSONS: Record<string, { sign: string; title: string; text: () => Kid[] }> = {
-  move: { sign: 'visit', title: 'Moving', text: () => [el('p', {}, 'Tap a blue tile to walk there. You can always go back, as long as nothing has been done yet.'), el('p', 'keysof', swatch('blue', 'can walk here'), swatch('red', 'can attack here')), el('p', {}, 'Tap a foe on a red tile to walk up and attack right away.')] },
-  odds: { sign: 'attack', title: 'Before a fight', text: () => [el('p', {}, el('b', {}, 'Damage'), ' is what one blow takes away. ', el('b', {}, 'Hit'), ' says how likely it lands: from 50 up it is even likelier than the number says, and below 50 it is less likely. ', el('b', {}, 'Crit'), ' is the chance that it does three times as much.'), el('p', {}, 'Whoever is faster by 4 or more strikes twice, shown as ×2. Nothing is final until you tap the big button.')] },
-  wheel: { sign: 'fight', title: 'Which weapon wins', text: () => [...wheel(['sword', 'beats', 'axe'], ['axe', 'beats', 'lance'], ['lance', 'beats', 'sword']), el('p', {}, 'The better weapon hits more often and a little harder. A green arrow in the forecast means that it\'s yours.')] },
-  spots: { sign: 'attack', title: 'Attacking from somewhere else', text: () => [el('p', {}, 'While you look at a forecast, tap another blue tile to attack from there. The forecast changes with it.'), el('p', {}, 'Tap another weapon to try that one. If it needs a different distance, your fighter walks there first. Nothing is final before you tap Attack.')] },
-  danger: { sign: 'danger', title: 'Danger', text: () => [el('p', {}, 'The Danger button at the top marks every tile the foes can reach on their next turn. It stays on until you tap it again.'), el('p', 'keysof', swatch('blue', 'safe to walk'), swatch('both', 'can walk, but foes reach it')), el('p', {}, 'Tap a single foe to see only where that one can go.')] },
-  ground: { sign: 'visit', title: 'Good ground', text: () => [el('p', {}, 'People in a forest are harder to hit. A fort protects even better, and it heals whoever starts a turn there.'), el('p', {}, 'Tap an empty tile to see what it does.')] },
-  rescue: { sign: 'rescue', title: 'Rescuing', text: () => [el('p', {}, 'Somebody strong can pick up a lighter friend and carry them out of danger.'), el('p', {}, 'Nobody can hurt the friend on the way, but the carrier is slower and clumsier until they set them down.')] },
-  wear: { sign: 'attack', title: 'Weapons wear out', text: () => [el('p', {}, 'The small number beside a weapon says how many more blows it lasts.'), el('p', {}, 'Buy a new one in time, or carry a second. Shops wait on the map between the battles, and some battlefields have one, too.')] },
-  leave: { sign: 'escape', title: 'Everybody has to get away', text: () => [el('p', {}, 'Bring Tamsin to a tile with gold corners and choose Leave. For everybody else it is enough to be past the wall.'), el('p', {}, 'Others can leave by those tiles, too. Whoever has left is safe.')] },
-  bring: { sign: 'escape', title: 'People who go by themselves', text: () => [el('p', {}, 'Your allies move after the foes do. They stop when a foe is within three tiles of their way, so clear the road ahead of them.'), el('p', {}, 'Hold a finger on one of them to see how it is doing.')] },
-  tide: { sign: 'visit', title: 'The tide', text: () => [el('p', {}, 'The line at the top of the screen says how long the sea stays out. Tiles with blue corners change when the next turn begins.'), el('p', {}, 'Whoever stands on wet sand when the water comes back is carried to the nearest dry ground, and loses 5 health.')] },
-  gate: { sign: 'door', title: 'A gate that moves', text: () => [el('p', {}, 'The line at the top of the screen says how long the gate stays as it is. Tiles with blue corners change when the next turn begins.'), el('p', {}, 'It won\'t come down on somebody who stands in it.')] },
-  hunter: { sign: 'danger', title: 'Someone who can\'t be stopped', text: () => [el('p', {}, 'No weapon does anything to him. Pink tiles always show how far he reaches on his next turn.'), el('p', {}, 'He can\'t walk through people, though. Whoever stands in a narrow place makes him go around.')] },
-  names: { sign: 'danger', title: 'Whoever is named', text: () => [el('p', {}, 'At the start of each of your turns a name is read out. Every foe who can will go for that person, whoever else stands closer.'), el('p', {}, 'The person wears a red mark over their head until the next name is read.')] },
-  bars: { sign: 'wait', title: 'Barricades', text: () => [el('p', {}, 'Four barricades already stand. Tap one, and then a gold tile, to move it there before the battle begins.'), el('p', {}, 'Nobody can walk through a barricade, not even you. Foes need two blows to break one. Arrows and magic fly over it.')] },
-  views: { sign: 'danger', title: 'Guards who watch', text: () => [el('p', {}, 'Guards don\'t move as long as they see nobody. Pink tiles always show what they see. Walls and houses are in their way.'), el('p', {}, 'If one of your people ends the turn on a pink tile, or a guard is hurt and still stands, all of them come.')] },
-  friends: { sign: 'talk', title: 'Friends', text: () => [el('p', {}, 'People who end their turns side by side grow close. When a talk is ready, you find it under Friends.'), el('p', {}, 'Friends who stay within three tiles of each other fight better.')] },
+  move: {
+    sign: 'visit',
+    title: 'Moving',
+    text: () => [
+      el('p', {}, 'Tap a blue tile to walk there. You can always go back, as long as nothing has been done yet.'),
+      el('p', 'keysof', swatch('blue', 'can walk here'), swatch('red', 'can attack here')),
+      el('p', {}, 'Tap a foe on a red tile to walk up and attack right away.'),
+    ],
+  },
+  odds: {
+    sign: 'attack',
+    title: 'Before a fight',
+    text: () => [
+      el(
+        'p',
+        {},
+        el('b', {}, 'Damage'),
+        ' is what one blow takes away. ',
+        el('b', {}, 'Hit'),
+        ' says how likely it lands: from 50 up it is even likelier than the number says, and below 50 it is less likely. ',
+        el('b', {}, 'Crit'),
+        ' is the chance that it does three times as much.',
+      ),
+      el('p', {}, 'Whoever is faster by 4 or more strikes twice, shown as ×2. Nothing is final until you tap the big button.'),
+    ],
+  },
+  wheel: {
+    sign: 'fight',
+    title: 'Which weapon wins',
+    text: () => [
+      ...wheel(['sword', 'beats', 'axe'], ['axe', 'beats', 'lance'], ['lance', 'beats', 'sword']),
+      el('p', {}, "The better weapon hits more often and a little harder. A green arrow in the forecast means that it's yours."),
+    ],
+  },
+  spots: {
+    sign: 'attack',
+    title: 'Attacking from somewhere else',
+    text: () => [
+      el('p', {}, 'While you look at a forecast, tap another blue tile to attack from there. The forecast changes with it.'),
+      el(
+        'p',
+        {},
+        'Tap another weapon to try that one. If it needs a different distance, your fighter walks there first. Nothing is final before you tap Attack.',
+      ),
+    ],
+  },
+  danger: {
+    sign: 'danger',
+    title: 'Danger',
+    text: () => [
+      el('p', {}, 'The Danger button at the top marks every tile the foes can reach on their next turn. It stays on until you tap it again.'),
+      el('p', 'keysof', swatch('blue', 'safe to walk'), swatch('both', 'can walk, but foes reach it')),
+      el('p', {}, 'Tap a single foe to see only where that one can go.'),
+    ],
+  },
+  ground: {
+    sign: 'visit',
+    title: 'Good ground',
+    text: () => [
+      el('p', {}, 'People in a forest are harder to hit. A fort protects even better, and it heals whoever starts a turn there.'),
+      el('p', {}, 'Tap an empty tile to see what it does.'),
+    ],
+  },
+  rescue: {
+    sign: 'rescue',
+    title: 'Rescuing',
+    text: () => [
+      el('p', {}, 'Somebody strong can pick up a lighter friend and carry them out of danger.'),
+      el('p', {}, 'Nobody can hurt the friend on the way, but the carrier is slower and clumsier until they set them down.'),
+    ],
+  },
+  wear: {
+    sign: 'attack',
+    title: 'Weapons wear out',
+    text: () => [
+      el('p', {}, 'The small number beside a weapon says how many more blows it lasts.'),
+      el('p', {}, 'Buy a new one in time, or carry a second. Shops wait on the map between the battles, and some battlefields have one, too.'),
+    ],
+  },
+  leave: {
+    sign: 'escape',
+    title: 'Everybody has to get away',
+    text: () => [
+      el('p', {}, 'Bring Tamsin to a tile with gold corners and choose Leave. For everybody else it is enough to be past the wall.'),
+      el('p', {}, 'Others can leave by those tiles, too. Whoever has left is safe.'),
+    ],
+  },
+  bring: {
+    sign: 'escape',
+    title: 'People who go by themselves',
+    text: () => [
+      el('p', {}, 'Your allies move after the foes do. They stop when a foe is within three tiles of their way, so clear the road ahead of them.'),
+      el('p', {}, 'Hold a finger on one of them to see how it is doing.'),
+    ],
+  },
+  tide: {
+    sign: 'visit',
+    title: 'The tide',
+    text: () => [
+      el('p', {}, 'The line at the top of the screen says how long the sea stays out. Tiles with blue corners change when the next turn begins.'),
+      el('p', {}, 'Whoever stands on wet sand when the water comes back is carried to the nearest dry ground, and loses 5 health.'),
+    ],
+  },
+  gate: {
+    sign: 'door',
+    title: 'A gate that moves',
+    text: () => [
+      el('p', {}, 'The line at the top of the screen says how long the gate stays as it is. Tiles with blue corners change when the next turn begins.'),
+      el('p', {}, "It won't come down on somebody who stands in it."),
+    ],
+  },
+  hunter: {
+    sign: 'danger',
+    title: "Someone who can't be stopped",
+    text: () => [
+      el('p', {}, 'No weapon does anything to him. Pink tiles always show how far he reaches on his next turn.'),
+      el('p', {}, "He can't walk through people, though. Whoever stands in a narrow place makes him go around."),
+    ],
+  },
+  names: {
+    sign: 'danger',
+    title: 'Whoever is named',
+    text: () => [
+      el('p', {}, 'At the start of each of your turns a name is read out. Every foe who can will go for that person, whoever else stands closer.'),
+      el('p', {}, 'The person wears a red mark over their head until the next name is read.'),
+    ],
+  },
+  bars: {
+    sign: 'wait',
+    title: 'Barricades',
+    text: () => [
+      el('p', {}, 'Four barricades already stand. Tap one, and then a gold tile, to move it there before the battle begins.'),
+      el('p', {}, 'Nobody can walk through a barricade, not even you. Foes need two blows to break one. Arrows and magic fly over it.'),
+    ],
+  },
+  views: {
+    sign: 'danger',
+    title: 'Guards who watch',
+    text: () => [
+      el('p', {}, "Guards don't move as long as they see nobody. Pink tiles always show what they see. Walls and houses are in their way."),
+      el('p', {}, 'If one of your people ends the turn on a pink tile, or a guard is hurt and still stands, all of them come.'),
+    ],
+  },
+  friends: {
+    sign: 'talk',
+    title: 'Friends',
+    text: () => [
+      el('p', {}, 'People who end their turns side by side grow close. When a talk is ready, you find it under Friends.'),
+      el('p', {}, 'Friends who stay within three tiles of each other fight better.'),
+    ],
+  },
 };
-const k = `${KEY}.taught.v1`; let told = new Set<string>();
-try { told = new Set(JSON.parse(localStorage.getItem(k) ?? '[]') as string[]); } catch { /* everything is new */ }
+const k = `${KEY}.taught.v1`;
+let told = new Set<string>();
+try {
+  told = new Set(JSON.parse(localStorage.getItem(k) ?? '[]') as string[]);
+} catch {
+  /* everything is new */
+}
 /** forget it all, so that it's told again */
-export const again = () => { told.clear(); try { localStorage.removeItem(k); } catch { /* as it is */ } };
+export const again = () => {
+  told.clear();
+  try {
+    localStorage.removeItem(k);
+  } catch {
+    /* as it is */
+  }
+};
 /** has come up already */
 export const known = (id: string) => told.has(id);
 export const untold = (id: string) => settings.lessons && !told.has(id);
 export function teach(app: App, id: string): Promise<void> {
   if (!untold(id)) return Promise.resolve();
-  told.add(id); try { localStorage.setItem(k, JSON.stringify([...told])); } catch { /* told again next time */ }
-  const L = LESSONS[id]!; sfx('open'); app.wake();
+  told.add(id);
+  try {
+    localStorage.setItem(k, JSON.stringify([...told]));
+  } catch {
+    /* told again next time */
+  }
+  const L = LESSONS[id]!;
+  sfx('open');
+  app.wake();
   return new Promise((r) => {
-    const veil = show(app.ui, el('div', `veil low${id === 'odds' || id === 'wheel' ? ' high' : ''}`)), end = () => { hide(veil); r(); };
-    veil.append(el('div', 'ask lesson', el('h3', {}, sign(L.sign), L.title), ...L.text(), el('div', 'keys', button('Got it', end, { class: 'main', id: 'got' }))));
+    const veil = show(app.ui, el('div', `veil low${id === 'odds' || id === 'wheel' ? ' high' : ''}`)),
+      end = () => {
+        hide(veil);
+        r();
+      };
+    veil.append(
+      el('div', 'ask lesson', el('h3', {}, sign(L.sign), L.title), ...L.text(), el('div', 'keys', button('Got it', end, { class: 'main', id: 'got' }))),
+    );
     for (const p of veil.querySelectorAll('p')) for (const n of p.childNodes) if (n.nodeType === 3) n.textContent = quotes(n.textContent ?? '');
   });
 }

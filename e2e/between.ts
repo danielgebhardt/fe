@@ -6,44 +6,225 @@ import { launch } from './browser.ts';
 import { trial } from '../src/game/trial.ts';
 import type { Game } from '../src/game/save.ts';
 import { KEY } from '../src/name.ts';
-const [w, h] = (process.argv[2] ?? '412x892').split('x').map(Number) as [number, number], dir = process.argv[3]; let n = 0;
+const [w, h] = (process.argv[2] ?? '412x892').split('x').map(Number) as [number, number],
+  dir = process.argv[3];
+let n = 0;
 const b = await launch();
-const p = await (await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true })).newPage(); p.setDefaultTimeout(30000); p.on('pageerror', (e) => { throw e; });
-const must = (ok: unknown, t: string) => { if (!ok) throw new Error(`NOT: ${t}`); console.log(`ok  ${t}`); };
-const go = async (s: number) => { for (let i = 0; i < s * 4; i++) { await p.evaluate(`(async () => { const a = __bn.app; for (let i = 0; i < 5; i++) { a.frame(.05, false); for (let k = 0; k < 12; k++) await null; } a.frame(.001, true); })()`); await p.waitForTimeout(5); } };
-const shot = async (t: string) => { if (dir) { await p.waitForTimeout(250); await p.screenshot({ path: `${dir}/${String(++n).padStart(2, '0')}-${t}.png` }); } };
-const tap = async (s: string) => { await p.locator(s).last().tap({ force: true }); await go(0.3); await p.waitForTimeout(240); }, until = async (q: string) => { for (let i = 0; i < 50 && !(await p.evaluate(q)); i++) await go(0.4); return p.evaluate(q); };
-const text = (s: string) => p.locator(s).last().innerText(), game = <T>(q: string) => p.evaluate(`(() => { const g = __bn.game.g; return ${q}; })()`) as Promise<T>;
+const p = await (await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true })).newPage();
+p.setDefaultTimeout(30000);
+p.on('pageerror', (e) => {
+  throw e;
+});
+const must = (ok: unknown, t: string) => {
+  if (!ok) throw new Error(`NOT: ${t}`);
+  console.log(`ok  ${t}`);
+};
+const go = async (s: number) => {
+  for (let i = 0; i < s * 4; i++) {
+    await p.evaluate(
+      `(async () => { const a = __bn.app; for (let i = 0; i < 5; i++) { a.frame(.05, false); for (let k = 0; k < 12; k++) await null; } a.frame(.001, true); })()`,
+    );
+    await p.waitForTimeout(5);
+  }
+};
+const shot = async (t: string) => {
+  if (dir) {
+    await p.waitForTimeout(250);
+    await p.screenshot({ path: `${dir}/${String(++n).padStart(2, '0')}-${t}.png` });
+  }
+};
+const tap = async (s: string) => {
+    await p.locator(s).last().tap({ force: true });
+    await go(0.3);
+    await p.waitForTimeout(240);
+  },
+  until = async (q: string) => {
+    for (let i = 0; i < 50 && !(await p.evaluate(q)); i++) await go(0.4);
+    return p.evaluate(q);
+  };
+const text = (s: string) => p.locator(s).last().innerText(),
+  game = <T>(q: string) => p.evaluate(`(() => { const g = __bn.game.g; return ${q}; })()`) as Promise<T>;
 await p.addInitScript(`window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move"]')`);
-const g: Game = { ...trial(['p0', 'c1', 'c2', 's1', 'c3', 'c4', 'c5']), slot: 1 }; g.last = []; g.known = []; g.news = { id: 'c5' }; g.next = undefined; g.saved = Date.now() - 5 * 3600e3;
-for (const c of g.co.units.find((u) => u.id === 'edda')!.items) c.uses = Math.min(c.uses, 2); g.co.convoy = ['ironsword', 'ironsword', 'ironsword', 'ironlance', 'ironaxe', 'ironbow', 'ember', 'heal', 'vulnerary', 'elixir', 'steelsword', 'steellance', 'steelaxe', 'gleam', 'chestkey'].map((id) => ({ id, uses: 20 }));
-const open = async () => { await p.waitForFunction('window.__bn?.ready'); await go(1); await tap('#continue'); };
-await p.goto('http://localhost:5210/src/name.ts'); await p.evaluate(([k, t]) => localStorage.setItem(k!, t!), [`${KEY}.save1.v1`, JSON.stringify(g)]);
-await p.goto('http://localhost:5210/'); await open(); must(await until(`!!document.querySelector('.notice')`), 'what the last battle earned is told, though the game was closed'); await shot('news');
-await p.reload(); await open(); must(await until(`!!document.querySelector('.notice')`), 'and told again if it was closed before the end');
-await until(`(() => { const v = document.querySelector('.veil.clear:not(.out)'); v?.click(); return !__bn.game.g.news && !v; })()`); await go(0.5); await shot('map');
+const g: Game = { ...trial(['p0', 'c1', 'c2', 's1', 'c3', 'c4', 'c5']), slot: 1 };
+g.last = [];
+g.known = [];
+g.news = { id: 'c5' };
+g.next = undefined;
+g.saved = Date.now() - 5 * 3600e3;
+for (const c of g.co.units.find((u) => u.id === 'edda')!.items) c.uses = Math.min(c.uses, 2);
+g.co.convoy = [
+  'ironsword',
+  'ironsword',
+  'ironsword',
+  'ironlance',
+  'ironaxe',
+  'ironbow',
+  'ember',
+  'heal',
+  'vulnerary',
+  'elixir',
+  'steelsword',
+  'steellance',
+  'steelaxe',
+  'gleam',
+  'chestkey',
+].map((id) => ({ id, uses: 20 }));
+const open = async () => {
+  await p.waitForFunction('window.__bn?.ready');
+  await go(1);
+  await tap('#continue');
+};
+await p.goto('http://localhost:5210/src/name.ts');
+await p.evaluate(([k, t]) => localStorage.setItem(k!, t!), [`${KEY}.save1.v1`, JSON.stringify(g)]);
+await p.goto('http://localhost:5210/');
+await open();
+must(await until(`!!document.querySelector('.notice')`), 'what the last battle earned is told, though the game was closed');
+await shot('news');
+await p.reload();
+await open();
+must(await until(`!!document.querySelector('.notice')`), 'and told again if it was closed before the end');
+await until(`(() => { const v = document.querySelector('.veil.clear:not(.out)'); v?.click(); return !__bn.game.g.news && !v; })()`);
+await go(0.5);
+await shot('map');
 // who comes along
-await tap('#march'); must(await until(`!!document.querySelector('.crowd')`), 'the page before a battle'); await go(0.5); await shot('who'); must(/uses? left/.test(await text('.worries')), 'it warns of weapons that are nearly worn out');
-const lean = await p.locator('.worry').count(); await tap('[data-fix=edda]'); must(await p.locator('.fix').count(), 'a warning offers what is in the wagon'); await shot('fix'); await tap('.fix[data-item=ironbow]'); must((await p.locator('[data-fix=edda]').count()) === 0 && (await game<string>(`g.co.units.find((u) => u.id === 'edda').items[0].id`)) === 'ironbow', 'two taps put it right'); await shot('fixed'); await tap('#unfix'); must((await p.locator('.worry').count()) === lean, 'and Undo takes it back');
-await tap('.head.must'); must(/has to come/.test(await text('.notice')), 'it says who has to come'); await shot('refused'); await tap('.veil.clear'); await go(0.5);
-const on = () => p.evaluate(`[...document.querySelectorAll('.head.on')].map((e) => e.dataset.who).sort().join()`) as Promise<string>, first = await on(), out = await p.locator('.head:not(.on)').first().getAttribute('data-who');
+await tap('#march');
+must(await until(`!!document.querySelector('.crowd')`), 'the page before a battle');
+await go(0.5);
+await shot('who');
+must(/uses? left/.test(await text('.worries')), 'it warns of weapons that are nearly worn out');
+const lean = await p.locator('.worry').count();
+await tap('[data-fix=edda]');
+must(await p.locator('.fix').count(), 'a warning offers what is in the wagon');
+await shot('fix');
+await tap('.fix[data-item=ironbow]');
+must(
+  (await p.locator('[data-fix=edda]').count()) === 0 && (await game<string>(`g.co.units.find((u) => u.id === 'edda').items[0].id`)) === 'ironbow',
+  'two taps put it right',
+);
+await shot('fixed');
+await tap('#unfix');
+must((await p.locator('.worry').count()) === lean, 'and Undo takes it back');
+await tap('.head.must');
+must(/has to come/.test(await text('.notice')), 'it says who has to come');
+await shot('refused');
+await tap('.veil.clear');
+await go(0.5);
+const on = () => p.evaluate(`[...document.querySelectorAll('.head.on')].map((e) => e.dataset.who).sort().join()`) as Promise<string>,
+  first = await on(),
+  out = await p.locator('.head:not(.on)').first().getAttribute('data-who');
 if (out) {
-  await tap(`.head[data-who=${out}]`); must(/coming already/.test(await text('.notice')), 'it says when there is no room'); await tap('.veil.clear'); await go(0.5);
-  await tap('.head.on:not(.must)'); await tap(`.head[data-who=${out}]`); const now = await on(); must(now !== first && now.includes(out), 'somebody else comes'); await tap('#close'); await tap('#march'); await go(0.5); must((await on()) === now, 'the choice is remembered');
+  await tap(`.head[data-who=${out}]`);
+  must(/coming already/.test(await text('.notice')), 'it says when there is no room');
+  await tap('.veil.clear');
+  await go(0.5);
+  await tap('.head.on:not(.must)');
+  await tap(`.head[data-who=${out}]`);
+  const now = await on();
+  must(now !== first && now.includes(out), 'somebody else comes');
+  await tap('#close');
+  await tap('#march');
+  await go(0.5);
+  must((await on()) === now, 'the choice is remembered');
 }
-const box = (await p.locator('.head').first().boundingBox())!; await p.locator('.head').first().dispatchEvent('pointerdown', { clientX: box.x + 20, clientY: box.y + 20 }); await p.waitForTimeout(520); must(await p.locator('.unitpage').count(), 'a finger held down opens the page about somebody'); await tap('.unitpage #close');
-must(await p.evaluate(`[...document.querySelectorAll('.page .keys .btn')].every((b) => { const r = b.getBoundingClientRect(), q = b.closest('.page').getBoundingClientRect(); return r.left >= q.left && r.right <= q.right && b.scrollWidth <= b.clientWidth + 1; })`), 'every button under the list is whole');
-await tap('#field'); must(await until(`!!document.querySelector('.lookout .goal')`), 'a look at the field'); await go(1); await shot('field'); await p.touchscreen.tap(w * 0.4, h * 0.45); await go(0.3); await shot('field2'); await tap('#lookend'); await until(`!document.querySelector('.lookout')`); await go(0.6); must(await p.locator('.crowd').isVisible(), 'and back'); await shot('back'); await tap('#close'); await shot('map2');
+const box = (await p.locator('.head').first().boundingBox())!;
+await p
+  .locator('.head')
+  .first()
+  .dispatchEvent('pointerdown', { clientX: box.x + 20, clientY: box.y + 20 });
+await p.waitForTimeout(520);
+must(await p.locator('.unitpage').count(), 'a finger held down opens the page about somebody');
+await tap('.unitpage #close');
+must(
+  await p.evaluate(
+    `[...document.querySelectorAll('.page .keys .btn')].every((b) => { const r = b.getBoundingClientRect(), q = b.closest('.page').getBoundingClientRect(); return r.left >= q.left && r.right <= q.right && b.scrollWidth <= b.clientWidth + 1; })`,
+  ),
+  'every button under the list is whole',
+);
+await tap('#field');
+must(await until(`!!document.querySelector('.lookout .goal')`), 'a look at the field');
+await go(1);
+await shot('field');
+await p.touchscreen.tap(w * 0.4, h * 0.45);
+await go(0.3);
+await shot('field2');
+await tap('#lookend');
+await until(`!document.querySelector('.lookout')`);
+await go(0.6);
+must(await p.locator('.crowd').isVisible(), 'and back');
+await shot('back');
+await tap('#close');
+await shot('map2');
 // friends, Help, what was said
-await tap('#friends'); await shot('friends'); const far = p.locator('.pair:not(.ready)').first(); if (await far.count()) { await far.tap(); await go(0.2); must(/side by side|everything/.test(await text('.notice')), 'friends who have nothing to say yet: it says why'); await tap('.veil.clear'); await go(0.4); }
-if (await p.locator('.pair.ready').count()) { await tap('.pair.ready'); must(await until(`!!document.querySelector('.speech.done, .speech.in')`), 'a talk'); if (await p.locator('#skip').count()) await tap('#skip'); await until(`!!document.querySelector('.notice')`); await tap('.veil.clear'); await go(0.5); } await tap('#close');
-await tap('#menu'); await shot('menu'); await tap('#said'); must((await p.locator('.said p b').count()) > 3, 'what was said can be read, also after Skip'); await shot('said'); await tap('.page:has(.said) #close');
-await tap('#help'); must((await p.locator('.topic').count()) >= 6, 'Help has the rules and the tips seen so far'); await tap('#help-numbers summary'); await shot('help'); await tap('.page:has(.help) #close'); await tap('#recap'); must((await text('.recap')).length > 80, 'the story so far'); await tap('#goon'); await tap('#close');
+await tap('#friends');
+await shot('friends');
+const far = p.locator('.pair:not(.ready)').first();
+if (await far.count()) {
+  await far.tap();
+  await go(0.2);
+  must(/side by side|everything/.test(await text('.notice')), 'friends who have nothing to say yet: it says why');
+  await tap('.veil.clear');
+  await go(0.4);
+}
+if (await p.locator('.pair.ready').count()) {
+  await tap('.pair.ready');
+  must(await until(`!!document.querySelector('.speech.done, .speech.in')`), 'a talk');
+  if (await p.locator('#skip').count()) await tap('#skip');
+  await until(`!!document.querySelector('.notice')`);
+  await tap('.veil.clear');
+  await go(0.5);
+}
+await tap('#close');
+await tap('#menu');
+await shot('menu');
+await tap('#said');
+must((await p.locator('.said p b').count()) > 3, 'what was said can be read, also after Skip');
+await shot('said');
+await tap('.page:has(.said) #close');
+await tap('#help');
+must((await p.locator('.topic').count()) >= 6, 'Help has the rules and the tips seen so far');
+await tap('#help-numbers summary');
+await shot('help');
+await tap('.page:has(.help) #close');
+await tap('#recap');
+must((await text('.recap')).length > 80, 'the story so far');
+await tap('#goon');
+await tap('#close');
 // company
-await tap('#company'); await shot('company'); const bag = (id: string) => game<number>(`g.co.units.find((u) => u.id === '${id}').items.length`), ids = await game<string[]>(`g.co.units.filter((u) => u.items.length && u.items.length < 5).map((u) => u.id)`), [x, y] = ids as [string, string], had = await bag(y);
-await tap(`[data-who=${x}] .slot:not(.none)`); await shot('held'); await tap(`[data-who=${y}] .slot:not(.none)`); must((await bag(y)) === had + 1, 'a tap on somebody\'s thing gives what is held'); await tap('#undo');
-const face = (await p.locator('.face1').first().boundingBox())!; must(face.width >= 44 && face.height >= 44, 'the small faces are big enough for a finger'); await tap('.face1:nth-child(2)'); must(/for /.test(await text('.cart .top')), 'a small face: the wagon shows what that person can use'); await shot('eye');
-if (await p.locator('#all').isVisible()) { await tap('#all'); await tap('[data-sort=swords]'); must((await p.locator('.cart .slot:not(.none)').count()) === 2, 'the wagon by kinds'); await shot('wagon'); } await tap('.page.tall #close');
-await p.evaluate(`(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.id === 'dunmere'); a.paint(); })()`); await go(0.3); await tap('#shop'); await tap('.ware[data-item=ironbow]'); must(/uses? left/.test(await text('[data-who=edda].buyer')), 'the shop says whose weapon is nearly worn out'); await shot('shop');
-await tap('#tabsell'); const gold = await game<number>('g.co.gold'), many = await game<number>('g.co.convoy.length'); await tap('.team .cart [data-item=ironsword]'); await tap('#sellall'); must((await game<number>('g.co.convoy.length')) === many - 3 && (await game<number>('g.co.gold')) > gold, 'three are sold in one go'); await tap('#undo'); must((await game<number>('g.co.convoy.length')) === many, 'and taken back');
+await tap('#company');
+await shot('company');
+const bag = (id: string) => game<number>(`g.co.units.find((u) => u.id === '${id}').items.length`),
+  ids = await game<string[]>(`g.co.units.filter((u) => u.items.length && u.items.length < 5).map((u) => u.id)`),
+  [x, y] = ids as [string, string],
+  had = await bag(y);
+await tap(`[data-who=${x}] .slot:not(.none)`);
+await shot('held');
+await tap(`[data-who=${y}] .slot:not(.none)`);
+must((await bag(y)) === had + 1, "a tap on somebody's thing gives what is held");
+await tap('#undo');
+const face = (await p.locator('.face1').first().boundingBox())!;
+must(face.width >= 44 && face.height >= 44, 'the small faces are big enough for a finger');
+await tap('.face1:nth-child(2)');
+must(/for /.test(await text('.cart .top')), 'a small face: the wagon shows what that person can use');
+await shot('eye');
+if (await p.locator('#all').isVisible()) {
+  await tap('#all');
+  await tap('[data-sort=swords]');
+  must((await p.locator('.cart .slot:not(.none)').count()) === 2, 'the wagon by kinds');
+  await shot('wagon');
+}
+await tap('.page.tall #close');
+await p.evaluate(`(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.id === 'dunmere'); a.paint(); })()`);
+await go(0.3);
+await tap('#shop');
+await tap('.ware[data-item=ironbow]');
+must(/uses? left/.test(await text('[data-who=edda].buyer')), 'the shop says whose weapon is nearly worn out');
+await shot('shop');
+await tap('#tabsell');
+const gold = await game<number>('g.co.gold'),
+  many = await game<number>('g.co.convoy.length');
+await tap('.team .cart [data-item=ironsword]');
+await tap('#sellall');
+must((await game<number>('g.co.convoy.length')) === many - 3 && (await game<number>('g.co.gold')) > gold, 'three are sold in one go');
+await tap('#undo');
+must((await game<number>('g.co.convoy.length')) === many, 'and taken back');
 await b.close();

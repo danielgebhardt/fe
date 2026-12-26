@@ -16,16 +16,26 @@ export const hash2 = (x: number, y: number, s = 0) => {
 };
 const fade = (t: number) => t * t * (3 - 2 * t);
 export const noise2 = (x: number, y: number, s = 0) => {
-  const i = Math.floor(x), j = Math.floor(y), u = fade(x - i), v = fade(y - j);
-  const a = hash2(i, j, s), b = hash2(i + 1, j, s), c = hash2(i, j + 1, s), d = hash2(i + 1, j + 1, s);
+  const i = Math.floor(x),
+    j = Math.floor(y),
+    u = fade(x - i),
+    v = fade(y - j);
+  const a = hash2(i, j, s),
+    b = hash2(i + 1, j, s),
+    c = hash2(i, j + 1, s),
+    d = hash2(i + 1, j + 1, s);
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 };
 export const fbm2 = (x: number, y: number, s = 0, oct = 3) => {
-  let sum = 0, amp = 0.5, tot = 0;
+  let sum = 0,
+    amp = 0.5,
+    tot = 0;
   for (let o = 0; o < oct; o++) {
     sum += noise2(x, y, s + o) * amp;
     tot += amp;
-    x *= 2.03; y *= 2.03; amp *= 0.5;
+    x *= 2.03;
+    y *= 2.03;
+    amp *= 0.5;
   }
   return sum / tot;
 };

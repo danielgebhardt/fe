@@ -8,41 +8,171 @@ import { trial } from '../src/game/trial.ts';
 import { start } from '../src/rules/setup.ts';
 import { KEY } from '../src/name.ts';
 const b = await launch();
-const [w, h] = (process.argv[2] ?? '412x892').split('x').map(Number) as [number, number], dir = process.argv[3]; let n = 0;
-const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(); p.on('pageerror', (e) => { throw e; });
-const must = (ok: unknown, t: string) => { if (!ok) throw new Error(`NOT: ${t}`); console.log(`ok  ${t}`); }, shot = async () => { if (dir) { await p.waitForTimeout(300); await p.screenshot({ path: `${dir}/round${n++}.png` }); } };
-await p.addInitScript(`window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move","danger","odds","wheel","spots","ground","rescue"]')`);
-const g: Game = { ...trial(['p0', 'c1']), slot: 1 }; g.battle = start('c2', g.co, null, 5); g.battle.phase = 'player'; g.picked = null; // a save from before there was a copy of the turn's start
-await p.goto('http://localhost:5210/'); await p.evaluate(([k, t]) => localStorage.setItem(k!, t!), [`${KEY}.save1.v1`, JSON.stringify(g)]); await p.reload();
-const go = async (s: number) => { for (let i = 0; i < s * 4; i++) { await p.evaluate(`(() => { const a = __bn.app; for (let i = 0; i < 5; i++) a.frame(.05, false); a.frame(.001, true); })()`); await p.waitForTimeout(12); } };
-const until = async (q: string, n = 60) => { for (let i = 0; i < n && !(await p.evaluate(q)); i++) await go(0.5); return p.evaluate(q); };
-const F = `(__bn.game.fight)`, state = () => p.evaluate(`JSON.stringify(${F}.b)`) as Promise<string>;
-const click = async (s: string) => { await p.locator(s).first().tap({ timeout: 30000 }); if (s === '#menu') await p.locator('#again').waitFor(); /* the menu is loaded when it is first asked for */ await go(0.4); };
-const cont = async () => { await p.waitForFunction('window.__bn?.ready'); await go(1); await click('#continue'); await until(`${F}?.state === 'idle'`); };
-await cont(); await click('#menu'); must(!(await p.locator('#round').count()) && await p.locator('#again').count(), 'an old save has only "Start the battle over"'); await click('#close');
-await click('#end'); if (await p.locator('#yes').count()) await click('#yes'); await until(`${F}?.b.turn === 2 && ${F}.state === 'idle'`, 200);
-const dawn = await state(), company = () => p.evaluate('JSON.stringify(__bn.game.g.co)'), co = await company(); await click('#menu'); must(await p.locator('#round').getAttribute('aria-disabled') === 'true', 'nothing to undo yet'); await shot(); await click('#close');
-const mess = async () => { for (let i = 0; i < 3; i++) { await click('#nextone'); await click('#here'); await p.locator('.act', { hasText: 'Wait' }).first().tap(); await go(0.6); } };
-await mess(); must((await state()) !== dawn && await p.evaluate(`${F}.b.units.filter(u => u.done && u.side === 'player').length`) === 3, 'three people have waited');
-await p.reload(); await cont(); must(await p.evaluate(`${F}.b.units.filter(u => u.done && u.side === 'player').length`) === 3, 'closed and opened: they still have');
-await click('#menu'); await shot(); await click('#round'); await shot(); await click('#yes'); await until(`${F}?.state === 'idle'`);
-must((await state()) === dawn, 'everything stands as when the turn began'); await go(0.5); await shot();
-await p.reload(); await cont(); must((await state()) === dawn, 'also after closing it once more');
-await mess(); await click('#menu'); await click('#round'); await click('#yes'); await until(`${F}?.state === 'idle'`); must((await state()) === dawn, 'and a second time');
+const [w, h] = (process.argv[2] ?? '412x892').split('x').map(Number) as [number, number],
+  dir = process.argv[3];
+let n = 0;
+const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage();
+p.on('pageerror', (e) => {
+  throw e;
+});
+const must = (ok: unknown, t: string) => {
+    if (!ok) throw new Error(`NOT: ${t}`);
+    console.log(`ok  ${t}`);
+  },
+  shot = async () => {
+    if (dir) {
+      await p.waitForTimeout(300);
+      await p.screenshot({ path: `${dir}/round${n++}.png` });
+    }
+  };
+await p.addInitScript(
+  `window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move","danger","odds","wheel","spots","ground","rescue"]')`,
+);
+const g: Game = { ...trial(['p0', 'c1']), slot: 1 };
+g.battle = start('c2', g.co, null, 5);
+g.battle.phase = 'player';
+g.picked = null; // a save from before there was a copy of the turn's start
+await p.goto('http://localhost:5210/');
+await p.evaluate(([k, t]) => localStorage.setItem(k!, t!), [`${KEY}.save1.v1`, JSON.stringify(g)]);
+await p.reload();
+const go = async (s: number) => {
+  for (let i = 0; i < s * 4; i++) {
+    await p.evaluate(`(() => { const a = __bn.app; for (let i = 0; i < 5; i++) a.frame(.05, false); a.frame(.001, true); })()`);
+    await p.waitForTimeout(12);
+  }
+};
+const until = async (q: string, n = 60) => {
+  for (let i = 0; i < n && !(await p.evaluate(q)); i++) await go(0.5);
+  return p.evaluate(q);
+};
+const F = `(__bn.game.fight)`,
+  state = () => p.evaluate(`JSON.stringify(${F}.b)`) as Promise<string>;
+const click = async (s: string) => {
+  await p.locator(s).first().tap({ timeout: 30000 });
+  if (s === '#menu') await p.locator('#again').waitFor();
+  /* the menu is loaded when it is first asked for */ await go(0.4);
+};
+const cont = async () => {
+  await p.waitForFunction('window.__bn?.ready');
+  await go(1);
+  await click('#continue');
+  await until(`${F}?.state === 'idle'`);
+};
+await cont();
+await click('#menu');
+must(!(await p.locator('#round').count()) && (await p.locator('#again').count()), 'an old save has only "Start the battle over"');
+await click('#close');
+await click('#end');
+if (await p.locator('#yes').count()) await click('#yes');
+await until(`${F}?.b.turn === 2 && ${F}.state === 'idle'`, 200);
+const dawn = await state(),
+  company = () => p.evaluate('JSON.stringify(__bn.game.g.co)'),
+  co = await company();
+await click('#menu');
+must((await p.locator('#round').getAttribute('aria-disabled')) === 'true', 'nothing to undo yet');
+await shot();
+await click('#close');
+const mess = async () => {
+  for (let i = 0; i < 3; i++) {
+    await click('#nextone');
+    await click('#here');
+    await p.locator('.act', { hasText: 'Wait' }).first().tap();
+    await go(0.6);
+  }
+};
+await mess();
+must((await state()) !== dawn && (await p.evaluate(`${F}.b.units.filter(u => u.done && u.side === 'player').length`)) === 3, 'three people have waited');
+await p.reload();
+await cont();
+must((await p.evaluate(`${F}.b.units.filter(u => u.done && u.side === 'player').length`)) === 3, 'closed and opened: they still have');
+await click('#menu');
+await shot();
+await click('#round');
+await shot();
+await click('#yes');
+await until(`${F}?.state === 'idle'`);
+must((await state()) === dawn, 'everything stands as when the turn began');
+await go(0.5);
+await shot();
+await p.reload();
+await cont();
+must((await state()) === dawn, 'also after closing it once more');
+await mess();
+await click('#menu');
+await click('#round');
+await click('#yes');
+await until(`${F}?.state === 'idle'`);
+must((await state()) === dawn, 'and a second time');
 // a lost battle
-await mess(); await p.evaluate(`(() => { const f = ${F}; f.b.units.find(u => u.lead).hp = 0; void f.check(); })()`); await until(`!!document.querySelector('#retry')`); await go(1); await shot();
-must(await p.locator('#round').count(), 'a defeat offers it'); await p.reload(); await p.waitForFunction('window.__bn?.ready'); await go(1); await click('#continue'); must(await until(`!!document.querySelector('#round')`), 'also when the game was closed on the defeat screen'); await go(1); await shot();
-must((await company()) === co, 'the company outside the battle is untouched'); await click('#round'); await until(`${F}?.state === 'idle'`); must((await state()) === dawn, 'and it stands as when the turn began');
+await mess();
+await p.evaluate(`(() => { const f = ${F}; f.b.units.find(u => u.lead).hp = 0; void f.check(); })()`);
+await until(`!!document.querySelector('#retry')`);
+await go(1);
+await shot();
+must(await p.locator('#round').count(), 'a defeat offers it');
+await p.reload();
+await p.waitForFunction('window.__bn?.ready');
+await go(1);
+await click('#continue');
+must(await until(`!!document.querySelector('#round')`), 'also when the game was closed on the defeat screen');
+await go(1);
+await shot();
+must((await company()) === co, 'the company outside the battle is untouched');
+await click('#round');
+await until(`${F}?.state === 'idle'`);
+must((await state()) === dawn, 'and it stands as when the turn began');
 // a wait is taken back, and so is a whole turn that has ended by itself
-const who = () => p.evaluate(`JSON.stringify(${F}.b.units.filter(u => u.side === 'player').map(u => [u.id, u.x, u.y, u.done, u.spent]))`), was = await who();
-await click('#nextone'); await click('#here'); await p.locator('.act', { hasText: 'Wait' }).first().tap(); await go(0.6); must(await p.locator('#unwait').count(), 'a wait can be taken back'); await shot(); await click('#unwait'); must(await until(`${F}.state === 'picked'`) && (await who()) === was, 'and nothing has changed'); await click('#back');
-const waits = async (all: string) => { for (let i = 0; i < 20 && !(await p.evaluate(all)); i++) { await click('#nextone'); await click('#here'); await p.locator('.act', { hasText: 'Wait' }).first().tap(); await go(0.25); } };
-await waits(`!document.querySelector('#nextone')`); must(await p.locator('#unwait').count() && (await p.evaluate(`${F}.b.phase`)) === 'player', 'the last wait, too, for a moment'); await shot();
-must(await until(`${F}?.b.turn === 3 && ${F}.state === 'idle'`, 200), 'then the turn ends by itself'); await click('#menu'); must(/turn 2/.test(await p.locator('#before').innerText()), 'the menu offers the turn before'); await shot(); await p.locator('#close').tap(); await go(0.4);
-await p.reload(); await cont(); await click('#menu'); await click('#before'); await click('#yes'); await until(`${F}?.state === 'idle'`); must((await state()) === dawn, 'and it is as it was, also after closing the game');
-await click('#menu'); await click('#again'); await click('#yes'); must(await until(`!!document.querySelector('#begin, #skip') || ${F}?.b.turn === 1`), 'the battle can start over');
+const who = () => p.evaluate(`JSON.stringify(${F}.b.units.filter(u => u.side === 'player').map(u => [u.id, u.x, u.y, u.done, u.spent]))`),
+  was = await who();
+await click('#nextone');
+await click('#here');
+await p.locator('.act', { hasText: 'Wait' }).first().tap();
+await go(0.6);
+must(await p.locator('#unwait').count(), 'a wait can be taken back');
+await shot();
+await click('#unwait');
+must((await until(`${F}.state === 'picked'`)) && (await who()) === was, 'and nothing has changed');
+await click('#back');
+const waits = async (all: string) => {
+  for (let i = 0; i < 20 && !(await p.evaluate(all)); i++) {
+    await click('#nextone');
+    await click('#here');
+    await p.locator('.act', { hasText: 'Wait' }).first().tap();
+    await go(0.25);
+  }
+};
+await waits(`!document.querySelector('#nextone')`);
+must((await p.locator('#unwait').count()) && (await p.evaluate(`${F}.b.phase`)) === 'player', 'the last wait, too, for a moment');
+await shot();
+must(await until(`${F}?.b.turn === 3 && ${F}.state === 'idle'`, 200), 'then the turn ends by itself');
+await click('#menu');
+must(/turn 2/.test(await p.locator('#before').innerText()), 'the menu offers the turn before');
+await shot();
+await p.locator('#close').tap();
+await go(0.4);
+await p.reload();
+await cont();
+await click('#menu');
+await click('#before');
+await click('#yes');
+await until(`${F}?.state === 'idle'`);
+must((await state()) === dawn, 'and it is as it was, also after closing the game');
+await click('#menu');
+await click('#again');
+await click('#yes');
+must(await until(`!!document.querySelector('#begin, #skip') || ${F}?.b.turn === 1`), 'the battle can start over');
 // closed while the word Victory still stands on the screen
-await until(`${F}?.state === 'idle' || !!document.querySelector('#begin')`); if (await p.locator('#begin').count()) await click('#begin'); await until(`${F}?.state === 'idle'`);
-await p.evaluate(`(() => { const f = ${F}; for (const u of f.b.units) if (u.side === 'enemy') u.hp = 0; f.b.flags.more = false; f.b.flags.seized = true; void f.check(); })()`); await go(0.8); must(await p.locator('.verdict.won').count(), 'a victory'); await p.reload(); await p.waitForFunction('window.__bn?.ready'); await go(1); await click('#continue');
+await until(`${F}?.state === 'idle' || !!document.querySelector('#begin')`);
+if (await p.locator('#begin').count()) await click('#begin');
+await until(`${F}?.state === 'idle'`);
+await p.evaluate(
+  `(() => { const f = ${F}; for (const u of f.b.units) if (u.side === 'enemy') u.hp = 0; f.b.flags.more = false; f.b.flags.seized = true; void f.check(); })()`,
+);
+await go(0.8);
+must(await p.locator('.verdict.won').count(), 'a victory');
+await p.reload();
+await p.waitForFunction('window.__bn?.ready');
+await go(1);
+await click('#continue');
 must(await until(`__bn.game.g?.done.includes('c2') || __bn.game.g?.next?.part === 'after'`), 'counts, also when the game was closed on that screen');
 await b.close();

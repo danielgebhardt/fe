@@ -4,17 +4,45 @@
  */
 import { spawn } from 'node:child_process';
 const CHECKS: Record<string, string[]> = {
-  turns: ['e2e/turns.ts', '412x892'], 'turns-small': ['e2e/turns.ts', '360x640'], round: ['e2e/round.ts'], books: ['e2e/books.ts'], pace: ['e2e/pace.ts', '360x640'],
-  between: ['e2e/between.ts', '412x892'], 'between-small': ['e2e/between.ts', '360x640'], supplies: ['e2e/supplies.ts', '--size=360x640'], marks: ['e2e/marks.ts'], battery: ['e2e/battery.ts'],
-  speech: ['tools/speech.ts'], through: ['tools/through.ts', '/', '--to=c2', '--scenes'], late: ['tools/through.ts', '/?done=p0,c1,c2,c3,c4,c5,c6&next=c7', '--to=c8'],
+  turns: ['e2e/turns.ts', '412x892'],
+  'turns-small': ['e2e/turns.ts', '360x640'],
+  round: ['e2e/round.ts'],
+  books: ['e2e/books.ts'],
+  pace: ['e2e/pace.ts', '360x640'],
+  between: ['e2e/between.ts', '412x892'],
+  'between-small': ['e2e/between.ts', '360x640'],
+  supplies: ['e2e/supplies.ts', '--size=360x640'],
+  marks: ['e2e/marks.ts'],
+  battery: ['e2e/battery.ts'],
+  speech: ['tools/speech.ts'],
+  through: ['tools/through.ts', '/', '--to=c2', '--scenes'],
+  late: ['tools/through.ts', '/?done=p0,c1,c2,c3,c4,c5,c6&next=c7', '--to=c8'],
 };
-const names = process.argv.slice(2), unknown = names.filter((n) => !CHECKS[n]);
-if (unknown.length) { console.log(`no check called ${unknown.join(', ')}; there are ${Object.keys(CHECKS).join(', ')}`); process.exit(1); }
-const up = () => fetch('http://localhost:5210/').then((r) => r.ok, () => false), nap = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const names = process.argv.slice(2),
+  unknown = names.filter((n) => !CHECKS[n]);
+if (unknown.length) {
+  console.log(`no check called ${unknown.join(', ')}; there are ${Object.keys(CHECKS).join(', ')}`);
+  process.exit(1);
+}
+const up = () =>
+    fetch('http://localhost:5210/').then(
+      (r) => r.ok,
+      () => false,
+    ),
+  nap = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const server = (await up()) ? null : spawn('npx', ['vite', '--port', '5210', '--strictPort'], { stdio: 'ignore', detached: true });
 for (let i = 0; i < 60 && !(await up()); i++) await nap(500);
-const run = (args: string[]) => new Promise<number>((done) => { spawn('npx', ['tsx', ...args], { stdio: 'inherit' }).on('exit', (code) => done(code ?? 1)); });
+const run = (args: string[]) =>
+  new Promise<number>((done) => {
+    spawn('npx', ['tsx', ...args], { stdio: 'inherit' }).on('exit', (code) => done(code ?? 1));
+  });
 const failed: string[] = [];
-for (const n of names.length ? names : Object.keys(CHECKS)) { const t = Date.now(); console.log(`\n== ${n}`); if (await run(CHECKS[n]!)) failed.push(n); console.log(`== ${n} ${failed.includes(n) ? 'FAILED' : 'passed'} in ${((Date.now() - t) / 1000).toFixed(0)} s`); }
+for (const n of names.length ? names : Object.keys(CHECKS)) {
+  const t = Date.now();
+  console.log(`\n== ${n}`);
+  if (await run(CHECKS[n]!)) failed.push(n);
+  console.log(`== ${n} ${failed.includes(n) ? 'FAILED' : 'passed'} in ${((Date.now() - t) / 1000).toFixed(0)} s`);
+}
 if (server?.pid) process.kill(-server.pid);
-console.log(failed.length ? `\nfailed: ${failed.join(', ')}` : '\nall well'); process.exit(failed.length ? 1 : 0);
+console.log(failed.length ? `\nfailed: ${failed.join(', ')}` : '\nall well');
+process.exit(failed.length ? 1 : 0);
