@@ -92,9 +92,11 @@ right garrick
 edda(shock): The town is burning, and there's nobody on the walls!
 garrick: Eighty men are posted here. Today of all days there should be eighty.
 left tamsin
-tamsin: We can wonder about that later. One of them has a torch, and he's walking toward the village.
+tamsin: We can wonder about that later. One of them has a torch, and he's already at the village up the road!
+garrick: Nobody could get there in time, my lady. But there is a second village on our side of the river, and he'll come for that one next.
+tamsin: He won't get it.
 garrick: Their leader has made himself comfortable in the fort. We'll need to throw him out and stand there ourselves.
-tamsin: The torch first. Then the fort. Come on!
+tamsin: Then we stop the torch, and after that we take the fort. Come on!
 `,
   c1join: `
 corbin(glad): Ha! A banner! Wystan, I told you somebody would come!

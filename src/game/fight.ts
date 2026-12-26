@@ -254,12 +254,17 @@ export class Fight implements Scene {
 
   tap(sx: number, sy: number) {
     if (this.away || this.state === 'busy') return;
-    const [x, y] = this.pickTile(sx, sy); if (!R.inside(this.b, x, y)) { if (this.state === 'picked') this.unpick(); else if (this.state === 'idle') this.idle(); return; }
+    const [x, y] = this.gate(...this.pickTile(sx, sy)); if (!R.inside(this.b, x, y)) { if (this.state === 'picked') this.unpick(); else if (this.state === 'idle') this.idle(); return; }
     if (this.placeTap) return this.placeTap(x, y);
     if (this.state === 'idle') return this.tapIdle(x, y);
     if (this.state === 'drop') return this.tapDrop(x, y);
     if (this.state === 'aim') { const v = R.unitAt(this.b, x, y); if (v && this.aim!.list.includes(v)) { if (v === this.aim!.d) return; this.aim!.d = v; sfx('pick'); this.showAim(); } else this.toMenu(); return; }
     this.tapPlan(x, y);
+  }
+  /** a village is two tiles wide and deep, and its gate is only one of them: a tap on any part of it means the gate, except for somebody who can fly to just that spot */
+  private gate(x: number, y: number): [number, number] {
+    if (R.letter(this.b, x, y) !== 'v' || !R.inside(this.b, x, y) || R.unitAt(this.b, x, y) || (this.state === 'picked' && this.plan!.reach.has(R.key(this.b, x, y)))) return [x, y];
+    return ([[1, 1], [0, 1], [1, 0]] as const).map(([i, j]) => [x + i, y + j] as [number, number]).find(([i, j]) => R.inside(this.b, i, j) && 'Vr'.includes(R.letter(this.b, i, j))) ?? [x, y];
   }
   /** people are taller than their tile: a tap on somebody's head means them, unless something else is right there */
   private pickTile(sx: number, sy: number): [number, number] {
