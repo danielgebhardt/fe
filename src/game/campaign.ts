@@ -9,6 +9,7 @@ import { erase, fresh, homecoming, keep, load, newest, SLOTS, type Game } from '
 import { hero, start } from '../rules/setup.ts';
 import { BATTLES } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
+import type { Battle } from '../rules/types.ts';
 import { byBattle, nextOf, place } from '../story/route.ts';
 import { nameOf } from '../story/people.ts';
 import { button, el, hide, show } from '../ui/dom.ts';
@@ -112,20 +113,23 @@ export class Campaign {
   private battle(g: Game, resume: boolean, picked: string[] | null = null): Promise<'on' | 'title'> {
     this.tell(g); return new Promise((done) => {
       const id = resume ? g.battle!.id : g.next!.id, who = resume ? g.picked ?? null : picked, b = resume ? g.battle! : start(id, g.co, who, (Math.random() * 2 ** 31) | 0, undefined, g.lost);
-      g.picked = who; g.next = undefined;
+      g.picked = who; g.next = undefined; if (!resume) g.round = undefined;
       const over = async (o: Outcome) => {
-        this.fight = null; g.battle = undefined;
-        if (!o.won) { g.next = undefined; if (g.done.length === 0) g.next = { id, part: 'before', picked: who }; keep(g); done(await this.lost(g, id, who)); return; }
+        const round = g.round; this.fight = null; g.battle = g.round = undefined;
+        if (!o.won) { g.next = undefined; if (g.done.length === 0) g.next = { id, part: 'before', picked: who }; keep(g); done(await this.lost(g, id, who, round)); return; }
         const { came } = homecoming(g, o.b); g.next = { id, part: 'after', picked: null }; keep(g); void came; done('on');
       };
-      const f = (this.fight = new Fight(this.app, b, g.co, (o) => void over(o), (q) => { if (q) { g.battle = q; keep(g); } }));
-      f.onLeave = (why) => { this.fight = null; if (why === 'title') { g.battle = f.b; keep(g); done('title'); } else { g.battle = undefined; g.next = { id, part: 'before', picked: who }; void this.battle(g, false, who).then(done); } };
+      const f = (this.fight = new Fight(this.app, b, g.co, (o) => void over(o), (q, dawn) => { if (q) { g.battle = q; if (dawn) g.round = structuredClone(q); keep(g); } }));
+      f.dawn = () => g.round;
+      f.onLeave = (why) => { this.fight = null; if (why === 'title') { g.battle = f.b; keep(g); done('title'); } else if (why === 'round') void this.again(g, g.round!).then(done); else { g.battle = undefined; g.next = { id, part: 'before', picked: who }; void this.battle(g, false, who).then(done); } };
       void f.run(!resume);
     });
   }
-  private lost(g: Game, id: string, picked: string[] | null): Promise<'on' | 'title'> {
+  /** the battle goes on from where the player's turn began */
+  private again(g: Game, round: Battle): Promise<'on' | 'title'> { g.next = undefined; g.round = round; g.battle = structuredClone(round); keep(g); return this.battle(g, true); }
+  private lost(g: Game, id: string, picked: string[] | null, round?: Battle): Promise<'on' | 'title'> {
     this.app.stage.fade = 1; return new Promise((done) => { const v = show(this.app.ui, el('div', 'veil')), end = (f: () => void) => { hide(v); f(); };
-      v.append(el('div', 'ask', el('p', {}, 'The banner has fallen. This isn\'t how it was meant to end.'), el('div', 'keys col', button('Try again', () => end(() => { g.next = { id, part: 'before', picked }; void this.battle(g, false, picked).then(done); }), { class: 'main', id: 'retry' }), g.done.length ? button('Back to the map', () => end(() => done('on')), { id: 'tomap' }) : null as never, button('Title', () => end(() => done('title')), { id: 'totitle' })))); });
+      v.append(el('div', 'ask', el('p', {}, 'The banner has fallen. This isn\'t how it was meant to end.'), el('div', 'keys col', round ? button(`Back to the start of turn ${round.turn}`, () => end(() => void this.again(g, round).then(done)), { class: 'main', id: 'round' }) : null as never, button('Start the battle over', () => end(() => { g.next = { id, part: 'before', picked }; void this.battle(g, false, picked).then(done); }), { class: round ? '' : 'main', id: 'retry' }), g.done.length ? button('Back to the map', () => end(() => done('on')), { id: 'tomap' }) : null as never, button('Title', () => end(() => done('title')), { id: 'totitle' })))); });
   }
 }
 const where = (g: Game) => { const id = g.battle?.id ?? g.next?.id ?? nextOf(g.done)?.battle; return id ? `${BATTLES[id]!.no}: ${BATTLES[id]!.name}` : 'The road so far'; };

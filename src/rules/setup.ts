@@ -58,7 +58,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): { u
       let at: [number, number] | null = null;
       for (let r = 0; r < 4 && !at; r++) for (let dx = -r; dx <= r && !at; dx++) for (let dy = -(r - Math.abs(dx)); dy <= r - Math.abs(dx) && !at; dy++) if (free(x0 + dx, y0 + dy)) at = [x0 + dx, y0 + dy];
       if (!at && !'~^'.includes(b.rows[y0]![x0]!)) continue;
-      const [x, y] = at ?? [x0, y0], u = side === 'player' ? { ...(co?.units.find((q) => q.id === k) ?? hero(k)), x, y } : foe(d.foes[k]!, x, y, `${k}w${b.turn}`);
+      const [x, y] = at ?? [x0, y0], u = side === 'player' ? { ...structuredClone(co?.units.find((q) => q.id === k) ?? hero(k)), x, y } : foe(d.foes[k]!, x, y, `${k}w${b.turn}`);
       b.units.push(u); units.push(u);
     }
     out.push({ units, note: w.note, scene: w.scene });

@@ -8,7 +8,7 @@ import { PLACES } from '../story/route.ts';
 export type Game = {
   v: 1; slot: number; co: Company; /** battles won */ done: string[]; /** the place the company stands at */ at: string; seconds: number; turns: number; born: number; saved: number;
   /** on the way into or out of a battle: what has to be told next */ next?: { id: string; part: 'before' | 'after'; picked: string[] | null };
-  battle?: Battle; picked?: string[] | null; /** what has been said or shown once */ seen: string[]; /** who fell for good */ lost: string[];
+  battle?: Battle; /** the same battle as it stood when the player's turn began, to go back to */ round?: Battle; picked?: string[] | null; /** what has been said or shown once */ seen: string[]; /** who fell for good */ lost: string[];
 };
 export const SLOTS = [1, 2, 3];
 const key = (n: number) => `${KEY}.save${n}.v1`; // book 0 is only for trials
@@ -21,10 +21,12 @@ export function repair(q: unknown, slot: number): Game | null {
   out.co.units = out.co.units.filter((u) => u && CLASSES[u.cls]); for (const u of out.co.units) u.items = (u.items ?? []).filter((i) => ITEMS[i.id]);
   out.co.convoy = out.co.convoy.filter((i) => ITEMS[i.id]); out.done = out.done.filter((d) => BATTLES[d]); if (!PLACES.some((p) => p.id === out.at)) out.at = 'larkmoor';
   if (!out.co.units.some((u) => u.lead)) return null;
-  if (out.battle && (!BATTLES[out.battle.id] || !out.battle.units.some((u) => u.lead) || out.battle.units.some((u) => !CLASSES[u.cls]))) out.battle = undefined;
-  if (out.battle) for (const u of out.battle.units) u.items = (u.items ?? []).filter((i) => ITEMS[i.id]);
+  for (const k of ['battle', 'round'] as const) { const b = out[k]; if (!b) continue;
+    if (!BATTLES[b.id] || !Array.isArray(b.units) || !b.units.some((u) => u.lead) || b.units.some((u) => !CLASSES[u.cls])) { out[k] = undefined; continue; }
+    for (const u of b.units) u.items = (u.items ?? []).filter((i) => ITEMS[i.id]); }
   // a battle that is won never comes again: games kept on the map were once sent back into the prologue
   if (out.battle && out.done.includes(out.battle.id)) { out.battle = undefined; out.picked = null; }
+  if (out.round && (out.round.id !== out.battle?.id || out.round.turn !== out.battle.turn)) out.round = undefined;
   if (out.next && (!BATTLES[out.next.id] || out.done.includes(out.next.id))) out.next = undefined; return out;
 }
 export function load(slot: number): Game | null { try { const t = localStorage.getItem(key(slot)); return t ? repair(JSON.parse(t), slot) : null; } catch { return null; } }
