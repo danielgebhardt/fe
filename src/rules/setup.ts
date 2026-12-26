@@ -2,6 +2,8 @@
 import { BATTLES, type Def, type Foe } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
 import { CLASSES, ITEMS, STATS, type Kind } from './data.ts';
+import { threat } from './ai.ts';
+import { key } from './battle.ts';
 import { bars } from './ground.ts';
 import { checkIn, useful } from './tower.ts';
 import type { Battle, Carried, Unit } from './types.ts';
@@ -45,13 +47,22 @@ export function start(id: string, co: Company, picked: string[] | null, seed = 1
   for (const [h, [x, y]] of Object.entries(fixed)) if (!lost.includes(h)) put(structuredClone(co.units.find((u) => u.id === h) ?? hero(h)), x, y);
   const later = joins(d), rest = co.units.filter((u) => !fixed[u.id] && !later.has(u.id) && (!picked || picked.includes(u.id))).sort((p, q) => (d.rule ? Number(useful(d.rule, q)) - Number(useful(d.rule, p)) : 0)).slice(0, Math.max(0, (d.slots ?? 99) - Object.keys(fixed).length));
   const open = [...free].filter((p) => !Object.values(spots ?? {}).some((q) => q[0] === p[0] && q[1] === p[1]));
-  for (const u of rest) { const p = spots?.[u.id] ?? open.shift(); if (p) put(structuredClone(u), ...p); }
+  const placed = new Set<string>();
+  for (const u of rest) { const own = spots?.[u.id], p = own ?? open.shift(); if (p) { put(structuredClone(u), ...p); if (!own) placed.add(u.id); } }
   d.marks.forEach((r, y) => [...r].forEach((c, x) => { if (!' +=-'.includes(c) && !d.start[c]) { const f = d.foes[c]; if (!f) throw new Error(`${id}: no foe ${c}`); units.push(foe(f, x, y, c)); } }));
   const b: Battle = { id, rows: [...d.rows], levels: d.levels, turn: 1, phase: 'player', units, gone: [], gold: co.gold, seed: seed >>> 0, goal: d.goal, flags: {}, bonds: { ...co.bonds }, ranks: { ...co.ranks }, convoy: co.convoy.map((c) => ({ ...c })), casual: co.casual, found: [] };
   for (const [x, y] of bars(d).first) b.rows[y] = `${b.rows[y]!.slice(0, x)}B${b.rows[y]!.slice(x + 1)}`;
   if (d.waves?.some((w) => w.side !== 'player')) b.flags.more = true;
   if (d.rule) checkIn(b, d.rule);
+  shelter(b, units.filter((u) => placed.has(u.id)));
   return b;
+}
+/** whoever is hurt easily doesn't stand where the foes can get at them first: the same tiles, the toughest on the most dangerous ones */
+function shelter(b: Battle, who: Unit[]) {
+  const foes = b.units.filter((u) => u.side === 'enemy' && u.ai !== 'none').map((u) => ({ u, t: threat(b, u) })); if (!foes.length || who.length < 2) return;
+  const peril = ([x, y]: [number, number]) => foes.reduce((n, f) => n + (f.t.has(key(b, x, y)) ? 100 : 0), 0) - Math.min(...foes.map((f) => Math.abs(f.u.x - x) + Math.abs(f.u.y - y)));
+  const tiles = who.map((u): [number, number] => [u.x, u.y]).map((p) => ({ p, n: peril(p) })).sort((p, q) => q.n - p.n), tough = (u: Unit) => u.stats.hp + u.stats.def * 2;
+  [...who].sort((p, q) => tough(q) - tough(p)).forEach((u, i) => { [u.x, u.y] = tiles[i]!.p; });
 }
 /** where foes will arrive as soon as the player's turn is over */
 export function expected(b: Battle): [number, number][] {

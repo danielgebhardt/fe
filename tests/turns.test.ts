@@ -20,6 +20,10 @@ describe('leaving one by one', () => {
     depart(b, c); expect(gone(b, t)).toBe(true); expect(unitAt(b, 3, 1)).toBeUndefined(); expect(verdict(b)).toBeUndefined();
     depart(b, h); expect(verdict(b)).toBe('won');
   });
+  it('with a wall, the lead leaves and the others only have to be past it', () => {
+    const t = at(hero('tamsin'), 1, 8), h = at(hero('hob'), 2, 3), c = at(hero('corbin'), 3, 6), b = field([t, h, c]); b.goal = { kind: 'leave', tiles: [[1, 8]], wall: 4 };
+    expect(tally(b)).toBe('1 still north of the wall'); depart(b, t); expect(verdict(b)).toBeUndefined(); h.y = 5; expect(tally(b)).toBe('Everybody is past the wall'); expect(verdict(b)).toBe('won');
+  });
   it('is lost when the lead falls', () => { const t = at(hero('tamsin'), 1, 1), b = field([t]); b.goal = { kind: 'leave', tiles: [[1, 1]] }; t.hp = 0; expect(verdict(b)).toBe('lost'); });
   it('puts everybody out of the foe\'s reach', () => { const h = at(hero('hob'), 2, 1), f = bad('soldier', ['ironlance'], 3, 1), b = field([h, f, at(hero('tamsin'), 8, 8)]); depart(b, h); expect(think(b, f).act.kind).toBe('wait'); });
 });
@@ -55,7 +59,11 @@ describe('those who have a place to go to', () => {
     f.x = 3; f.y = 1; expect(dist(at(c, think(b, c).path.at(-1)![0], 0), f)).toBeGreaterThan(2);
     f.hp = 0; at(c, 5, 0); expect(think(b, c).act.kind).toBe('leave'); depart(b, c); expect(verdict(b)).toBe('won');
   });
-  it('count as lost when too few are left', () => { const a = cart(0, 0, [8, 0]), c = cart(0, 1, [8, 0]), b = field([a, c]); b.goal = { kind: 'bring', need: 2, tiles: [[8, 0]] }; expect(verdict(b)).toBeUndefined(); a.hp = 0; expect(verdict(b)).toBe('lost'); });
+  it('are safe once no foe is left and none is still to come', () => {
+    const c = cart(0, 0, [8, 0]), f = bad('fighter', ['ironaxe'], 7, 3), b = field([c, f]); b.goal = { kind: 'bring', need: 1, tiles: [[8, 0]] }; f.hp = 0; b.flags.more = true;
+    expect(verdict(b)).toBeUndefined(); b.flags.more = false; expect(verdict(b)).toBe('won'); expect(perfect(b)).toBe(true); c.hp = 0; expect(verdict(b)).toBe('lost');
+  });
+  it('count as lost when too few are left', () => { const a = cart(0, 0, [8, 0]), c = cart(0, 1, [8, 0]), b = field([a, c]); b.goal = { kind: 'bring', need: 2, tiles: [[8, 0]] }; b.flags.more = true; expect(verdict(b)).toBeUndefined(); a.hp = 0; expect(verdict(b)).toBe('lost'); });
   it('break down what is in the way, in two blows', () => lend({ rows: ['....#', '....#', '....#'] }, () => {
     const s = bad('fighter', ['ironaxe'], 0, 1, { ai: 'seek', to: [3, 1] }), b = { ...field([s], ['.#...', '.B...', '.#...']), id: 'zz' }; b.goal = { kind: 'guard', x: 3, y: 1, turns: 5 };
     expect(think(b, s).act).toMatchObject({ kind: 'smash', x: 1, y: 1 }); expect(smash(b, 1, 1)).toBe('cracked'); expect(think(b, s).act.kind).toBe('smash'); expect(smash(b, 1, 1)).toBe('broken'); expect(b.rows[1]).toBe('.....');

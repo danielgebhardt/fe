@@ -2,7 +2,7 @@
 import { KEY } from '../name.ts';
 import { cls, gain, grow, pair, perfect } from '../rules/battle.ts';
 import { carried, hero, start, type Company } from '../rules/setup.ts';
-import type { Battle, Unit } from '../rules/types.ts';
+import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
 import { ITEMS, CLASSES } from '../rules/data.ts';
@@ -24,6 +24,7 @@ export function repair(q: unknown, slot: number): Game | null {
   out.co.units = out.co.units.filter((u) => u && CLASSES[u.cls]); for (const u of out.co.units) u.items = (u.items ?? []).filter((i) => ITEMS[i.id]);
   out.co.convoy = out.co.convoy.filter((i) => ITEMS[i.id]); out.done = out.done.filter((d) => BATTLES[d]); if (!PLACES.some((p) => p.id === out.at)) out.at = 'larkmoor';
   if (!out.co.units.some((u) => u.lead)) return null;
+  heirloom(out.co.units, out.co.convoy);
   for (const k of ['battle', 'round', 'before'] as const) out[k] = whole(out[k], out);
   // a battle that is won never comes again: games kept on the map were once sent back into the prologue (only the floors of the tower can be fought again)
   if (out.battle && out.done.includes(out.battle.id) && !out.battle.rule) { out.battle = undefined; out.picked = null; }
@@ -50,15 +51,23 @@ function wonBy(g: Game): string[] {
   else { const p = PLACES.find((q) => q.id === g.at); add(p); if (p?.battle && !p.side) out.add(p.battle); }
   return [...out];
 }
+/** what never wears out is as good as new, also in a game in which it was once worn down or used up */
+function heirloom(units: Unit[], wagon: Carried[], aside: Carried[] = []) {
+  for (const i of Object.values(ITEMS)) if (i.lasting && units.some((u) => u.id === i.only)) {
+    const all = [...units.flatMap((u) => u.items), ...wagon, ...aside].filter((c) => c.id === i.id);
+    if (all.length) for (const c of all) c.uses = i.uses; else wagon.push({ id: i.id, uses: i.uses });
+  }
+}
 /** a kept battle with everything a battle needs, or nothing: what is missing is as it is when that battle begins */
 function whole(b: Battle | undefined, g: Game): Battle | undefined {
   if (!b || !BATTLES[b.id] || !Array.isArray(b.units) || !b.units.some((u) => u.lead) || b.units.some((u) => !CLASSES[u.cls])) return undefined;
   const base = start(b.id, g.co, null), out = { ...base, ...b };
   sound(out, base); if (!['player', 'enemy', 'ally'].includes(out.phase)) out.phase = 'player';
-  if (!out.goal.kind) out.goal = base.goal;
+  if (!out.goal.kind || out.goal.kind === base.goal.kind) out.goal = base.goal; // (a battle goes by its rules as they are now)
   if (out.rows.length !== base.rows.length || out.rows.some((r) => typeof r !== 'string' || r.length !== base.rows[0]!.length)) out.rows = base.rows;
   out.report = Array.isArray(out.report) ? out.report.filter((n) => n && out.units.some((u) => u.id === n.who) && (!n.item || ITEMS[n.item])) : undefined;
   for (const u of out.units) u.items = (u.items ?? []).filter((i) => ITEMS[i.id]);
+  heirloom(out.units, out.convoy, Object.values(out.aside ?? {}).flat());
   return out;
 }
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };

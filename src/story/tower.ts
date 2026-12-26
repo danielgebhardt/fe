@@ -41,8 +41,8 @@ export const FLOORS: Def[] = [
       '    +1+     ',
       '            '],
     foes: {
-      a: f('archer', 10, ['steelbow']), j: f('soldier', 10, ['javelin']), g: f('fighter', 9, ['handaxe']), m: f('mage', 9, ['ember']), h: f('monk', 8, ['gleam']),
-      B: f('marksman', 1, ['steelbow'], { ai: 'hold', name: 'Barnaby Tuck', id: 'quill', boss: true, face: 'quill', plus: { hp: 4 } }),
+      a: f('archer', 15, ['steelbow']), j: f('soldier', 15, ['javelin']), g: f('fighter', 14, ['handaxe']), m: f('mage', 14, ['ember']), h: f('monk', 13, ['gleam']),
+      B: f('marksman', 6, ['steelbow'], { ai: 'hold', name: 'Barnaby Tuck', id: 'quill', boss: true, face: 'quill', plus: { hp: 4 } }),
     },
     quotes: { quill: { fight: 'Would you hold still, please? My eyes aren\'t what they used to be.', dies: 'What a shot! At least, I think so. I didn\'t see a thing.' } },
   }),
@@ -82,8 +82,8 @@ export const FLOORS: Def[] = [
       '     +1+     ',
       '             '],
     foes: {
-      k: f('knight', 10, ['steellance'], { sight: 5 }), d: f('duelist', 10, ['ironsword']), s: f('soldier', 11, ['steellance']), f: f('fighter', 11, ['steelaxe']), a: f('archer', 10, ['ironbow']), c: f('mercenary', 11, ['steelsword']),
-      B: f('bishop', 2, ['gleam'], { ai: 'hold', name: 'Doctor Lint', id: 'wick', boss: true, face: 'wick', plus: { hp: 7, def: 3 } }),
+      k: f('knight', 15, ['steellance'], { sight: 5 }), d: f('duelist', 15, ['ironsword']), s: f('soldier', 16, ['steellance']), f: f('fighter', 16, ['steelaxe']), a: f('archer', 15, ['ironbow']), c: f('mercenary', 16, ['steelsword']),
+      B: f('bishop', 7, ['gleam'], { ai: 'hold', name: 'Doctor Lint', id: 'wick', boss: true, face: 'wick', plus: { hp: 7, def: 3 } }),
     },
     quotes: { wick: { fight: 'I\'ve patched people up for thirty years. Today is my day off.', dies: 'Ow. Does anybody have a bandage? No? ...I made that rule myself.' } },
   }),
@@ -121,8 +121,8 @@ export const FLOORS: Def[] = [
       '     +1+     ',
       '             '],
     foes: {
-      s: f('mercenary', 11, ['steelsword']), l: f('soldier', 12, ['steellance']), f: f('fighter', 11, ['steelaxe']),
-      B: f('swordmaster', 2, ['steelsword'], { sight: 5, name: 'Hulda Lund', id: 'ebba', boss: true, face: 'ebba', plus: { hp: 3 } }),
+      s: f('mercenary', 16, ['steelsword']), l: f('soldier', 17, ['steellance']), f: f('fighter', 16, ['steelaxe']),
+      B: f('swordmaster', 7, ['steelsword'], { sight: 5, name: 'Hulda Lund', id: 'ebba', boss: true, face: 'ebba', plus: { hp: 3 } }),
     },
     quotes: { ebba: { fight: 'Does everything feel wrong today? Welcome to being left-handed.', dies: 'Beaten by somebody with two right hands. How embarrassing.' } },
   }),
@@ -162,8 +162,8 @@ export const FLOORS: Def[] = [
       '     +1+     ',
       '             '],
     foes: {
-      m: f('mage', 12, ['bolt']), a: f('archer', 12, ['steelbow']), h: f('cleric', 10, ['heal'], { ai: 'heal' }), c: f('mercenary', 12, ['steelsword']), k: f('knight', 12, ['steellance'], { sight: 4 }), d: f('duelist', 12, ['steelsword'], { sight: 4 }), f: f('fighter', 12, ['steelaxe']), g: f('soldier', 12, ['steellance']),
-      B: f('general', 1, ['silverlance'], { ai: 'hold', name: 'Dobbs', id: 'dobbs', boss: true, face: 'dobbs', plus: { hp: 2 } }),
+      m: f('mage', 15, ['bolt']), a: f('archer', 15, ['steelbow']), h: f('cleric', 13, ['heal'], { ai: 'heal' }), c: f('mercenary', 15, ['steelsword']), k: f('knight', 15, ['steellance'], { sight: 4 }), d: f('duelist', 15, ['steelsword'], { sight: 4 }), f: f('fighter', 15, ['steelaxe']), g: f('soldier', 15, ['steellance']),
+      B: f('general', 4, ['silverlance'], { ai: 'hold', name: 'Dobbs', id: 'dobbs', boss: true, face: 'dobbs', plus: { hp: 2 } }),
     },
     quotes: { dobbs: { fight: 'One thing each, if you please. I have to polish whatever you bring.', dies: 'Very good. I\'ll put the kettle on.' } },
   }),

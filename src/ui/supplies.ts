@@ -1,7 +1,7 @@
 /** Who has what, all on one page: everybody's things and the wagon's. Tap a thing, then whoever should have it. The shop works the same way. */
 import type { App } from '../game/app.ts';
 import { add, button, el, type Kid } from './dom.ts';
-import { faceOf, weaponFacts } from './cards.ts';
+import { faceOf, usesOf, weaponFacts } from './cards.ts';
 import { itemIcon, kindIcon, sign } from '../art/icons.ts';
 import { sfx } from '../audio/sfx.ts';
 import { armed, canDrink, canUse, cls, drink, isWeapon, item, promote, stat } from '../rules/battle.ts';
@@ -16,7 +16,7 @@ const an = (s: string) => `${/^[AEIOU]/.test(s) ? 'an' : 'a'} ${s}`;
 type Look = { class?: string; n?: Kid; on: () => void };
 function slot(c: Carried, o: Look) {
   const i = item(c), low = i.uses > 1 && c.uses <= Math.max(1, i.uses * 0.15), long = i.name.length;
-  return el('button', { type: 'button', class: `slot ${o.class ?? ''}`, 'data-item': c.id, 'aria-label': i.name, on: (e) => { e.stopPropagation(); o.on(); } }, itemIcon(c.id), el('b', { class: o.n === undefined && low ? 'low' : typeof o.n === 'string' && o.n.length > 4 ? 'tight' : '' }, o.n ?? c.uses), el('span', { class: long > 11 ? 'longer' : long > 8 ? 'long' : '' }, i.name));
+  return el('button', { type: 'button', class: `slot ${o.class ?? ''}`, 'data-item': c.id, 'aria-label': i.name, on: (e) => { e.stopPropagation(); o.on(); } }, itemIcon(c.id), el('b', { class: o.n === undefined && low ? 'low' : typeof o.n === 'string' && o.n.length > 4 ? 'tight' : '' }, o.n ?? usesOf(c)), el('span', { class: long > 11 ? 'longer' : long > 8 ? 'long' : '' }, i.name));
 }
 const empty = (open: boolean) => el('div', `slot none${open ? ' open' : ''}`);
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0');
@@ -97,7 +97,7 @@ export function suppliesPage(app: App, o: Supplies) {
     if (u && o.battle && i.kind === 'use' && ['heal', 'cure', 'promote', 'boost'].includes(i.use!)) keys.push(button('Use', () => void use(u, c), { off: !canDrink(u, i), class: 'main', id: 'use' }));
     if (o.wagon && u) keys.push(button('To the wagon', () => give('wagon'), { id: 'store' }));
     if (o.battle && !precious(i)) keys.push(button('Throw away', () => void ask(app, `Throw the ${i.name} away for good?`, 'Throw away', 'Keep it').then((ok) => { if (ok) step(() => { bag(at).splice(bag(at).indexOf(c), 1); return `The ${i.name} is gone.`; }); }), { id: 'toss' }));
-    info.replaceChildren(el('div', 'line', itemIcon(c.id), el('b', {}, i.name), el('small', {}, `${i.uses > 1 ? `${c.uses} of ${i.uses} uses · ` : ''}${u ? u.name : 'Wagon'}`)), el('p', {}, swap ? el('b', 'upp', `${swap.name}'s hands are full. Tap what ${swap.name} should give back.`) : isWeapon(i) ? [el('b', {}, weaponFacts(u, c)), el('br'), i.text] : i.text), keys.length ? el('div', 'keys', ...keys) : ''); inSight(at === 'wagon' ? cart : team); edges();
+    info.replaceChildren(el('div', 'line', itemIcon(c.id), el('b', {}, i.name), el('small', {}, `${i.lasting ? 'never wears out · ' : i.uses > 1 ? `${c.uses} of ${i.uses} uses · ` : ''}${u ? u.name : 'Wagon'}`)), el('p', {}, swap ? el('b', 'upp', `${swap.name}'s hands are full. Tap what ${swap.name} should give back.`) : isWeapon(i) ? [el('b', {}, weaponFacts(u, c)), el('br'), i.text] : i.text), keys.length ? el('div', 'keys', ...keys) : ''); inSight(at === 'wagon' ? cart : team); edges();
   };
   const edges = () => { edge(team); const l = cart.querySelector<HTMLElement>('.slots'); if (l) edge(l); };
   const use = async (u: Unit, c: Carried) => {
@@ -113,22 +113,24 @@ export function suppliesPage(app: App, o: Supplies) {
 /** two or more people who stand side by side in a battle: the one whose turn it is gives and takes */
 export const tradePage = (app: App, u: Unit, mates: Unit[], back: (did: boolean) => void) => suppliesPage(app, { title: 'Trade', units: [u, ...mates], only: u, back, note: u.past !== 'busy' ? `After a trade ${u.name} can still act, but not walk any more this turn.` : undefined });
 /** a counter: tap what to buy, then who gets it. During a battle `people` is whoever stands there, and the wagon's things aren't for sale */
-export function shopPage(app: App, purse: Purse, who: Unit | Unit[], goods: string[], back: (did: boolean) => void, changed?: () => void) {
+export function shopPage(app: App, purse: Purse, who: Unit | Unit[], wares: string[], back: (did: boolean) => void, changed?: () => void, /** the one thing of its kind, until it is sold */ special?: { id: string; sold: () => boolean; mark: (sold: boolean) => void }) {
+  const goods = () => (special && !special.sold() ? [special.id, ...wares] : wares);
   const people = Array.isArray(who) ? who : [who], town = Array.isArray(who);
   let tab: 'buy' | 'sell' = 'buy', at: string | null = null, sold: { c: Carried; from: Carried[]; n: number } | null = null, said = '', undo: (() => void) | null = null, did = 0, last: Bag | null = null, seen: string | null = null;
   const tabs = el('div', 'tabs'), list = fades(el('div', 'team')), foot = el('div', 'foot'), purseText = el('span', 'gold'), body = el('div', 'supplies counter', tabs, list, foot);
   const step = (f: () => string) => { const b = snapshot([...people.map((u) => u.items), purse.convoy], purse); said = f(); did++; undo = () => { b(); did--; said = ''; undo = null; last = null; sold = null; sfx('back'); changed?.(); paint(); }; sfx('gold'); changed?.(); paint(); last = null; };
   const news = () => (said ? el('div', 'news', el('span', {}, said), undo ? button([sign('back'), 'Undo'], () => undo?.(), { id: 'undo' }) : null) : null);
   const buyFor = (to: Bag) => {
-    if (!at) return; const id = at, i = item(id);
+    if (!at) return; const id = at, i = item(id), one = id === special?.id;
     if (i.price > purse.gold) { sfx('warn'); undo = null; said = 'There isn\'t enough gold for that.'; paint(); return; }
     if (to !== 'wagon' && full(to)) { sfx('warn'); undo = null; said = `${to.name}'s hands are full. The wagon has room.`; paint(); return; }
-    last = to; step(() => { buy(purse, id, to === 'wagon' ? purse.convoy : to.items); return to === 'wagon' ? `The ${i.name} is in the wagon.` : `${to.name} has ${an(i.name)}.`; });
+    last = to; step(() => { buy(purse, id, to === 'wagon' ? purse.convoy : to.items); if (one) { special.mark(true); at = null; } return to === 'wagon' ? `The ${i.name} is in the wagon.` : `${to.name} has ${an(i.name)}.`; });
+    if (one) { const back = undo!; undo = () => { special.mark(false); back(); }; paint(); }
   };
   const buying = () => {
-    refill(list, el('div', 'wares', ...goods.map((id) => {
+    refill(list, el('div', 'wares', ...goods().map((id) => {
       const i = item(id), dear = i.price > purse.gold, own = [...people.flatMap((u) => u.items), ...purse.convoy].filter((c) => c.id === id).length;
-      return el('button', { type: 'button', class: `ware${id === at ? ' pick' : ''}${dear ? ' dear' : ''}`, 'data-item': id, on: () => { sfx('tap'); at = at === id ? null : id; said = ''; undo = null; paint(); } }, itemIcon(id), el('span', {}, i.name), el('small', {}, el('b', {}, `${gold(i.price)} g`), own && town ? `have ${own}` : ''));
+      return el('button', { type: 'button', class: `ware${id === special?.id ? ' one' : ''}${id === at ? ' pick' : ''}${dear ? ' dear' : ''}`, 'data-item': id, on: () => { sfx('tap'); at = at === id ? null : id; said = ''; undo = null; paint(); } }, itemIcon(id), el('span', {}, i.name), el('small', {}, el('b', {}, `${gold(i.price)} g`), id === special?.id ? 'only one' : own && town ? `have ${own}` : ''));
     })));
     if (!at) { foot.replaceChildren(el('div', 'held idle', news() ?? el('p', 'dim', town ? 'Tap something to see what it does and who can use it.' : did || people[0]!.past ? 'Tap something to see what it does.' : `Tap something to see what it does. After buying or selling ${people[0]!.name} can still act, but not walk any more this turn.`))); return; }
     const id = at, i = item(id), dear = i.price > purse.gold;
@@ -153,5 +155,5 @@ export function shopPage(app: App, purse: Purse, who: Unit | Unit[], goods: stri
     tabs.replaceChildren(...(['buy', 'sell'] as const).map((t) => el('button', { class: t === tab ? 'on' : '', type: 'button', id: `tab${t}`, on: () => { if (t === tab) return; sfx('tap'); tab = t; at = null; sold = null; said = ''; undo = null; list.scrollTop = 0; paint(); } }, t === 'buy' ? 'Buy' : 'Sell')), purseText);
     if (tab === 'buy') buying(); else selling(); inSight(list); edge(list);
   };
-  sheet(app, goods.some((g) => isWeapon(item(g))) ? 'Armory' : 'Shop', body, () => back(did > 0), { class: 'tall' }); paint();
+  sheet(app, wares.some((g) => isWeapon(item(g))) ? 'Armory' : 'Shop', body, () => back(did > 0), { class: 'tall' }); paint();
 }
