@@ -17,12 +17,15 @@ export const fresh = (slot: number, casual: boolean): Game => ({ v: 1, slot, co:
 export function repair(q: unknown, slot: number): Game | null {
   const g = q as Game; if (!g || g.v !== 1 || !g.co || !Array.isArray(g.co.units)) return null;
   const base = fresh(slot, !!g.co.casual), out: Game = { ...base, ...g, slot, co: { ...base.co, ...g.co } };
+  out.next = g.next; // on the map there is nothing to come next, and a new game's prologue must not be put in its place
   out.co.units = out.co.units.filter((u) => u && CLASSES[u.cls]); for (const u of out.co.units) u.items = (u.items ?? []).filter((i) => ITEMS[i.id]);
   out.co.convoy = out.co.convoy.filter((i) => ITEMS[i.id]); out.done = out.done.filter((d) => BATTLES[d]); if (!PLACES.some((p) => p.id === out.at)) out.at = 'larkmoor';
   if (!out.co.units.some((u) => u.lead)) return null;
   if (out.battle && (!BATTLES[out.battle.id] || !out.battle.units.some((u) => u.lead) || out.battle.units.some((u) => !CLASSES[u.cls]))) out.battle = undefined;
   if (out.battle) for (const u of out.battle.units) u.items = (u.items ?? []).filter((i) => ITEMS[i.id]);
-  if (out.next && !BATTLES[out.next.id]) out.next = undefined; return out;
+  // a battle that is won never comes again: games kept on the map were once sent back into the prologue
+  if (out.battle && out.done.includes(out.battle.id)) { out.battle = undefined; out.picked = null; }
+  if (out.next && (!BATTLES[out.next.id] || out.done.includes(out.next.id))) out.next = undefined; return out;
 }
 export function load(slot: number): Game | null { try { const t = localStorage.getItem(key(slot)); return t ? repair(JSON.parse(t), slot) : null; } catch { return null; } }
 let trouble = false, tell = () => {};
