@@ -11,10 +11,10 @@ import { BATTLES, type Def, type Gift } from '../story/battles.ts';
 import * as R from '../rules/battle.ts';
 import { think, threat, type Order } from '../rules/ai.ts';
 import { bars, call, carryBar, coming, flowName, lasts, marked, shift, smash } from '../rules/ground.ts';
-import { arrivals, carried, hero, places, start, type Company } from '../rules/setup.ts';
+import { arrivals, carried, expected, hero, places, start, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { CAST } from '../story/cast.ts';
-import { settings } from './settings.ts';
+import { keepSettings, settings } from './settings.ts';
 import { clearArenas, duel } from './duel.ts';
 import { DZ } from '../gfx/stage.ts';
 import { Fx } from './fx.ts';
@@ -28,12 +28,16 @@ import { shopPage, tradePage } from '../ui/supplies.ts';
 
 type State = 'busy' | 'idle' | 'picked' | 'menu' | 'aim' | 'place' | 'drop';
 export type Outcome = { won: boolean; b: Battle };
+/** how a battle is left before it is over; `map`: before it has begun, to bring other people */
+export type Leave = 'title' | 'again' | 'round' | 'before' | 'map';
 type Plan = { u: Unit; reach: R.Reach; from: [number, number]; spent: number; canto: boolean; foes: Set<string>; friends: Set<string> };
 
 export class Fight implements Scene {
-  view: MapView; fx: Fx; def: Def; state: State = 'busy'; danger = false;
+  view: MapView; fx: Fx; def: Def; state: State = 'busy'; private get danger() { return settings.danger; }
   private dock = el('div', 'dock'); private bar = el('div', 'bar'); private plan: Plan | null = null; private aim: { d: Unit; w: Carried; kind: 'attack' | 'staff' | 'steal'; list: Unit[] } | null = null; private watched: string | null = null;
-  private left = false; private hurry = false; private quoted = new Set<string>();
+  /** a trade or a purchase ends the walk: it is kept with the person, so that leaving the game doesn't give it back */
+  private get left() { return this.plan?.u.past === 'busy'; } private set left(on: boolean) { if (this.plan) this.plan.u.past = on ? 'busy' : undefined; }
+  private hurry = false; private quoted = new Set<string>();
   constructor(public app: App, public b: Battle, public co: Company, private done: (o: Outcome) => void, private keep: (b: Battle | null, /** the player's turn begins with this */ dawn?: boolean) => void) {
     this.def = BATTLES[b.id]!; app.stage.fade = 1; app.haste = 1;
     this.view = new MapView(app.stage, this.def, b.rows, undefined, R.seen(b)); this.view.sync(b.units); this.fx = new Fx(app.stage);
@@ -56,7 +60,9 @@ export class Fight implements Scene {
   }
   private puff = 0;
   private trail: string | null = null; private away = false;
-  resize() { const wide = innerWidth > innerHeight * 1.05; this.view.pad = wide ? { top: 44, bottom: 12 } : { top: 54, bottom: 128 }; this.view.padRight = wide ? 300 : 0; this.view.settle(); }
+  resize() { const wide = innerWidth > innerHeight * 1.05; this.view.pad = wide ? { top: 44, bottom: 12 } : { top: 54, bottom: this.under() }; this.view.padRight = wide ? 300 : 0; this.view.settle(); }
+  /** how much of the picture the panel covers on a phone held upright */
+  private under() { return Math.max(128, this.dock.classList.contains('empty') ? 0 : this.dock.offsetHeight + 14); }
   pinch(_n: number, x: number, y: number) { const [tx, ty] = this.app.stage.tileAt(x, y); this.view.look(tx - 0.5, ty - 0.5, true); }
   drag(dx: number, dy: number) { if (!this.away && this.state !== 'busy') this.view.drag(dx, dy); }
   /** health under people, and signs over them */
@@ -82,7 +88,7 @@ export class Fight implements Scene {
   private talkTo = new Set<string>();
   private top() {
     const b = this.b, g = b.goal, t = g.kind === 'hold' || g.kind === 'guard' ? `Turn ${Math.min(b.turn, g.turns)} of ${g.turns}` : `Turn ${b.turn}`;
-    this.bar.replaceChildren(el('div', 'goal', el('b', {}, t), el('span', {}, this.def.goalText), R.tally(b) ? el('em', 'flow', R.tally(b)) : null, b.rule ? el('em', 'flow', RULES[b.rule].short) : null, this.def.flow ? this.flowing() : null, marked(b) ? el('em', 'flow soon', `Named this turn: ${R.byId(b, marked(b)!)!.name}`) : null), button(sign('menu'), () => this.menu(), { class: 'round', id: 'menu' }));
+    this.bar.replaceChildren(el('button', { class: 'goal', type: 'button', id: 'goal', on: () => this.menu() }, el('b', {}, t), el('span', {}, this.def.goalText), R.tally(b) ? el('em', 'flow', R.tally(b)) : null, b.rule ? el('em', 'flow', RULES[b.rule].short) : null, this.def.flow ? this.flowing() : null, marked(b) ? el('em', 'flow soon', `Named this turn: ${R.byId(b, marked(b)!)!.name}`) : null, expected(b).length && b.phase === 'player' && this.state !== 'place' ? el('em', 'flow soon', 'More foes arrive when this turn ends') : null), el('div', 'corner', button(sign('danger'), () => this.toggleDanger(), { class: `round${this.danger ? ' on' : ''}`, id: 'danger' }), button(sign('menu'), () => this.menu(), { class: 'round', id: 'menu' })));
   }
   /** how the ground stands, and what the next turn does to it */
   private flowing() { const n = lasts(this.b); return el('em', `flow${n === 1 ? ' soon' : ''}`, n === 0 ? flowName(this.b) : n === 1 ? `${flowName(this.b)} until this turn ends` : `${flowName(this.b)} for ${n} more turns`); }
@@ -95,12 +101,12 @@ export class Fight implements Scene {
     for (const w of washed) { const u = R.byId(b, w.id)!; this.view.sync(b.units); await this.view.show(u.x, u.y); this.fx.number(this.at(u), String(w.hurt), 'hurt'); sfx('miss'); await this.app.wait(0.5); }
     if (washed.length) await notice(this.app, washed.length === 1 ? `${R.byId(b, washed[0]!.id)!.name} was carried ashore by the water.` : `${washed.length} people were carried ashore by the water.`);
   }
-  private panel(...kids: (Kid | Kid[])[]) { this.dock.replaceChildren(); this.dock.className = 'dock'; for (const k of kids.flat()) if (k) this.dock.append(k as Node); this.dock.classList.toggle('empty', !this.dock.childNodes.length); }
+  private panel(...kids: (Kid | Kid[])[]) { this.dock.replaceChildren(); this.dock.className = 'dock'; for (const k of kids.flat()) if (k) this.dock.append(k as Node); this.dock.classList.toggle('empty', !this.dock.childNodes.length); if (innerWidth <= innerHeight * 1.05) this.view.pad.bottom = this.under(); }
 
   // ------------------------------------------------------------------ light on the tiles
   private lit = new Map<number, Tint>();
   private foeLit = false;
-  private light(tiles: Map<number, Tint> = this.lit, foe = tiles === this.lit && this.foeLit) { this.lit = tiles; this.foeLit = foe; const soft = this.danger ? this.threats() : this.always(); this.view.hint(this.def.flow ? coming(this.b) : []); if (this.def.goal.kind === 'free') this.view.aims(R.shut(this.b));
+  private light(tiles: Map<number, Tint> = this.lit, foe = tiles === this.lit && this.foeLit) { this.lit = tiles; this.foeLit = foe; const soft = this.danger ? this.threats() : this.always(); this.view.hint(this.def.flow ? coming(this.b) : []); this.view.expect(this.b.phase === 'player' && this.state !== 'place' ? expected(this.b) : []); if (this.def.goal.kind === 'free') this.view.aims(R.shut(this.b));
     // deep water says something only if somebody it concerns can be over it: ours for danger, the other side for a blow
     const flies = (ours: boolean) => this.b.units.some((u) => u.hp > 0 && !u.carriedBy && (u.side === 'enemy') !== ours && R.cls(u).type === 'fly'), deep = (k: number) => { const [x, y] = R.unkey(this.b, k); return this.b.rows[y]![x] === '~'; };
     const ours = flies(true), blow = foe ? ours : flies(false), seen = new Map([...tiles].filter(([k, t]) => t === 'move' || (t === 'hit' ? blow : ours) || !deep(k)));
@@ -108,7 +114,7 @@ export class Fight implements Scene {
   /** tiles that always show: how far somebody comes whom nothing stops, and what guards see who haven't noticed anybody yet */
   private always(): Set<number> | undefined { const h = this.def.hunter ? R.byId(this.b, this.def.hunter) : undefined, v = R.views(this.b), s = new Set([...(h && h.hp > 0 ? threat(this.b, h) : []), ...v]); return s.size ? s : undefined; }
   private threats() { const s = new Set<number>(); for (const u of this.b.units) if (u.side === 'enemy' && u.hp > 0) for (const k of threat(this.b, u)) s.add(k); for (const k of this.always() ?? []) s.add(k); return s; }
-  toggleDanger() { this.danger = !this.danger; this.light(); if (this.state === 'idle') this.idle(); }
+  toggleDanger() { settings.danger = !settings.danger; keepSettings(); this.light(); this.top(); }
   private around(x: number, y: number, r: [number, number], f: (k: number, x: number, y: number) => void) { for (let dx = -r[1]; dx <= r[1]; dx++) for (let dy = -(r[1] - Math.abs(dx)); dy <= r[1] - Math.abs(dx); dy++) if (Math.abs(dx) + Math.abs(dy) >= r[0] && R.inside(this.b, x + dx, y + dy)) f(R.key(this.b, x + dx, y + dy), x + dx, y + dy); }
 
   // ------------------------------------------------------------------ the story of a battle
@@ -136,7 +142,7 @@ export class Fight implements Scene {
     return new Promise((ready) => {
       let first: Unit | null = null, bar: [number, number] | null = null; this.state = 'place';
       const paint = () => this.light(new Map(spots.map(([x, y]) => [R.key(this.b, x, y), 'place'] as [number, Tint]).concat(walls.map(([x, y]) => [R.key(this.b, x, y), 'goal'] as [number, Tint]))));
-      const note = () => this.panel(el('div', 'card tip', el('b', 'name', 'Places'), el('span', {}, first ? `Tap where ${first.name} should stand.` : bar ? 'Tap the gold tile where this barricade should stand.' : walls.length ? 'Tap two people to swap them. Tap a barricade and a gold tile to move it.' : 'Tap two people or places to swap them.')), el('div', 'keys', button([sign('danger'), 'Danger'], () => { this.toggleDanger(); paint(); note(); }, { class: this.danger ? 'on' : '' }), button([sign('fight'), 'Begin'], () => { this.placeTap = null; this.view.unpoint(); this.light(new Map()); this.panel(); ready(); }, { class: 'main', id: 'begin' })));
+      const note = () => this.panel(el('div', 'card tip', el('b', 'name', 'Places'), el('span', {}, first ? `Tap where ${first.name} should stand.` : bar ? 'Tap the gold tile where this barricade should stand.' : walls.length ? 'Tap two people to swap them. Tap a barricade and a gold tile to move it.' : 'Tap two people or places to swap them.')), el('div', 'keys', button([sign('fight'), 'Begin'], () => { this.placeTap = null; this.view.unpoint(); this.light(new Map()); this.panel(); ready(); }, { class: 'main', id: 'begin' })));
       this.placeTap = (x, y) => {
         const k = R.key(this.b, x, y), u = R.unitAt(this.b, x, y);
         if (bar) { const from = bar; bar = null; this.view.unpoint(); if (free0(x, y) && !barAt(x, y) && !u) { carryBar(this.b, from, [x, y]); this.view.field.change(this.b.rows, R.seen(this.b)); sfx('block'); this.fx.dust([x + 0.5, 0.1, y + 0.9], 1, 1); } paint(); note(); return; }
@@ -156,7 +162,7 @@ export class Fight implements Scene {
     const b = this.b; this.state = 'busy'; this.panel(); this.light(new Map()); this.view.unpoint(); this.top();
     if (side !== 'player' && !b.units.some((u) => u.side === side && u.hp > 0 && !u.carriedBy) && side === 'ally') return this.phase('player');
     if (side === 'player') await this.turnGround();
-    const calm = !b.flags.alarm, named = side === 'player' ? call(b) : undefined, news = R.begin(b, side); this.view.sync(b.units); if (named) this.top();
+    const calm = !b.flags.alarm, named = side === 'player' ? call(b) : undefined, news = R.begin(b, side); this.view.sync(b.units); this.top(); this.light(new Map());
     if (side === 'player') { const L = named ?? this.first(); play(this.def.song); void this.view.show(L.x, L.y); }
     const name = { player: 'Your turn', enemy: this.def.friendly ? 'Their turn' : 'Enemy turn', ally: 'Allies' }[side];
     const flag = show(this.app.ui, el('div', `phase ${side}`, el('i', {}), el('b', {}, name), el('i', {}))); sfx('turn'); await this.app.wait(0.95 / settings.speed); hide(flag);
@@ -277,7 +283,7 @@ export class Fight implements Scene {
 
   // ------------------------------------------------------------------ the player's turn
   private idle() {
-    this.state = 'idle'; this.plan = null; this.aim = null; this.watched = null; this.left = false; this.view.arrow.mesh.visible = false; this.view.unpoint(); this.light(new Map()); this.app.wake(); this.top();
+    this.state = 'idle'; this.plan = null; this.aim = null; this.watched = null; this.view.arrow.mesh.visible = false; this.view.unpoint(); this.light(new Map()); this.app.wake(); this.top();
     for (const p of this.view.pieces.values()) p.keen = false;
     const mine = this.b.units.filter((u) => u.side === 'player' && u.hp > 0 && !u.carriedBy), open = mine.filter((u) => !u.done);
     if (!open.length && settings.autoEnd) { void this.lastCall(); return; }
@@ -302,7 +308,7 @@ export class Fight implements Scene {
   /** the bottom of the screen while nobody is picked */
   private quiet(card: HTMLElement, all = !this.toMove().length) {
     if (!all && !card.classList.contains('unit')) this.withNext(card);
-    this.panel(card, el('div', 'keys', this.undo(), button([sign('danger'), 'Danger'], () => this.toggleDanger(), { class: this.danger ? 'on' : '', id: 'danger' }), button([sign('end'), 'End turn'], () => void this.finishTurn(), { class: all ? 'main pulse' : 'main', id: 'end' })));
+    this.panel(card, el('div', 'keys', this.undo(), button([sign('end'), 'End turn'], () => void this.finishTurn(), { class: all ? 'main pulse' : 'main', id: 'end' })));
   }
   private async finishTurn(sure = false) {
     if (this.state !== 'idle') return;
@@ -342,7 +348,7 @@ export class Fight implements Scene {
   }
   /** what somebody could do next turn */
   private reachOf(u: Unit) { const m = new Map<number, Tint>(); for (const k of threat(this.b, u)) m.set(k, 'hit'); if (u.ai !== 'hold' && u.ai !== 'none') for (const k of R.reach(this.b, { ...u, spent: 0 } as Unit).stop.keys()) m.set(k, 'move'); this.light(m, true); }
-  private pick(u: Unit, canto = false) {
+  private pick(u: Unit, canto = u.past === 'ride') {
     sfx('pick'); this.state = 'picked'; this.looked = u.id; if (!canto) void teach(this.app, 'move');
     const { stop, all } = R.reach(this.b, u), foes = new Set<string>(), friends = new Set<string>(), m = new Map<number, Tint>(), ws = canto ? [] : R.weapons(u), st = canto ? [] : R.staves(u);
     for (const k of stop.keys()) { const [x, y] = R.unkey(this.b, k); for (const w of ws) this.around(x, y, R.item(w).range!, (q) => { if (!stop.has(q)) m.set(q, 'hit'); }); if (!ws.length) for (const s of st) this.around(x, y, R.item(s).range!, (q) => { if (!stop.has(q) && !m.has(q)) m.set(q, 'help'); }); }
@@ -353,13 +359,14 @@ export class Fight implements Scene {
     this.watched = u.id; this.view.point(u.x, u.y); this.light(m); this.view.arrow.mesh.visible = false;
     const card = unitCard(u); if (!canto && this.toMove().length > 1) this.withNext(card);
     this.panel(card, el('div', 'keys', button([sign('back'), canto ? 'Stay' : 'Back'], () => (canto ? this.rest() : this.unpick()), { sound: 'back', id: 'back' }), !canto && button([sign('menu'), 'Act here'], () => this.toMenu(), { id: 'here' })));
+    if (u.past === 'busy') return this.toMenu();
     this.talkTo = new Set(canto ? [] : (this.def.talks ?? []).filter((t) => t.a === u.id && !this.b.flags[t.scene]).map((t) => t.b));
   }
   private unpick() { sfx('back'); this.talkTo.clear(); this.idle(); }
   back() {
     if (document.querySelector('.veil')) return false;
-    if (this.state === 'aim') { this.toMenu(); return true; } if (this.state === 'drop') { this.toMenu(); return true; } if (this.state === 'menu') { void this.takeBack(); return true; } if (this.state === 'picked') { if (this.plan!.canto) this.rest(); else this.unpick(); return true; }
-    if (this.state === 'idle') { this.menu(); return true; } return false;
+    if (this.state === 'aim') { this.toMenu(); return true; } if (this.state === 'drop') { this.toMenu(); return true; } if (this.state === 'menu') { if (this.left) void this.ask(`${this.plan!.u.name} can't walk back any more. Is this turn over for ${this.plan!.u.name}?`, 'Yes, done', 'Not yet').then((ok) => { if (ok && this.state === 'menu') void this.takeBack(); }); else void this.takeBack(); return true; } if (this.state === 'picked') { if (this.plan!.canto) this.rest(); else this.unpick(); return true; }
+    if (this.state === 'idle' || this.state === 'place') { this.menu(); return true; } return false;
   }
   private tapPlan(x: number, y: number) {
     const P = this.plan!, u = P.u, k = R.key(this.b, x, y), v = R.unitAt(this.b, x, y);
@@ -368,6 +375,7 @@ export class Fight implements Scene {
       const near = this.targets(u); if (near.foes.includes(v)) return this.toAim(v, 'attack', near.foes);
       if (near.friends.includes(v)) return this.toAim(v, 'staff', near.friends);
     }
+    if (this.left) return; // the walk is over
     if (v && P.foes.has(v.id)) return void this.reachFor(v, 'attack');
     if (v && P.friends.has(v.id)) return void this.reachFor(v, 'staff');
     if (v && v.side === 'player' && v !== u && !v.done && !this.moved && !P.canto) { this.talkTo.clear(); this.view.point(v.x, v.y); return this.pick(v); }
@@ -428,12 +436,12 @@ export class Fight implements Scene {
     const gate = ([[0, -1], [1, 0], [0, 1], [-1, 0]] as const).map(([dx, dy]) => [u.x + dx, u.y + dy] as const).find(([x, y]) => R.letter(b, x, y) === 'D');
     if (gate && (pick || free || u.items.some((i) => i.id === 'doorkey'))) push('door', 'Door', () => void this.open(...gate, 'doorkey'));
     else if (gate && R.weapons(u).length) push('door', 'Break', () => void this.batter(...gate));
-    if (d.shops?.[here]) push('shop', c === 'a' ? 'Armory' : 'Shop', () => { shopPage(this.app, b, u, d.shops![here]!, (bought) => { if (bought) this.left = true; this.toMenu(); }); });
+    if (d.shops?.[here]) push('shop', c === 'a' ? 'Armory' : 'Shop', () => { shopPage(this.app, b, u, d.shops![here]!, (bought) => { if (bought) { this.left = true; this.keep(b); } this.toMenu(); }); });
     const rob = near.beside.filter((v) => R.canSteal(u, v)); if (rob.length) push('steal', 'Steal', () => this.toAim(rob[0]!, 'steal', rob));
     if (u.carries) { if (this.dropSpots(u).length) push('drop', 'Set down', () => { this.state = 'drop'; this.light(new Map(this.dropSpots(u).map(([x, y]) => [R.key(b, x, y), 'help']))); this.panel(el('div', 'card tip', el('b', 'name', 'Set down'), el('span', {}, `Tap where ${R.byId(b, u.carries!)!.name} should stand.`)), el('div', 'keys', button([sign('back'), 'Back'], () => this.toMenu(), { sound: 'back' }))); }); }
     else { const lift = near.beside.filter((v) => R.canRescue(u, v) && v.side !== 'enemy'); if (lift.length) push('rescue', 'Rescue', () => void teach(this.app, 'rescue').then(() => this.lift(lift))); }
     if (u.items.length) push('item', 'Items', () => { itemsPage(this.app, b, u, { used: (say) => { this.left = true; this.view.pieces.get(u.id)!.arm(); void this.drank(u, say); }, back: () => { this.view.pieces.get(u.id)!.arm(); this.toMenu(); } }); });
-    const mates = near.beside.filter((v) => v.side === 'player' && !v.carriedBy); if (mates.length) push('trade', 'Trade', () => { tradePage(this.app, u, mates, (did) => { if (did) this.left = true; for (const v of [u, ...mates]) this.view.pieces.get(v.id)?.arm(); this.toMenu(); }); });
+    const mates = near.beside.filter((v) => v.side === 'player' && !v.carriedBy); if (mates.length) push('trade', 'Trade', () => { tradePage(this.app, u, mates, (did) => { if (did) { this.left = true; this.keep(b); } for (const v of [u, ...mates]) this.view.pieces.get(v.id)?.arm(); this.toMenu(); }); });
     push('wait', 'Wait', () => { const w = this.left ? null : { id: u.id, x: P.from[0], y: P.from[1], spent: P.spent }; void this.rest(true, w); });
     this.panel(el('div', 'acts', ...list), el('div', 'keys', button([sign('back'), this.left ? 'Done' : 'Back'], () => void this.takeBack(), { sound: 'back', id: 'back' })));
   }
@@ -447,15 +455,17 @@ export class Fight implements Scene {
   }
   private showAim() {
     const A = this.aim!, u = this.plan!.u, b = this.b, d = A.d, n = R.dist(u, d); this.watched = d.id;
-    const m = new Map<number, Tint>(); for (const v of A.list) m.set(R.key(b, v.x, v.y), A.kind === 'staff' ? 'help' : 'hit'); m.set(R.key(b, u.x, u.y), 'move'); this.light(m); this.view.point(d.x, d.y); void this.view.show(u.x, u.y, d.x, d.y);
+    const m = new Map<number, Tint>(); for (const v of A.list) m.set(R.key(b, v.x, v.y), A.kind === 'staff' ? 'help' : 'hit'); m.set(R.key(b, u.x, u.y), 'move'); this.light(m); this.view.point(d.x, d.y); 
     this.view.pieces.get(u.id)!.turnTo(d.x, d.y);
     const more = A.list.length > 1 ? button([sign('next'), 'Next'], () => { A.d = A.list[(A.list.indexOf(d) + 1) % A.list.length]!; this.showAim(); }, { id: 'nextfoe' }) : null, back = button([sign('back'), 'Back'], () => { this.view.pieces.get(u.id)!.rest(); this.toMenu(); }, { sound: 'back', id: 'back' });
-    if (A.kind === 'steal') { const goods = d.items.filter((c) => !R.isWeapon(R.item(c)) && R.item(c).kind !== 'staff'); this.panel(el('div', 'card tip', el('b', 'name', `Take from ${d.name}`)), el('div', 'list', ...goods.map((c) => itemRow(c, { on: () => void this.steal(d, c) }))), el('div', 'keys', back, more)); return; }
+    if (A.kind === 'steal') { const goods = d.items.filter((c) => !R.isWeapon(R.item(c)) && R.item(c).kind !== 'staff'); this.panel(el('div', 'card tip', el('b', 'name', `Take from ${d.name}`)), el('div', 'list', ...goods.map((c) => itemRow(c, { on: () => void this.steal(d, c) }))), el('div', 'keys', back, more)); this.frame(); return; }
     const can = (A.kind === 'attack' ? R.weapons(u) : R.staves(u).filter((c) => R.canHelp(c, d))).filter((c) => R.inRange(R.item(c), n)); if (!can.includes(A.w)) A.w = can[0]!;
     const chips = el('div', 'chips', ...can.map((c) => { const e = el('button', { class: `chip${c === A.w ? ' on' : ''}`, type: 'button', title: weaponFacts(u, c) }, itemIcon(c.id), el('span', {}, R.item(c).name), el('small', {}, c.uses)); e.addEventListener('click', () => { sfx('tap'); A.w = c; this.showAim(); }); return e; }));
-    if (A.kind === 'staff') { const i = R.item(A.w), heal = i.heal ? Math.min(d.stats.hp - d.hp, i.heal + R.stat(u, 'pow')) : 0; this.panel(unitCard(d, { note: heal ? [el('b', {}, d.hp), ' → ', el('b', 'upp', d.hp + heal), ' health'] as unknown as Node : i.text }), chips, el('div', 'keys', back, more, button([sign('staff'), i.name], () => void this.use(), { class: 'main go', id: 'go' }))); this.fixNote(d, heal); return; }
-    this.panel(forecastCard(b, u, d, R.forecast(b, u, A.w, d)), chips, el('div', 'keys', back, more, button([sign('fight'), 'Attack'], () => void this.use(), { class: 'main go red', id: 'go' })));
+    if (A.kind === 'staff') { const i = R.item(A.w), heal = i.heal ? Math.min(d.stats.hp - d.hp, i.heal + R.stat(u, 'pow')) : 0; this.panel(unitCard(d, { note: heal ? [el('b', {}, d.hp), ' → ', el('b', 'upp', d.hp + heal), ' health'] as unknown as Node : i.text }), chips, el('div', 'keys', back, more, button([sign('staff'), i.name], () => void this.use(), { class: 'main go', id: 'go' }))); this.fixNote(d, heal); this.frame(); return; }
+    this.panel(forecastCard(b, u, d, R.forecast(b, u, A.w, d)), chips, el('div', 'keys', back, more, button([sign('fight'), 'Attack'], () => void this.use(), { class: 'main go red', id: 'go' }))); this.frame();
   }
+  /** both of them stay in sight above the panel */
+  private frame() { const A = this.aim!, u = this.plan!.u; void this.view.show(u.x, u.y, A.d.x, A.d.y); }
   private fixNote(d: Unit, heal: number) { const n = this.dock.querySelector('.note'); if (n && heal) n.replaceChildren(el('b', {}, d.hp), ' → ', el('b', 'upp', d.hp + heal), ' health'); }
   private async use() { const A = this.aim!, u = this.plan!.u; if (this.state !== 'aim') return; this.state = 'busy'; this.panel(); this.left = true; if (A.kind === 'attack') await this.strike(u, A.w, A.d); else { this.light(new Map()); this.view.unpoint(); await this.mend(u, A.w, A.d); } await this.after(); }
   private async steal(d: Unit, c: Carried) { const u = this.plan!.u; this.state = 'busy'; this.panel(); d.items.splice(d.items.indexOf(c), 1); u.items.push({ id: c.id, uses: c.uses }); sfx('gold'); await notice(this.app, [itemIcon(c.id), `${u.name} took ${an(R.item(c).name)}.`]); const up = R.gain(this.b, u, 10); await gained(this.app, u, 10, up); if (up) await levelUp(this.app, u, up); await this.after(); }
@@ -499,12 +509,12 @@ export class Fight implements Scene {
     if (list.length > 1) { const p = await this.which(list, 'Who should be picked up?'); if (!p) return this.toMenu(); v = p; }
     this.state = 'busy'; this.panel(); this.light(new Map()); await this.view.pieces.get(v.id)!.walk([[v.x, v.y], [u.x, u.y]]); R.rescue(u, v); this.view.sync(this.b.units); sfx('pick'); await this.after();
   }
-  private which(list: Unit[], text: string): Promise<Unit | null> { return new Promise((r) => { const veil = show(this.app.ui, el('div', 'veil')), end = (v: Unit | null) => { hide(veil); r(v); }; veil.append(el('div', 'ask', el('p', {}, text), el('div', 'list', ...list.map((v) => { const c = unitCard(v); c.addEventListener('click', () => { sfx('tap'); end(v); }); return c; })), el('div', 'keys', button('Back', () => end(null), { sound: 'back' })))); }); }
+  private which(list: Unit[], text: string): Promise<Unit | null> { return new Promise((r) => { const veil = show(this.app.ui, el('div', 'veil')), end = (v: Unit | null) => { hide(veil); r(v); }; veil.append(el('div', 'ask', el('p', {}, text), el('div', 'list', ...list.map((v) => { const c = unitCard(v); c.addEventListener('click', () => { sfx('tap'); end(v); }); return c; })), el('div', 'keys', button('Back', () => end(null), { sound: 'back', id: 'back' })))); }); }
   private async drank(u: Unit, say: { hp?: number; text?: string }) { this.state = 'busy'; this.panel(); this.light(new Map()); if (say.hp) { this.fx.heal(this.at(u)); sfx('heal'); this.fx.number(this.at(u), String(say.hp), 'heal'); await this.app.wait(0.8); } if (say.text) await notice(this.app, say.text); await this.after(); }
   /** after a deed: riders may go on, everybody else has done enough */
   private async after() {
     const u = this.plan!.u; this.talkTo.clear(); if (await this.check()) return;
-    if (u.hp > 0 && R.cls(u).canto && R.movement(u) - u.spent > 0 && !this.b.flags.seized && !u.carriedBy) { this.left = false; const p = this.view.pieces.get(u.id); if (p) return this.pick(u, true); }
+    if (u.hp > 0 && R.cls(u).canto && R.movement(u) - u.spent > 0 && !this.b.flags.seized && !u.carriedBy) { u.past = 'ride'; const p = this.view.pieces.get(u.id); if (p) { this.keep(this.b); return this.pick(u, true); } }
     await this.rest(true);
   }
   private async rest(_quiet = false, waited: Fight['waited'] = null) {
@@ -533,14 +543,21 @@ export class Fight implements Scene {
 
   // ------------------------------------------------------------------ reading
   hold(sx: number, sy: number) { if (this.away || this.state === 'busy') return; const [x, y] = this.pickTile(sx, sy), u = R.inside(this.b, x, y) && R.unitAt(this.b, x, y); if (!u) return; sfx('open'); this.page(unitPage(this.b, u)); }
+  /** nothing has been done yet: people are being given their places */
+  canChoose = false;
+  get early() { return this.state === 'place'; }
   page(e: HTMLElement) { const v = show(this.app.ui, el('div', 'veil')); const end = () => { hide(v); }; v.addEventListener('click', (q) => { if (q.target === v) end(); }); v.append(e); e.append(button(sign('close'), end, { class: 'x', sound: 'back', id: 'close' })); return v; }
   menu() {
-    if (this.away || (this.state !== 'idle' && this.state !== 'picked')) return; sfx('open');
+    if (this.away || !['idle', 'picked', 'place', 'menu', 'aim'].includes(this.state)) return; sfx('open');
     battleMenu(this);
   }
+  /** where somebody stands */
+  find(u: Unit) { this.view.look(u.x, u.y); if (this.state !== 'idle') return; this.view.point(u.x, u.y); this.watched = u.id; this.reachOf(u); this.quiet(unitCard(u)); }
   /** gives up on this battle */
-  leave(why: 'title' | 'again' | 'round' | 'before') { this.close(); this.onLeave?.(why); }
-  onLeave?: (why: 'title' | 'again' | 'round' | 'before') => void;
+  leave(why: Leave) {
+    const P = this.plan, u = P?.u; if (P && u && !this.left && !P.canto && this.moved) { u.x = P.from[0]; u.y = P.from[1]; u.spent = P.spent; if (u.carries) { const c = R.byId(this.b, u.carries)!; c.x = u.x; c.y = u.y; } } // (a walk without a deed isn't kept)
+    this.close(); this.onLeave?.(why); }
+  onLeave?: (why: Leave) => void;
   /** how everything stood when the player's turn began, if that is known */
   dawn: () => Battle | undefined = () => undefined;
   /** and one turn before that */

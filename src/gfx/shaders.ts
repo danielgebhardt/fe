@@ -324,6 +324,12 @@ void main(){
   if (marksOn > 0. && p.y >= bedY && (kind <= 1. || (id == 251. && n.y > .6))) { // 251: the planks of a bridge
     vec2 q = vec2(p.x, p.z / DZ), tile = floor(q); if (tile.x >= 0. && tile.y >= 0. && tile.x < mapSize.x && tile.y < mapSize.y) col = tint(col, q, texelFetch(marks, ivec2(tile), 0), time);
   }
+  // trees and houses: the mark of the tile behind them is seen through them, or a wood would look as if nobody could go there
+  else if (marksOn > 0. && kind == 2.) {
+    vec3 s = p; ivec2 T = ivec2(-1);
+    for (int i = 0; i < 3; i++) { T = ivec2(floor(vec2(s.x, s.z / DZ))); if (T.x < 0 || T.y < 0 || T.x >= int(mapSize.x) || T.y >= int(mapSize.y)) { T = ivec2(-1); break; } vec4 h = texelFetch(marks, ivec2(T.x, T.y + int(mapSize.y)), 0); float up = h.r * 255. / 32. + h.g * 255. / 8192. - 4.; s = p + camFwd * max(0., (up - p.y) / camFwd.y); }
+    if (T.x >= 0) { T = ivec2(floor(vec2(s.x, s.z / DZ))); if (T.x >= 0 && T.y >= 0 && T.x < int(mapSize.x) && T.y < int(mapSize.y)) { vec3 on = tint(col, vec2(s.x, s.z / DZ), texelFetch(marks, T, 0), time); vec2 e = min(fract(vec2(s.x, s.z / DZ)), 1. - fract(vec2(s.x, s.z / DZ))); col = mix(col, on, min(e.x, e.y) * 32. < 3. ? .95 : .76); } }
+  }
   if (gridOn > 0. && kind == 0.) { vec2 f = fract(vec2(p.x, p.z / DZ)) * 32.; if (f.x < 1. || f.y < 1.) col *= 1. - .13 * gridOn; }
   // whoever stands behind a tree or a wall shows through it
   if (ghosts > 0. && kind != 3.) {

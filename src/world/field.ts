@@ -42,7 +42,7 @@ export class Field {
     stage.lamps = this.lamps; stage.dirty();
   }
   /** a door has opened, a chest is empty: the things are put up again (the ground keeps its shape) */
-  change(rows: string[], seen = this.map.seen) { this.map.rows = rows; this.map.seen = seen; this.g = grid(rows, this.map.levels); this.mesh.geometry.dispose(); this.smoke = []; this.lamps.length = 0; for (const h of this.hubs) h.removeFromParent(); this.hubs = []; this.mesh.geometry = this.shape(); this.stage.dirty(); }
+  change(rows: string[], seen = this.map.seen) { this.map.rows = rows; this.map.seen = seen; this.g = grid(rows, this.map.levels); this.mesh.geometry.dispose(); this.smoke = []; this.lamps.length = 0; for (const h of this.hubs) (h.userData.spin as Spinner).remove(); this.hubs = []; this.mesh.geometry = this.shape(); this.stage.dirty(); }
   /** the ground has another shape now: the tide has come or gone */
   reland(rows: string[]) {
     const s = this.stage, was = [s.u.splat.value, s.u.flow.value] as THREE.Texture[]; this.map.rows = rows; this.land = new Land(grid(rows, this.map.levels), this.map.margin ?? [6, 6]); this.g = this.land.g;
@@ -132,5 +132,6 @@ class Spinner {
     const b = this.u.bones!.value as THREE.Vector4[]; b[0]!.set(1, 0, 0, 0); b[1]!.set(0, 1, 0, 0); b[2]!.set(0, 0, 1, 0);
     this.root = new THREE.Mesh(geo, p.main); this.root.frustumCulled = false; this.root.userData.shadow = p.shadow; this.root.userData.spin = this; stage.folk.add(this.root); this.turn(0);
   }
+  remove() { this.root.removeFromParent(); this.root.geometry.dispose(); (this.root.material as THREE.Material).dispose(); (this.root.userData.shadow as THREE.Material).dispose(); }
   turn(a: number) { const m = new THREE.Matrix4().makeRotationZ(a).setPosition(this.at); (this.u.model!.value as THREE.Matrix4).copy(m); (this.u.modelN!.value as THREE.Matrix3).setFromMatrix4(new THREE.Matrix4().makeRotationZ(a)); }
 }

@@ -53,6 +53,10 @@ export function start(id: string, co: Company, picked: string[] | null, seed = 1
   if (d.rule) checkIn(b, d.rule);
   return b;
 }
+/** where foes will arrive as soon as the player's turn is over */
+export function expected(b: Battle): [number, number][] {
+  const d = BATTLES[b.id]!; return (d.waves ?? []).filter((w) => w.turn === b.turn && (w.side ?? 'enemy') === 'enemy').flatMap((w) => w.who.filter(([k]) => (d.foes[k]?.side ?? 'enemy') === 'enemy' && !(b.flags.awake && d.foes[k]?.sworn && !d.foes[k]!.iron)).map(([, x, y]) => [x, y] as [number, number]));
+}
 /** who arrives on this turn; those whose place is taken stand beside it */
 export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): { units: Unit[]; note?: string; scene?: string }[] {
   const d = BATTLES[b.id]!, out: { units: Unit[]; note?: string; scene?: string }[] = [];
@@ -66,8 +70,8 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): { u
       for (let r = 0; r < 4 && !at; r++) for (let dx = -r; dx <= r && !at; dx++) for (let dy = -(r - Math.abs(dx)); dy <= r - Math.abs(dx) && !at; dy++) if (free(x0 + dx, y0 + dy)) at = [x0 + dx, y0 + dy];
       if (!at && !'~^'.includes(b.rows[y0]![x0]!)) continue;
       const [x, y] = at ?? [x0, y0], u = side === 'player' ? { ...structuredClone(co?.units.find((q) => q.id === k) ?? hero(k)), x, y } : foe(d.foes[k]!, x, y, `${k}w${b.turn}`);
-      // nobody is struck by a hunter who wasn't there a moment ago
-      if (d.hunter === u.id) u.done = true;
+      // nobody is struck by a foe who wasn't there a moment ago: they are seen first and act from the next turn
+      if (u.side === 'enemy') u.done = true;
       b.units.push(u); units.push(u);
     }
     out.push({ units, note: w.note, scene: w.scene });

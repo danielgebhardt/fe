@@ -652,7 +652,7 @@ add({
       B: { cls: 'marksman', lv: 2, items: ['longbow', 'steelbow', '!crest'], ai: 'hold', name: 'Commodore Pask', id: 'pask', boss: true, face: 'pask', plus: { hp: 4, def: 1 } },
     },
     waves: [{ turn: 4, who: [['h', 12, 2], ['H', 12, 3]], note: 'A boat! It came in with the water.' }, { turn: 6, who: [['g', 17, 9]] }],
-    goal: { kind: 'bring', need: 2, tiles: [[12, 21], [13, 21], [14, 21]] }, goalText: 'Get the three carts across the sands', how: 'The carts go by themselves, after the foes, and stop when a foe is within three tiles of their way. At least two of them have to reach the gold tiles in the south. The sea stays out for three turns and comes back for two.',
+    goal: { kind: 'bring', need: 2, tiles: [[12, 21], [13, 21], [14, 21]] }, goalText: 'Get the three carts across the sands', how: 'The carts go by themselves, after the foes, and stop when a foe is within three tiles of their way. At least two of them have to reach the gold tiles in the south, and it goes on until every cart that still stands is across. The sea stays out for three turns and comes back for two.',
     lose: 'Lost if two carts are broken, or if Tamsin falls.', lostText: 'Two of the carts are broken, and the children are back on the beach where they started. This isn\'t how it was meant to end.', extra: { text: 'All three carts got across. The children have tied something to the wagon: 2,000 gold in very small coins.', gold: 2000 },
     flow: { kind: 'tide', first: 4, stay: [3, 2], names: ['Low water', 'High water'], rows: turned('', { z: '~' }, rows) },
     mood: 'morning', song: 'field', before: 'c8a', opening: 'c8b', after: 'c8c', gold: 3000,

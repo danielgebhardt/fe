@@ -138,8 +138,8 @@ export class MapView {
     stage.fresh(0); stage.pitch = Math.PI / 4; stage.ppt = ppt;
     this.field = new Field(stage, { rows, seen, small: ppt < 28, levels: def.levels, ground: def.ground, seed: def.seed ?? def.id.charCodeAt(1) * 7 + 3, margin: this.need(rows) });
     stage.mood = MOODS[def.mood] ?? MOODS.day!;
-    this.w = rows[0]!.length; this.h = rows.length; this.md = new Uint8Array(this.w * this.h * 4);
-    this.marks = new THREE.DataTexture(this.md as Uint8Array<ArrayBuffer>, this.w, this.h, THREE.RGBAFormat); this.marks.needsUpdate = true; stage.marks = this.marks;
+    this.w = rows[0]!.length; this.h = rows.length; this.md = new Uint8Array(this.w * this.h * 8); this.heights();
+    this.marks = new THREE.DataTexture(this.md as Uint8Array<ArrayBuffer>, this.w, this.h * 2, THREE.RGBAFormat); this.marks.needsUpdate = true; stage.marks = this.marks;
     this.cursor = new Flat(stage, 0.06); this.cursor.corners('light'); this.cursor.mesh.visible = false;
     this.arrow = new Flat(stage, 0.07); this.arrow.mesh.visible = false;
     const top = (x: number, y: number) => this.field.land.height(x + 0.5, y + 0.5);
@@ -156,10 +156,18 @@ export class MapView {
     const k = tiles.join(';'); if (k === this.hinted) return; this.hinted = k; if (!tiles.length) { if (this.hints) this.hints.mesh.visible = false; return; }
     this.hints ??= new Flat(this.stage, 0.05); this.hints.mesh.visible = true; this.hints.frames(tiles.map(([x, y]) => [x + 0.5, Math.max(this.field.land.height(x + 0.5, y + 0.5), this.stage.water.on ? this.stage.water.y : -9) + this.deck(x, y) + 0.05, y + 0.5]), 'blue');
   }
+  /** foes will stand here next: red corners */
+  private comers: Flat | null = null; private coming = '';
+  expect(tiles: [number, number][]) {
+    const k = tiles.join(';'); if (k === this.coming) return; this.coming = k; if (!tiles.length) { if (this.comers) this.comers.mesh.visible = false; return; }
+    this.comers ??= new Flat(this.stage, 0.05); this.comers.mesh.visible = true; this.comers.frames(tiles.map(([x, y]) => [x + 0.5, this.field.land.height(x + 0.5, y + 0.5) + this.deck(x, y) + 0.06, y + 0.5]), 'red', 0.46, 0.24, 0.08);
+  }
   /** the ground itself is another one now: where water stands, what is sand */
-  relay(rows: string[], land: boolean) { if (land) this.field.reland(rows); this.hinted = '-'; }
+  relay(rows: string[], land: boolean) { if (land) { this.field.reland(rows); this.heights(); this.marks.needsUpdate = true; } this.hinted = '-'; }
   /** enough country around the map that its end is never seen on this screen */
   private need(rows: string[]): [number, number] { const m = this.wide(rows); return this.def.inside && innerWidth > innerHeight ? [m[0] + 5, m[1]] : m; }
+  /** a screen that has been turned sees further: more country is added, so that no black edge shows */
+  private widen() { const f = this.field, [m, l] = f.map.margin ?? [6, 6], [a, b] = this.need(f.map.rows); if (a <= m && b <= l) return; f.map.margin = [Math.max(a, m), Math.max(b, l)]; f.reland(f.map.rows); f.change(f.map.rows); this.heights(); this.marks.needsUpdate = true; }
   private wide(rows: string[]): [number, number] { const s = this.stage, k = (s.ppt * s.zoom) / devicePixelRatio, vw = innerWidth / k, vh = innerHeight / k; return [Math.min(12, Math.max(3, Math.ceil((vw - rows[0]!.length) / 2) + 2)) + (innerWidth > innerHeight ? Math.ceil(170 / k) : 0), Math.min(13, Math.max(this.def.id === 'world' ? Math.ceil(214 / k) + 1 : 6, Math.ceil((vh - rows.length) / 2) + 3))]; }
   /** bridges and floors lie a little above the ground */
   deck(x: number, y: number) { const f = (a: number, b: number) => { const c = this.field.g.at(a, b); return c === 'P' ? deckAt(this.field.g.tidal) - this.field.land.height(a + 0.5, b + FEET) : c === '|' || c === '=' ? 0.1 - this.field.land.height(a + 0.5, b + FEET) : 'iXxDpuS'.includes(c) ? 0.02 : 0; }; const x0 = Math.floor(x), y0 = Math.floor(y), u = x - x0, v = y - y0; return (f(x0, y0) * (1 - u) + f(Math.ceil(x), y0) * u) * (1 - v) + (f(x0, Math.ceil(y)) * (1 - u) + f(Math.ceil(x), Math.ceil(y)) * u) * v; }
@@ -168,10 +176,12 @@ export class MapView {
     for (const u of units) { if (u.hp <= 0) continue; live.add(u.id); let p = this.pieces.get(u.id); if (p && p.u.side !== u.side) { p.remove(); this.pieces.delete(u.id); p = undefined; } if (p) { if (p.u !== u && p.u.cls !== u.cls) { p.remove(); p = undefined; } else p.u = u; } if (!p) { p = new Piece(this, u); this.pieces.set(u.id, p); } if (!p.moving) p.place(u.x, u.y); p.hidden = !!u.carriedBy; p.fig.tired = u.done && u.side === 'player' && !u.carriedBy; p.arm(); }
     for (const [id, p] of this.pieces) if (!live.has(id)) { p.remove(); this.pieces.delete(id); }
   }
+  /** the lower half of the marks says how high each tile lies, so that a mark can be seen through what stands on it */
+  private heights() { for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const v = Math.round((this.field.land.height(x + 0.5, y + 0.5) + 4) * 8192), n = Math.max(0, Math.min(65535, v)); this.md.set([n >> 8, n & 255, 0, 0], (this.w * this.h + y * this.w + x) * 4); } }
   /** lights tiles: a map from tile number to its colour, and those that are only a hint */
   /** `soft`: tiles the foes can reach. Where somebody of ours may also stand, both show: the alpha 230 tells the shader to lay danger over it (`both`). */
   light(tiles: Map<number, Tint>, soft?: Set<number>, both = true) {
-    this.md.fill(0); if (soft) for (const k of soft) this.md.set([...TINTS.danger, 205], k * 4);
+    this.md.fill(0, 0, this.w * this.h * 4); if (soft) for (const k of soft) this.md.set([...TINTS.danger, 205], k * 4);
     for (const [k, t] of tiles) this.md.set([...TINTS[t], both && t !== 'hit' && soft?.has(k) ? 230 : 255], k * 4);
     this.marks.needsUpdate = true;
   }
@@ -187,7 +197,7 @@ export class MapView {
     const c = (v: number, lo: number, hi: number) => (lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)));
     const r = this.padRight / k; return [c(x, hw - over, this.w - hw + over + r), c(y, hh - t - over - 0.4, this.h - hh + b + over)];
   }
-  look(x: number, y: number, fast = false) { const b = (this.pad.bottom - this.pad.top) / 2 / ((this.stage.ppt * this.stage.zoom) / devicePixelRatio), to = this.clamp(x + 0.5 + this.padRight / 2 / ((this.stage.ppt * this.stage.zoom) / devicePixelRatio), y + 0.5 + b); if (fast) { [this.stage.cx, this.stage.cy] = to; this.want = null; } else this.want = to; }
+  look(x: number, y: number, fast = false) { const b = (this.pad.bottom - this.pad.top) / 2 / ((this.stage.ppt * this.stage.zoom) / devicePixelRatio), to = this.clamp(x + 0.5 + this.padRight / 2 / ((this.stage.ppt * this.stage.zoom) / devicePixelRatio), y + 0.5 + b); if (fast) { [this.stage.cx, this.stage.cy] = to; this.halt(); } else this.want = to; }
   /** looks there only if it isn't well in view; resolves when the camera stands still */
   async show(x: number, y: number, x2 = x, y2 = y): Promise<void> {
     const [hw, hh] = this.half(), k = (this.stage.ppt * this.stage.zoom) / devicePixelRatio, t = this.pad.top / k + 1.6, b = this.pad.bottom / k + 1.2, s = this.stage;
@@ -195,11 +205,13 @@ export class MapView {
     if (fits(x, y) && fits(x2, y2)) return;
     this.look((x + x2) / 2, (y + y2) / 2);
     const [wx, wy] = this.want!; const d = Math.hypot(wx - s.cx, wy - s.cy); if (d < 0.05) return;
-    await new Promise<void>((r) => (this.arrived = r));
+    const was = this.arrived; await new Promise<void>((r) => (this.arrived = r)); was?.();
   }
   private arrived: (() => void) | null = null;
-  drag(dx: number, dy: number) { const s = this.stage, k = (s.ppt * s.zoom) / devicePixelRatio; this.want = null; this.arrived?.(); this.arrived = null; [s.cx, s.cy] = this.clamp(s.cx - dx / k, s.cy - dy / k); }
-  settle() { [this.stage.cx, this.stage.cy] = this.clamp(this.stage.cx, this.stage.cy); }
+  /** the camera stops where it is, and whoever waited for it goes on: a pinch in the middle of its way must not hold up the battle */
+  private halt() { this.want = null; const r = this.arrived; this.arrived = null; r?.(); }
+  drag(dx: number, dy: number) { const s = this.stage, k = (s.ppt * s.zoom) / devicePixelRatio; this.halt(); [s.cx, s.cy] = this.clamp(s.cx - dx / k, s.cy - dy / k); }
+  settle() { this.widen(); [this.stage.cx, this.stage.cy] = this.clamp(this.stage.cx, this.stage.cy); }
   tile(sx: number, sy: number): [number, number] { const [x, y] = this.stage.tileAt(sx, sy); let ty = y; for (let i = 0; i < 2; i++) ty = y + this.field.land.height(x, ty) / DZ; return [Math.floor(x), Math.floor(ty)]; }
 
   /** something moves that has to be smooth */

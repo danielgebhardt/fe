@@ -38,7 +38,7 @@ const CROWD = 7;
 const inSight = (e: HTMLElement) => e.querySelector('.pick')?.scrollIntoView({ block: 'nearest' });
 
 export type Supplies = {
-  title: string; units: Unit[]; /** none during a battle */ wagon?: Carried[]; /** during a battle only this one can give and take */ only?: Unit;
+  title: string; /** what a first step here means */ note?: string; units: Unit[]; /** none during a battle */ wagon?: Carried[]; /** during a battle only this one can give and take */ only?: Unit;
   /** using things and throwing them away, with what the rules need for it */ battle?: Battle; /** the page about one person */ about?: (u: Unit, back: () => void) => void; /** after every step, to keep it */ changed?: () => void; back: (did: boolean) => void;
 };
 export function suppliesPage(app: App, o: Supplies) {
@@ -80,7 +80,7 @@ export function suppliesPage(app: App, o: Supplies) {
       cart.classList.toggle('can', can); cart.firstElementChild!.replaceChildren(el('b', {}, 'Wagon'), el('small', {}, p.length ? '' : 'Nothing in it'), all, can ? el('span', 'offer', el('b', 'give', 'Put here')) : '');
       refill(list, ...p.map((q) => slot(q[0]!, { class: `${held?.at === 'wagon' && q.includes(held.c) ? 'pick ' : ''}${fresh && q.includes(fresh) ? 'fresh' : ''}`, n: q.length > 1 ? `×${q.length}` : undefined, on: () => pick(q[0]!, 'wagon') })), ...Array.from({ length: Math.max(can ? 1 : 0, ROOM - p.length) }, (_, i) => empty(can && !i)));
     }
-    if (!held) { info.className = 'held idle'; info.replaceChildren(said ? el('p', {}, said) : el('p', 'dim', `Tap an item to see what it does, then tap whoever should have it.${o.units.length > CROWD ? ' The small faces at the top work too, and they find somebody in the list.' : o.about ? ' Tap a face to see how somebody is doing.' : ''}`), undo ? el('div', 'keys', button([sign('back'), 'Undo'], () => undo?.(), { id: 'undo' })) : ''); edges(); return; }
+    if (!held) { info.className = 'held idle'; info.replaceChildren(said ? el('p', {}, said) : el('p', 'dim', o.note && !did ? el('b', {}, `${o.note} `) : null, `Tap an item to see what it does, then tap whoever should have it.${o.units.length > CROWD ? ' The small faces at the top work too, and they find somebody in the list.' : o.about ? ' Tap a face to see how somebody is doing.' : ''}`), undo ? el('div', 'keys', button([sign('back'), 'Undo'], () => undo?.(), { id: 'undo' })) : ''); edges(); return; }
     const { c, at } = held, i = item(c), u = at === 'wagon' ? null : at, keys: HTMLElement[] = []; info.className = 'held';
     if (u && (isWeapon(i) || i.kind === 'staff') && canUse(u, i) && u.items.indexOf(c) > 0 && armed(u) !== c && (!o.only || u === o.only)) keys.push(button('Take in hand', () => step(() => { takeUp(u, c); return `${u.name} has the ${i.name} in hand.`; }), { class: 'main', id: 'hand' }));
     if (u && o.battle && i.kind === 'use' && ['heal', 'cure', 'promote', 'boost'].includes(i.use!)) keys.push(button('Use', () => void use(u, c), { off: !canDrink(u, i), class: 'main', id: 'use' }));
@@ -100,7 +100,7 @@ export function suppliesPage(app: App, o: Supplies) {
 }
 
 /** two or more people who stand side by side in a battle: the one whose turn it is gives and takes */
-export const tradePage = (app: App, u: Unit, mates: Unit[], back: (did: boolean) => void) => suppliesPage(app, { title: 'Trade', units: [u, ...mates], only: u, back });
+export const tradePage = (app: App, u: Unit, mates: Unit[], back: (did: boolean) => void) => suppliesPage(app, { title: 'Trade', units: [u, ...mates], only: u, back, note: u.past !== 'busy' ? `After a trade ${u.name} can still act, but not walk any more this turn.` : undefined });
 /** a counter: tap what to buy, then who gets it. During a battle `people` is whoever stands there, and the wagon's things aren't for sale */
 export function shopPage(app: App, purse: Purse, who: Unit | Unit[], goods: string[], back: (did: boolean) => void, changed?: () => void) {
   const people = Array.isArray(who) ? who : [who], town = Array.isArray(who);
@@ -119,7 +119,7 @@ export function shopPage(app: App, purse: Purse, who: Unit | Unit[], goods: stri
       const i = item(id), dear = i.price > purse.gold, own = [...people.flatMap((u) => u.items), ...purse.convoy].filter((c) => c.id === id).length;
       return el('button', { type: 'button', class: `ware${id === at ? ' pick' : ''}${dear ? ' dear' : ''}`, 'data-item': id, on: () => { sfx('tap'); at = at === id ? null : id; said = ''; undo = null; paint(); } }, itemIcon(id), el('span', {}, i.name), el('small', {}, el('b', {}, `${gold(i.price)} g`), own && town ? `have ${own}` : ''));
     })));
-    if (!at) { foot.replaceChildren(el('div', 'held idle', news() ?? el('p', 'dim', town ? 'Tap something to see what it does and who can use it.' : 'Tap something to see what it does.'))); return; }
+    if (!at) { foot.replaceChildren(el('div', 'held idle', news() ?? el('p', 'dim', town ? 'Tap something to see what it does and who can use it.' : did || people[0]!.past ? 'Tap something to see what it does.' : `Tap something to see what it does. After buying or selling ${people[0]!.name} can still act, but not walk any more this turn.`))); return; }
     const id = at, i = item(id), dear = i.price > purse.gold;
     const tile = (u: Unit) => { const g = gain(u, id), has = u.items.filter((c) => c.id === id).length; return el('button', { type: 'button', class: `buyer${canUse(u, i) ? '' : ' no'}${full(u) || dear ? ' off' : ''}${last === u ? ' fresh' : ''}`, 'data-who': u.id, on: () => buyFor(u) }, el('div', 'mug', faceOf(u)), el('b', {}, u.name), ...(g.length ? g : [el('em', 'dim', has ? `has ${has}` : 'has none')]), el('small', {}, full(u) ? 'Full' : `${u.items.length} of ${ROOM}`)); };
     const inWagon = purse.convoy.filter((c) => c.id === id).length;

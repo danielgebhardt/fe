@@ -25,7 +25,9 @@ export function roll(b: Battle, n = 100): number {
 }
 
 // ------------------------------------------------------------------ moving
-export type Reach = Map<number, { cost: number; from: number | null }>;
+type Steps = Map<number, { cost: number; from: number | null }>;
+/** `all`: the tiles that can only be walked over, because a friend stands there; the way may lead over them */
+export type Reach = Steps & { all?: Steps };
 export const key = (b: Battle, x: number, y: number) => y * b.rows[0]!.length + x;
 export const unkey = (b: Battle, k: number): [number, number] => [k % b.rows[0]!.length, Math.floor(k / b.rows[0]!.length)];
 /** every tile a unit can get to, and how; tiles where a friend stands are in `through` only */
@@ -50,11 +52,11 @@ export function reach(b: Battle, u: Unit, o: { steps?: number; ignore?: boolean;
   }
   const stop: Reach = new Map();
   for (const [k, v] of all) { const w = who.get(k); if (!w || w === u) stop.set(k, v); }
-  return { stop, all };
+  stop.all = all; return { stop, all };
 }
 export function path(b: Battle, r: Reach, x: number, y: number): [number, number][] {
   const out: [number, number][] = [];
-  for (let k: number | null = key(b, x, y); k !== null; k = r.get(k)?.from ?? null) out.unshift(unkey(b, k));
+  for (let k: number | null = key(b, x, y); k !== null; k = (r.get(k) ?? r.all?.get(k))?.from ?? null) out.unshift(unkey(b, k));
   return out;
 }
 
@@ -302,7 +304,7 @@ export function begin(b: Battle, side: Side): Dawn {
   if (side === 'enemy' && !b.flags.alarm && b.units.some((u) => u.ai === 'watch' && u.hp > 0)) { const seen = views(b); if (b.units.some((u) => (u.side === 'player' && u.hp > 0 && !u.carriedBy && seen.has(key(b, u.x, u.y))) || (u.ai === 'watch' && u.hp > 0 && u.hp < u.stats.hp))) b.flags.alarm = true; }
   for (const u of b.units) {
     if (u.side !== side || u.hp <= 0) continue;
-    u.done = false; u.spent = 0;
+    u.done = false; u.spent = 0; u.past = undefined;
     const t = terrain(b, u.x, u.y);
     if (t.heal && u.hp < u.stats.hp && !u.carriedBy) { const n = Math.min(u.stats.hp - u.hp, Math.max(1, Math.floor((u.stats.hp * t.heal) / 100))); u.hp += n; out.push({ id: u.id, heal: n }); }
     if (u.status) {
