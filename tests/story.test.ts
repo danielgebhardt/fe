@@ -11,7 +11,7 @@ describe('scenes', () => {
     const want = Object.values(BATTLES).flatMap((d) => [d.before, d.after, d.opening, ...(d.waves ?? []).map((w) => w.scene), ...(d.talks ?? []).map((t) => t.scene), ...Object.values(d.houses ?? {}).map((h) => h.scene), ...(d.events ?? []).map((e) => e.scene)]).filter((x): x is string => !!x);
     expect(want.filter((w) => !SCENES[w])).toEqual([]);
   });
-  it('has a first talk for every pair of friends', () => { expect(Object.keys(BONDS).filter((k) => !SCENES[`${k}:1`])).toEqual([]); expect(Object.keys(SCENES).filter((k) => k.includes('+') && !BONDS[k.split(':')[0]!])).toEqual([]); });
+  it('has all three talks for every pair of friends (Garrick is away for now)', () => { expect(Object.keys(BONDS).flatMap((k) => [1, 2, 3].map((n) => `${k}:${n}`)).filter((k) => !SCENES[k] && !(k.includes('garrick') && !k.endsWith(':1')))).toEqual([]); expect(Object.keys(SCENES).filter((k) => k.includes('+') && !BONDS[k.split(':')[0]!])).toEqual([]); });
   for (const [id, text] of Object.entries(SCENES)) it(`${id} reads well`, () => {
     let open = 0; const on: string[] = [];
     for (const l of text.split('\n').map((q) => q.trim()).filter(Boolean)) {

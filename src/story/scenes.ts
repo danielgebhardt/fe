@@ -1161,6 +1161,22 @@ edda: It's my hair ribbon, Tamsin. I've got a drawer full of them at home. I did
 edda(glad): I tied it on for the girl who jumped in after me when the goose had me in the pond.
 tamsin(glad): We both lost that fight.
 `,
+  'edda+tamsin:3': `
+bg L green dusk
+song home
+left tamsin
+right edda
+edda: Your collar is crooked.
+tamsin: It's always crooked. You tell me that every morning.
+edda: It's evening. I forgot this morning. I was lying there, and I was sure that I'd forgotten something important.
+tamsin(glad): Was that it?
+edda: Hold still. ...There. You look like somebody who knows what she's doing.
+tamsin: Will you tell me when I don't? Not when everybody can hear it. But will you tell me?
+edda: Tamsin, I told you in front of the whole village that your singing scares the hens.
+tamsin: I mean it. Everybody here listens to me now. I need one person who doesn't.
+edda(sad): ...That's the nicest thing you have ever asked me for.
+edda(glad): All right. I promise that I'll never listen to you again.
+`,
   'garrick+tamsin:1': `
 bg L green dusk
 song home
@@ -1215,6 +1231,22 @@ lucan: ...
 tamsin: Move over. Then we can be useful together.
 > They sit and watch the road until it gets light. Nobody comes. It is the best watch either of them has had.
 `,
+  'lucan+tamsin:3': `
+bg L green dusk
+song home
+left lucan
+right tamsin
+lucan: I have revised the list for the camp.
+tamsin: There's only one thing on it.
+lucan: The other thirty have been dealt with. Or I got used to them.
+tamsin: "Number one. Ask Tamsin when she last ate."
+lucan(shut): It's a matter of good order.
+tamsin(glad): It was breakfast. Yesterday's breakfast, I think.
+lucan: I suspected that. I've made soup. I have never made soup before, so I followed a book.
+tamsin(shock): ...Lucan. What does the book say about salt?
+lucan: "To taste." I didn't know whose, so I put in enough for everyone.
+> She eats all of it. He watches her do it, and after a while he laughs out loud, for the first time since anybody has known him.
+`,
   'hob+tamsin:1': `
 bg L green dusk
 song home
@@ -1228,6 +1260,38 @@ hob: The first time I count to see if everyone's there. The second time is just 
 tamsin(sad): ...
 hob(shock): Did I say something wrong?
 tamsin(glad): No. No, Hob. Go on and count.
+`,
+  'hob+tamsin:2': `
+bg L green night
+song home
+left tamsin
+right hob
+tamsin: Hob? You've been standing in front of that tree for an hour.
+hob: I was practicing, my lady. In case I have to say no to somebody.
+tamsin: To a tree?
+hob: It's about the right size for the people who usually ask me to move.
+tamsin(glad): And how is it going?
+hob: I say, "No, thank you. I'm staying here." Then I feel bad for the tree.
+tamsin(sad): You don't have to stand in front all the time, you know. I keep putting you there.
+hob: You don't put me there. I walk there. It's quieter behind me than it is in front of me, and I like to think of everybody having it quiet.
+tamsin: ...
+hob: You can stand here too, if you want. There's room.
+`,
+  'hob+tamsin:3': `
+bg L green dusk
+song home
+left hob
+right tamsin
+hob: I've got something for you, my lady. It's another candle.
+tamsin: It has little lines on it. Are those the hours?
+hob: Those are us. One line for everybody. It burns down one line every night, and then you know that somebody was thinking of that person.
+tamsin: Which one is me?
+hob: The bottom one. That's the thick part. It has to hold up the others.
+tamsin(sad): I don't always feel like the thick part, Hob.
+hob: No. But a candle doesn't know that it's holding anything up, either. It just stands there, and it works.
+tamsin(glad): I don't think that I can ever light this.
+hob(shock): But it's a candle!
+tamsin(glad): Then you'll have to make me another one, so that I can look at this one.
 `,
   'nadira+tamsin:1': `
 bg L green dusk
@@ -1243,6 +1307,36 @@ tamsin: You had an arrow in your sleeve!
 nadira: In my sleeve. It is a large sleeve. ...I'm not used to it, that's all.
 tamsin: I'll sign everything but that one.
 nadira(glad): Hm. You read to the end. Good.
+`,
+  'nadira+tamsin:2': `
+bg L green night
+song home
+left nadira
+right tamsin
+nadira: You signed my contract with your whole name. Never do that. Now I know how to write it.
+tamsin: What would you do with my name?
+nadira: Nothing. That is what worries me. I had a very good plan for it, and I threw it away on Tuesday.
+tamsin(shock): You had a plan?
+nadira: I always have one. If they stop paying, I take the horse. If they lose, I leave by the kitchen. I had one for you, too.
+tamsin: What did it say?
+nadira: "She will ask me to do something wrong, and then I will go." I have been waiting for it. You are very slow.
+tamsin(sad): What happens if I do ask?
+nadira: Then I will tell you, and you will be ashamed, and we will have breakfast. ...I have rewritten it a little.
+`,
+  'nadira+tamsin:3': `
+bg L green dusk
+song home
+left tamsin
+right nadira
+tamsin: You asked me something today.
+nadira: I did not.
+tamsin: After the fight. You walked all the way across the field, and you asked me if I was all right.
+nadira(shut): I was checking on my employer. It is a matter of money.
+tamsin(glad): I haven't paid you in weeks.
+nadira: Then I was checking on my money.
+tamsin: Nadira, you can leave after any breakfast you like. I mean that. I'd hate it, but I'd pack you a lunch.
+nadira: ...I know. I read that line again every morning. "Either side may leave."
+nadira(glad): It is a very good line. I read it, and I look at the road, and then I eat my breakfast.
 `,
   'corbin+wystan:1': `
 bg L green dusk
@@ -1273,6 +1367,23 @@ corbin: No. I never did.
 wystan: Twenty yards, Corbin. That's all I'm asking for.
 corbin: Ten. I'll give you ten, and my half of the blanket.
 wystan(glad): ...It smells of you. Fine. Ten.
+`,
+  'corbin+wystan:3': `
+bg L green dusk
+song home
+left wystan
+right corbin
+wystan: What is this?
+corbin: It's a blanket.
+wystan: It's a new blanket. It's a whole one. Where did you get the money for it?
+corbin: I sold my spurs! I don't need them. The horse knows what I want, and he does it before I've made up my mind.
+wystan(sad): Those spurs were from your father.
+corbin: He gave them to me so that I'd always ride out in front. I thought about it, and I don't want to be out in front. It's boring up there. There's nobody to talk to.
+wystan: ...
+corbin: Say something. You always say something.
+wystan(glad): It's a very good blanket. Give me your knife.
+corbin(shock): You're not going to cut it in half!
+wystan: No. I'm going to cut the old halves into two pairs of socks. This one stays whole.
 `,
   'linnet+perpetua:1': `
 bg L green dusk
@@ -1472,6 +1583,22 @@ linnet: Finch, I stopped being told to about fourteen years ago.
 finch: ...Oh.
 linnet(glad): Eat your soup, little bird.
 `,
+  'finch+linnet:3': `
+bg L green dusk
+song home
+left finch
+right linnet
+finch: Close your eyes, and hold out your hand.
+linnet: If this is a frog again...
+finch: It isn't a frog. It isn't stolen, either. I *paid* for it. The man was so surprised that he counted the money three times.
+linnet: A thimble?
+finch: You always prick your finger when you mend my things. I thought that if you're going to do it anyway, it shouldn't hurt.
+linnet(sad): ...Finch.
+finch(shock): Don't cry! I can take it back! I don't even know how you take things back!
+linnet(glad): Give me your sleeve, little bird. It's torn again.
+finch: I can do it myself. You showed me how.
+linnet: I know you can. Let me anyway. And you can tell me about your day.
+`,
   'hob+linnet:1': `
 bg L green dusk
 song home
@@ -1484,6 +1611,37 @@ hob: You were busy with people who were hurt.
 linnet: Hob. You are one of the people.
 hob(shock): ...Oh.
 hob: I never counted it that way.
+`,
+  'hob+linnet:2': `
+bg L green night
+song home
+left hob
+right linnet
+hob: I came to report something, Sister. I have a splinter.
+linnet(glad): Hob! You came by yourself!
+hob: You said that I'm one of the people. So I thought about it, and I've been one of the people since Tuesday, and it hurts.
+linnet: Let me see. ...That isn't a splinter. That's half an arrow.
+hob: It's made of wood.
+linnet: Sit down. Did this happen while you were standing in front of me?
+hob: I was only standing there. You happened to be behind me.
+linnet(sad): I happen to be behind you a lot, Hob. I had noticed that.
+hob(shock): ...Oh. I thought I was being careful about it.
+`,
+  'hob+linnet:3': `
+bg L green dusk
+song home
+left linnet
+right hob
+linnet: I've found out what your mistake is.
+hob: Which one?
+linnet: You count everybody twice, and you say that it's because you like it. But I watched you last night. You stopped before the end, and you went back to the beginning.
+hob: I got to you, and you weren't asleep. So I thought that I'd come around again later, when you were.
+linnet: And I was waiting for you to finish, so that I could go to sleep.
+hob(shock): Then how long did we do that?
+linnet(glad): It was getting light, Hob.
+hob: ...I could start with you tomorrow. Then you'd be done first.
+linnet: I'd like it better if you ended with me. Then you can sit down for a minute, and we'll have some tea.
+hob(glad): I'd like that. I'll count faster.
 `,
   'edda+wystan:1': `
 bg L green dusk
@@ -1499,6 +1657,38 @@ wystan: There was. I straightened the feathers so that it will bother you less.
 edda: ...That's either very rude or very sweet.
 wystan: I'm told that it's a talent of mine.
 `,
+  'edda+wystan:2': `
+bg L green night
+song home
+left edda
+right wystan
+edda: You left something in my quiver. There's a piece of paper around one of the arrows.
+wystan: That's the good one. It flies half a hand to the left. I thought that you should know.
+edda: You wrote a *letter* about an arrow?
+wystan: It's four lines long. It's a note.
+edda: "It pulls to the left, but it wants to go straight. Be patient with it." ...Who are we talking about here, Wystan?
+wystan(shut): The arrow.
+edda(glad): I hit a man's hat with it today. At eighty yards. I aimed half a hand to the right, and I said something nice to it first.
+wystan: What did you say?
+edda: I said, "Somebody took a lot of trouble over you, so don't embarrass me."
+wystan(glad): ...That should do it.
+`,
+  'edda+wystan:3': `
+bg L green dusk
+song home
+left wystan
+right edda
+wystan: You had nineteen hits out of twenty today.
+edda: And the last one?
+wystan: I couldn't find it. I looked for an hour.
+edda: It's here. I kept it. It's the one that you wrote the note for.
+wystan: You didn't shoot it? It's your best arrow.
+edda: That's why. If I shoot it, it might break, and then I'd only have the ordinary ones that you mend for me every single night.
+wystan: They aren't ordinary. They all have notes. You never unrolled the others. They're under the feathers.
+edda(shock): *All* of them? What do they say?
+wystan(shut): Mostly things about the wind.
+> Edda unrolls the first one. It isn't about the wind. She reads it twice, and then she moves over to make room by the fire.
+`,
   'hob+magnus:1': `
 bg L green dusk
 song home
@@ -1512,6 +1702,34 @@ hob: The river is... wide?
 magnus(shock): ...By all the saints. Where have you been keeping that?
 hob(glad): In the candle shop.
 `,
+  'hob+magnus:2': `
+bg L green night
+song home
+left hob
+right magnus
+hob: Magnus? What do I do with my hands when I sing?
+magnus: What do you do with them now?
+hob: I hold my shield.
+magnus: Then hold your shield. My wife used to hold a spoon. She said that a song needs something to lean on.
+hob: I tried it at the well this morning. Quietly. A woman came out and gave me an egg.
+magnus(glad): That's how it starts, boy! First it's an egg, and before you know it somebody marries you.
+hob(shock): I only wanted the egg!
+magnus: That's what I said, too. We were married for eleven years. ...Come on. The verse about the lock keeper. From the belly.
+`,
+  'hob+magnus:3': `
+bg L green dusk
+song home
+left magnus
+right hob
+magnus: You sang by yourself today. I heard you, all the way from the other end of the line.
+hob: I'm sorry. It got foggy, and I couldn't see anybody. I couldn't count.
+magnus: ...So you sang.
+hob: You told us that you do that on the river. So that the other boats know where you are. And then Finch whistled, and somebody banged on a pot, and I knew that everyone was there.
+magnus(sad): I've been singing into that fog for six years, Hob. I never thought about what I'd do if somebody answered.
+hob: What do you do?
+magnus(glad): You go on to the next verse, I think. It's been a while. You'll have to give me the note.
+> Hob gives him the note. Two horses run away. They come back for the refrain.
+`,
   'finch+magnus:1': `
 bg L green dusk
 song home
@@ -1524,6 +1742,37 @@ finch: There's no money in there! There's just a dried flower.
 magnus(sad): Marigold. She used to put one in my pocket every spring, so that I'd find my way home.
 finch(sad): ...I'm sorry. Here.
 magnus: You put it back more carefully than you took it. You'll be all right, boy.
+`,
+  'finch+magnus:2': `
+bg L green night
+song home
+left magnus
+right finch
+magnus: You're awake. What's the matter?
+finch: Nothing. How do you steer a ferry?
+magnus: In the middle of the night?
+finch: I was just thinking. If somebody can't steal any more, because he has promised somebody that he'll stop, then he has to know how to do something else.
+magnus: Hm. Hold out your arm. That's the rudder. Now I'm the river, and I push. What do you do?
+finch: I push back!
+magnus: Then you've broken your rudder. You lean on it. The river does all the work, and you just tell it where you'd like to go. Politely.
+finch: ...That's the same as picking a pocket.
+magnus(glad): I'm going to pretend that you said something else.
+`,
+  'finch+magnus:3': `
+bg L green dusk
+song home
+left finch
+right magnus
+finch: Check your pockets.
+magnus: Oh, no. What's missing?
+finch(glad): Nothing! Check them!
+magnus: There's my pipe. There's my purse, and it's still empty. There's... what's this?
+finch: It's a marigold. A new one. They grow behind the camp. I put it in there this morning, and you didn't notice it all day. That's my best work ever.
+magnus(sad): ...
+finch: You said that she did that so you'd find your way home. I know that it isn't the same. I just thought that somebody should keep doing it.
+magnus: Come here, boy. ...No, it isn't the same. It's a different flower, and a different thief.
+magnus(glad): When I have a boat again I'll need somebody to throw the rope. It's hard work, and it pays in soup.
+finch: How much soup?
 `,
   'corbin+nadira:1': `
 bg L green dusk
@@ -1539,6 +1788,36 @@ nadira: That was three times already. You didn't see the first two.
 corbin(glad): I'm in love! With the wrist, I mean! With the wrist!
 nadira: You are a very strange country.
 `,
+  'corbin+nadira:2': `
+bg L green night
+song home
+left nadira
+right corbin
+nadira: You have been following me around for three days with a sword in your hand. In my country that means one of two things.
+corbin: I want to learn the wrist!
+nadira: Good. It was the less expensive one. Hold this egg.
+corbin: Why?
+nadira: Now draw your sword with the same hand. ...You see? You hold everything as if it wanted to run away.
+corbin(shock): That was my supper!
+nadira: Here is another one. I bought twelve. When there is an egg left at the end, we will talk about the wrist.
+> There is no egg left at the end. She comes back the next evening with twelve more.
+`,
+  'corbin+nadira:3': `
+bg L green dusk
+song home
+left corbin
+right nadira
+corbin(glad): Look! Look at this! Sword, egg, sword, egg! Nothing's broken!
+nadira: Hm. Again. Slower.
+corbin: You're smiling.
+nadira: I have the sun in my eyes.
+corbin: It's behind you. Will you show me the wrist now?
+nadira: That was the wrist. You have been doing it since yesterday. I did not tell you, because you would have started to think about it.
+corbin(shock): ...I can do the *wrist*?
+nadira: My brother needed two years. He broke more eggs than you did. He laughed about every one of them, just like you.
+corbin: You never said that you had a brother.
+nadira(sad): No. I never said it to anyone here. ...Give me that egg. I will boil it, and I will tell you about him.
+`,
   'emeric+nadira:1': `
 bg L green dusk
 song home
@@ -1550,6 +1829,36 @@ emeric: Could I? I'm sorry. It's just that nobody ever writes the exit into the 
 nadira: Where I come from, a promise without a way out is not called a promise. It is called a rope.
 emeric(sad): ...I wish that I had met you a year ago.
 nadira: A year ago I would have charged you for it.
+`,
+  'emeric+nadira:2': `
+bg L green night
+song home
+left nadira
+right emeric
+nadira: You read my contract for two hours. What have you found?
+emeric: I'm sorry. There's a mistake on the third page. "The hired sword shall leave with everything that is hers." But it never says what that is.
+nadira: It is one bag. Why would they write that down?
+emeric: Because it means that only you can decide it! Nobody else can tell you what you may take along. It's the best sentence in the whole thing, and I think it's an accident.
+nadira: My grandmother wrote that page. Nothing she did was an accident.
+emeric(shock): Your *grandmother* wrote it?
+nadira: She couldn't write. She said it out loud, and a clerk had to sit there until he got it right. It took him a week.
+emeric(glad): ...I would have given anything to be that clerk.
+nadira: She would have eaten you alive.
+`,
+  'emeric+nadira:3': `
+bg L green dusk
+song home
+left emeric
+right nadira
+emeric: I wrote something. It's a contract. Would you read it? You're the only one here who'd read it properly.
+nadira: "Between Emeric Quill, and the thing that he did." ...This is not a usual partner.
+emeric: No. I know. Go on.
+nadira: "He will carry it. He will not put it down when it's heavy, or when nobody is looking. He will try to mend what can be mended." It has no way out.
+emeric(sad): I couldn't think of one. I don't think that I should have one.
+nadira: Then it is a rope, and I told you what I think of ropes. Give me the pen.
+> She writes for a while. Her letters are very small and very straight.
+emeric: "On one day of each week he will put it down, and eat something, and let the others carry it." ...The others?
+nadira: I signed at the bottom. There is room for more. Go and ask them.
 `,
   'lucan+signe:1': `
 bg L green dusk
@@ -1580,6 +1889,22 @@ signe(shock): There! That was one! That was... oh.
 signe(sad): Oh, no. I guess I have to go home now.
 lucan(shut): I didn't smile. I'll swear to it, and you may tell the kitchen that.
 `,
+  'lucan+signe:3': `
+bg L green dusk
+song home
+left signe
+right lucan
+signe: I've packed my things.
+lucan(shock): You're leaving?
+signe: I lost a bet, and I served my month. Then I served a few more, because I can't count. It's time that I stopped being here because of a bet.
+lucan: I see. That's... I understand. I'll have somebody saddle Butter.
+signe: Lucan. I've packed my things, and I carried them once around the camp, and I came back in on the other side. Now I'm here because I want to be.
+lucan(shut): ...You could have simply said that.
+signe: I wanted to see your face!
+lucan: And what did my face do?
+signe(sad): It fell right off, you poor man.
+lucan(glad): Then you may tell the kitchen that they have won. You can tell them that I smiled at you, too. I'm doing it now, and I don't intend to stop.
+`,
   'emeric+linnet:1': `
 bg L green dusk
 song home
@@ -1594,6 +1919,35 @@ linnet: Then don't tell me that you're sorry. Tell me his name.
 emeric: ...Ambrose. His name is Ambrose.
 linnet: Good. We'll look for him.
 `,
+  'emeric+linnet:2': `
+bg L green night
+song home
+left emeric
+right linnet
+emeric: Sister, I've brought back your blanket. I'm s... Thank you for the blanket.
+linnet(glad): You caught that one yourself.
+emeric: I've been practicing. I've said it only nine times today. Two of those were to a chicken.
+linnet: What did you do to the chicken?
+emeric: I looked at it when I was hungry.
+linnet: Here, hold this bandage. Put your finger on the knot. ...You have good hands for this. You don't pull.
+emeric: I've only ever held books. They tear so easily.
+linnet: So do people. Come back tomorrow. I have more work than hands, and I'd rather have you awake here than awake over there.
+`,
+  'emeric+linnet:3': `
+bg L green dusk
+song home
+left linnet
+right emeric
+linnet: You fell asleep.
+emeric(shock): I did? When?
+linnet: This afternoon. You were rolling up a bandage, and you leaned on the wagon, and you snored. I put a sign on you that said "Do not touch."
+emeric: I had a dream. I was in my old lecture room, and it was full of people. I couldn't remember what I was supposed to teach them.
+linnet: What did you do?
+emeric: I asked them what they needed. ...Somebody wanted a glass of water. So I went and got it.
+linnet: That's what I do all day long, Emeric. There's no more to it.
+emeric(glad): I read four hundred books, and it isn't in any of them.
+linnet(glad): Then write it down. And then get some water. There's a line of people outside.
+`,
   'edda+signe:1': `
 bg L green dusk
 song home
@@ -1607,6 +1961,37 @@ edda(shock): Now? I'm afraid of ladders!
 signe: That's fine. There's no ladder.
 > Everyone in the camp hears Edda for the next few minutes, first from the left and then from the right.
 edda(shock): AGAIN!
+`,
+  'edda+signe:2': `
+bg L green night
+song home
+left signe
+right edda
+signe: You were up there for an hour with me today, and you didn't scream once.
+edda: I was busy. I was looking for our house.
+signe: That's a long way to look.
+edda: I know. But you said that you can see everything from up there. So I looked for the pond, and the mill, and the goose.
+signe(sad): Did you find it?
+edda(sad): There was some smoke. I think it was just clouds.
+signe: When I left home I was so happy that I forgot to look back. I've been trying to remember for three years what it looks like from above.
+edda: What do you do about it?
+signe: I look at whatever is down there, and I pretend that it's mine. It's a big help. Tonight I've got a very nice camp.
+`,
+  'edda+signe:3': `
+bg L green dusk
+song home
+left edda
+right signe
+edda: I made something for Butter.
+signe: It's a hat.
+edda: It isn't a hat! It's a target cover. It goes over his ears, so that he doesn't jump when I shoot from his back.
+signe: You want to shoot from his *back*?
+edda: I thought about it all night. You fly, I shoot, and we're gone before they've looked up.
+signe: You're the woman who's afraid of ladders.
+edda: I'm still afraid of ladders. A ladder doesn't come and catch you when you fall off it. He does. He did it twice.
+signe(glad): Three times. You had your eyes shut for the second one.
+edda(shock): There was a *third* one?
+> Butter wears the hat for the rest of the evening. He looks very proud of it. Nobody dares to laugh.
 `,
   'garrick+magnus:1': `
 bg L green dusk
