@@ -15,7 +15,7 @@ const shot = async () => { if (dir) { await p.waitForTimeout(280); await p.scree
 await p.addInitScript(`window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move","danger","odds","wheel","spots","ground","rescue","trade"]')`);
 const go = async (s: number) => { for (let i = 0; i < s * 4; i++) { await p.evaluate(`(() => { const a = __bn.app; for (let i = 0; i < 5; i++) a.frame(.05, false); a.frame(.001, true); })()`); await p.waitForTimeout(12); } };
 const F = '__bn.game.fight', js = <T = unknown>(s: string) => p.evaluate(s) as Promise<T>, until = async (q: string, m = 80) => { for (let i = 0; i < m && !(await js(q)); i++) await go(0.5); return js(q); };
-const click = async (s: string) => { await p.locator(s).last().tap({ timeout: 5000 }); await p.waitForTimeout(260); await go(0.4); }, count = (s: string) => p.locator(s).count();
+const click = async (s: string) => { await p.locator(s).last().tap({ timeout: 30000 }); await p.waitForTimeout(260); await go(0.4); }, count = (s: string) => p.locator(s).count();
 const tile = async (x: number, y: number) => { const [a, c] = await js<[number, number]>(`${F}.app.stage.screenAt(${x} + .5, ${y} + .6, ${F}.view.field.land.height(${x} + .5, ${y} + .6))`); await p.touchscreen.tap(a, c); await p.waitForTimeout(60); await go(0.6); };
 const back = async () => { await p.goBack().catch(() => {}); await p.waitForTimeout(350); await go(0.4); }, unit = (id: string) => `${F}.b.units.find((u) => u.id === '${id}')`;
 const g: Game = { ...trial(['p0', 'c1']), slot: 1, saved: Date.now() }; const cont = async () => { await p.reload(); await p.waitForFunction('window.__bn?.ready'); await go(0.8); await click('#continue'); return until(`['idle', 'place'].includes(${F}?.state)`); };

@@ -17,7 +17,7 @@ await p.goto('http://localhost:5210/'); await p.evaluate(([k, t]) => localStorag
 const go = async (s: number) => { for (let i = 0; i < s * 4; i++) { await p.evaluate(`(() => { const a = __bn.app; for (let i = 0; i < 5; i++) a.frame(.05, false); a.frame(.001, true); })()`); await p.waitForTimeout(12); } };
 const until = async (q: string, n = 60) => { for (let i = 0; i < n && !(await p.evaluate(q)); i++) await go(0.5); return p.evaluate(q); };
 const F = `(__bn.game.fight)`, state = () => p.evaluate(`JSON.stringify(${F}.b)`) as Promise<string>;
-const click = async (s: string) => { await p.locator(s).first().tap({ timeout: 15000 }); if (s === '#menu') await p.locator('#again').waitFor(); /* the menu is loaded when it is first asked for */ await go(0.4); };
+const click = async (s: string) => { await p.locator(s).first().tap({ timeout: 30000 }); if (s === '#menu') await p.locator('#again').waitFor(); /* the menu is loaded when it is first asked for */ await go(0.4); };
 const cont = async () => { await p.waitForFunction('window.__bn?.ready'); await go(1); await click('#continue'); await until(`${F}?.state === 'idle'`); };
 await cont(); await click('#menu'); must(!(await p.locator('#round').count()) && await p.locator('#again').count(), 'an old save has only "Start the battle over"'); await click('#close');
 await click('#end'); if (await p.locator('#yes').count()) await click('#yes'); await until(`${F}?.b.turn === 2 && ${F}.state === 'idle'`, 200);

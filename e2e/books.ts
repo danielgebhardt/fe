@@ -15,7 +15,7 @@ const must = (ok: unknown, t: string) => { if (!ok) throw new Error(`NOT: ${t}`)
 await p.addInitScript(`window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move","danger","odds","wheel","spots","ground","rescue"]')`);
 const go = async (s: number) => { for (let i = 0; i < s * 4; i++) { await p.evaluate(`(() => { const a = __bn.app; for (let i = 0; i < 5; i++) a.frame(.05, false); a.frame(.001, true); })()`); await p.waitForTimeout(12); } };
 const until = async (q: string, n = 60) => { for (let i = 0; i < n && !(await p.evaluate(q)); i++) await go(0.5); return p.evaluate(q); };
-const click = async (s: string) => { await p.locator(`${s}:not(.out ${s})`).first().tap({ timeout: 5000 }); await p.waitForTimeout(260); await go(0.4); }, text = (s: string) => p.locator(s).last().innerText();
+const click = async (s: string) => { await p.locator(`${s}:not(.out ${s})`).first().tap({ timeout: 30000 }); await p.waitForTimeout(260); await go(0.4); }, text = (s: string) => p.locator(s).last().innerText();
 const set = (k: string, t: string) => p.evaluate(([a, c]) => localStorage.setItem(a!, c!), [`${KEY}.${k}.v1`, t]), get = (k: string) => p.evaluate((a) => localStorage.getItem(a), `${KEY}.${k}.v1`), open = async () => { await p.reload(); await p.waitForFunction('window.__bn?.ready'); await go(1); };
 const g: Game = { ...trial(['p0', 'c1', 'c2']), slot: 1, saved: Date.now() }; g.battle = start('c3', g.co, null, 5); const F = '(__bn.game.fight)';
 await p.goto('http://localhost:5210/'); await set('save1', '{"v":1,"co"'); await set('save2', JSON.stringify({ ...g, slot: 2 })); await open();

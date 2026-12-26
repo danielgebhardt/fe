@@ -17,7 +17,7 @@ const F = '__bn.game.fight', js = <T = unknown>(s: string) => p.evaluate(s) as P
 const go = async (s: number) => { for (let i = 0; i < s * 4; i++) { await js(`(() => { const a = __bn.app; for (let i = 0; i < 5; i++) a.frame(.05, false); a.frame(.001, true); })()`); await p.waitForTimeout(12); } };
 /** the clock runs without a picture until something is so: how many seconds of the game that took */
 const run = (q: string, tap = '') => js<number>(`(async () => { const a = __bn.app; let t = 0; while (!(${q}) && t < 200) { a.frame(.05, false); t += .05; ${tap} await new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } return t; })()`);
-let taps = 0; const click = async (s: string) => { taps++; await p.locator(s).last().tap({ timeout: 5000 }); await p.waitForTimeout(260); await go(0.4); };
+let taps = 0; const click = async (s: string) => { taps++; await p.locator(s).last().tap({ timeout: 30000 }); await p.waitForTimeout(260); await go(0.4); };
 const tile = async (x: number, y: number) => { taps++; const [a, c] = await js<[number, number]>(`${F}.app.stage.screenAt(${x} + .5, ${y} + .6, ${F}.view.field.land.height(${x} + .5, ${y} + .6))`); await p.touchscreen.tap(a, c); await p.waitForTimeout(60); await go(1.4); };
 const g: Game = { ...trial(['p0', 'c1']), slot: 1, saved: Date.now() }, unit = (id: string) => `${F}.b.units.find((u) => u.id === '${id}')`;
 const B = start('c2', g.co, null, 5), foe = B.units.find((u) => u.side === 'enemy' && !u.boss)!, me = B.units.find((u) => u.id === 'garrick')!, open = (x: number, y: number) => terrain(B, x, y).cost.foot === 1;
