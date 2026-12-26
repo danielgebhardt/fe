@@ -456,7 +456,7 @@ export class Fight implements Scene {
   }
   private async visit(g: Gift, village: boolean) {
     const u = this.plan!.u, b = this.b, k = `${u.x},${u.y}`; this.state = 'busy'; this.panel(); this.light(new Map()); b.flags[`seen:${k}`] = true;
-    if (g.scene) await this.tell(g.scene); if (g.text.length) await talk(this.app, g.text.map((t) => [`villager:${this.b.id}_${u.x}_${u.y}`, t] as [string, string]), this);
+    if (g.scene) await this.tell(g.scene); if (g.text.length) await talk(this.app, g.text.map((t) => [`villager:${this.b.id}_${u.x}_${u.y}${g.as ? `:${g.as}` : ''}`, t] as [string, string]), this);
     this.view.field.change(b.rows, R.seen(b)); this.fx.dust([u.x + 0.5, 0.1, u.y + 0.95], 1, 1); sfx('land'); this.app.wake(); await this.app.wait(0.45); // a small banner stays at the door
     if (g.item) await this.give(u, g.item); if (g.gold) { b.gold += g.gold; sfx('gold'); await notice(this.app, `You got ${g.gold.toLocaleString('en-US')} gold.`); }
     if (g.join) { b.flags[k] = true; const h = this.co.units.find((q) => q.id === g.join) ?? (await import('../rules/setup.ts')).hero(g.join); const spot = this.free(u.x, u.y); const v = { ...structuredClone(h), x: spot[0], y: spot[1], side: 'player' as const, done: true, hp: h.stats.hp }; b.units.push(v); this.view.sync(b.units); sfx('join'); await notice(this.app, `${v.name} joins you.`); }
@@ -478,7 +478,7 @@ export class Fight implements Scene {
     this.state = 'busy'; this.panel(); this.light(new Map()); await this.view.pieces.get(v.id)!.walk([[v.x, v.y], [u.x, u.y]]); R.rescue(u, v); this.view.sync(this.b.units); sfx('pick'); await this.after();
   }
   private which(list: Unit[], text: string): Promise<Unit | null> { return new Promise((r) => { const veil = show(this.app.ui, el('div', 'veil')), end = (v: Unit | null) => { hide(veil); r(v); }; veil.append(el('div', 'ask', el('p', {}, text), el('div', 'list', ...list.map((v) => { const c = unitCard(v); c.addEventListener('click', () => { sfx('tap'); end(v); }); return c; })), el('div', 'keys', button('Back', () => end(null), { sound: 'back' })))); }); }
-  private async drank(u: Unit, say: { hp?: number; text?: string }) { this.state = 'busy'; this.panel(); this.light(new Map()); if (say.hp) { this.fx.heal(this.at(u)); sfx('heal'); this.fx.number(this.at(u), String(say.hp), 'heal'); await this.app.wait(0.8); } if (say.text) await notice(this.app, say.text); await this.after(); }
+  private async drank(u: Unit, say: { hp?: number; text?: string }) { this.state = 'busy'; this.panel(); this.light(new Map()); if (say.hp) { this.fx.heal(this.at(u)); sfx('heal'); this.fx.number(this.at(u), String(say.hp), 'heal'); await this.app.wait(0.8); } if (say.text) { this.view.sync(this.b.units); await notice(this.app, say.text); } await this.after(); }
   /** after a deed: riders may go on, everybody else has done enough */
   private async after() {
     const u = this.plan!.u; this.talkTo.clear(); if (await this.check()) return;

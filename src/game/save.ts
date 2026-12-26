@@ -8,7 +8,7 @@ import { ITEMS, CLASSES } from '../rules/data.ts';
 import { PLACES } from '../story/route.ts';
 export type Game = {
   v: 1; slot: number; co: Company; /** battles won */ done: string[]; /** the place the company stands at */ at: string; seconds: number; turns: number; born: number; saved: number;
-  /** on the way into or out of a battle: what has to be told next */ next?: { id: string; part: 'before' | 'after'; picked: string[] | null };
+  /** on the way into or out of a battle: what has to be told next */ next?: { id: string; part: 'before' | 'after'; picked: string[] | null; /** what happened in the battle that the scene afterwards asks about (`if saw:awake`) */ saw?: string[] };
   battle?: Battle; /** the same battle as it stood when the player's turn began, to go back to */ round?: Battle; picked?: string[] | null; /** what has been said or shown once */ seen: string[]; /** who fell for good */ lost: string[];
 };
 export const SLOTS = [1, 2, 3];

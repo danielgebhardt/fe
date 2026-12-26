@@ -73,6 +73,8 @@ const R = {
   horsebay: '#1c1119 #361f24 #57332f #7c4d3d #a26f51 #c99a72',
   horsewhite: '#383650 #696a88 #9ea1b6 #d2d4d9 #f0f0ec #ffffff',
   horseblack: '#0e0d18 #1c1c2c #2e3044 #484c62 #6d7387 #9ca3b0',
+  /** the colors of the sea by day, for water that stands in a hollow */
+  tide: '#174a7c #1f5f9e #2874ae #3c97bf #5fb9c9 #f2fbf6',
   scale: '#1a1430 #302550 #4c3b76 #70599c #9b80bd #cbb1de',
   scalered: '#2a0e1e #541a2d #86303a #b54e45 #da7c5c #f5b487',
   scalegreen: '#10232a #1b4340 #2d6852 #4b9063 #7eb577 #bcd896',

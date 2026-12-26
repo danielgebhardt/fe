@@ -2,6 +2,7 @@
 @import '@fontsource/alegreya-sans/latin-700.css';
 @import '@fontsource/alegreya-sans/latin-800.css';
 @import '@fontsource/alegreya/latin-500.css';
+@import '@fontsource/alegreya/latin-500-italic.css';
 @import '@fontsource/alegreya/latin-700.css';
 @import '@fontsource/grenze-gotisch/latin-500.css';
 @import '@fontsource/grenze-gotisch/latin-600.css';
@@ -141,16 +142,16 @@ em.st { font-style: normal; font-size: 13px; padding: 1px 7px 2px; border-radius
 
 /* people talking: two big pictures that face each other, and what they say on parchment */
 .stage { position: absolute; inset: 0; overflow: hidden; z-index: 8; } #ui.telling > .bar, #ui.telling > .dock { opacity: 0; pointer-events: none !important; } #ui.telling > .bar *, #ui.telling > .dock * { pointer-events: none !important; } .stage.over { background: linear-gradient(transparent 30%, #0a0918a8 72%); }
-.stage .cast { position: absolute; left: 0; right: 0; bottom: calc(131px + var(--sb)); height: 0; }
+.stage .cast { position: absolute; left: 0; right: 0; bottom: calc(139px + var(--sb)); height: 0; }
 .stage .who { position: absolute; bottom: 0; opacity: 0; filter: url(#aside); transition: opacity .22s, transform .26s cubic-bezier(.2, .9, .3, 1), margin .22s; }
 .stage .who canvas { display: block; image-rendering: pixelated; } .stage .who.left { left: -11vw; transform: translateX(-26%); } .stage .who.right { right: -11vw; transform: translateX(26%); } .stage .who.right canvas { transform: scaleX(-1); }
 .stage .who.in { opacity: 1; transform: none; } .stage .who.on { filter: none; z-index: 3; } .stage .who.back.left { margin-left: 24vw; } .stage .who.back.right { margin-right: 24vw; }
 .stage .who.hop canvas { animation: hop .2s; } @keyframes hop { 40% { translate: 0 -5px; } }
-.speech { position: absolute; left: calc(8px + var(--sl)); right: calc(8px + var(--sr)); bottom: calc(8px + var(--sb)); height: 124px; z-index: 5; color: #34202c; border: 1px solid #1a1020; border-radius: 6px; padding: 23px 18px 10px; font: 500 20px/1.24 var(--serif);
+.speech { position: absolute; left: calc(8px + var(--sl)); right: calc(8px + var(--sr)); bottom: calc(8px + var(--sb)); height: 132px; z-index: 5; color: #34202c; border: 1px solid #1a1020; border-radius: 6px; padding: 23px 18px 10px; font: 500 20px/1.24 var(--serif);
   background: radial-gradient(120% 130% at 50% 0, #fbf3dd, #f0e0bb 72%, #dcc494); box-shadow: inset 0 0 0 1px #fffbeb, inset 0 0 0 3px #b98e4e, inset 0 0 0 4px #f3e4c0, 0 6px 18px #05040c99; opacity: 0; transition: opacity .16s; }
 .speech.in { opacity: 1; } .speech .tag { position: absolute; top: -17px; padding: 3px 16px 5px; min-width: 90px; text-align: center; font: 600 22px/1.1 var(--big); color: #fbe9bd; border-radius: 4px; background: linear-gradient(#7a2742, #51152f); border: 1px solid #1a1020; box-shadow: inset 0 0 0 1px #d8a65a, 0 2px 6px #05040c80; }
 .speech .tag.left { left: 14px; } .speech .tag.right { right: 14px; } .speech .rest { opacity: 0; } .speech .more { position: absolute; right: 15px; bottom: 9px; width: 15px; height: 10px; background: #7a2742; clip-path: polygon(0 0, 100% 0, 50% 100%); opacity: 0; } .speech.done .more { opacity: 1; animation: bob .7s ease-in-out infinite alternate; } @keyframes bob { to { transform: translateY(4px); } }
-.speech.note { text-align: center; font-style: italic; display: flex; align-items: center; justify-content: center; padding: 10px 26px; } .speech.note p { max-width: 520px; }
+.speech.note em { font-style: normal; } .speech.note { text-align: center; font-style: italic; display: flex; align-items: center; justify-content: center; padding: 10px 26px; } .speech.note p { max-width: 520px; }
 .stage .skip { position: absolute; top: calc(10px + var(--st)); right: calc(10px + var(--sr)); min-height: 42px; opacity: .85; z-index: 6; }
 .wide .speech { width: min(980px, calc(100vw - 16px)); left: 50%; right: auto; translate: -50% 0; height: 116px; padding: 22px 34px 12px; } .wide .stage .cast { bottom: 96px; } .wide .stage .who.left { left: 6vw; } .wide .stage .who.right { right: 6vw; } .wide .stage .who.back.left { margin-left: 15vw; } .wide .stage .who.back.right { margin-right: 15vw; }
 

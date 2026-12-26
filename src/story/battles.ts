@@ -8,7 +8,7 @@ import { FLOORS } from './tower.ts';
 /** a foe: class, level, what it carries (`!` in front = falls to whoever beats it) */
 export type Foe = { cls: string; lv: number; items: string[]; ai?: Ai; sight?: number; name?: string; id?: string; boss?: boolean; face?: string; look?: string; plus?: Partial<Record<'hp' | 'pow' | 'skl' | 'spd' | 'lck' | 'def' | 'res' | 'con', number>>; side?: 'ally' | 'enemy'; sworn?: boolean; hero?: string; /** where it is going, for those who walk or make for a tile */ to?: [number, number]; iron?: boolean; mild?: boolean; mov?: number };
 export type Wave = { turn: number; who: [foe: string, x: number, y: number][]; note?: string; scene?: string; side?: 'enemy' | 'player' };
-export type Gift = { text: string[]; item?: string; gold?: number; join?: string; scene?: string };
+export type Gift = { text: string[]; /** who says it, where the words tell: f or m, and 0 (a child) to 3 (old) */ as?: string; item?: string; gold?: number; join?: string; scene?: string };
 export type Def = {
   id: string; name: string; no: string; place: string; rows: string[]; levels?: string[]; marks: string[]; foes: Record<string, Foe>; goal: Goal; goalText: string; how?: string;
   /** heroes with a place of their own; the rest are picked before the battle and stand on `+` */
@@ -33,13 +33,13 @@ add({
     '....:..f...',
     '..f.::.....',
     '.....:..H..',
-    's....:....s',
+    's....::::.s',
     '~~~~~|~~w~~',
     '~~~~~|~~w~~',
     '.....:.....',
     '..f..:..ff.',
     '.H...:...f.',
-    '....::.....',
+    '.:::::.....',
     'ff..:...fff'],
   marks: [
     '           ',
@@ -75,14 +75,14 @@ add({
     '.vV::::::::...',
     '......:...:...',
     'ff....:..H:...',
-    'f..f..:...::..',
+    'f..f..:..:::..',
     '..ff..:....:..',
     '......:.f..:..',
     '~~~...:.ff.:..',
     '~~~~~~|~~~~|~~',
     '..~~~~|~~~~|~~',
     '.....::....:..',
-    '.H...:...vv:..',
+    '.H::::...vv:..',
     '..f..:...vV:..',
     'fff..:..f..:ff'],
   marks: [
@@ -112,8 +112,8 @@ add({
   },
   waves: [{ turn: 2, side: 'player', who: [['corbin', 0, 10], ['wystan', 0, 11]], scene: 'c1join' }, { turn: 4, who: [['z', 13, 9], ['z', 13, 10]], note: 'More raiders come up the east road.' }],
   goal: { kind: 'seize', x: 12, y: 3 }, goalText: 'Seize the fort', how: 'Beat Madoc, then move Tamsin onto the fort and choose Seize.', mood: 'smoke', song: 'field', before: 'c1a', after: 'c1c', gold: 1000,
-  villages: { '2,6': { text: ['You came for us? Then somebody still cares about Dunmere.', 'Our garrison rode off to the capital three days ago, every last man of them. They had orders to swear an oath, they said.', 'This belonged to my son, and he left it behind. Please take it.'], item: 'armorsword' }, '10,17': { text: ['The raiders haven\'t come this far south yet. Bless you for standing in their way!', 'We collected what we could spare. Buy something sharp with it.'], gold: 1500 } },
-  houses: { '4,1': { text: ['Friends who fight side by side again and again start to look out for each other.', 'When two people have fought together long enough they will want to talk. Look for it on the map between battles.'] }, '9,8': { text: ['Lances are long. Lances beat swords, axes beat lances, and swords beat axes. Every child here plays that game with sticks.'] }, '1,16': { text: ['Do you see the smoke? One of them goes from village to village with a torch. Nobody could save the one up the road, and ours to the east is next. Stop him before he gets there!'], item: 'ironsword' } },
+  villages: { '2,6': { text: ['You came for us? Then somebody still cares about Dunmere.', 'Our garrison marched off to the capital three days ago, every last man of them. They had orders to swear an oath, they said.', 'This belonged to my son, and he left it behind. Please take it.'], item: 'armorsword' }, '10,17': { text: ['The raiders haven\'t come this far south yet. Bless you for standing in their way!', 'We collected what we could spare. Buy something sharp with it.'], gold: 1500 } },
+  houses: { '4,1': { text: ['Friends who fight side by side again and again start to look out for each other.', 'When two people have fought together long enough they will want to talk. Look for it on the map between battles.'] }, '9,8': { text: ['Lances are long. Lances beat swords, axes beat lances, and swords beat axes. Every child here plays that game with sticks.'] }, '1,16': { text: ['Do you see the smoke? One of them goes from village to village with a torch. Nobody could save the one up the road.', 'Ours to the east is next. Stop him before he gets there!'], item: 'ironsword' } },
   quotes: { madoc: { fight: 'More fools for the fire. The regent\'s men said nobody would come!', dies: 'They said... nobody...' } },
 });
 
@@ -124,9 +124,9 @@ add({
     '^^f....:..a..f',
     '^f..f..:..:...',
     '^...f..::::...',
-    '....T..:...f..',
+    '....T:::...f..',
     '.......:...ff.',
-    '..H....:......',
+    '..H:::::......',
     's.....::.....s',
     '~~~~ss:ss~~~w~',
     '~~~~~~|~~~~~w~',
@@ -135,7 +135,7 @@ add({
     'sss...:...s...',
     '......::...vv.',
     '.f.....:...vV.',
-    'ff..H..::::::.',
+    'ff..H::::::::.',
     'f......:...f..',
     'fff....:..fff.'],
   marks: [
@@ -264,7 +264,7 @@ add({
   foes: {
     c: { cls: 'cavalier', lv: 4, items: ['ironlance', 'ironsword'] }, s: { cls: 'soldier', lv: 5, items: ['ironlance'] }, a: { cls: 'archer', lv: 4, items: ['ironbow'] }, b: { cls: 'fighter', lv: 4, items: ['ironaxe'] },
     m: { cls: 'mercenary', lv: 4, items: ['ironsword'] }, h: { cls: 'hexer', lv: 4, items: ['gloom'] }, w: { cls: 'wyvern', lv: 4, items: ['ironlance'] }, k: { cls: 'knight', lv: 5, items: ['ironlance'] },
-    B: { cls: 'cavalier', lv: 9, items: ['keenlance', '!silverlance'], name: 'Vole', id: 'vole', boss: true, face: 'vole', plus: { hp: 5, skl: 3, def: 2, spd: 1 } },
+    B: { cls: 'cavalier', lv: 9, items: ['keenlance', '!silverlance'], name: 'Captain Hask', id: 'vole', boss: true, face: 'vole', plus: { hp: 5, skl: 3, def: 2, spd: 1 } },
   },
   waves: [
     { turn: 2, who: [['b', 0, 8], ['m', 14, 8]], note: 'Torches are coming up the road from both sides.' }, { turn: 3, who: [['s', 7, 0], ['h', 8, 0]] },
@@ -289,7 +289,7 @@ add({
     '^^..:.^^...^^',
     '^f..::....f^^',
     '^....:..h..f^',
-    '^.H..:.hh...^',
+    '^.H:::.hh...^',
     '^^...::.h..^^',
     '^^^...:...^^^',
     '^^^^..::.^^^^',
@@ -340,13 +340,13 @@ add({
     '^.^####ii####^^^',
     '~w~~~~~||~~~~~~~',
     '~w~~~~~||~~~~~~~',
-    '.H.....::....a..',
+    '.H.....::::::a..',
     '....f..::.......',
     '..vv...::...vv..',
-    '..vV..::::..vV..',
+    '..vV::::::::vV..',
     '.....::..::.....',
     '.f...:....:..ff.',
-    'ff...:.H..:...f.',
+    'ff...::H..:...f.',
     '.....::..::.....',
     '..f...::::...f..',
     '.ff....::....ff.',
@@ -381,7 +381,7 @@ add({
   waves: [{ turn: 4, who: [['w', 0, 11], ['w', 15, 11]], note: 'Wyverns come over the hills.' }, { turn: 6, who: [['c', 0, 13], ['c', 15, 13]], note: 'Riders close in from the fields.' }],
   goal: { kind: 'seize', x: 7, y: 1 }, goalText: 'Seize the castle gate', how: 'Get past Lord Ferrers, then move Tamsin onto the gate and choose Seize.', mood: 'dusk', song: 'siege', before: 'c6a', after: 'c6c', gold: 4000,
   villages: { '3,12': { text: ['My lady, the young lord is with you? Then the bells were right.', 'We hid this from the grey sashes. It was made for the captain of the guard, back when we had one.'], item: 'silversword' }, '13,12': { text: ['They stand on the wall day and night, and in the evening you can hear them cry.', 'Take this crest. My husband doesn\'t need it to stand on a wall.'], item: 'crest' } },
-  houses: { '1,9': { text: ['There is a little door in the west wall, right behind the ford. The kitchen maids use it. It is locked, but it isn\'t much of a lock.'], item: 'doorkey' }, '7,15': { text: ['I used to serve beer to those soldiers. Now they look at me and don\'t blink, and one of them whispered that he was sorry.'], item: 'elixir' } },
+  houses: { '1,9': { text: ['There is a little door in the west wall, right behind the ford. The kitchen maids use it. It is locked, but it isn\'t much of a lock.'], item: 'doorkey' }, '7,15': { text: ['I used to serve beer to those soldiers. Now they look at me and don\'t blink, and one of them whispered he was sorry.'], item: 'elixir' } },
   chests: { '1,3': 'blaze', '14,3': 'secretbook' }, shops: { '13,9': ['steelsword', 'steellance', 'steelaxe', 'steelbow', 'javelin', 'handaxe', 'armorsword', 'horsesword', 'halberd', 'hammer'] },
   quotes: { ferrers: { fight: 'Lucan... I can\'t stop my hands. Don\'t you dare hold back.', dies: 'Thank you. That is... much quieter...' } },
 });
@@ -398,25 +398,25 @@ add({
     '^^^..:..fs~~~~',
     '^^h..:f.ss~~~~',
     '^^...:ff.s~~~~',
-    '^^.H.:...ss~~~',
+    '^^.H::...ss~~~',
     '^....::...ss~~',
     '~~w~~~|~~w~~~~',
     '~~w~~~|~~w~~~~',
     '^....::..ss~~~',
-    '^.vv.:..H.s~~~',
+    '^.vv.:::H.s~~~',
     '^.vV::....s~~~',
     '^f...::...ss~~',
     '^ff...:.fT.s~~',
     '^^f...:.ff.s~~',
-    '^^h.H.::...s~~',
+    '^^h.H:::...s~~',
     '^^^....:..ss~~',
-    '^^T....:...s~~',
+    '^^T:::::...s~~',
     '^^.....:.f..s~',
     '^......::...s~',
     '##D####GG####~',
     '^....#.::.#.s~',
     '^f.....::...s~',
-    '^^f...::.H.ss~',
+    '^^f...:::H.ss~',
     '^^....:..ff.s~',
     '^^f...:.fff.s~'],
   marks: [
@@ -464,7 +464,7 @@ add({
   mood: 'night', song: 'pass', before: 'c7a', opening: 'c7b', after: 'c7c', gold: 3000,
   talks: [{ a: 'tamsin', b: 'rhosyn', scene: 'c7t', join: true }, { a: 'signe', b: 'rhosyn', scene: 'c7s', join: true }],
   villages: { '3,15': { text: [], scene: 'c7v', item: 'physic' } },
-  houses: { '3,9': { text: ['Not so loud, please! My little brothers are asleep. I\'m the oldest one here. I\'m eleven.', 'The big gate goes up every third turn, for the salt carts. There are no carts anymore, but nobody told the men at the winch to stop.'], item: 'elixir' }, '8,14': { text: ['Grandfather was the ferryman. He\'s eighty, and he went to swear, too. He left a note that we should feed the cat.', 'The horses that come behind you can only cross where the bridge is, and at the two fords. I used to block the bridge with my sled.'] }, '4,19': { text: ['Mom had the key to the little door in the wall, for the days when the gate was stuck. She won\'t need it now.'], item: 'doorkey' }, '9,27': { text: ['You came through the gate? Then the captain can go home. She always said that she only had to stay until somebody got through.'], gold: 1000 } },
+  houses: { '3,9': { as: 'f0', text: ['Not so loud, please! My little brothers are asleep. I\'m the oldest one here. I\'m eleven.', 'The big gate goes up every third turn, for the salt carts. There are no carts anymore, but nobody told the men at the winch to stop.'], item: 'elixir' }, '8,14': { as: 'm0', text: ['Grandfather was the ferryman. He\'s eighty, and he went to swear, too. He left a note that says to feed the cat.', 'The horses that come behind you can only cross where the bridge is, and at the two fords. I used to block the bridge with my sled.'] }, '4,19': { as: 'f0', text: ['Mom had the key to the little door in the wall, for the days when the gate was stuck. She won\'t need it now.'], item: 'doorkey' }, '9,27': { as: 'm0', text: ['You came through the gate? Then the captain can go home. She always said she only had to stay until somebody got through.'], gold: 1000 } },
   quotes: { strand: { fight: 'The gate is closed. The gate... is always... closed.', dies: 'Up... Leave it up. Let them all... go home...' } },
 });
 
@@ -478,16 +478,16 @@ add({
     'f..kkkk..^^^',
     '..kkkkkk..^^',
     '..kkMkkk...f',
-    '..kkkkkk...f',
+    '..kk:kkk...f',
     '...::.......',
-    'H...:::::...',
+    'H::::::::...',
     '........:...',
     '.eee.eee:...',
     '.ekkkkke:.f.',
     '.ekkkkke:ff.',
     '.eee.eee:...',
     '........:...',
-    'f..H....:..f',
+    'f..H:::::..f',
     'ff......:.ff'],
   marks: [
     '            ',
@@ -508,11 +508,11 @@ add({
   start: { 1: 'tamsin' }, slots: 6,
   foes: { b: brig(3, { ai: 'wait', sight: 7 }), a: { cls: 'archer', lv: 3, items: ['ironbow'], ai: 'wait', sight: 7 }, t: { cls: 'thief', lv: 3, items: ['ironsword', '!ruby'], ai: 'wait', sight: 5 }, B: { cls: 'fighter', lv: 6, items: ['steelaxe', '!halberd'], ai: 'wait', sight: 5, name: 'Bettany', id: 'bettany', boss: true, face: 'bettany', plus: { hp: 4, skl: 3 } } },
   goal: { kind: 'rout' }, goalText: 'Defeat every foe', mood: 'gold', song: 'field', before: 's1a', after: 's1c', gold: 1000,
-  houses: { '0,6': { text: ['They eat my bread and use my mill, and they have the cheek to complain about the flour.', 'It is easy to hide in high wheat, by the way. For you as well as for them.'], item: 'antitoxin' }, '3,13': { text: ['I hear the thief carries something red and shiny. If somebody quick could get close to him...'] } },
+  houses: { '0,6': { text: ['They eat my bread and use my mill, and they have the nerve to complain about the flour.', 'It is easy to hide in high wheat, by the way. For you as well as for them.'], item: 'antitoxin' }, '3,13': { text: ['I hear the thief carries something red and shiny. If somebody quick could get close to him...'] } },
   quotes: { bettany: { fight: 'This is an honest robbery. Go and find your own mill!', dies: 'I only wanted... a bakery...' } },
 });
 add({
-  id: 's2', no: 'Side battle', name: 'The Tourney of Ashby', place: 'Ashby', side: true, friendly: true, ground: 'tourney',
+  id: 's2', no: 'Side battle', name: 'The Tourney of Fairlawn', place: 'Fairlawn', side: true, friendly: true, ground: 'tourney',
   rows: [
     'eeeeeeeeeeeee',
     'e...........e',
@@ -546,7 +546,7 @@ add({
   start: { 1: 'tamsin' }, slots: 6,
   foes: {
     c: { cls: 'cavalier', lv: 7, items: ['ironlance', 'ironsword'], ai: 'wait', sight: 9 }, k: { cls: 'knight', lv: 7, items: ['ironlance'], ai: 'wait', sight: 7 }, a: { cls: 'archer', lv: 7, items: ['ironbow'], ai: 'wait', sight: 9 }, d: { cls: 'duelist', lv: 7, items: ['ironsword'], ai: 'wait', sight: 8 }, h: { cls: 'cleric', lv: 6, items: ['heal'], ai: 'heal' },
-    B: { cls: 'mercenary', lv: 10, items: ['steelsword', '!keensword'], ai: 'wait', sight: 7, name: 'Sir Percival Ashby', id: 'percival', boss: true, face: 'percival', plus: { hp: 4 } },
+    B: { cls: 'mercenary', lv: 10, items: ['steelsword', '!keensword'], ai: 'wait', sight: 7, name: 'Sir Percival Fairlawn', id: 'percival', boss: true, face: 'percival', plus: { hp: 4 } },
   },
   goal: { kind: 'rout' }, goalText: 'Beat the other team', how: 'Blunted weapons only: whoever falls sits down and is fine afterwards.', mood: 'gold', song: 'tourney', before: 's2a', after: 's2c', gold: 3000,
   quotes: { percival: { fight: 'Splendid! Do try to hit me. Everybody else is far too polite.', dies: 'Marvelous! I shall feel that for a week.' } },
@@ -597,7 +597,7 @@ add({
 {
   const rows = [
     'ff.....:...f.szz~~',
-    'f..H...:..ff.szz~~',
+    'f..H::::..ff.szz~~',
     '.......::...sszz~~',
     's...f...:..sszzz~~',
     'sss....ss:ssszzz~~',
@@ -617,7 +617,7 @@ add({
     '~~~~~~~~~~~zzzzzzz',
     'ss~~~~~~~sssssssss',
     '..sss~ssss..:.f...',
-    'f.H..ff.....::..H.'];
+    'f.H..ff.....::::H.'];
   add({
     id: 'c8', no: 'Chapter 8', name: 'Low Water', place: 'Low Water', rows,
     marks: [
@@ -652,11 +652,11 @@ add({
       B: { cls: 'marksman', lv: 2, items: ['longbow', 'steelbow', '!crest'], ai: 'hold', name: 'Commodore Pask', id: 'pask', boss: true, face: 'pask', plus: { hp: 4, def: 1 } },
     },
     waves: [{ turn: 4, who: [['h', 12, 2], ['H', 12, 3]], note: 'A boat! It came in with the water.' }, { turn: 6, who: [['g', 17, 9]] }],
-    goal: { kind: 'bring', need: 2, tiles: [[12, 21], [13, 21], [14, 21]] }, goalText: 'Get the three carts across the sands', how: 'The carts go by themselves, after the foes, and stop when a foe is within three tiles of their way. At least two of them have to reach the gold tiles in the south. The sea stays out for three turns and comes back for two.',
+    goal: { kind: 'bring', need: 2, tiles: [[12, 21], [13, 21], [14, 21]] }, goalText: 'Get the three carts across the sands', how: 'The carts move on their own, after the foes\' turn, and stop when a foe is within three tiles of their way. At least two of them have to reach the gold tiles in the south. The sea stays out for three turns and comes back for two.',
     lose: 'Lost if two carts are broken, or if Tamsin falls.', lostText: 'Two of the carts are broken, and the children are back on the beach where they started. This isn\'t how it was meant to end.', extra: { text: 'All three carts got across. The children have tied something to the wagon: 2,000 gold in very small coins.', gold: 2000 },
     flow: { kind: 'tide', first: 4, stay: [3, 2], names: ['Low water', 'High water'], rows: turned('', { z: '~' }, rows) },
     mood: 'morning', song: 'field', before: 'c8a', opening: 'c8b', after: 'c8c', gold: 3000,
-    houses: { '3,1': { text: ['The man with the list? Oh, he was here. I was in the chimney. I\'m eighty-one, and I still fit in the chimney.', 'Listen. The sea is out for three turns, and then it\'s back for two. My husband always said he could make it in one more. He was a good swimmer.'], item: 'elixir' }, '2,21': { text: ['You walked all the way around to this door? Nobody does that. The dog has forgotten how to bark.', 'Take this. My daughter flew one of those big birds, before they came for her. She said it helped her hold on.'], item: 'swiftband' }, '16,21': { text: ['That ship can\'t go anywhere while the sea is out. She just sits there on the sand and looks silly. I\'ve waited three weeks for somebody to notice.'], gold: 1000 } },
+    houses: { '3,1': { as: 'f3', text: ['The man with the list? Oh, he was here. I was in the chimney. I\'m eighty-one, and I still fit in the chimney.', 'Listen. The sea is out for three turns, and then it\'s back for two.', 'My husband always said he could make it in one more. He was a good swimmer.'], item: 'elixir' }, '2,21': { as: 'f2', text: ['You walked all the way around to this door? Nobody does that. The dog has forgotten how to bark.', 'Take this. My daughter flew one of those big birds, before they came for her. She said it helped her hold on.'], item: 'swiftband' }, '16,21': { text: ['That ship can\'t go anywhere while the sea is out. She just sits there on the sand and looks silly. I\'ve waited three weeks for somebody to notice.'], gold: 1000 } },
     quotes: { pask: { fight: 'Log. A quarter past nine. Persons on my deck. None of them wiped their boots.', dies: 'Log... The Commodore... goes below. No further... entries...' }, cart1: { dies: 'The wheel\'s gone! Everybody out! Run back to the beach! Hold hands!' }, cart2: { dies: 'It wasn\'t me! It was the wheel! Run!' }, cart3: { dies: 'Everybody off! Leave the blankets! Back to the beach!' } },
   });
 }
@@ -715,10 +715,10 @@ add({
   waves: [
     { turn: 2, who: [['s', 15, 6], ['x', 15, 7]], note: 'More of them are coming off the ship.' }, { turn: 3, who: [['q', 0, 8], ['h', 0, 9]] }, { turn: 4, who: [['K', 8, 19], ['l', 5, 19], ['p', 4, 18]], note: 'A column is coming up the south road.' },
     { turn: 5, who: [['g', 17, 9], ['s', 15, 5]] }, { turn: 6, who: [['H', 0, 8], ['H', 5, 19]], note: 'Riders, on two sides!' }, { turn: 7, who: [['x', 15, 7], ['q', 0, 9]] }],
-  goal: { kind: 'guard', x: 8, y: 3, turns: 8 }, goalText: 'Keep the chapel door for 8 turns', how: 'No foe may set foot on the gold tile in front of the chapel. The battle ends when turn 8 is over. Some of the foes don\'t care about you and only want to get to the door. The justiciar doesn\'t fight, but whoever she names is everybody\'s target for one turn.',
+  goal: { kind: 'guard', x: 8, y: 3, turns: 8 }, goalText: 'Hold the chapel door for 8 turns', how: 'No foe may set foot on the gold tile in front of the chapel. The battle ends when turn 8 is over. Some of the foes don\'t care about you and only want to get to the door. The justiciar doesn\'t fight, but whoever she names is everybody\'s target for one turn.',
   lose: 'Lost if a foe reaches the chapel door, or if Tamsin falls.', lostText: 'The chapel door is open. Somebody reads the first name from the list, very quietly, and a small voice says "Here."', names: { by: 'locke', first: 'finch' },
   mood: 'gold', song: 'siege', before: 'c9a', opening: 'c9b', after: 'c9c', gold: 3000,
-  houses: { '3,11': { text: ['This is the kitchen, and I\'m not hiding, I\'m stirring. Somebody has to. There will be forty hungry people in that chapel when this is over.', 'Take the good bottle. Mother Perpetua says that it\'s for emergencies. She has said that for thirty years.'], item: 'elixir' }, '13,11': { text: ['I keep the storeroom. Forty beds, eighty blankets, and one spear that somebody left here instead of paying.', 'It\'s for riders, I think. It has always been in the way.'], item: 'horselance' } },
+  houses: { '3,11': { text: ['This is the kitchen, and I\'m not hiding, I\'m stirring. Somebody has to. There will be forty hungry people in that chapel when this is over.', 'Take the good bottle. Mother Perpetua says it\'s for emergencies. She has said that for thirty years.'], item: 'elixir' }, '13,11': { text: ['I keep the storeroom. Forty beds, eighty blankets, and one spear that somebody left here instead of paying.', 'It\'s for riders, I think. It has always been in the way.'], item: 'horselance' } },
   quotes: { locke: { fight: 'Striking a justiciar. That\'s a separate list.', dies: 'The list... is in triplicate...' }, perpetua: { fight: 'Speak up, dear. I didn\'t hear a word of that.' } },
 });
 
@@ -764,14 +764,14 @@ add({
   foes: {
     b: brig(10, { ai: 'wait', sight: 6, items: ['steelaxe'], name: 'Poacher' }), a: { cls: 'archer', lv: 9, items: ['steelbow'], ai: 'wait', sight: 6, name: 'Poacher' }, k: { cls: 'fighter', lv: 9, items: ['halberd'], ai: 'wait', sight: 5, name: 'Poacher' }, s: { cls: 'mage', lv: 9, items: ['ember'], ai: 'wait', sight: 6 }, m: { cls: 'mercenary', lv: 9, items: ['steelsword'], ai: 'wait', sight: 5 },
     r: brig(9, { ai: 'raze', name: 'Hauler', items: ['ironaxe'] }), R: brig(10, { ai: 'raze', name: 'Hauler', items: ['handaxe'] }),
-    B: { cls: 'ranger', lv: 1, items: ['steelbow', 'steelsword', '!ruby'], ai: 'wait', sight: 7, name: 'Mother Crake', id: 'crake', boss: true, face: 'crake', plus: { hp: 4, def: 1 } },
+    B: { cls: 'ranger', lv: 1, items: ['steelbow', 'steelsword', '!ruby'], ai: 'wait', sight: 7, name: 'Mother Bristow', id: 'crake', boss: true, face: 'crake', plus: { hp: 4, def: 1 } },
   },
   waves: [{ turn: 3, who: [['r', 0, 8], ['r', 13, 8]], note: 'Haulers with ropes and a cart!' }, { turn: 5, who: [['R', 0, 7], ['R', 13, 7]] }],
   goal: { kind: 'free', need: 3 }, goalText: 'Open the four pens before the haulers do', how: 'Stand at a pen and choose Open. The haulers make for the pens and take away what they find there. At least three of the four gryphons have to fly.', lose: 'Lost if two gryphons are hauled away, or if Tamsin falls.', lostText: 'Two of the gryphons are gone, down the road and on a cart. This isn\'t how it was meant to end.',
   prize: { item: 'clifflance', text: 'The Cliff Lance is in the wagon. It is light, and strong against fliers.' }, extra: { text: 'All four gryphons are free. In the poachers\' tent there is a Sapphire that nobody will miss.', item: 'bluegem' },
   mood: 'gold', song: 'field', before: 's4a', after: 's4c', gold: 1500,
   houses: Object.fromEntries((['4,1', '11,2', '2,9', '13,9'] as const).map((k, i) => [k, { text: [], scene: `s4p${i + 1}` }])),
-  quotes: { crake: { fight: 'Mind the hat, dear. There are eleven kinds of feather in this hat, and one of them could be yours.', dies: 'My hat... somebody pick up... my hat...' } },
+  quotes: { crake: { fight: 'Mind the hat, dear. There are twenty kinds of feather in this hat, and one of them could be yours.', dies: 'My hat... somebody pick up... my hat...' } },
 });
 add({
   id: 's5', no: 'Side battle', name: 'The Bird Who Flew', place: 'Lantern Quay', side: true,
@@ -821,7 +821,7 @@ add({
     l: { cls: 'soldier', lv: 11, items: ['steellance'], ai: 'watch', sight: 3 }, m: { cls: 'mercenary', lv: 11, items: ['steelsword'], ai: 'watch', sight: 3 }, a: { cls: 'archer', lv: 10, items: ['steelbow'], ai: 'watch', sight: 4 }, k: { cls: 'knight', lv: 11, items: ['steellance'] }, x: { cls: 'fighter', lv: 11, items: ['steelaxe'] },
   },
   goal: { kind: 'catch', id: 'wren' }, goalText: 'Finch or Linnet has to talk to the thief', how: 'She runs for the boat at the end of the pier, and she goes around everybody in her way. Stand in the streets to slow her down. Only Finch and Linnet can talk to her. No weapon can hit her.',
-  lose: 'Lost if she reaches the boat, or if Tamsin falls.', lostText: 'The boat is already out on the black water. She doesn\'t look back. She never did.', prize: { item: 'boots', text: 'She didn\'t come with empty hands. There is a pair of Seven-League Boots in the wagon now, and nobody asks.' }, extra: { text: 'No guard saw a thing. The man at the tax house still thinks that the cat did it, and a bag of his gold is in the wagon.', gold: 1500 },
+  lose: 'Lost if she reaches the boat, or if Tamsin falls.', lostText: 'The boat is already out on the black water. She doesn\'t look back. She never did.', prize: { item: 'boots', text: 'She didn\'t come with empty hands. There is a pair of Seven-League Boots in the wagon now, and nobody asks.' }, extra: { text: 'No guard saw a thing. The man at the tax house still thinks the cat did it, and a bag of his gold is in the wagon.', gold: 1500 },
   mood: 'night', song: 'night', before: 's5a', opening: 's5b', after: 's5c', gold: 1500,
   houses: { '7,9': { text: ['Shh! They have been watching the streets all week, because somebody keeps robbing the tax house. Good for her, I say.', 'They look very hard at whatever is right in front of them. But not one of them can see through a wall.'], item: 'elixir' } },
   talks: [{ a: 'finch', b: 'wren', scene: 's5t', join: true }, { a: 'linnet', b: 'wren', scene: 's5l', join: true }],
