@@ -25,12 +25,14 @@ try {
   site.close(); site.closeAllConnections(); await p.context().setOffline(true); await p.reload(); await ready(); await p.waitForSelector('#new');
   must(await p.evaluate(() => document.fonts.check('600 20px "Grenze Gotisch"')), 'and opens without a connection, letters and all');
   const tap = async (s: string) => { await go(0.4); await p.locator(s).first().tap(); await p.waitForTimeout(80); await go(0.4); }, there = (s: string) => p.locator(s).count();
+  // a page fades out, and a slow computer takes its time: wait for it instead of guessing how long
+  const gone = (s: string) => p.waitForFunction((q) => !document.querySelector(q), s, { timeout: 8000 }).then(() => true, () => false), here = (s: string) => p.waitForFunction((q) => !!document.querySelector(q), s, { timeout: 8000 }).then(() => true, () => false);
   // what may be gone by the time a finger gets there is pressed in the same moment it is found
   const maybe = async (s: string) => { const on = await p.evaluate((q) => { const e = document.querySelector<HTMLElement>(q); if (!e || e.closest('.out')) return false; e.click(); return true; }, s); await p.waitForTimeout(80); await go(0.4); return on; };
-  await tap('#new'); must(await there('.page'), 'a page is open'); await p.goBack().catch(() => {}); await p.waitForTimeout(400); must(!(await there('.page')) && p.url().startsWith(url), 'Back closes it and stays in the game');
+  await tap('#new'); must(await there('.page'), 'a page is open'); await p.goBack().catch(() => {}); await p.waitForTimeout(400); must((await gone('.page')) && p.url().startsWith(url), 'Back closes it and stays in the game');
   await tap('#new'); await tap('#classic'); await go(3); for (let i = 0; i < 12 && !(await there('#menu')); i++) { await maybe('#skip'); await go(2); }
   must(await there('#menu'), 'a new game begins without a connection'); for (let i = 0; i < 20 && !(await there('#end')); i++) { for (const k of ['#got', '#skip', '#begin']) if (await maybe(k)) break; await go(1); } must(await there('#end'), 'the first turn comes');
-  await p.goBack().catch(() => {}); await p.waitForTimeout(400); await go(0.4); must(await there('.page'), 'Back in a battle opens its menu'); await p.goBack().catch(() => {}); await p.waitForTimeout(400); await go(0.4); must(!(await there('.page')), 'and once more closes it');
+  await p.goBack().catch(() => {}); await p.waitForTimeout(400); await go(0.4); must(await here('.page'), 'Back in a battle opens its menu'); await p.goBack().catch(() => {}); await p.waitForTimeout(400); await go(0.4); must(await gone('.page'), 'and once more closes it');
   // the same picture before and after
   const look = () => p.evaluate(() => { const a = (window as never as { __bn: { app: { fit(): void; frame(d: number, on: boolean): void; canvas: HTMLCanvasElement } } }).__bn.app; a.fit(); a.frame(0, true); const c = document.createElement('canvas'); c.width = 206; c.height = 446; const g = c.getContext('2d')!; g.drawImage(a.canvas, 0, 0, 206, 446); return [...g.getImageData(0, 0, 206, 446).data]; });
   const before = await look(); must(new Set(before).size > 60, 'there is a picture');
