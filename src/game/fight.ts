@@ -96,7 +96,7 @@ export class Fight implements Scene {
   // ------------------------------------------------------------------ light on the tiles
   private lit = new Map<number, Tint>();
   private foeLit = false;
-  private light(tiles: Map<number, Tint> = this.lit, foe = tiles === this.lit && this.foeLit) { this.lit = tiles; this.foeLit = foe; const hunter = this.def.hunter ? R.byId(this.b, this.def.hunter) : undefined, soft = this.danger ? this.threats() : hunter && hunter.hp > 0 ? new Set(threat(this.b, hunter)) : undefined; this.view.hint(this.def.flow ? coming(this.b) : []);
+  private light(tiles: Map<number, Tint> = this.lit, foe = tiles === this.lit && this.foeLit) { this.lit = tiles; this.foeLit = foe; const hunter = this.def.hunter ? R.byId(this.b, this.def.hunter) : undefined, soft = this.danger ? this.threats() : hunter && hunter.hp > 0 ? new Set(threat(this.b, hunter)) : undefined; this.view.hint(this.def.flow ? coming(this.b) : []); if (this.def.goal.kind === 'free') this.view.aims(R.shut(this.b));
     // deep water says something only if somebody it concerns can be over it: ours for danger, the other side for a blow
     const flies = (ours: boolean) => this.b.units.some((u) => u.hp > 0 && !u.carriedBy && (u.side === 'enemy') !== ours && R.cls(u).type === 'fly'), deep = (k: number) => { const [x, y] = R.unkey(this.b, k); return this.b.rows[y]![x] === '~'; };
     const ours = flies(true), blow = foe ? ours : flies(false), seen = new Map([...tiles].filter(([k, t]) => t === 'move' || (t === 'hit' ? blow : ours) || !deep(k)));

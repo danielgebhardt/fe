@@ -287,6 +287,8 @@ export function verdict(b: Battle): 'won' | 'lost' | undefined {
   if (b.flags.seized || b.flags.escaped) return 'won';
   return;
 }
+/** the pens nobody has opened or emptied yet */
+export const shut = (b: Battle): [number, number][] => b.rows.flatMap((r, y) => [...r].flatMap((c, x): [number, number][] => (c === 'Q' && !b.flags[`seen:${x},${y}`] ? [[x, y]] : [])));
 /** the pens of a battle about them: opened, hauled away, still shut */
 export function pens(b: Battle): { open: number; lost: number; left: number } { let open = 0, lost = 0, left = 0; b.rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === 'q') lost++; else if (c === 'Q') { if (b.flags[`seen:${x},${y}`]) open++; else left++; } })); return { open, lost, left }; }
 /** nothing was lost that could have been: every cart across, every pen opened */
