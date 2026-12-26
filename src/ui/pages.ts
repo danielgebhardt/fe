@@ -11,34 +11,179 @@ import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { ask } from './ask.ts';
 
 export function sheet(app: App, title: Kid, body: HTMLElement, back: () => void, o: { class?: string; foot?: Kid[] } = {}) {
-  const veil = show(app.ui, el('div', 'veil')), end = () => { hide(veil); back(); };
-  veil.append(el('div', `page ${o.class ?? ''}`, el('header', {}, el('h2', {}, title), button(sign('close'), end, { class: 'x', sound: 'back', id: 'close' })), body, o.foot && el('div', 'keys', ...o.foot)));
-  veil.addEventListener('click', (e) => { if (e.target === veil) end(); });
+  const veil = show(app.ui, el('div', 'veil')),
+    end = () => {
+      hide(veil);
+      back();
+    };
+  veil.append(
+    el(
+      'div',
+      `page ${o.class ?? ''}`,
+      el('header', {}, el('h2', {}, title), button(sign('close'), end, { class: 'x', sound: 'back', id: 'close' })),
+      body,
+      o.foot && el('div', 'keys', ...o.foot),
+    ),
+  );
+  veil.addEventListener('click', (e) => {
+    if (e.target === veil) end();
+  });
   return { veil, end, close: () => hide(veil) };
 }
 /** made for one person, and never sold again */
 export const precious = (i: Item) => !!i.only && !!CAST[i.only];
-export const BOOST: Record<string, string> = { hp: 'health', pow: 'strength', skl: 'skill', spd: 'speed', lck: 'luck', def: 'defense', res: 'resistance', mov: 'movement', con: 'build' };
+export const BOOST: Record<string, string> = {
+  hp: 'health',
+  pow: 'strength',
+  skl: 'skill',
+  spd: 'speed',
+  lck: 'luck',
+  def: 'defense',
+  res: 'resistance',
+  mov: 'movement',
+  con: 'build',
+};
 export function itemsPage(app: App, b: Battle, u: Unit, on: { used: (say: { hp?: number; text?: string }) => void; back: () => void }) {
-  const list = el('div', 'list'), info = el('div', 'info'); let picked: Carried | null = null;
+  const list = el('div', 'list'),
+    info = el('div', 'info');
+  let picked: Carried | null = null;
   const paint = () => {
-    list.replaceChildren(...u.items.map((c) => itemRow(c, { u, picked: c === picked, first: isWeapon(item(c)) && canUse(u, item(c)) && u.items.find((q) => isWeapon(item(q)) && canUse(u, item(q))) === c, on: () => { sfx('tap'); picked = c === picked ? null : c; paint(); } })));
-    if (!picked) { info.replaceChildren(el('p', 'dim', 'Tap an item to see what it does.')); return; }
-    const c = picked, i = item(c), keys: HTMLElement[] = [];
-    if (isWeapon(i) || i.kind === 'staff') { if (u.items.indexOf(c) > 0 && armed(u) !== c) keys.push(button('Take in hand', () => { u.items.splice(u.items.indexOf(c), 1); u.items.unshift(c); picked = null; paint(); }, { off: !canUse(u, i), class: 'main' })); }
-    else if (i.kind === 'use' && i.use !== 'sell' && i.use !== 'key' && i.use !== 'chest' && i.use !== 'door') keys.push(button('Use', () => {
-      if (!canDrink(u, i)) { info.querySelector('.why')?.remove(); info.append(el('p', 'why', why(u, c))); return; }
-      if (i.use === 'promote') { choosePath(app, u, (to) => { drink(b, u, c); promote(u, to); page.close(); on.used({ text: `${u.name} is a ${cls(u).name} now.` }); }); return; }
-      const r = drink(b, u, c); page.close(); on.used(r.hp ? { hp: r.hp } : r.stat ? { text: `${u.name}'s ${BOOST[r.stat]} went up by ${r.n}.` } : { text: `${u.name} feels better.` });
-    }, { off: !canDrink(u, i), class: 'main', id: 'use' }));
-    if (!precious(i)) keys.push(button('Throw away', () => void ask(app, `Throw the ${i.name} away for good?`, 'Throw away', 'Keep it').then((ok) => { if (ok) { u.items.splice(u.items.indexOf(c), 1); picked = null; paint(); } }), {}));
+    list.replaceChildren(
+      ...u.items.map((c) =>
+        itemRow(c, {
+          u,
+          picked: c === picked,
+          first: isWeapon(item(c)) && canUse(u, item(c)) && u.items.find((q) => isWeapon(item(q)) && canUse(u, item(q))) === c,
+          on: () => {
+            sfx('tap');
+            picked = c === picked ? null : c;
+            paint();
+          },
+        }),
+      ),
+    );
+    if (!picked) {
+      info.replaceChildren(el('p', 'dim', 'Tap an item to see what it does.'));
+      return;
+    }
+    const c = picked,
+      i = item(c),
+      keys: HTMLElement[] = [];
+    if (isWeapon(i) || i.kind === 'staff') {
+      if (u.items.indexOf(c) > 0 && armed(u) !== c)
+        keys.push(
+          button(
+            'Take in hand',
+            () => {
+              u.items.splice(u.items.indexOf(c), 1);
+              u.items.unshift(c);
+              picked = null;
+              paint();
+            },
+            { off: !canUse(u, i), class: 'main' },
+          ),
+        );
+    } else if (i.kind === 'use' && i.use !== 'sell' && i.use !== 'key' && i.use !== 'chest' && i.use !== 'door')
+      keys.push(
+        button(
+          'Use',
+          () => {
+            if (!canDrink(u, i)) {
+              info.querySelector('.why')?.remove();
+              info.append(el('p', 'why', why(u, c)));
+              return;
+            }
+            if (i.use === 'promote') {
+              choosePath(app, u, (to) => {
+                drink(b, u, c);
+                promote(u, to);
+                page.close();
+                on.used({ text: `${u.name} is a ${cls(u).name} now.` });
+              });
+              return;
+            }
+            const r = drink(b, u, c);
+            page.close();
+            on.used(r.hp ? { hp: r.hp } : r.stat ? { text: `${u.name}'s ${BOOST[r.stat]} went up by ${r.n}.` } : { text: `${u.name} feels better.` });
+          },
+          { off: !canDrink(u, i), class: 'main', id: 'use' },
+        ),
+      );
+    if (!precious(i))
+      keys.push(
+        button(
+          'Throw away',
+          () =>
+            void ask(app, `Throw the ${i.name} away for good?`, 'Throw away', 'Keep it').then((ok) => {
+              if (ok) {
+                u.items.splice(u.items.indexOf(c), 1);
+                picked = null;
+                paint();
+              }
+            }),
+          {},
+        ),
+      );
     info.replaceChildren(el('p', {}, isWeapon(i) ? [el('b', {}, weaponFacts(u, c)), el('br'), i.text] : i.text), el('div', 'keys', ...keys));
   };
-  const page = sheet(app, `${u.name}'s items`, el('div', {}, list, info), on.back); paint();
+  const page = sheet(app, `${u.name}'s items`, el('div', {}, list, info), on.back);
+  paint();
 }
-export const why = (u: Unit, c: Carried) => { const i = item(c); return !canUse(u, i) ? `${u.name} can't use this.` : i.use === 'heal' ? `${u.name} is in full health.` : i.use === 'cure' ? `${u.name} isn't poisoned.` : i.use === 'promote' ? (u.lead ? 'Tamsin\'s time will come in another way.' : cls(u).tier === 2 ? `${u.name} has been promoted already.` : `${u.name} has to reach level 10 first.`) : 'Not now.'; };
+export const why = (u: Unit, c: Carried) => {
+  const i = item(c);
+  return !canUse(u, i)
+    ? `${u.name} can't use this.`
+    : i.use === 'heal'
+      ? `${u.name} is in full health.`
+      : i.use === 'cure'
+        ? `${u.name} isn't poisoned.`
+        : i.use === 'promote'
+          ? u.lead
+            ? "Tamsin's time will come in another way."
+            : cls(u).tier === 2
+              ? `${u.name} has been promoted already.`
+              : `${u.name} has to reach level 10 first.`
+          : 'Not now.';
+};
 /** which way to go at a promotion */
 export function choosePath(app: App, u: Unit, pick: (to: string) => void) {
-  const to = cls(u).to ?? [], body = el('div', 'paths'); const s = sheet(app, `A new path for ${u.name}`, body, () => {});
-  body.append(...to.map((id) => { const c = CLASSES[id]!, g = c.gain!; const e = el('button', { class: 'path', type: 'button' }, el('h3', {}, c.name), el('p', {}, c.text), el('div', 'gains', ...Object.entries(g).filter(([, n]) => n).map(([k, n]) => el('span', {}, BOOST[k] === 'strength' && c.magic ? 'magic' : BOOST[k], el('b', {}, `+${n}`)))), el('p', 'dim', `Moves ${c.move} · ${Object.keys(c.kinds).map((k) => ({ sword: 'swords', lance: 'lances', axe: 'axes', bow: 'bows', anima: 'elements', light: 'light', dark: 'dark', staff: 'staves' }[k])).join(', ')}`)); e.addEventListener('click', () => { sfx('pick'); void ask(app, `${u.name} becomes a ${c.name}?`, 'Yes', 'Not yet').then((ok) => { if (ok) { s.close(); pick(id); } }); }); return e; }));
+  const to = cls(u).to ?? [],
+    body = el('div', 'paths');
+  const s = sheet(app, `A new path for ${u.name}`, body, () => {});
+  body.append(
+    ...to.map((id) => {
+      const c = CLASSES[id]!,
+        g = c.gain!;
+      const e = el(
+        'button',
+        { class: 'path', type: 'button' },
+        el('h3', {}, c.name),
+        el('p', {}, c.text),
+        el(
+          'div',
+          'gains',
+          ...Object.entries(g)
+            .filter(([, n]) => n)
+            .map(([k, n]) => el('span', {}, BOOST[k] === 'strength' && c.magic ? 'magic' : BOOST[k], el('b', {}, `+${n}`))),
+        ),
+        el(
+          'p',
+          'dim',
+          `Moves ${c.move} · ${Object.keys(c.kinds)
+            .map((k) => ({ sword: 'swords', lance: 'lances', axe: 'axes', bow: 'bows', anima: 'elements', light: 'light', dark: 'dark', staff: 'staves' })[k])
+            .join(', ')}`,
+        ),
+      );
+      e.addEventListener('click', () => {
+        sfx('pick');
+        void ask(app, `${u.name} becomes a ${c.name}?`, 'Yes', 'Not yet').then((ok) => {
+          if (ok) {
+            s.close();
+            pick(id);
+          }
+        });
+      });
+      return e;
+    }),
+  );
 }

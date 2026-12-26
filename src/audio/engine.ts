@@ -69,7 +69,7 @@ let clock = -1;
 let stuck = 0;
 function watch() {
   if (!ctx || document.hidden || mute()) return void (stuck = 0);
-  if (ctx.state !== 'running') return void (stuck = 0, void ctx.resume().catch(() => {}));
+  if (ctx.state !== 'running') return void ((stuck = 0), void ctx.resume().catch(() => {}));
   stuck = ctx.currentTime === clock ? stuck + 1 : 0;
   clock = ctx.currentTime;
   if (stuck < 3) return;
@@ -191,7 +191,18 @@ function plucked(c: AudioContext, soft: boolean, f: number) {
 }
 /** How each instrument stands in the hall: left or right, and how much of it echoes. */
 const PLACE: Record<Inst, [pan: number, wet: number]> = {
-  lute: [-0.25, 0.3], harp: [0.35, 0.55], strings: [0.05, 0.6], viol: [-0.3, 0.55], choir: [0, 0.8], flute: [0.2, 0.55], horn: [0.15, 0.6], bass: [0, 0.1], bell: [0.4, 0.8], drum: [0, 0.28], trumpet: [-0.12, 0.5], reed: [0.22, 0.4],
+  lute: [-0.25, 0.3],
+  harp: [0.35, 0.55],
+  strings: [0.05, 0.6],
+  viol: [-0.3, 0.55],
+  choir: [0, 0.8],
+  flute: [0.2, 0.55],
+  horn: [0.15, 0.6],
+  bass: [0, 0.1],
+  bell: [0.4, 0.8],
+  drum: [0, 0.28],
+  trumpet: [-0.12, 0.5],
+  reed: [0.22, 0.4],
 };
 /** One part's way in: its body (what colors every note alike), then its place in the hall. */
 function seat(c: AudioContext, inst: Inst, vol: number, dry: GainNode, wet: GainNode): GainNode {
@@ -208,12 +219,25 @@ function seat(c: AudioContext, inst: Inst, vol: number, dry: GainNode, wet: Gain
   };
   if (inst === 'choir')
     // a sung "ah"
-    for (const [f, q, v] of [[640, 5, 1], [1080, 8, 0.7], [2600, 9, 0.22], [260, 1, 0.35]]) {
+    for (const [f, q, v] of [
+      [640, 5, 1],
+      [1080, 8, 0.7],
+      [2600, 9, 0.22],
+      [260, 1, 0.35],
+    ]) {
       const g = c.createGain();
       g.gain.value = v;
-      way.connect(filter('bandpass', f, q)).connect(g).connect(out);
+      way
+        .connect(filter('bandpass', f, q))
+        .connect(g)
+        .connect(out);
     }
-  else if (inst === 'viol') way.connect(filter('peaking', 480, 1.4, 5)).connect(filter('peaking', 1150, 1.6, -4)).connect(filter('lowpass', 4200, 0.5)).connect(out);
+  else if (inst === 'viol')
+    way
+      .connect(filter('peaking', 480, 1.4, 5))
+      .connect(filter('peaking', 1150, 1.6, -4))
+      .connect(filter('lowpass', 4200, 0.5))
+      .connect(out);
   else way.connect(out);
   const pan = c.createStereoPanner();
   pan.pan.value = PLACE[inst][0];
@@ -236,7 +260,9 @@ function shake(c: AudioContext, on: OscillatorNode[], f: number, t: number, end:
 let wave: PeriodicWave | null = null;
 function pulse(c: AudioContext) {
   if (wave) return wave;
-  const n = 24, im = new Float32Array(n), re = new Float32Array(n);
+  const n = 24,
+    im = new Float32Array(n),
+    re = new Float32Array(n);
   for (let i = 1; i < n; i++) im[i] = (2 / (i * Math.PI)) * Math.sin(i * Math.PI * 0.25);
   return (wave = c.createPeriodicWave(re, im));
 }
@@ -375,7 +401,15 @@ function voice(c: AudioContext, inst: Inst, f: number, t: number, len: number, v
     }
     case 'bell': {
       // a church bell: a hum an octave down, a minor third in it, and the high ones dying first
-      for (const [k, q, d] of [[0.5, 0.35, 1.5], [1, 1, 1.1], [1.19, 0.4, 0.8], [1.5, 0.25, 0.6], [2, 0.5, 0.5], [2.74, 0.25, 0.3], [4.1, 0.14, 0.15]]) {
+      for (const [k, q, d] of [
+        [0.5, 0.35, 1.5],
+        [1, 1, 1.1],
+        [1.19, 0.4, 0.8],
+        [1.5, 0.25, 0.6],
+        [2, 0.5, 0.5],
+        [2.74, 0.25, 0.3],
+        [4.1, 0.14, 0.15],
+      ]) {
         const g = c.createGain();
         g.gain.setValueAtTime(0, t);
         g.gain.linearRampToValueAtTime(0.13 * v * q, t + 0.004);
@@ -418,9 +452,9 @@ function drum(c: AudioContext, k: string, t: number, v: number, to: AudioNode) {
     until(b, g);
   };
   // k and t: a big skin drum and a smaller one, each with the knock of the stick; s: a field drum; h: a shaker; c: a cymbal
-  if (k === 'k') skin(72, 0.75, 0.5), rattle('lowpass', 900, 0.22, 0.04);
-  else if (k === 't') skin(125, 0.5, 0.3), rattle('bandpass', 1100, 0.14, 0.03);
-  else if (k === 's') skin(190, 0.2, 0.1), rattle('bandpass', 2100, 0.34, 0.17);
+  if (k === 'k') (skin(72, 0.75, 0.5), rattle('lowpass', 900, 0.22, 0.04));
+  else if (k === 't') (skin(125, 0.5, 0.3), rattle('bandpass', 1100, 0.14, 0.03));
+  else if (k === 's') (skin(190, 0.2, 0.1), rattle('bandpass', 2100, 0.34, 0.17));
   else if (k === 'c') rattle('highpass', 5200, 0.15, 1.6);
   else rattle('highpass', 7000, 0.09, 0.06);
 }
@@ -481,7 +515,10 @@ function start(name: string) {
   const bar0 = c.currentTime + 0.08;
   // each part repeats to fill the length of the longest one
   const from = song.once ? 0 : (left.get(name) ?? 0) % total;
-  const queue = parts.map((p) => { const k = p.notes.findIndex((n) => n.at >= from % p.len); return Math.max(0, k); });
+  const queue = parts.map((p) => {
+    const k = p.notes.findIndex((n) => n.at >= from % p.len);
+    return Math.max(0, k);
+  });
   const turn = parts.map((p) => Math.floor(from / p.len) + (p.notes.length && !p.notes.some((n) => n.at >= from % p.len) ? 1 : 0));
   const pump = () => {
     if (!ctx || ctx.state !== 'running') return;
@@ -503,7 +540,7 @@ function start(name: string) {
           }
         }
         queue[k]++;
-        if (queue[k] >= p.notes.length) (queue[k] = 0), turn[k]++;
+        if (queue[k] >= p.notes.length) ((queue[k] = 0), turn[k]++);
       }
     });
   };
@@ -566,9 +603,17 @@ function hiss(kind: BiquadFilterType, f0: number, f1: number, len: number, v: nu
   b.stop(t + len);
   until(b, g);
 }
-const chord = (fs: number[], gap = 0.07, len = 0.5, v = 0.13) => fs.forEach((f, i) => (tone('triangle', f, f, len, v, i * gap), tone('sine', f * 2, f * 2, len * 0.6, v * 0.3, i * gap)));
+const chord = (fs: number[], gap = 0.07, len = 0.5, v = 0.13) =>
+  fs.forEach((f, i) => (tone('triangle', f, f, len, v, i * gap), tone('sine', f * 2, f * 2, len * 0.6, v * 0.3, i * gap)));
 /** Struck metal: tones that don't belong together, the high ones gone first. */
-const clang = (f: number, len: number, v: number, at = 0) => [[1, 1], [1.51, 0.6], [2.32, 0.5], [3.37, 0.3], [4.73, 0.2]].forEach(([k, q]) => tone('sine', f * k, f * k * 0.995, len / Math.sqrt(k), v * q, at));
+const clang = (f: number, len: number, v: number, at = 0) =>
+  [
+    [1, 1],
+    [1.51, 0.6],
+    [2.32, 0.5],
+    [3.37, 0.3],
+    [4.73, 0.2],
+  ].forEach(([k, q]) => tone('sine', f * k, f * k * 0.995, len / Math.sqrt(k), v * q, at));
 /** A plucked string of its own, for the menus. */
 const pluck = (f: number, v: number, at = 0) => {
   const t = ctx!.currentTime + at;
@@ -590,21 +635,60 @@ const SFX: Record<Sound, () => unknown> = {
   back: () => (pluck(587, 0.16), pluck(440, 0.17, 0.055)),
   warn: () => (tone('triangle', 156, 140, 0.09, 0.2), tone('triangle', 147, 131, 0.13, 0.2, 0.09)),
   // a church bell from not far away: a hum an octave down, a minor third in it, and the high ones dying first
-  bell: () => { for (const at of [0, 1.5]) { for (const [k, q, d] of [[0.5, 0.35, 4], [1, 1, 3.2], [1.19, 0.4, 2.2], [1.5, 0.25, 1.7], [2, 0.5, 1.4], [2.74, 0.25, 0.8], [4.1, 0.14, 0.4]]) tone('sine', 294 * k!, 294 * k!, d!, 0.16 * q!, at); hiss('bandpass', 2400, 1200, 0.04, 0.12, at, 2); } },
+  bell: () => {
+    for (const at of [0, 1.5]) {
+      for (const [k, q, d] of [
+        [0.5, 0.35, 4],
+        [1, 1, 3.2],
+        [1.19, 0.4, 2.2],
+        [1.5, 0.25, 1.7],
+        [2, 0.5, 1.4],
+        [2.74, 0.25, 0.8],
+        [4.1, 0.14, 0.4],
+      ])
+        tone('sine', 294 * k!, 294 * k!, d!, 0.16 * q!, at);
+      hiss('bandpass', 2400, 1200, 0.04, 0.12, at, 2);
+    }
+  },
   open: () => (hiss('bandpass', near(1100), 3600, 0.16, 0.15, 0, 1.2), hiss('bandpass', 3000, 1300, 0.1, 0.08, 0.13, 1.2)),
   step: () => (hiss('bandpass', near(520, 0.25), 260, 0.06, 0.14), tone('sine', near(95, 0.1), 60, 0.05, 0.09)),
-  hoof: () => { for (const k of [0, 0.07]) hiss('bandpass', near(700, 0.2), 320, 0.05, 0.16, k, 1.6), tone('sine', near(130, 0.1), 70, 0.05, 0.13, k); },
+  hoof: () => {
+    for (const k of [0, 0.07]) (hiss('bandpass', near(700, 0.2), 320, 0.05, 0.16, k, 1.6), tone('sine', near(130, 0.1), 70, 0.05, 0.13, k));
+  },
   swing: () => (hiss('bandpass', near(800), 2900, 0.11, 0.22, 0, 1.8), hiss('bandpass', 2900, 1200, 0.08, 0.1, 0.09, 1.8)),
   hit: () => (hiss('lowpass', near(3800), 260, 0.15, 0.8), tone('sine', near(180), 52, 0.18, 0.5), clang(near(1150, 0.1), 0.16, 0.045)),
   crit: () => (hiss('lowpass', 5200, 180, 0.32, 1), tone('sine', 150, 34, 0.42, 0.8), clang(980, 0.5, 0.1), hiss('bandpass', 2600, 700, 0.3, 0.16, 0.05)),
   miss: () => hiss('bandpass', near(2000), 650, 0.18, 0.14, 0, 2.4),
   block: () => (clang(near(1250, 0.05), 0.42, 0.13), clang(near(2050, 0.05), 0.22, 0.06, 0.012), hiss('highpass', 5200, 3200, 0.04, 0.12)),
-  fall: () => (tone('triangle', 294, 73, 0.5, 0.18), tone('sine', 88, 36, 0.3, 0.45, 0.3), hiss('lowpass', 900, 130, 0.32, 0.28, 0.3), clang(840, 0.3, 0.025, 0.34)),
-  fire: () => { hiss('lowpass', 400, 2600, 0.18, 0.36); hiss('lowpass', 2300, 160, 0.65, 0.36, 0.12); tone('sine', 110, 45, 0.4, 0.3, 0.08); for (let i = 0; i < 6; i++) hiss('highpass', 3000, 2500, 0.02, 0.12, 0.2 + Math.random() * 0.4); },
-  bolt: () => { for (let i = 0; i < 4; i++) hiss('highpass', near(4600, 0.3), 1200, 0.05, 0.42, i * 0.035); hiss('lowpass', 1700, 60, 0.95, 0.55, 0.1); tone('sine', 82, 30, 0.6, 0.4, 0.1); },
-  ice: () => { for (const [i, f] of [2093, 2637, 3136, 3951, 3322].entries()) tone('sine', near(f, 0.02), f * 0.98, 0.3, 0.06, i * 0.04); hiss('highpass', 5200, 3800, 0.2, 0.12, 0.06); hiss('bandpass', 2600, 1100, 0.09, 0.2, 0.2, 1.5); },
+  fall: () => (
+    tone('triangle', 294, 73, 0.5, 0.18),
+    tone('sine', 88, 36, 0.3, 0.45, 0.3),
+    hiss('lowpass', 900, 130, 0.32, 0.28, 0.3),
+    clang(840, 0.3, 0.025, 0.34)
+  ),
+  fire: () => {
+    hiss('lowpass', 400, 2600, 0.18, 0.36);
+    hiss('lowpass', 2300, 160, 0.65, 0.36, 0.12);
+    tone('sine', 110, 45, 0.4, 0.3, 0.08);
+    for (let i = 0; i < 6; i++) hiss('highpass', 3000, 2500, 0.02, 0.12, 0.2 + Math.random() * 0.4);
+  },
+  bolt: () => {
+    for (let i = 0; i < 4; i++) hiss('highpass', near(4600, 0.3), 1200, 0.05, 0.42, i * 0.035);
+    hiss('lowpass', 1700, 60, 0.95, 0.55, 0.1);
+    tone('sine', 82, 30, 0.6, 0.4, 0.1);
+  },
+  ice: () => {
+    for (const [i, f] of [2093, 2637, 3136, 3951, 3322].entries()) tone('sine', near(f, 0.02), f * 0.98, 0.3, 0.06, i * 0.04);
+    hiss('highpass', 5200, 3800, 0.2, 0.12, 0.06);
+    hiss('bandpass', 2600, 1100, 0.09, 0.2, 0.2, 1.5);
+  },
   light: () => (chord([880, 1109, 1319, 1760], 0.045, 0.6, 0.075), hiss('highpass', 6000, 8000, 0.5, 0.025, 0.05)),
-  dark: () => (tone('sawtooth', 147, 58, 0.65, 0.1), tone('sine', 156, 55, 0.75, 0.28), tone('sine', 208, 73, 0.75, 0.16), hiss('bandpass', 260, 900, 0.55, 0.12, 0, 4)),
+  dark: () => (
+    tone('sawtooth', 147, 58, 0.65, 0.1),
+    tone('sine', 156, 55, 0.75, 0.28),
+    tone('sine', 208, 73, 0.75, 0.16),
+    hiss('bandpass', 260, 900, 0.55, 0.12, 0, 4)
+  ),
   heal: () => chord([587, 740, 880, 1175, 1480], 0.065, 0.5, 0.075),
   loose: () => (tone('triangle', near(210), 96, 0.14, 0.24), hiss('highpass', 3400, 1100, 0.05, 0.2), hiss('bandpass', 1500, 3000, 0.2, 0.14, 0.03, 2.2)),
   arrow: () => (hiss('bandpass', near(1500), 420, 0.07, 0.36, 0, 1.6), tone('sine', near(240), 95, 0.08, 0.26)),
@@ -615,15 +699,35 @@ const SFX: Record<Sound, () => unknown> = {
   door: () => (hiss('bandpass', 500, 210, 0.42, 0.3, 0, 5), tone('sine', 100, 44, 0.24, 0.5, 0.36), hiss('lowpass', 900, 120, 0.2, 0.36, 0.36)),
   // a voice without words: short, soft, never the same twice
   talk: () => tone('triangle', near(330, 0.12), near(300, 0.12), 0.034, 0.045),
-  join: () => { for (const [f, at, len] of [[147, 0, 0.22], [220, 0.15, 0.5]]) tone('triangle', f, f, len, 0.24, at), tone('sawtooth', f, f, len, 0.045, at); },
-  wash: () => { hiss('lowpass', 300, 1500, 0.5, 0.3); hiss('bandpass', 900, 380, 0.9, 0.22, 0.35); hiss('highpass', 2600, 4200, 0.5, 0.06, 0.55); },
-  burn: () => { hiss('lowpass', 400, 2600, 0.18, 0.36); hiss('lowpass', 2300, 160, 0.65, 0.36, 0.12); tone('sine', 110, 45, 0.4, 0.3, 0.08); for (let i = 0; i < 6; i++) hiss('highpass', 3000, 2500, 0.02, 0.12, 0.2 + Math.random() * 0.4); },
+  join: () => {
+    for (const [f, at, len] of [
+      [147, 0, 0.22],
+      [220, 0.15, 0.5],
+    ])
+      (tone('triangle', f, f, len, 0.24, at), tone('sawtooth', f, f, len, 0.045, at));
+  },
+  wash: () => {
+    hiss('lowpass', 300, 1500, 0.5, 0.3);
+    hiss('bandpass', 900, 380, 0.9, 0.22, 0.35);
+    hiss('highpass', 2600, 4200, 0.5, 0.06, 0.55);
+  },
+  burn: () => {
+    hiss('lowpass', 400, 2600, 0.18, 0.36);
+    hiss('lowpass', 2300, 160, 0.65, 0.36, 0.12);
+    tone('sine', 110, 45, 0.4, 0.3, 0.08);
+    for (let i = 0; i < 6; i++) hiss('highpass', 3000, 2500, 0.02, 0.12, 0.2 + Math.random() * 0.4);
+  },
   wing: () => (hiss('bandpass', near(260), 620, 0.13, 0.3, 0, 1.4), hiss('bandpass', 560, 200, 0.13, 0.2, 0.11, 1.4)),
   leap: () => (hiss('bandpass', 420, 1900, 0.24, 0.2, 0, 1.5), tone('sine', 150, 300, 0.12, 0.09)),
   land: () => (tone('sine', near(92), 34, 0.32, 0.62), hiss('lowpass', 800, 110, 0.24, 0.38), hiss('bandpass', 1800, 700, 0.3, 0.05, 0.05)),
   flash: () => (tone('sine', 1760, 3520, 0.16, 0.08), tone('triangle', 2637, 2637, 0.3, 0.05, 0.05), hiss('highpass', 7000, 9000, 0.25, 0.06)),
   charge: () => (tone('sine', 147, 440, 0.75, 0.15), tone('triangle', 220, 663, 0.75, 0.06), hiss('bandpass', 300, 1800, 0.75, 0.12, 0, 3)),
-  turn: () => (tone('triangle', 147, 147, 0.5, 0.2), tone('triangle', 220, 220, 0.6, 0.14, 0.1), hiss('lowpass', 420, 90, 0.4, 0.4), clang(587, 0.7, 0.03, 0.1)),
+  turn: () => (
+    tone('triangle', 147, 147, 0.5, 0.2),
+    tone('triangle', 220, 220, 0.6, 0.14, 0.1),
+    hiss('lowpass', 420, 90, 0.4, 0.4),
+    clang(587, 0.7, 0.03, 0.1)
+  ),
 };
 export function sfx(name: Sound) {
   if (!ctx || ctx.state !== 'running' || vol.sound <= 0) return;
@@ -631,10 +735,37 @@ export function sfx(name: Sound) {
 }
 /** a song worked out at once instead of played, to measure and compare (tools/hear.ts) */
 export async function render(name: string, secs: number, only?: number): Promise<AudioBuffer> {
-  const song = SONGS[name]!, c = new OfflineAudioContext(2, Math.round(secs * 22050), 22050) as unknown as AudioContext, had = noise;
-  noise = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; plucks.clear(); wave = null;
-  const out = c.createGain(); out.gain.value = song.vol ?? 1; out.connect(c.destination); const wet = c.createGain(); wet.gain.value = song.vol ?? 1; wet.connect(echo(c, 2.3, 3, 0.5, c.destination));
-  const step = 60 / song.bpm / 2, parts = song.parts.map((p) => ({ ...p, ...parse(p.notes) }));
-  parts.forEach((p, k) => { if (only !== undefined && only !== k) return; const s = seat(c, p.inst, p.vol ?? 1, out, wet); for (let turn = 0; turn * p.len * step < secs && (!song.once || !turn); turn++) for (const n of p.notes) { const t = (turn * p.len + n.at) * step + 0.02; if (t > secs) break; for (const w of n.what) if (p.inst === 'drum') drum(c, w, t, n.v, s); else voice(c, p.inst, hz(w), t, n.len * step, n.v / Math.sqrt(n.what.length), s); } });
-  const b = await (c as unknown as OfflineAudioContext).startRendering(); noise = had; plucks.clear(); wave = null; return b;
+  const song = SONGS[name]!,
+    c = new OfflineAudioContext(2, Math.round(secs * 22050), 22050) as unknown as AudioContext,
+    had = noise;
+  noise = c.createBuffer(1, c.sampleRate, c.sampleRate);
+  const d = noise.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  plucks.clear();
+  wave = null;
+  const out = c.createGain();
+  out.gain.value = song.vol ?? 1;
+  out.connect(c.destination);
+  const wet = c.createGain();
+  wet.gain.value = song.vol ?? 1;
+  wet.connect(echo(c, 2.3, 3, 0.5, c.destination));
+  const step = 60 / song.bpm / 2,
+    parts = song.parts.map((p) => ({ ...p, ...parse(p.notes) }));
+  parts.forEach((p, k) => {
+    if (only !== undefined && only !== k) return;
+    const s = seat(c, p.inst, p.vol ?? 1, out, wet);
+    for (let turn = 0; turn * p.len * step < secs && (!song.once || !turn); turn++)
+      for (const n of p.notes) {
+        const t = (turn * p.len + n.at) * step + 0.02;
+        if (t > secs) break;
+        for (const w of n.what)
+          if (p.inst === 'drum') drum(c, w, t, n.v, s);
+          else voice(c, p.inst, hz(w), t, n.len * step, n.v / Math.sqrt(n.what.length), s);
+      }
+  });
+  const b = await (c as unknown as OfflineAudioContext).startRendering();
+  noise = had;
+  plucks.clear();
+  wave = null;
+  return b;
 }

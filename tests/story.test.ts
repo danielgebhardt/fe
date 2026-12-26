@@ -6,32 +6,111 @@ import { PEOPLE, nameOf } from '../src/story/people.ts';
 import { LAND, PLACES } from '../src/story/route.ts';
 import { VIEWS } from '../src/world/arena.ts';
 import { MOODS as MOOD } from '../src/game/moods.ts';
-const bosses = new Set(Object.values(BATTLES).flatMap((d) => Object.values(d.foes).flatMap((f) => (f.id ? [f.id] : [])))), known = (id: string) => !!CAST[id] || !!PEOPLE[id] || bosses.has(id);
-const GROUNDS = ['green', 'snow', 'keep', 'cave', 'tourney', 'tower', 'hall'], STARS = (t: string) => (t.match(/\*/g)?.length ?? 0) % 2 === 0, MOODS = ['plain', 'glad', 'sad', 'angry', 'shock', 'shut'];
+const bosses = new Set(Object.values(BATTLES).flatMap((d) => Object.values(d.foes).flatMap((f) => (f.id ? [f.id] : [])))),
+  known = (id: string) => !!CAST[id] || !!PEOPLE[id] || bosses.has(id);
+const GROUNDS = ['green', 'snow', 'keep', 'cave', 'tourney', 'tower', 'hall'],
+  STARS = (t: string) => (t.match(/\*/g)?.length ?? 0) % 2 === 0,
+  MOODS = ['plain', 'glad', 'sad', 'angry', 'shock', 'shut'];
 /** the longest lines the box holds on a small phone: measured by `tools/speech.ts` */
-const SAID = 160, NOTE = 165;
+const SAID = 160,
+  NOTE = 165;
 describe('scenes', () => {
-  it('keeps the words of houses and villages short enough for the box', () => { for (const d of Object.values(BATTLES)) for (const g of [...Object.values(d.houses ?? {}), ...Object.values(d.villages ?? {})]) for (const t of g.text) { expect(t.length, `${t} (${t.length})`).toBeLessThan(SAID); expect(STARS(t), t).toBe(true); } });
+  it('keeps the words of houses and villages short enough for the box', () => {
+    for (const d of Object.values(BATTLES))
+      for (const g of [...Object.values(d.houses ?? {}), ...Object.values(d.villages ?? {})])
+        for (const t of g.text) {
+          expect(t.length, `${t} (${t.length})`).toBeLessThan(SAID);
+          expect(STARS(t), t).toBe(true);
+        }
+  });
   it('has every scene that a battle asks for', () => {
-    const want = Object.values(BATTLES).flatMap((d) => [d.before, d.after, d.opening, ...(d.waves ?? []).map((w) => w.scene), ...(d.talks ?? []).map((t) => t.scene), ...Object.values(d.houses ?? {}).map((h) => h.scene), ...(d.events ?? []).map((e) => e.scene)]).filter((x): x is string => !!x);
+    const want = Object.values(BATTLES)
+      .flatMap((d) => [
+        d.before,
+        d.after,
+        d.opening,
+        ...(d.waves ?? []).map((w) => w.scene),
+        ...(d.talks ?? []).map((t) => t.scene),
+        ...Object.values(d.houses ?? {}).map((h) => h.scene),
+        ...(d.events ?? []).map((e) => e.scene),
+      ])
+      .filter((x): x is string => !!x);
     expect(want.filter((w) => !SCENES[w])).toEqual([]);
   });
-  it('has all three talks for every pair of friends (Garrick is away for now)', () => { expect(Object.keys(BONDS).flatMap((k) => [1, 2, 3].map((n) => `${k}:${n}`)).filter((k) => !SCENES[k] && !(k.includes('garrick') && !k.endsWith(':1')))).toEqual([]); expect(Object.keys(SCENES).filter((k) => k.includes('+') && !BONDS[k.split(':')[0]!])).toEqual([]); });
-  for (const [id, text] of Object.entries(SCENES)) it(`${id} reads well`, () => {
-    let open = 0; const on: string[] = [];
-    for (const l of text.split('\n').map((q) => q.trim()).filter(Boolean)) {
-      const [k, ...r] = l.split(' ') as [string, ...string[]];
-      if (k === 'bg') { expect(GROUNDS.includes(r[1] ?? 'green'), l).toBe(true); expect(VIEWS.includes(r[0]!) || r[0]!.length === 1, l).toBe(true); expect(!r[2] || !!MOOD[r[2]], l).toBe(true); on.length = 0; continue; }
-      if (k === 'left' || k === 'right') { expect(r[0]!.split('|').every(known), l).toBe(true); expect(r.length < 2 || MOODS.includes(r[1]!), l).toBe(true); continue; }
-      if (k === 'out') { for (const q of r) expect(q === 'all' || known(q), l).toBe(true); continue; }
-      if (k === 'if') { open++; expect(r[0] === 'all' || r[0] === 'saw:awake' || (r[0]!.startsWith('won:') ? !!BATTLES[r[0]!.slice(4)] : r[0]!.split(/[|&]/).every((q) => known(q.replace('new:', '')))), l).toBe(true); continue; } if (k === 'fi') { open--; continue; } if (['else', 'song', 'sfx', 'wait', 'shake', 'black'].includes(k)) continue;
-      if (k === '>') { expect(l.length, l).toBeLessThan(NOTE); expect(STARS(l), l).toBe(true); continue; }
-      const m = /^([\w:|]+)(?:\((\w+)\))?: (.*)$/.exec(l); expect(m, l).toBeTruthy(); expect(m![1]!.split('|').every(known), l).toBe(true); if (m![2]) expect(MOODS.includes(m![2]), l).toBe(true); expect(m![3]!.length, `${l} (${m![3]!.length})`).toBeLessThan(SAID); expect(STARS(m![3]!), l).toBe(true); for (const q of m![1]!.split('|')) expect(nameOf(q)).not.toBe(q);
-    }
-    expect(open).toBe(0);
+  it('has all three talks for every pair of friends (Garrick is away for now)', () => {
+    expect(
+      Object.keys(BONDS)
+        .flatMap((k) => [1, 2, 3].map((n) => `${k}:${n}`))
+        .filter((k) => !SCENES[k] && !(k.includes('garrick') && !k.endsWith(':1'))),
+    ).toEqual([]);
+    expect(Object.keys(SCENES).filter((k) => k.includes('+') && !BONDS[k.split(':')[0]!])).toEqual([]);
   });
-  it('has last words for everybody', () => { for (const h of Object.values(CAST)) { expect(h.hurts, h.id).toBeTruthy(); expect(!!h.dies || !!h.plot || !!h.lead, h.id).toBe(true); } });
+  for (const [id, text] of Object.entries(SCENES))
+    it(`${id} reads well`, () => {
+      let open = 0;
+      const on: string[] = [];
+      for (const l of text
+        .split('\n')
+        .map((q) => q.trim())
+        .filter(Boolean)) {
+        const [k, ...r] = l.split(' ') as [string, ...string[]];
+        if (k === 'bg') {
+          expect(GROUNDS.includes(r[1] ?? 'green'), l).toBe(true);
+          expect(VIEWS.includes(r[0]!) || r[0]!.length === 1, l).toBe(true);
+          expect(!r[2] || !!MOOD[r[2]], l).toBe(true);
+          on.length = 0;
+          continue;
+        }
+        if (k === 'left' || k === 'right') {
+          expect(r[0]!.split('|').every(known), l).toBe(true);
+          expect(r.length < 2 || MOODS.includes(r[1]!), l).toBe(true);
+          continue;
+        }
+        if (k === 'out') {
+          for (const q of r) expect(q === 'all' || known(q), l).toBe(true);
+          continue;
+        }
+        if (k === 'if') {
+          open++;
+          expect(
+            r[0] === 'all' ||
+              r[0] === 'saw:awake' ||
+              (r[0]!.startsWith('won:') ? !!BATTLES[r[0]!.slice(4)] : r[0]!.split(/[|&]/).every((q) => known(q.replace('new:', '')))),
+            l,
+          ).toBe(true);
+          continue;
+        }
+        if (k === 'fi') {
+          open--;
+          continue;
+        }
+        if (['else', 'song', 'sfx', 'wait', 'shake', 'black'].includes(k)) continue;
+        if (k === '>') {
+          expect(l.length, l).toBeLessThan(NOTE);
+          expect(STARS(l), l).toBe(true);
+          continue;
+        }
+        const m = /^([\w:|]+)(?:\((\w+)\))?: (.*)$/.exec(l);
+        expect(m, l).toBeTruthy();
+        expect(m![1]!.split('|').every(known), l).toBe(true);
+        if (m![2]) expect(MOODS.includes(m![2]), l).toBe(true);
+        expect(m![3]!.length, `${l} (${m![3]!.length})`).toBeLessThan(SAID);
+        expect(STARS(m![3]!), l).toBe(true);
+        for (const q of m![1]!.split('|')) expect(nameOf(q)).not.toBe(q);
+      }
+      expect(open).toBe(0);
+    });
+  it('has last words for everybody', () => {
+    for (const h of Object.values(CAST)) {
+      expect(h.hurts, h.id).toBeTruthy();
+      expect(!!h.dies || !!h.plot || !!h.lead, h.id).toBe(true);
+    }
+  });
 });
 describe('the country', () => {
-  it('is even, and every place stands on a road', () => { const w = Math.max(...LAND.map((r) => r.length)); expect(LAND.map((r, i) => [i, r.length]).filter(([, n]) => n !== w)).toEqual([]); for (const p of PLACES) expect(':C|HT='.includes(LAND[p.at[1]]![p.at[0]]!), p.id).toBe(true); });
+  it('is even, and every place stands on a road', () => {
+    const w = Math.max(...LAND.map((r) => r.length));
+    expect(LAND.map((r, i) => [i, r.length]).filter(([, n]) => n !== w)).toEqual([]);
+    for (const p of PLACES) expect(':C|HT='.includes(LAND[p.at[1]]![p.at[0]]!), p.id).toBe(true);
+  });
 });

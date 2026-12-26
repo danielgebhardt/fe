@@ -1,150 +1,461 @@
 import { describe, expect, it } from 'vitest';
-import { aid, batter, begin, byId, canRescue, canSteal, doorLeft, drop, expFor, fell, fight, forecast, gain, item, landing, path, promote, reach, rescue, seen, take, terrain, triangle, verdict } from '../src/rules/battle.ts';
+import {
+  aid,
+  batter,
+  begin,
+  byId,
+  canRescue,
+  canSteal,
+  doorLeft,
+  drop,
+  expFor,
+  fell,
+  fight,
+  forecast,
+  gain,
+  item,
+  landing,
+  path,
+  promote,
+  reach,
+  rescue,
+  seen,
+  take,
+  terrain,
+  triangle,
+  verdict,
+} from '../src/rules/battle.ts';
 import { CLASSES, ITEMS } from '../src/rules/data.ts';
 import { arrivals, carried, expected, foe, hero, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { fresh, homecoming, repair } from '../src/game/save.ts';
 
-const field = (units: Unit[], rows = Array(9).fill('.........')): Battle => ({ id: 'p0', rows: [...rows], turn: 1, phase: 'player', units, gone: [], gold: 0, seed: 5, goal: { kind: 'rout' }, flags: {}, bonds: {}, ranks: {}, convoy: [], casual: false, found: [] });
+const field = (units: Unit[], rows = Array(9).fill('.........')): Battle => ({
+  id: 'p0',
+  rows: [...rows],
+  turn: 1,
+  phase: 'player',
+  units,
+  gone: [],
+  gold: 0,
+  seed: 5,
+  goal: { kind: 'rout' },
+  flags: {},
+  bonds: {},
+  ranks: {},
+  convoy: [],
+  casual: false,
+  found: [],
+});
 const at = (u: Unit, x: number, y: number) => Object.assign(u, { x, y, side: 'player' as const });
 const bad = (cls: string, items: string[], x: number, y: number, lv = 3) => foe({ cls, lv, items } as never, x, y, `${cls}${x}`);
-const give = (u: Unit, id: string) => { const c = { id, uses: ITEMS[id]!.uses }; u.items.unshift(c); return c; };
+const give = (u: Unit, id: string) => {
+  const c = { id, uses: ITEMS[id]!.uses };
+  u.items.unshift(c);
+  return c;
+};
 
 describe('a fight', () => {
   it('goes by the weapon triangle, both ways', () => {
     const t = (a: string, d: string) => triangle(ITEMS[a], ITEMS[d]);
-    for (const [a, d] of [['ironsword', 'ironaxe'], ['ironaxe', 'ironlance'], ['ironlance', 'ironsword'], ['ember', 'gleam'], ['gleam', 'gloom'], ['gloom', 'ember']] as const) { expect(t(a, d)).toBe(1); expect(t(d, a)).toBe(-1); }
-    expect(t('ironbow', 'ironsword')).toBe(0); expect(t('lancesword', 'ironlance')).toBe(1); expect(t('lancesword', 'ironaxe')).toBe(-1);
+    for (const [a, d] of [
+      ['ironsword', 'ironaxe'],
+      ['ironaxe', 'ironlance'],
+      ['ironlance', 'ironsword'],
+      ['ember', 'gleam'],
+      ['gleam', 'gloom'],
+      ['gloom', 'ember'],
+    ] as const) {
+      expect(t(a, d)).toBe(1);
+      expect(t(d, a)).toBe(-1);
+    }
+    expect(t('ironbow', 'ironsword')).toBe(0);
+    expect(t('lancesword', 'ironlance')).toBe(1);
+    expect(t('lancesword', 'ironaxe')).toBe(-1);
   });
   it('is worth 15 to hit and 1 damage', () => {
-    const a = at(hero('corbin'), 4, 4), w = give(a, 'ironsword'); a.stats.skl = 0; const f = (k: string) => forecast(field([a]), a, w, bad('fighter', [k], 4, 5)).a, axe = f('ironaxe');
-    const bow = (() => { const d = bad('fighter', ['ironaxe'], 4, 5); d.items = []; return forecast(field([a, d]), a, w, d).a; })();
-    expect(axe.dmg - bow.dmg).toBe(1); expect(axe.hit - bow.hit).toBe(15);
+    const a = at(hero('corbin'), 4, 4),
+      w = give(a, 'ironsword');
+    a.stats.skl = 0;
+    const f = (k: string) => forecast(field([a]), a, w, bad('fighter', [k], 4, 5)).a,
+      axe = f('ironaxe');
+    const bow = (() => {
+      const d = bad('fighter', ['ironaxe'], 4, 5);
+      d.items = [];
+      return forecast(field([a, d]), a, w, d).a;
+    })();
+    expect(axe.dmg - bow.dmg).toBe(1);
+    expect(axe.hit - bow.hit).toBe(15);
   });
   it('doubles from four speed on, and three times the might against what a weapon is made for', () => {
-    const a = at(hero('tamsin'), 4, 4), w = a.items[0]!, d = bad('knight', ['ironlance'], 4, 5), b = field([a, d]);
-    a.stats.spd = 9; d.stats.spd = 6; d.stats.con = 20; expect(forecast(b, a, w, d).a.times).toBe(1);
-    a.stats.spd = 10; expect(forecast(b, a, w, d).a.times).toBe(2);
-    const f = forecast(b, a, w, d).a; expect(f.eff).toBe(true); expect(f.dmg).toBe(Math.max(0, a.stats.pow + (7 - 1) * 3 - d.stats.def));
+    const a = at(hero('tamsin'), 4, 4),
+      w = a.items[0]!,
+      d = bad('knight', ['ironlance'], 4, 5),
+      b = field([a, d]);
+    a.stats.spd = 9;
+    d.stats.spd = 6;
+    d.stats.con = 20;
+    expect(forecast(b, a, w, d).a.times).toBe(1);
+    a.stats.spd = 10;
+    expect(forecast(b, a, w, d).a.times).toBe(2);
+    const f = forecast(b, a, w, d).a;
+    expect(f.eff).toBe(true);
+    expect(f.dmg).toBe(Math.max(0, a.stats.pow + (7 - 1) * 3 - d.stats.def));
   });
   it('lets a bow strike from two tiles away only, without an answer from a sword', () => {
-    const a = at(hero('edda'), 4, 4), near = bad('mercenary', ['ironsword'], 4, 5), far = bad('mercenary', ['ironsword'], 4, 6), b = field([a, near, far]);
-    expect(forecast(b, a, a.items[0]!, near).a.can).toBe(false); const f = forecast(b, a, a.items[0]!, far); expect(f.a.can).toBe(true); expect(f.d.can).toBe(false);
+    const a = at(hero('edda'), 4, 4),
+      near = bad('mercenary', ['ironsword'], 4, 5),
+      far = bad('mercenary', ['ironsword'], 4, 6),
+      b = field([a, near, far]);
+    expect(forecast(b, a, a.items[0]!, near).a.can).toBe(false);
+    const f = forecast(b, a, a.items[0]!, far);
+    expect(f.a.can).toBe(true);
+    expect(f.d.can).toBe(false);
   });
   it('plays out as the forecast says, and wears the weapon', () => {
-    const a = at(hero('garrick'), 4, 4), d = bad('soldier', ['ironlance'], 4, 5, 1), b = field([a, d]), w = a.items[0]!, uses = w.uses, f = forecast(b, a, w, d), r = fight(b, a, w, d);
+    const a = at(hero('garrick'), 4, 4),
+      d = bad('soldier', ['ironlance'], 4, 5, 1),
+      b = field([a, d]),
+      w = a.items[0]!,
+      uses = w.uses,
+      f = forecast(b, a, w, d),
+      r = fight(b, a, w, d);
     for (const q of r.blows) if (q.hit) expect(q.dmg).toBe((q.by === 'a' ? f.a : f.d).dmg * (q.crit ? 3 : 1));
-    expect(uses - w.uses).toBe(r.blows.filter((q) => q.by === 'a' && q.hit).length); expect(r.blows[0]!.by).toBe('a');
+    expect(uses - w.uses).toBe(r.blows.filter((q) => q.by === 'a' && q.hit).length);
+    expect(r.blows[0]!.by).toBe('a');
   });
   it('never promises more blows than the weapon has uses left', () => {
-    for (let s = 1; s < 60; s++) for (const uses of [1, 2, 45]) {
-      const a = at(hero('garrick'), 4, 4), d = bad('knight', ['ironlance'], 4, 5, 9), b = field([a, d]), w = a.items[0]!; a.stats.spd = 30; a.stats.skl = 60; d.stats.hp = d.hp = 200; w.uses = uses; b.seed = s;
-      const f = forecast(b, a, w, d); expect(f.a.times).toBe(2); const n = landing(f.a), r = fight(b, a, w, d); expect(n).toBe(Math.min(2, uses));
-      expect(r.blows.filter((q) => q.by === 'a' && q.hit).length).toBeLessThanOrEqual(n);
-    }
+    for (let s = 1; s < 60; s++)
+      for (const uses of [1, 2, 45]) {
+        const a = at(hero('garrick'), 4, 4),
+          d = bad('knight', ['ironlance'], 4, 5, 9),
+          b = field([a, d]),
+          w = a.items[0]!;
+        a.stats.spd = 30;
+        a.stats.skl = 60;
+        d.stats.hp = d.hp = 200;
+        w.uses = uses;
+        b.seed = s;
+        const f = forecast(b, a, w, d);
+        expect(f.a.times).toBe(2);
+        const n = landing(f.a),
+          r = fight(b, a, w, d);
+        expect(n).toBe(Math.min(2, uses));
+        expect(r.blows.filter((q) => q.by === 'a' && q.hit).length).toBeLessThanOrEqual(n);
+      }
   });
   it('ends for a weapon that breaks', () => {
-    for (let s = 1; s < 40; s++) { const a = at(hero('garrick'), 4, 4), d = bad('knight', ['ironlance'], 4, 5, 9), b = field([a, d]), w = a.items[0]!; w.uses = 1; b.seed = s; const r = fight(b, a, w, d), mine = r.blows.filter((q) => q.by === 'a'); if (mine[0]!.hit) { expect(mine.length).toBe(1); expect(a.items.includes(w)).toBe(false); expect(mine[0]!.broke).toBe(item(w).name); return; } }
+    for (let s = 1; s < 40; s++) {
+      const a = at(hero('garrick'), 4, 4),
+        d = bad('knight', ['ironlance'], 4, 5, 9),
+        b = field([a, d]),
+        w = a.items[0]!;
+      w.uses = 1;
+      b.seed = s;
+      const r = fight(b, a, w, d),
+        mine = r.blows.filter((q) => q.by === 'a');
+      if (mine[0]!.hit) {
+        expect(mine.length).toBe(1);
+        expect(a.items.includes(w)).toBe(false);
+        expect(mine[0]!.broke).toBe(item(w).name);
+        return;
+      }
+    }
     throw new Error('never hit');
   });
   it('lands about as often as two averaged dice say', () => {
-    let n = 0; const N = 3000, a = at(hero('edda'), 4, 4), d = bad('soldier', ['ironlance'], 4, 6), b = field([a, d]), w = a.items[0]!; d.stats.hp = 9999; d.stats.spd = 20; d.stats.lck = 40 - 0; b.seed = 9;
-    const odds = forecast(b, a, w, d).a.hit; expect(odds).toBeGreaterThan(5); expect(odds).toBeLessThan(95);
-    for (let i = 0; i < N; i++) { a.level = 20; a.stats.skl = 7; w.uses = 45; d.hp = 9999; n += fight(b, a, w, d).blows[0]!.hit ? 1 : 0; if (!a.items.includes(w)) a.items.unshift(w); }
-    const p = odds / 100, want = p <= 0.5 ? 2 * p * p : 1 - 2 * (1 - p) ** 2; expect(Math.abs(n / N - want)).toBeLessThan(0.04);
+    let n = 0;
+    const N = 3000,
+      a = at(hero('edda'), 4, 4),
+      d = bad('soldier', ['ironlance'], 4, 6),
+      b = field([a, d]),
+      w = a.items[0]!;
+    d.stats.hp = 9999;
+    d.stats.spd = 20;
+    d.stats.lck = 40 - 0;
+    b.seed = 9;
+    const odds = forecast(b, a, w, d).a.hit;
+    expect(odds).toBeGreaterThan(5);
+    expect(odds).toBeLessThan(95);
+    for (let i = 0; i < N; i++) {
+      a.level = 20;
+      a.stats.skl = 7;
+      w.uses = 45;
+      d.hp = 9999;
+      n += fight(b, a, w, d).blows[0]!.hit ? 1 : 0;
+      if (!a.items.includes(w)) a.items.unshift(w);
+    }
+    const p = odds / 100,
+      want = p <= 0.5 ? 2 * p * p : 1 - 2 * (1 - p) ** 2;
+    expect(Math.abs(n / N - want)).toBeLessThan(0.04);
   });
 });
 
 describe('people', () => {
   it('fight better beside friends and near the banner', () => {
-    const t = at(hero('tamsin'), 4, 4), e = at(hero('edda'), 4, 6), b = field([t, e]); expect(aid(b, e).hit).toBe(10); b.ranks['edda+tamsin'] = 1; expect(aid(b, e).hit).toBe(15); e.y = 8; expect(aid(b, e).hit).toBe(0);
+    const t = at(hero('tamsin'), 4, 4),
+      e = at(hero('edda'), 4, 6),
+      b = field([t, e]);
+    expect(aid(b, e).hit).toBe(10);
+    b.ranks['edda+tamsin'] = 1;
+    expect(aid(b, e).hit).toBe(15);
+    e.y = 8;
+    expect(aid(b, e).hit).toBe(0);
   });
   it('carry each other, and put each other down', () => {
-    const g = at(hero('garrick'), 4, 4), e = at(hero('edda'), 4, 5), b = field([g, e]); expect(canRescue(g, e)).toBe(true); expect(canRescue(e, g)).toBe(false);
-    rescue(g, e); expect(reach(b, g).stop.has(4 * 9 + 5)).toBe(true); expect(e.carriedBy).toBe('garrick'); drop(b, g, 5, 4); expect([e.x, e.y, e.carriedBy]).toEqual([5, 4, undefined]);
+    const g = at(hero('garrick'), 4, 4),
+      e = at(hero('edda'), 4, 5),
+      b = field([g, e]);
+    expect(canRescue(g, e)).toBe(true);
+    expect(canRescue(e, g)).toBe(false);
+    rescue(g, e);
+    expect(reach(b, g).stop.has(4 * 9 + 5)).toBe(true);
+    expect(e.carriedBy).toBe('garrick');
+    drop(b, g, 5, 4);
+    expect([e.x, e.y, e.carriedBy]).toEqual([5, 4, undefined]);
   });
   it('are let go when whoever carries them falls', () => {
-    const g = at(hero('garrick'), 4, 4), e = at(hero('edda'), 4, 5), d = bad('fighter', ['ironaxe'], 4, 3, 9), b = field([g, e, d]); rescue(g, e); g.hp = 1; g.stats.spd = 0; g.stats.lck = 0; d.stats.skl = 60;
-    fight(b, d, d.items[0]!, g); expect(g.hp).toBe(0); expect(e.carriedBy).toBeUndefined(); expect([e.x, e.y]).toEqual([4, 4]);
+    const g = at(hero('garrick'), 4, 4),
+      e = at(hero('edda'), 4, 5),
+      d = bad('fighter', ['ironaxe'], 4, 3, 9),
+      b = field([g, e, d]);
+    rescue(g, e);
+    g.hp = 1;
+    g.stats.spd = 0;
+    g.stats.lck = 0;
+    d.stats.skl = 60;
+    fight(b, d, d.items[0]!, g);
+    expect(g.hp).toBe(0);
+    expect(e.carriedBy).toBeUndefined();
+    expect([e.x, e.y]).toEqual([4, 4]);
   });
   it('gain a level at 100, and always something with it', () => {
-    for (let s = 1; s < 60; s++) { const u = at(hero('hob'), 0, 0), b = field([u]); b.seed = s; const up = gain(b, u, 120)!; expect(up.level).toBe(hero('hob').level + 1); expect(u.exp).toBe(20); expect(Object.keys(up.gains).length).toBeGreaterThan(0); }
+    for (let s = 1; s < 60; s++) {
+      const u = at(hero('hob'), 0, 0),
+        b = field([u]);
+      b.seed = s;
+      const up = gain(b, u, 120)!;
+      expect(up.level).toBe(hero('hob').level + 1);
+      expect(u.exp).toBe(20);
+      expect(Object.keys(up.gains).length).toBeGreaterThan(0);
+    }
   });
   it('learn less from weak foes, more from kills and from bosses', () => {
-    const u = hero('edda'), weak = bad('soldier', ['ironlance'], 0, 0, 1), strong = bad('soldier', ['ironlance'], 0, 0, 12); expect(expFor(u, strong, true, false)).toBeGreaterThan(expFor(u, weak, true, false)); expect(expFor(u, weak, true, true)).toBeGreaterThan(expFor(u, weak, true, false));
-    u.level = 19; expect(expFor(u, weak, true, false)).toBeLessThan(10);
+    const u = hero('edda'),
+      weak = bad('soldier', ['ironlance'], 0, 0, 1),
+      strong = bad('soldier', ['ironlance'], 0, 0, 12);
+    expect(expFor(u, strong, true, false)).toBeGreaterThan(expFor(u, weak, true, false));
+    expect(expFor(u, weak, true, true)).toBeGreaterThan(expFor(u, weak, true, false));
+    u.level = 19;
+    expect(expFor(u, weak, true, false)).toBeLessThan(10);
   });
   it('may choose between two classes, and never pass what a class allows', () => {
-    for (const c of Object.values(CLASSES)) { if (c.tier === 1 && c.to) expect(c.to.length, c.id).toBeGreaterThanOrEqual(1); for (const t of c.to ?? []) { const u = hero('hob'); u.cls = c.id; u.level = 10; u.stats = { ...c.cap }; promote(u, t); expect(u.cls).toBe(t); for (const [k, v] of Object.entries(u.stats)) expect(v, `${t} ${k}`).toBeLessThanOrEqual(Math.max(CLASSES[t]!.cap[k as 'hp'], c.cap[k as 'hp'])); } }
+    for (const c of Object.values(CLASSES)) {
+      if (c.tier === 1 && c.to) expect(c.to.length, c.id).toBeGreaterThanOrEqual(1);
+      for (const t of c.to ?? []) {
+        const u = hero('hob');
+        u.cls = c.id;
+        u.level = 10;
+        u.stats = { ...c.cap };
+        promote(u, t);
+        expect(u.cls).toBe(t);
+        for (const [k, v] of Object.entries(u.stats)) expect(v, `${t} ${k}`).toBeLessThanOrEqual(Math.max(CLASSES[t]!.cap[k as 'hp'], c.cap[k as 'hp']));
+      }
+    }
   });
-  it('only steal what is not in somebody\'s hand, and only from the slower', () => {
-    const f = at(hero('finch'), 4, 4), d = bad('fighter', ['ironaxe'], 4, 5); d.stats.spd = 1; expect(canSteal(f, d)).toBe(false); d.items.push({ id: 'vulnerary', uses: 3 }); expect(canSteal(f, d)).toBe(true); d.stats.spd = 30; expect(canSteal(f, d)).toBe(false);
+  it("only steal what is not in somebody's hand, and only from the slower", () => {
+    const f = at(hero('finch'), 4, 4),
+      d = bad('fighter', ['ironaxe'], 4, 5);
+    d.stats.spd = 1;
+    expect(canSteal(f, d)).toBe(false);
+    d.items.push({ id: 'vulnerary', uses: 3 });
+    expect(canSteal(f, d)).toBe(true);
+    d.stats.spd = 30;
+    expect(canSteal(f, d)).toBe(false);
   });
 });
 
 describe('a turn', () => {
   it('heals on a fort, and poison never kills', () => {
-    const u = at(hero('hob'), 1, 0), p = at(hero('edda'), 3, 0), b = field([u, p], ['.T.......', ...Array(8).fill('.........')]); u.hp = 1; p.hp = 1; p.status = [{ kind: 'poison', turns: 3 }]; begin(b, 'player'); expect(u.hp).toBeGreaterThan(1); expect(p.hp).toBe(1);
+    const u = at(hero('hob'), 1, 0),
+      p = at(hero('edda'), 3, 0),
+      b = field([u, p], ['.T.......', ...Array(8).fill('.........')]);
+    u.hp = 1;
+    p.hp = 1;
+    p.status = [{ kind: 'poison', turns: 3 }];
+    begin(b, 'player');
+    expect(u.hp).toBeGreaterThan(1);
+    expect(p.hp).toBe(1);
   });
   it('is won and lost by the right things', () => {
-    const t = at(hero('tamsin'), 0, 0), d = bad('soldier', ['ironlance'], 4, 4), b = field([t, d]); expect(verdict(b)).toBeUndefined(); d.hp = 0; expect(verdict(b)).toBe('won'); b.flags.more = true; expect(verdict(b)).toBeUndefined(); t.hp = 0; expect(verdict(b)).toBe('lost');
+    const t = at(hero('tamsin'), 0, 0),
+      d = bad('soldier', ['ironlance'], 4, 4),
+      b = field([t, d]);
+    expect(verdict(b)).toBeUndefined();
+    d.hp = 0;
+    expect(verdict(b)).toBe('won');
+    b.flags.more = true;
+    expect(verdict(b)).toBeUndefined();
+    t.hp = 0;
+    expect(verdict(b)).toBe('lost');
   });
 });
 
 describe('from battle to battle', () => {
-  const after = (casual: boolean) => { const g = fresh(1, casual), b = start('c1', g.co, null, 3); b.units.find((u) => u.id === 'edda')!.hp = 0; return { g, b, r: homecoming(g, b) }; };
-  it('Classic loses whoever fell and keeps what they carried', () => { const { g, r } = after(false); expect(r.fell).toEqual(['edda']); expect(g.lost).toEqual(['edda']); expect(g.co.units.some((u) => u.id === 'edda')).toBe(false); expect(g.co.convoy.some((c) => c.id === 'ironbow')).toBe(true); });
-  it('Casual brings them back whole', () => { const { g, r } = after(true); expect(r.fell).toEqual([]); const e = g.co.units.find((u) => u.id === 'edda')!; expect(e.hp).toBe(e.stats.hp); });
+  const after = (casual: boolean) => {
+    const g = fresh(1, casual),
+      b = start('c1', g.co, null, 3);
+    b.units.find((u) => u.id === 'edda')!.hp = 0;
+    return { g, b, r: homecoming(g, b) };
+  };
+  it('Classic loses whoever fell and keeps what they carried', () => {
+    const { g, r } = after(false);
+    expect(r.fell).toEqual(['edda']);
+    expect(g.lost).toEqual(['edda']);
+    expect(g.co.units.some((u) => u.id === 'edda')).toBe(false);
+    expect(g.co.convoy.some((c) => c.id === 'ironbow')).toBe(true);
+  });
+  it('Casual brings them back whole', () => {
+    const { g, r } = after(true);
+    expect(r.fell).toEqual([]);
+    const e = g.co.units.find((u) => u.id === 'edda')!;
+    expect(e.hp).toBe(e.stats.hp);
+  });
   it('nobody who fell for good stands in a later battle, even with a place of their own', () => {
-    const g = fresh(1, false); g.co.units = g.co.units.filter((u) => u.id !== 'garrick'); g.lost = ['garrick'];
-    for (const id of Object.keys(BATTLES)) if (id !== 'p0') expect(start(id, g.co, null, 1, undefined, g.lost).units.some((u) => u.id === 'garrick'), id).toBe(false);
+    const g = fresh(1, false);
+    g.co.units = g.co.units.filter((u) => u.id !== 'garrick');
+    g.lost = ['garrick'];
+    for (const id of Object.keys(BATTLES))
+      if (id !== 'p0')
+        expect(
+          start(id, g.co, null, 1, undefined, g.lost).units.some((u) => u.id === 'garrick'),
+          id,
+        ).toBe(false);
   });
   it('everybody who was picked has a place', () => {
-    const co: Company = { ...fresh(1, true).co, units: ['tamsin', 'garrick', 'edda', 'hob', 'corbin', 'wystan', 'finch', 'linnet', 'magnus', 'nadira', 'lucan', 'signe', 'emeric'].map(hero) };
-    for (const d of Object.values(BATTLES)) { const b = start(d.id, co, null, 1), mine = b.units.filter((u) => u.side === 'player' && co.units.some((q) => q.id === u.id)); expect(mine.length, d.id).toBe(Math.min((d.slots ?? 3) - Object.values(d.start).filter((q) => !co.units.some((u) => u.id === q)).length, co.units.length)); }
+    const co: Company = {
+      ...fresh(1, true).co,
+      units: ['tamsin', 'garrick', 'edda', 'hob', 'corbin', 'wystan', 'finch', 'linnet', 'magnus', 'nadira', 'lucan', 'signe', 'emeric'].map(hero),
+    };
+    for (const d of Object.values(BATTLES)) {
+      const b = start(d.id, co, null, 1),
+        mine = b.units.filter((u) => u.side === 'player' && co.units.some((q) => q.id === u.id));
+      expect(mine.length, d.id).toBe(
+        Math.min((d.slots ?? 3) - Object.values(d.start).filter((q) => !co.units.some((u) => u.id === q)).length, co.units.length),
+      );
+    }
   });
   it('a game survives being written down, also in the middle of a battle', () => {
-    const g = fresh(2, false); g.battle = start('p0', g.co, null, 3); g.next = undefined; const r = repair(JSON.parse(JSON.stringify(g)), 2)!; expect(r.battle!.units.length).toBe(g.battle.units.length); expect(r.co.units.length).toBe(3);
+    const g = fresh(2, false);
+    g.battle = start('p0', g.co, null, 3);
+    g.next = undefined;
+    const r = repair(JSON.parse(JSON.stringify(g)), 2)!;
+    expect(r.battle!.units.length).toBe(g.battle.units.length);
+    expect(r.co.units.length).toBe(3);
     for (const junk of [null, 3, {}, { v: 1 }, { v: 1, co: {} }, { v: 1, co: { units: [] } }]) expect(repair(junk, 1)).toBeNull();
-    const odd = JSON.parse(JSON.stringify(g)); odd.co.units[0].items.push({ id: 'nothing', uses: 1 }); odd.battle.units[0].items.push({ id: 'nothing', uses: 1 }); odd.at = 'nowhere'; odd.next = { id: 'zz' }; const m = repair(odd, 2)!; expect(m.at).toBe('larkmoor'); expect(m.next).toBeUndefined(); expect(m.battle!.units[0]!.items.every((i) => ITEMS[i.id])).toBe(true);
+    const odd = JSON.parse(JSON.stringify(g));
+    odd.co.units[0].items.push({ id: 'nothing', uses: 1 });
+    odd.battle.units[0].items.push({ id: 'nothing', uses: 1 });
+    odd.at = 'nowhere';
+    odd.next = { id: 'zz' };
+    const m = repair(odd, 2)!;
+    expect(m.at).toBe('larkmoor');
+    expect(m.next).toBeUndefined();
+    expect(m.battle!.units[0]!.items.every((i) => ITEMS[i.id])).toBe(true);
   });
 });
 
 describe('houses and villages', () => {
   it('remember who has been there, also in a kept battle', () => {
-    const b = field([at(hero('edda'), 4, 4)]); expect(seen(b).size).toBe(0);
-    b.flags['seen:4,15'] = true; b.flags['4,15'] = true; b.flags.razed = true; expect([...seen(JSON.parse(JSON.stringify(b)) as Battle)]).toEqual(['4,15']);
+    const b = field([at(hero('edda'), 4, 4)]);
+    expect(seen(b).size).toBe(0);
+    b.flags['seen:4,15'] = true;
+    b.flags['4,15'] = true;
+    b.flags.razed = true;
+    expect([...seen(JSON.parse(JSON.stringify(b)) as Battle)]).toEqual(['4,15']);
   });
 });
 describe('doors, keys and full hands', () => {
-  const setup = () => start('c3', { units: ['tamsin', 'garrick', 'edda', 'signe'].map(hero), bonds: {}, ranks: {}, gold: 0, convoy: [], casual: true }, null, 3);
+  const setup = () =>
+    start('c3', { units: ['tamsin', 'garrick', 'edda', 'signe'].map(hero), bonds: {}, ranks: {}, gold: 0, convoy: [], casual: true }, null, 3);
   it('a door gives way to three blows', () => {
-    const b = setup(), left = [doorLeft(b, 7, 8), batter(b, 7, 8), batter(b, 7, 8)]; expect(left).toEqual([3, 2, 1]); expect(b.rows[8]![7]).toBe('D');
-    expect(batter(b, 7, 8)).toBe(0); expect(b.rows[8]![7]).toBe('i'); expect(doorLeft(b, 4, 5)).toBe(3);
+    const b = setup(),
+      left = [doorLeft(b, 7, 8), batter(b, 7, 8), batter(b, 7, 8)];
+    expect(left).toEqual([3, 2, 1]);
+    expect(b.rows[8]![7]).toBe('D');
+    expect(batter(b, 7, 8)).toBe(0);
+    expect(b.rows[8]![7]).toBe('i');
+    expect(doorLeft(b, 4, 5)).toBe(3);
   });
   it('a key stays in full hands, and what is needed least goes to the wagon', () => {
-    const b = setup(), u = byId(b, 'tamsin')!; u.items = [u.items[0]!, ...['steelsword', 'vulnerary', 'elixir', 'ironsword'].map(carried)]; const first = u.items[0];
-    const gone = take(b, u, carried('doorkey')); expect(gone).toBe('vulnerary'); expect(u.items.length).toBe(5); expect(u.items[0]).toBe(first); expect(u.items.some((c) => c.id === 'doorkey')).toBe(true); expect(b.convoy.map((c) => c.id)).toEqual(['vulnerary']);
-    expect(take(b, u, carried('elixir'))).toBe('elixir'); expect(b.convoy.length).toBe(2);
+    const b = setup(),
+      u = byId(b, 'tamsin')!;
+    u.items = [u.items[0]!, ...['steelsword', 'vulnerary', 'elixir', 'ironsword'].map(carried)];
+    const first = u.items[0];
+    const gone = take(b, u, carried('doorkey'));
+    expect(gone).toBe('vulnerary');
+    expect(u.items.length).toBe(5);
+    expect(u.items[0]).toBe(first);
+    expect(u.items.some((c) => c.id === 'doorkey')).toBe(true);
+    expect(b.convoy.map((c) => c.id)).toEqual(['vulnerary']);
+    expect(take(b, u, carried('elixir'))).toBe('elixir');
+    expect(b.convoy.length).toBe(2);
   });
   it('whoever a fallen flier carried is set down where they can stand and get away', () => {
-    const b = setup(), f = byId(b, 'signe')!, t = byId(b, 'tamsin')!; rescue(f, t); f.x = t.x = 0; f.y = t.y = 0; f.hp = 0; fell(b, f);
-    expect(t.carriedBy).toBeUndefined(); expect(terrain(b, t.x, t.y).cost.foot).toBeLessThan(90); expect(reach(b, t, { steps: 98, ignore: true }).all.size).toBeGreaterThan(11);
+    const b = setup(),
+      f = byId(b, 'signe')!,
+      t = byId(b, 'tamsin')!;
+    rescue(f, t);
+    f.x = t.x = 0;
+    f.y = t.y = 0;
+    f.hp = 0;
+    fell(b, f);
+    expect(t.carriedBy).toBeUndefined();
+    expect(terrain(b, t.x, t.y).cost.foot).toBeLessThan(90);
+    expect(reach(b, t, { steps: 98, ignore: true }).all.size).toBeGreaterThan(11);
   });
 });
 
 describe('walking and arriving', () => {
   it('the way past a friend goes over every tile, one after the other', () => {
-    const a = at(hero('tamsin'), 0, 0), f = at(hero('garrick'), 1, 0), b = field([a, f], ['.....', '~~~~.', '.....']);
-    const way = path(b, reach(b, a).stop, 3, 0); expect(way).toEqual([[0, 0], [1, 0], [2, 0], [3, 0]]);
+    const a = at(hero('tamsin'), 0, 0),
+      f = at(hero('garrick'), 1, 0),
+      b = field([a, f], ['.....', '~~~~.', '.....']);
+    const way = path(b, reach(b, a).stop, 3, 0);
+    expect(way).toEqual([
+      [0, 0],
+      [1, 0],
+      [2, 0],
+      [3, 0],
+    ]);
   });
   it('foes who arrive are announced, and act from the next turn on', () => {
-    for (const d of Object.values(BATTLES)) for (const w of (d.waves ?? []).filter((q) => (q.side ?? 'enemy') === 'enemy')) {
-      const b = start(d.id, { units: [], bonds: {}, ranks: {}, gold: 0, convoy: [], casual: true }, null, 1); b.turn = w.turn;
-      const said = expected(b).length, came = arrivals(b, 'enemy').flatMap((x) => x.units).filter((u) => u.side === 'enemy');
-      expect(said, d.id).toBeGreaterThanOrEqual(came.length); expect(came.every((u) => u.done), d.id).toBe(true); begin(b, 'enemy'); expect(came.every((u) => !u.done), d.id).toBe(true);
-    }
+    for (const d of Object.values(BATTLES))
+      for (const w of (d.waves ?? []).filter((q) => (q.side ?? 'enemy') === 'enemy')) {
+        const b = start(d.id, { units: [], bonds: {}, ranks: {}, gold: 0, convoy: [], casual: true }, null, 1);
+        b.turn = w.turn;
+        const said = expected(b).length,
+          came = arrivals(b, 'enemy')
+            .flatMap((x) => x.units)
+            .filter((u) => u.side === 'enemy');
+        expect(said, d.id).toBeGreaterThanOrEqual(came.length);
+        expect(
+          came.every((u) => u.done),
+          d.id,
+        ).toBe(true);
+        begin(b, 'enemy');
+        expect(
+          came.every((u) => !u.done),
+          d.id,
+        ).toBe(true);
+      }
   });
-  it('what somebody may still do is forgotten when a new turn begins', () => { const a = at(hero('tamsin'), 0, 0), b = field([a]); a.past = 'busy'; begin(b, 'player'); expect(a.past).toBeUndefined(); });
+  it('what somebody may still do is forgotten when a new turn begins', () => {
+    const a = at(hero('tamsin'), 0, 0),
+      b = field([a]);
+    a.past = 'busy';
+    begin(b, 'player');
+    expect(a.past).toBeUndefined();
+  });
 });

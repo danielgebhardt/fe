@@ -8,10 +8,18 @@ export type Company = { here: Set<string>; gone: Set<string> };
 export const company: Company = { here: new Set(), gone: new Set() };
 /** as the campaign knows it, between battles */
 let home: Company = { here: new Set(), gone: new Set() };
-export function atHome(here: Iterable<string>, gone: Iterable<string>) { home = { here: new Set(here), gone: new Set(gone) }; company.here = new Set(home.here); company.gone = new Set(home.gone); }
+export function atHome(here: Iterable<string>, gone: Iterable<string>) {
+  home = { here: new Set(here), gone: new Set(gone) };
+  company.here = new Set(home.here);
+  company.gone = new Set(home.gone);
+}
 /** in the middle of a battle only those speak who stand on the field: not the fallen, not those who stayed behind, not those who have left it already */
 export function onField(b: Battle, members: string[]) {
-  const stands = (id: string) => { const u = byId(b, id); return !!u && u.hp > 0 && !left(b, u); }, ours = new Set([...members, ...b.units.filter((u) => u.side === 'player').map((u) => u.id)]);
+  const stands = (id: string) => {
+      const u = byId(b, id);
+      return !!u && u.hp > 0 && !left(b, u);
+    },
+    ours = new Set([...members, ...b.units.filter((u) => u.side === 'player').map((u) => u.id)]);
   company.gone = new Set([...home.gone, ...[...ours].filter((id) => !stands(id))]);
   company.here = new Set([...[...home.here].filter((id) => !company.gone.has(id)), ...b.units.filter((u) => CAST[u.id] && stands(u.id)).map((u) => u.id)]);
 }
@@ -19,18 +27,39 @@ export function onField(b: Battle, members: string[]) {
  * The lines that are left for these people. `if hob` ... `else` ... `fi` holds what only makes sense when somebody is along (`if hob|edda`: one of them is enough, `if hob&edda`: both, `if all`: nobody has been lost),
  * and `hob|edda|tamsin(sad): text` is said by the first of them who can.
  */
-const holds = (what: string, who: Company) => (what === 'all' ? !who.gone.size : what.includes('&') ? what.split('&').every((q) => who.here.has(q)) : what.split('|').some((q) => who.here.has(q)));
+const holds = (what: string, who: Company) =>
+  what === 'all' ? !who.gone.size : what.includes('&') ? what.split('&').every((q) => who.here.has(q)) : what.split('|').some((q) => who.here.has(q));
 export function linesFor(text: string, who: Company = company): string[] {
-  const out: string[] = []; let blind = 0;
+  const out: string[] = [];
+  let blind = 0;
   for (const l of text.split('\n').map((q) => q.trim())) {
-    if (!l || l.startsWith('//')) continue; const [k, ...r] = l.split(' ') as [string, ...string[]];
-    if (k === 'if') { if (blind || !holds(r[0]!, who)) blind++; continue; }
-    if (k === 'else') { if (blind < 2) blind = blind ? 0 : 1; continue; }
-    if (k === 'fi') { if (blind) blind--; continue; }
+    if (!l || l.startsWith('//')) continue;
+    const [k, ...r] = l.split(' ') as [string, ...string[]];
+    if (k === 'if') {
+      if (blind || !holds(r[0]!, who)) blind++;
+      continue;
+    }
+    if (k === 'else') {
+      if (blind < 2) blind = blind ? 0 : 1;
+      continue;
+    }
+    if (k === 'fi') {
+      if (blind) blind--;
+      continue;
+    }
     if (blind) continue;
-    const said = /^([\w|]+)((?:\(\w+\))?: .*)$/.exec(l), first = (ids: string) => ids.split('|').find((q) => !who.gone.has(q));
-    if (said) { const id = first(said[1]!); if (id) out.push(id + said[2]!); continue; }
-    if (k === 'left' || k === 'right') { const id = first(r[0]!); if (id) out.push([k, id, ...r.slice(1)].join(' ')); continue; }
+    const said = /^([\w|]+)((?:\(\w+\))?: .*)$/.exec(l),
+      first = (ids: string) => ids.split('|').find((q) => !who.gone.has(q));
+    if (said) {
+      const id = first(said[1]!);
+      if (id) out.push(id + said[2]!);
+      continue;
+    }
+    if (k === 'left' || k === 'right') {
+      const id = first(r[0]!);
+      if (id) out.push([k, id, ...r.slice(1)].join(' '));
+      continue;
+    }
     out.push(l);
   }
   return out;

@@ -4,8 +4,13 @@ const b = await launch();
 const maps = process.argv.slice(2);
 for (const m of maps.length ? maps : ['p0', 'c2', 'c6']) {
   const p = await b.newPage({ viewport: { width: 412, height: 892 }, deviceScaleFactor: 2.625 });
-  await p.addInitScript(() => { (window as never as { __manual: boolean }).__manual = true; });
-  const t0 = Date.now(); await p.goto(`http://localhost:5210/?${m === 'world' ? 'done=p0,c1,c2,c3,c4,c5,c6,c7,c8,c9' : `map=${m}&mid`}`); await p.waitForFunction('window.__bn?.ready'); const ready = Date.now() - t0;
+  await p.addInitScript(() => {
+    (window as never as { __manual: boolean }).__manual = true;
+  });
+  const t0 = Date.now();
+  await p.goto(`http://localhost:5210/?${m === 'world' ? 'done=p0,c1,c2,c3,c4,c5,c6,c7,c8,c9' : `map=${m}&mid`}`);
+  await p.waitForFunction('window.__bn?.ready');
+  const ready = Date.now() - t0;
   const r = await p.evaluate(`(() => {
     const a = __bn.app, s = a.stage, g = s.gl.getContext(), px = new Uint8Array(4), wait = () => g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px);
     const time = (n, f) => { wait(); const t = performance.now(); for (let i = 0; i < n; i++) { f(i); wait(); } return +((performance.now() - t) / n).toFixed(1); };
@@ -14,6 +19,7 @@ for (const m of maps.length ? maps : ['p0', 'c2', 'c6']) {
     const t = performance.now(); for (let i = 0; i < 30; i++) a.frame(1 / 30, false); const js = +((performance.now() - t) / 30).toFixed(2);
     return { land: count(s.world), people: count(s.folk), thinking: js, still: time(20, () => a.frame(1 / 30, true)), dragged: time(20, (i) => { s.cy += i % 2 ? -0.3 : 0.3; a.frame(1 / 30, true); }), size: [s.w, s.h, s.zoom] };
   })()`);
-  console.log(m, `ready after ${ready} ms`, JSON.stringify(r)); await p.close();
+  console.log(m, `ready after ${ready} ms`, JSON.stringify(r));
+  await p.close();
 }
 await b.close();

@@ -2,7 +2,45 @@
  * A person on paper: plays battles and whole games with the live rules (houses, chests, keys, canto, shops, crests, friends, homecoming, wear).
  * Four of them (`KIND`): careful, plain, careless, and a planner who tries several ways to play each turn. `tests/sim.ts` is the small one that only fights.
  */
-import { armed, batter, begin, byId, canDrink, canHelp, canUse, cls, depart, dist, drink, endTurn, fight, foes, forecast, heals, inRange, isWeapon, item, key, letter, movement, path, pens, promote, reach, setLetter, shut, spots, speed, staves, terrain, unitAt, unkey, verdict, views, weapons } from '../src/rules/battle.ts';
+import {
+  armed,
+  batter,
+  begin,
+  byId,
+  canDrink,
+  canHelp,
+  canUse,
+  cls,
+  depart,
+  dist,
+  drink,
+  endTurn,
+  fight,
+  foes,
+  forecast,
+  heals,
+  inRange,
+  isWeapon,
+  item,
+  key,
+  letter,
+  movement,
+  path,
+  pens,
+  promote,
+  reach,
+  setLetter,
+  shut,
+  spots,
+  speed,
+  staves,
+  terrain,
+  unitAt,
+  unkey,
+  verdict,
+  views,
+  weapons,
+} from '../src/rules/battle.ts';
 import { think, threat } from '../src/rules/ai.ts';
 import { call, coming, shift, smash } from '../src/rules/ground.ts';
 import { BATTLES } from '../src/story/battles.ts';
@@ -15,234 +53,1007 @@ import { suggest } from '../src/rules/suggest.ts';
 import { useful } from '../src/rules/tower.ts';
 import type { Battle, Carried, Unit } from '../src/rules/types.ts';
 export { BATTLES, WHOLE, ITEMS, CLASSES, CAST };
-export type W = { name: string; fear: number; counter: number; leadFear: number; hurry: number; greed: number; pot: number; canto: boolean; shop: 'good' | 'some' | 'none'; pick: 'strong' | 'first'; plan?: number; heal: number };
+export type W = {
+  name: string;
+  fear: number;
+  counter: number;
+  leadFear: number;
+  hurry: number;
+  greed: number;
+  pot: number;
+  canto: boolean;
+  shop: 'good' | 'some' | 'none';
+  pick: 'strong' | 'first';
+  plan?: number;
+  heal: number;
+};
 export const KIND: Record<string, W> = {
   careful: { name: 'careful', fear: 1, counter: 0.8, leadFear: 2.2, hurry: 1.2, greed: 1, pot: 0.5, canto: true, shop: 'good', pick: 'strong', heal: 1 },
   // looks at the forecast, not at the Danger button; a little careful with Tamsin
   plain: { name: 'plain', fear: 0.35, counter: 0.6, leadFear: 1.6, hurry: 2, greed: 1, pot: 0.45, canto: false, shop: 'some', pick: 'first', heal: 0.8 },
   careless: { name: 'careless', fear: 0, counter: 0, leadFear: 1, hurry: 4, greed: 0.5, pot: 0.3, canto: false, shop: 'some', pick: 'first', heal: 0.5 },
-  planner: { name: 'planner', fear: 1, counter: 0.8, leadFear: 2.2, hurry: 1.2, greed: 1, pot: 0.5, canto: true, shop: 'good', pick: 'strong', plan: 8, heal: 1 },
+  planner: {
+    name: 'planner',
+    fear: 1,
+    counter: 0.8,
+    leadFear: 2.2,
+    hurry: 1.2,
+    greed: 1,
+    pot: 0.5,
+    canto: true,
+    shop: 'good',
+    pick: 'strong',
+    plan: 8,
+    heal: 1,
+  },
 };
-export type Fall = { id: string; turn: number; by: string; cls: string; wpn: string; from: number; full: number; hits: number; fresh: boolean; phase: string; crit: boolean; first: boolean };
-export type Rec = { id: string; won: boolean; why: string; turns: number; fallen: Fall[]; low: number; avg: number; dmg: Record<string, number>; kills: Record<string, number>; acts: Record<string, number>; taken: Record<string, number>; wpn: Record<string, number>; heal: Record<string, number>; pots: number; b: Battle; seenAll: number; /** turns in which nobody struck a blow, and turns after the last blow any of ours took */ quiet: number; tail: number };
+export type Fall = {
+  id: string;
+  turn: number;
+  by: string;
+  cls: string;
+  wpn: string;
+  from: number;
+  full: number;
+  hits: number;
+  fresh: boolean;
+  phase: string;
+  crit: boolean;
+  first: boolean;
+};
+export type Rec = {
+  id: string;
+  won: boolean;
+  why: string;
+  turns: number;
+  fallen: Fall[];
+  low: number;
+  avg: number;
+  dmg: Record<string, number>;
+  kills: Record<string, number>;
+  acts: Record<string, number>;
+  taken: Record<string, number>;
+  wpn: Record<string, number>;
+  heal: Record<string, number>;
+  pots: number;
+  b: Battle;
+  seenAll: number;
+  /** turns in which nobody struck a blow, and turns after the last blow any of ours took */ quiet: number;
+  tail: number;
+};
 type Act = { k: string; v?: Unit; w?: Carried; at?: [number, number] };
 type Pl = { s: number; x: number; y: number; act: Act };
-let TR = false; export const trace = (v: boolean) => { TR = v; };
+let TR = false;
+export const trace = (v: boolean) => {
+  TR = v;
+};
 
-const D4 = [[0, 1], [0, -1], [1, 0], [-1, 0]] as const;
-const hasKey = (u: Unit, what: 'D' | 'X') => u.cls === 'rogue' || u.items.some((i) => (i.id === 'lockpick' && canUse(u, item(i))) || i.id === (what === 'D' ? 'doorkey' : 'chestkey'));
+const D4 = [
+  [0, 1],
+  [0, -1],
+  [1, 0],
+  [-1, 0],
+] as const;
+const hasKey = (u: Unit, what: 'D' | 'X') =>
+  u.cls === 'rogue' || u.items.some((i) => (i.id === 'lockpick' && canUse(u, item(i))) || i.id === (what === 'D' ? 'doorkey' : 'chestkey'));
 function field(b: Battle, type: string, goals: [number, number][], doors: boolean): Float64Array {
-  const w = b.rows[0]!.length, h = b.rows.length, d = new Float64Array(w * h).fill(999), q: number[] = [];
-  const cost = (x: number, y: number) => { const l = b.rows[y]![x]!; if (l === 'D') return doors ? 3 : 999; if (l === 'G') return 2; if (l === 'B' || l === 'b') return 999; const c = terrain(b, x, y).cost[type as 'foot']; return c >= 90 ? 999 : c; };
-  for (const [x, y] of goals) { d[y * w + x] = 0; q.push(y * w + x); }
-  while (q.length) { let bi = 0; for (let i = 1; i < q.length; i++) if (d[q[i]!]! < d[q[bi]!]!) bi = i; const k = q[bi]!; q[bi] = q[q.length - 1]!; q.pop(); const x = k % w, y = (k / w) | 0, c = d[k]! + (d[k] === 0 ? 1 : cost(x, y)); if (c >= 900) continue; for (const [i, j] of D4) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const n = Y * w + X; if (c < d[n]!) { if (cost(X, Y) >= 900) continue; if (d[n] === 999) q.push(n); d[n] = c; } } }
+  const w = b.rows[0]!.length,
+    h = b.rows.length,
+    d = new Float64Array(w * h).fill(999),
+    q: number[] = [];
+  const cost = (x: number, y: number) => {
+    const l = b.rows[y]![x]!;
+    if (l === 'D') return doors ? 3 : 999;
+    if (l === 'G') return 2;
+    if (l === 'B' || l === 'b') return 999;
+    const c = terrain(b, x, y).cost[type as 'foot'];
+    return c >= 90 ? 999 : c;
+  };
+  for (const [x, y] of goals) {
+    d[y * w + x] = 0;
+    q.push(y * w + x);
+  }
+  while (q.length) {
+    let bi = 0;
+    for (let i = 1; i < q.length; i++) if (d[q[i]!]! < d[q[bi]!]!) bi = i;
+    const k = q[bi]!;
+    q[bi] = q[q.length - 1]!;
+    q.pop();
+    const x = k % w,
+      y = (k / w) | 0,
+      c = d[k]! + (d[k] === 0 ? 1 : cost(x, y));
+    if (c >= 900) continue;
+    for (const [i, j] of D4) {
+      const X = x + i,
+        Y = y + j;
+      if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+      const n = Y * w + X;
+      if (c < d[n]!) {
+        if (cost(X, Y) >= 900) continue;
+        if (d[n] === 999) q.push(n);
+        d[n] = c;
+      }
+    }
+  }
   return d;
 }
 class Mind {
-  risks = new Map<string, Float64Array>(); fields = new Map<string, Float64Array>(); foesT: { u: Unit; t: Set<number> }[];
-  wet: Set<number>; seen: Set<number>; doors: boolean; keys: boolean; d; prey?: Unit; ahead: [number, number][] = [];
-  constructor(public b: Battle, public w: W) {
-    this.d = BATTLES[b.id]!; this.foesT = b.units.filter((u) => u.side === 'enemy' && u.hp > 0 && u.ai !== 'none' && !(u.ai === 'watch' && !b.flags.alarm)).map((u) => ({ u, t: threat(b, u) }));
-    this.wet = new Set(coming(b).filter(([x, y]) => terrain(b, x, y).cost.foot < 90).map(([x, y]) => key(b, x, y))); this.seen = views(b); this.doors = b.goal.kind === 'seize' || b.units.some((u) => u.side === 'player' && u.hp > 0 && hasKey(u, 'D')); this.keys = b.units.some((u) => u.side === 'player' && u.hp > 0 && hasKey(u, 'D'));
-    if (this.d.goal.kind === 'catch') { this.prey = byId(b, this.d.goal.id); const u = this.prey!; const all = reach(b, u, { steps: 98, ignore: true }).all; this.ahead = u.to && all.has(key(b, ...u.to)) ? path(b, all, ...u.to).slice(3, 12) : [[u.x, u.y]]; }
+  risks = new Map<string, Float64Array>();
+  fields = new Map<string, Float64Array>();
+  foesT: { u: Unit; t: Set<number> }[];
+  wet: Set<number>;
+  seen: Set<number>;
+  doors: boolean;
+  keys: boolean;
+  d;
+  prey?: Unit;
+  ahead: [number, number][] = [];
+  constructor(
+    public b: Battle,
+    public w: W,
+  ) {
+    this.d = BATTLES[b.id]!;
+    this.foesT = b.units
+      .filter((u) => u.side === 'enemy' && u.hp > 0 && u.ai !== 'none' && !(u.ai === 'watch' && !b.flags.alarm))
+      .map((u) => ({ u, t: threat(b, u) }));
+    this.wet = new Set(
+      coming(b)
+        .filter(([x, y]) => terrain(b, x, y).cost.foot < 90)
+        .map(([x, y]) => key(b, x, y)),
+    );
+    this.seen = views(b);
+    this.doors = b.goal.kind === 'seize' || b.units.some((u) => u.side === 'player' && u.hp > 0 && hasKey(u, 'D'));
+    this.keys = b.units.some((u) => u.side === 'player' && u.hp > 0 && hasKey(u, 'D'));
+    if (this.d.goal.kind === 'catch') {
+      this.prey = byId(b, this.d.goal.id);
+      const u = this.prey!;
+      const all = reach(b, u, { steps: 98, ignore: true }).all;
+      this.ahead = u.to && all.has(key(b, ...u.to)) ? path(b, all, ...u.to).slice(3, 12) : [[u.x, u.y]];
+    }
   }
-  far(u: Unit, tag: string, goals: () => [number, number][]) { const t = cls(u).type, k = t + tag; let f = this.fields.get(k); if (!f) this.fields.set(k, (f = field(this.b, t, goals(), this.doors))); return f; }
+  far(u: Unit, tag: string, goals: () => [number, number][]) {
+    const t = cls(u).type,
+      k = t + tag;
+    let f = this.fields.get(k);
+    if (!f) this.fields.set(k, (f = field(this.b, t, goals(), this.doors)));
+    return f;
+  }
   risk(u: Unit, x: number, y: number) {
-    const k = key(this.b, x, y); let s = 0;
-    for (const { u: f, t } of this.foesT) if (f.hp > 0 && t.has(k)) { const ws = weapons(f); if (!ws.length) continue; const px = u.x, py = u.y; u.x = x; u.y = y; const i = item(ws[0]!); const n = i.range![0]; const q = forecast(this.b, f, ws[0]!, u, x, y + n); u.x = px; u.y = py; const m = this.b.mark === u.id ? 1 : 1; s += (q.a.dmg * q.a.times * q.a.hit * m) / 100; }
+    const k = key(this.b, x, y);
+    let s = 0;
+    for (const { u: f, t } of this.foesT)
+      if (f.hp > 0 && t.has(k)) {
+        const ws = weapons(f);
+        if (!ws.length) continue;
+        const px = u.x,
+          py = u.y;
+        u.x = x;
+        u.y = y;
+        const i = item(ws[0]!);
+        const n = i.range![0];
+        const q = forecast(this.b, f, ws[0]!, u, x, y + n);
+        u.x = px;
+        u.y = py;
+        const m = this.b.mark === u.id ? 1 : 1;
+        s += (q.a.dmg * q.a.times * q.a.hit * m) / 100;
+      }
     return s;
   }
 }
 function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
-  const b = M.b, d = M.d, w = M.w, g = d.goal, r = reach(b, u), best: { v: Pl } = { v: { s: -Infinity, x: u.x, y: u.y, act: { k: 'wait' } } };
-  const put = (s: number, x: number, y: number, act: Act) => { if (s > best.v.s) best.v = { s, x, y, act }; };
-  const guard = g.kind === 'guard' ? g : null, hold = g.kind === 'hold' || guard, leave = g.kind === 'leave', seize = g.kind === 'seize' ? g : null, bossDead = !b.units.some((v) => v.boss && v.hp > 0), carts = g.kind === 'bring' ? b.units.filter((v) => v.side === 'ally' && v.hp > 0 && !v.carriedBy) : [];
-  const near = b.units.filter((v) => v.side === 'player' && v.hp > 0 && !v.carriedBy && v !== u), memo = new Map<number, number>();
-  const fear = (x: number, y: number) => { if (!w.fear) return 0; const k = key(b, x, y); let e = memo.get(k); if (e === undefined) { const q = M.risk(u, x, y), m = u.lead ? w.leadFear : 1; e = (q >= u.hp * 0.85 ? 60 * m + (q - u.hp * 0.85) * 2 : q * 0.8 * m * (0.5 + 0.8 * (1 - (u.hp - q) / u.stats.hp))) * w.fear; memo.set(k, e); } return e; };
-  const base = (x: number, y: number, k: number) => { const t = terrain(b, x, y), c = near.length ? Math.min(...near.map((v) => dist(v, { x, y }))) : 0; return (t.avo * 0.05 + t.def * 0.6) * (w.fear ? 1 : 0.2) - Math.max(0, c - 3) * 2 * (w.fear ? 1 : 0.15) - (carts.length ? Math.min(...carts.map((v) => dist(v, { x, y }))) * 0.5 : 0) - (M.seen.has(k) ? 45 : 0) - (guard ? Math.max(0, dist(guard, { x, y }) - 3) * 2.5 : 0) + ((t.heal ?? 0) && u.hp < u.stats.hp * 0.7 ? 6 : 0); };
+  const b = M.b,
+    d = M.d,
+    w = M.w,
+    g = d.goal,
+    r = reach(b, u),
+    best: { v: Pl } = { v: { s: -Infinity, x: u.x, y: u.y, act: { k: 'wait' } } };
+  const put = (s: number, x: number, y: number, act: Act) => {
+    if (s > best.v.s) best.v = { s, x, y, act };
+  };
+  const guard = g.kind === 'guard' ? g : null,
+    hold = g.kind === 'hold' || guard,
+    leave = g.kind === 'leave',
+    seize = g.kind === 'seize' ? g : null,
+    bossDead = !b.units.some((v) => v.boss && v.hp > 0),
+    carts = g.kind === 'bring' ? b.units.filter((v) => v.side === 'ally' && v.hp > 0 && !v.carriedBy) : [];
+  const near = b.units.filter((v) => v.side === 'player' && v.hp > 0 && !v.carriedBy && v !== u),
+    memo = new Map<number, number>();
+  const fear = (x: number, y: number) => {
+    if (!w.fear) return 0;
+    const k = key(b, x, y);
+    let e = memo.get(k);
+    if (e === undefined) {
+      const q = M.risk(u, x, y),
+        m = u.lead ? w.leadFear : 1;
+      e = (q >= u.hp * 0.85 ? 60 * m + (q - u.hp * 0.85) * 2 : q * 0.8 * m * (0.5 + 0.8 * (1 - (u.hp - q) / u.stats.hp))) * w.fear;
+      memo.set(k, e);
+    }
+    return e;
+  };
+  const base = (x: number, y: number, k: number) => {
+    const t = terrain(b, x, y),
+      c = near.length ? Math.min(...near.map((v) => dist(v, { x, y }))) : 0;
+    return (
+      (t.avo * 0.05 + t.def * 0.6) * (w.fear ? 1 : 0.2) -
+      Math.max(0, c - 3) * 2 * (w.fear ? 1 : 0.15) -
+      (carts.length ? Math.min(...carts.map((v) => dist(v, { x, y }))) * 0.5 : 0) -
+      (M.seen.has(k) ? 45 : 0) -
+      (guard ? Math.max(0, dist(guard, { x, y }) - 3) * 2.5 : 0) +
+      ((t.heal ?? 0) && u.hp < u.stats.hp * 0.7 ? 6 : 0)
+    );
+  };
   const exits = leave ? M.far(u, 'exit', () => spots(g)) : null;
   const foesHere = b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy && !v.iron);
   const tag = seize && u.lead && bossDead ? 'seat' : 'foe';
-  const talkT = (d.talks ?? []).find((t) => t.a === u.id && !b.flags[t.scene] && byId(b, t.b) && byId(b, t.b)!.side !== 'player' && byId(b, t.b)!.hp > 0), tv = talkT && byId(b, talkT.b)!;
+  const talkT = (d.talks ?? []).find((t) => t.a === u.id && !b.flags[t.scene] && byId(b, t.b) && byId(b, t.b)!.side !== 'player' && byId(b, t.b)!.hp > 0),
+    tv = talkT && byId(b, talkT.b)!;
   // where somebody without anything to strike is going
-  let aimF: Float64Array | null = null, aim2: Float64Array | null = null;
-  if (M.prey) aimF = M.far(u, 'prey', () => M.ahead); else if (g.kind === 'free' && shut(b).length) aimF = M.far(u, 'pens', () => shut(b)); else if (tag === 'seat') aimF = M.far(u, 'seat', () => [[seize!.x, seize!.y]]); else if (!hold && !leave) { const awake = foesHere.filter((v) => !CAST[v.id]); aimF = M.far(u, 'foe', () => awake.map((v) => [v.x, v.y])); const boss = foesHere.find((v) => v.boss); if (boss && (seize || g.kind === 'boss')) aim2 = M.far(u, 'boss', () => [[boss.x, boss.y]]); }
+  let aimF: Float64Array | null = null,
+    aim2: Float64Array | null = null;
+  if (M.prey) aimF = M.far(u, 'prey', () => M.ahead);
+  else if (g.kind === 'free' && shut(b).length) aimF = M.far(u, 'pens', () => shut(b));
+  else if (tag === 'seat') aimF = M.far(u, 'seat', () => [[seize!.x, seize!.y]]);
+  else if (!hold && !leave) {
+    const awake = foesHere.filter((v) => !CAST[v.id]);
+    aimF = M.far(u, 'foe', () => awake.map((v) => [v.x, v.y]));
+    const boss = foesHere.find((v) => v.boss);
+    if (boss && (seize || g.kind === 'boss')) aim2 = M.far(u, 'boss', () => [[boss.x, boss.y]]);
+  }
   const things: [number, number][] = [];
-  if (w.greed && !canto) { const all = { ...(d.villages ?? {}), ...(d.houses ?? {}) }; for (const [k, gift] of Object.entries(all)) if ((gift.item || gift.gold || gift.join || g.kind === 'free') && !b.flags[`seen:${k}`]) { const [x, y] = k.split(',').map(Number) as [number, number]; if ('HVQ'.includes(letter(b, x, y))) things.push([x, y]); } }
-  const force = !M.keys && g.kind === 'seize' && weapons(u).length > 0, keyD = hasKey(u, 'D') || force, keyX = hasKey(u, 'X');
+  if (w.greed && !canto) {
+    const all = { ...(d.villages ?? {}), ...(d.houses ?? {}) };
+    for (const [k, gift] of Object.entries(all))
+      if ((gift.item || gift.gold || gift.join || g.kind === 'free') && !b.flags[`seen:${k}`]) {
+        const [x, y] = k.split(',').map(Number) as [number, number];
+        if ('HVQ'.includes(letter(b, x, y))) things.push([x, y]);
+      }
+  }
+  const force = !M.keys && g.kind === 'seize' && weapons(u).length > 0,
+    keyD = hasKey(u, 'D') || force,
+    keyX = hasKey(u, 'X');
   let gate: Float64Array | null = null;
-  if (keyD && w.greed && b.rows.some((r) => r.includes('D'))) { const ds: [number, number][] = []; b.rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === 'D') for (const [i, j] of D4) if (terrain(b, x + i, y + j).cost.foot < 90) ds.push([x + i, y + j]); })); gate = M.far(u, 'doors', () => ds); }
-  let chest: Float64Array | null = null; if (keyX && w.greed && u.cls === 'thief') { const cs: [number, number][] = []; b.rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === 'X') cs.push([x, y]); })); if (cs.length) chest = M.far(u, 'chest', () => cs); }
-  let gifts: Float64Array | null = null; if (things.length) { const f = M.far(u, 'gifts', () => things); const me = key(b, u.x, u.y); const others = near.filter((v) => M.far(v, 'gifts', () => things)[key(b, v.x, v.y)]! < f[me]!).length; if (others < 1 && f[me]! < 14) gifts = f; }
+  if (keyD && w.greed && b.rows.some((r) => r.includes('D'))) {
+    const ds: [number, number][] = [];
+    b.rows.forEach((r, y) =>
+      [...r].forEach((c, x) => {
+        if (c === 'D') for (const [i, j] of D4) if (terrain(b, x + i, y + j).cost.foot < 90) ds.push([x + i, y + j]);
+      }),
+    );
+    gate = M.far(u, 'doors', () => ds);
+  }
+  let chest: Float64Array | null = null;
+  if (keyX && w.greed && u.cls === 'thief') {
+    const cs: [number, number][] = [];
+    b.rows.forEach((r, y) =>
+      [...r].forEach((c, x) => {
+        if (c === 'X') cs.push([x, y]);
+      }),
+    );
+    if (cs.length) chest = M.far(u, 'chest', () => cs);
+  }
+  let gifts: Float64Array | null = null;
+  if (things.length) {
+    const f = M.far(u, 'gifts', () => things);
+    const me = key(b, u.x, u.y);
+    const others = near.filter((v) => M.far(v, 'gifts', () => things)[key(b, v.x, v.y)]! < f[me]!).length;
+    if (others < 1 && f[me]! < 14) gifts = f;
+  }
   for (const k of r.stop.keys()) {
     if (M.wet.has(k) && d.flow?.kind === 'tide') continue;
-    const [x, y] = unkey(b, k), f0 = base(x, y, k), f = f0 - (exits ? Math.min(60, exits[k]!) * 0.8 : 0);
-    if (seize && bossDead && x === seize.x && y === seize.y) { if (u.lead) put(1000, x, y, { k: 'seize' }); else continue; }
-    if (canto) { put(-fear(x, y) * 1.1 + f0 - (exits ? exits[k]! * 2 : 0) - r.stop.get(k)!.cost * 0.01, x, y, { k: 'wait' }); continue; }
+    const [x, y] = unkey(b, k),
+      f0 = base(x, y, k),
+      f = f0 - (exits ? Math.min(60, exits[k]!) * 0.8 : 0);
+    if (seize && bossDead && x === seize.x && y === seize.y) {
+      if (u.lead) put(1000, x, y, { k: 'seize' });
+      else continue;
+    }
+    if (canto) {
+      put(-fear(x, y) * 1.1 + f0 - (exits ? exits[k]! * 2 : 0) - r.stop.get(k)!.cost * 0.01, x, y, { k: 'wait' });
+      continue;
+    }
     if (tv && dist(tv, { x, y }) === 1) put(tv === M.prey ? 900 : 80 - fear(x, y) * 0.5, x, y, { k: 'talk', v: tv });
-    if (exits && exits[k] === 0) put(u.lead ? 90 - near.filter((v) => !(g.kind === 'leave' && g.wall !== undefined && v.y > g.wall)).length * 30 : g.kind === 'leave' && g.wall !== undefined && u.hp > u.stats.hp / 2 ? 0 : 90, x, y, { k: 'leave' });
-    if ('HVQ'.includes(letter(b, x, y)) && things.some((t) => t[0] === x && t[1] === y)) put((g.kind === 'free' ? 70 : 38 * w.greed) - fear(x, y) * 0.8, x, y, { k: 'visit' });
+    if (exits && exits[k] === 0)
+      put(
+        u.lead
+          ? 90 - near.filter((v) => !(g.kind === 'leave' && g.wall !== undefined && v.y > g.wall)).length * 30
+          : g.kind === 'leave' && g.wall !== undefined && u.hp > u.stats.hp / 2
+            ? 0
+            : 90,
+        x,
+        y,
+        { k: 'leave' },
+      );
+    if ('HVQ'.includes(letter(b, x, y)) && things.some((t) => t[0] === x && t[1] === y))
+      put((g.kind === 'free' ? 70 : 38 * w.greed) - fear(x, y) * 0.8, x, y, { k: 'visit' });
     if (keyX && letter(b, x, y) === 'X') put(45 * w.greed - fear(x, y) * 0.8, x, y, { k: 'chest' });
     if (keyD) for (const [i, j] of D4) if (letter(b, x + i, y + j) === 'D') put(24 - fear(x, y) + f, x, y, { k: 'door', at: [x + i, y + j] });
     for (const v of foesHere) {
-      if (!foes(u, v) || CAST[v.id]) continue; const n = dist({ x, y }, v); if (n > 3) continue;
-      for (const q of weapons(u)) { if (!inRange(item(q), n)) continue; const o = forecast(b, u, q, v, x, y); if (!o.a.dmg) continue; const kill = o.a.dmg * o.a.times >= v.hp, p = o.a.hit / 100; const s = (carts.some((c) => dist(c, v) <= 6) ? 10 : 0) + Math.min(v.hp, o.a.dmg * o.a.times) * p * 1.7 + (o.a.crit / 100) * 5 + (kill ? 22 * p : 0) - w.counter * (o.d.can ? ((o.d.dmg * o.d.times * o.d.hit) / 100) * (o.d.dmg * o.d.times >= u.hp ? 7 : 1) : 0) - fear(x, y) * (kill ? 0.6 : 1) + f + 6 - item(q).price / item(q).uses / 40; put(s, x, y, { k: 'attack', w: q, v }); }
+      if (!foes(u, v) || CAST[v.id]) continue;
+      const n = dist({ x, y }, v);
+      if (n > 3) continue;
+      for (const q of weapons(u)) {
+        if (!inRange(item(q), n)) continue;
+        const o = forecast(b, u, q, v, x, y);
+        if (!o.a.dmg) continue;
+        const kill = o.a.dmg * o.a.times >= v.hp,
+          p = o.a.hit / 100;
+        const s =
+          (carts.some((c) => dist(c, v) <= 6) ? 10 : 0) +
+          Math.min(v.hp, o.a.dmg * o.a.times) * p * 1.7 +
+          (o.a.crit / 100) * 5 +
+          (kill ? 22 * p : 0) -
+          w.counter * (o.d.can ? ((o.d.dmg * o.d.times * o.d.hit) / 100) * (o.d.dmg * o.d.times >= u.hp ? 7 : 1) : 0) -
+          fear(x, y) * (kill ? 0.6 : 1) +
+          f +
+          6 -
+          item(q).price / item(q).uses / 40;
+        put(s, x, y, { k: 'attack', w: q, v });
+      }
     }
-    for (const c of staves(u)) for (const v of near) { const i = item(c); if (!(i.heal && canHelp(c, v)) || !inRange(i, dist({ x, y }, v)) || v.hp >= v.stats.hp * 0.75) continue; put(((v.stats.hp - v.hp) * 1.6 + 8) * w.heal - fear(x, y) - (i.staff === 'physic' ? 6 : 0), x, y, { k: 'staff', w: c, v }); }
-    const pot = u.items.find((c) => item(c).use === 'heal' && item(c).amount! < 50) ?? u.items.find((c) => item(c).use === 'heal'); if (pot && u.hp < u.stats.hp * w.pot && canDrink(u, item(pot))) put(22 - fear(x, y) + f, x, y, { k: 'drink', w: pot });
-    if (exits) { if (pass === 2) put(-fear(x, y) * 0.9 + f - exits[k]! * 3 * (w.hurry > 2 ? 1.3 : 1), x, y, { k: 'wait' }); }
-    else if (pass === 2 || hold) { const near1 = staves(u).length && !weapons(u).length ? 0.3 : 1; let go = 0; if (gate && gate[k]! < 90) go = gate[k]! * 2.4; else if (chest && chest[k]! < 90) go = chest[k]! * 2; else if (gifts) go = gifts[k]! * 2; else if (aimF) go = Math.min(90, aim2 ? Math.min(aimF[k]! * 1, aim2[k]!) * 0.6 + aim2[k]! * 0.4 : aimF[k]!) * w.hurry * (b.turn > 10 ? 2 : 1) * near1; put(-fear(x, y) * 1.1 + f - go, x, y, { k: 'wait' }); }
+    for (const c of staves(u))
+      for (const v of near) {
+        const i = item(c);
+        if (!(i.heal && canHelp(c, v)) || !inRange(i, dist({ x, y }, v)) || v.hp >= v.stats.hp * 0.75) continue;
+        put(((v.stats.hp - v.hp) * 1.6 + 8) * w.heal - fear(x, y) - (i.staff === 'physic' ? 6 : 0), x, y, { k: 'staff', w: c, v });
+      }
+    const pot = u.items.find((c) => item(c).use === 'heal' && item(c).amount! < 50) ?? u.items.find((c) => item(c).use === 'heal');
+    if (pot && u.hp < u.stats.hp * w.pot && canDrink(u, item(pot))) put(22 - fear(x, y) + f, x, y, { k: 'drink', w: pot });
+    if (exits) {
+      if (pass === 2) put(-fear(x, y) * 0.9 + f - exits[k]! * 3 * (w.hurry > 2 ? 1.3 : 1), x, y, { k: 'wait' });
+    } else if (pass === 2 || hold) {
+      const near1 = staves(u).length && !weapons(u).length ? 0.3 : 1;
+      let go = 0;
+      if (gate && gate[k]! < 90) go = gate[k]! * 2.4;
+      else if (chest && chest[k]! < 90) go = chest[k]! * 2;
+      else if (gifts) go = gifts[k]! * 2;
+      else if (aimF) go = Math.min(90, aim2 ? Math.min(aimF[k]! * 1, aim2[k]!) * 0.6 + aim2[k]! * 0.4 : aimF[k]!) * w.hurry * (b.turn > 10 ? 2 : 1) * near1;
+      put(-fear(x, y) * 1.1 + f - go, x, y, { k: 'wait' });
+    }
   }
   return best.v;
 }
-const inTurn = (p: Unit, q: Unit) => (staves(p).length && !weapons(p).length ? 1 : 0) - (staves(q).length && !weapons(q).length ? 1 : 0) || (weapons(q)[0] ? item(weapons(q)[0]!).range![1] : 0) - (weapons(p)[0] ? item(weapons(p)[0]!).range![1] : 0);
+const inTurn = (p: Unit, q: Unit) =>
+  (staves(p).length && !weapons(p).length ? 1 : 0) - (staves(q).length && !weapons(q).length ? 1 : 0) ||
+  (weapons(q)[0] ? item(weapons(q)[0]!).range![1] : 0) - (weapons(p)[0] ? item(weapons(p)[0]!).range![1] : 0);
 type Ctx = { rec?: Rec; co: Company; hpAt?: Map<string, number>; hitBy?: Map<string, number> };
 function strike(b: Battle, a: Unit, w: Carried, v: Unit, c: Ctx, side: string) {
-  const wid = w.id, hp0 = [a.hp, v.hp] as const, f = fight(b, a, w, v), R = c.rec; if (!R) return f;
-  for (const x of f.blows) { const [p, q, id] = x.by === 'a' ? [a, v, wid] : [v, a, f.wd!]; if (p.side === 'player') { R.wpn[id] = (R.wpn[id] ?? 0) + (x.hit || item(id).magic ? 1 : 0); } void q; }
-  const add = (m: Record<string, number>, k: string, n: number) => { m[k] = (m[k] ?? 0) + n; };
-  for (const [p, q, was] of [[a, v, hp0[1]], [v, a, hp0[0]]] as const) { const n = Math.max(0, was - q.hp); if (p.side === 'player') { add(R.dmg, p.id, n); if (q.hp <= 0) add(R.kills, p.id, 1); } if (q.side === 'player') { add(R.taken, q.id, n); if (n && c.hitBy) c.hitBy.set(q.id, (c.hitBy.get(q.id) ?? 0) + 1); if (q.hp <= 0) R.fallen.push({ id: q.id, turn: b.turn, by: p.id, cls: p.cls, wpn: x2(f, p === a), from: c.hpAt?.get(q.id) ?? was, full: q.stats.hp, hits: c.hitBy?.get(q.id) ?? 1, fresh: p.id.includes(`w${b.turn}`) || (b.turn > 1 && p.boss === true && (BATTLES[b.id]!.waves ?? []).some((z) => z.turn === b.turn && z.who.some(([k]) => BATTLES[b.id]!.foes[k]?.id === p.id))), phase: side, crit: f.blows.some((z) => z.crit && (z.by === 'a') === (p === a)), first: b.turn === 1 }); } }
+  const wid = w.id,
+    hp0 = [a.hp, v.hp] as const,
+    f = fight(b, a, w, v),
+    R = c.rec;
+  if (!R) return f;
+  for (const x of f.blows) {
+    const [p, q, id] = x.by === 'a' ? [a, v, wid] : [v, a, f.wd!];
+    if (p.side === 'player') {
+      R.wpn[id] = (R.wpn[id] ?? 0) + (x.hit || item(id).magic ? 1 : 0);
+    }
+    void q;
+  }
+  const add = (m: Record<string, number>, k: string, n: number) => {
+    m[k] = (m[k] ?? 0) + n;
+  };
+  for (const [p, q, was] of [
+    [a, v, hp0[1]],
+    [v, a, hp0[0]],
+  ] as const) {
+    const n = Math.max(0, was - q.hp);
+    if (p.side === 'player') {
+      add(R.dmg, p.id, n);
+      if (q.hp <= 0) add(R.kills, p.id, 1);
+    }
+    if (q.side === 'player') {
+      add(R.taken, q.id, n);
+      if (n && c.hitBy) c.hitBy.set(q.id, (c.hitBy.get(q.id) ?? 0) + 1);
+      if (q.hp <= 0)
+        R.fallen.push({
+          id: q.id,
+          turn: b.turn,
+          by: p.id,
+          cls: p.cls,
+          wpn: x2(f, p === a),
+          from: c.hpAt?.get(q.id) ?? was,
+          full: q.stats.hp,
+          hits: c.hitBy?.get(q.id) ?? 1,
+          fresh:
+            p.id.includes(`w${b.turn}`) ||
+            (b.turn > 1 &&
+              p.boss === true &&
+              (BATTLES[b.id]!.waves ?? []).some((z) => z.turn === b.turn && z.who.some(([k]) => BATTLES[b.id]!.foes[k]?.id === p.id))),
+          phase: side,
+          crit: f.blows.some((z) => z.crit && (z.by === 'a') === (p === a)),
+          first: b.turn === 1,
+        });
+    }
+  }
   return f;
 }
 const x2 = (f: { wa?: string; wd?: string }, a: boolean) => (a ? f.wa! : f.wd!) ?? '';
 function visit(b: Battle, u: Unit, co: Company) {
-  const d = BATTLES[b.id]!, k = `${u.x},${u.y}`, g = d.villages?.[k] ?? d.houses?.[k]; if (!g || b.flags[`seen:${k}`]) return; b.flags[`seen:${k}`] = true;
-  if (g.item) give(b, u, g.item); if (g.gold) b.gold += g.gold;
-  if (g.join && !byId(b, g.join)) { b.flags[k] = true; const h = co.units.find((q) => q.id === g.join) ?? hero(g.join); for (const [i, j] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) if (!unitAt(b, u.x + i!, u.y + j!) && terrain(b, u.x + i!, u.y + j!).cost.foot < 99) { b.units.push({ ...structuredClone(h), x: u.x + i!, y: u.y + j!, side: 'player', done: true, hp: h.stats.hp }); break; } }
+  const d = BATTLES[b.id]!,
+    k = `${u.x},${u.y}`,
+    g = d.villages?.[k] ?? d.houses?.[k];
+  if (!g || b.flags[`seen:${k}`]) return;
+  b.flags[`seen:${k}`] = true;
+  if (g.item) give(b, u, g.item);
+  if (g.gold) b.gold += g.gold;
+  if (g.join && !byId(b, g.join)) {
+    b.flags[k] = true;
+    const h = co.units.find((q) => q.id === g.join) ?? hero(g.join);
+    for (const [i, j] of [
+      [0, 1],
+      [1, 0],
+      [-1, 0],
+      [0, -1],
+    ])
+      if (!unitAt(b, u.x + i!, u.y + j!) && terrain(b, u.x + i!, u.y + j!).cost.foot < 99) {
+        b.units.push({ ...structuredClone(h), x: u.x + i!, y: u.y + j!, side: 'player', done: true, hp: h.stats.hp });
+        break;
+      }
+  }
 }
-const give = (b: Battle, u: Unit, id: string) => { const c = carried(id); if (u.items.length < 5) u.items.push(c); else b.convoy.push(c); };
+const give = (b: Battle, u: Unit, id: string) => {
+  const c = carried(id);
+  if (u.items.length < 5) u.items.push(c);
+  else b.convoy.push(c);
+};
 function doAct(b: Battle, u: Unit, p: Pl, c: Ctx, w: W) {
-  const r = reach(b, u).stop.get(key(b, p.x, p.y)); u.spent += r?.cost ?? 0; u.x = p.x; u.y = p.y; const A = p.act, R = c.rec, d = BATTLES[b.id]!;
-  if (TR && R) console.log(`T${b.turn} ${u.id} ${u.hp}/${u.stats.hp} @${p.x},${p.y} ${A.k} ${A.v ? `${A.v.id}(${A.v.hp})` : ''} ${A.w?.id ?? ''} s=${p.s.toFixed(0)}`);
-  if (A.k === 'attack') { strike(b, u, A.w!, A.v!, c, 'player'); if (R) R.acts[u.id] = (R.acts[u.id] ?? 0) + 1; }
-  else if (A.k === 'staff') { const h = heals(b, u, A.w!, A.v!); if (R) R.heal[u.id] = (R.heal[u.id] ?? 0) + h.n; }
-  else if (A.k === 'drink') { drink(b, u, A.w!); if (R) R.pots++; }
-  else if (A.k === 'seize') b.flags.seized = true;
+  const r = reach(b, u).stop.get(key(b, p.x, p.y));
+  u.spent += r?.cost ?? 0;
+  u.x = p.x;
+  u.y = p.y;
+  const A = p.act,
+    R = c.rec,
+    d = BATTLES[b.id]!;
+  if (TR && R)
+    console.log(`T${b.turn} ${u.id} ${u.hp}/${u.stats.hp} @${p.x},${p.y} ${A.k} ${A.v ? `${A.v.id}(${A.v.hp})` : ''} ${A.w?.id ?? ''} s=${p.s.toFixed(0)}`);
+  if (A.k === 'attack') {
+    strike(b, u, A.w!, A.v!, c, 'player');
+    if (R) R.acts[u.id] = (R.acts[u.id] ?? 0) + 1;
+  } else if (A.k === 'staff') {
+    const h = heals(b, u, A.w!, A.v!);
+    if (R) R.heal[u.id] = (R.heal[u.id] ?? 0) + h.n;
+  } else if (A.k === 'drink') {
+    drink(b, u, A.w!);
+    if (R) R.pots++;
+  } else if (A.k === 'seize') b.flags.seized = true;
   else if (A.k === 'leave') depart(b, u);
-  else if (A.k === 'visit') { visit(b, u, c.co); if (R) R.seenAll++; }
-  else if (A.k === 'talk') { const t = d.talks!.find((q) => q.a === u.id && q.b === A.v!.id)!; b.flags[t.scene] = true; if (t.join) { A.v!.side = 'player'; A.v!.ai = undefined; A.v!.done = true; } }
-  else if (A.k === 'chest' || A.k === 'door') { const at = A.at ?? [u.x, u.y], X = A.k === 'chest'; if (A.k === 'door' && !hasKey(u, 'D')) { batter(b, at[0], at[1]); u.done = true; return; } if (u.cls !== 'rogue') { const i = u.items.find((q) => q.id === 'lockpick' && canUse(u, item(q))) ?? u.items.find((q) => q.id === (X ? 'chestkey' : 'doorkey'))!; if (--i.uses <= 0) u.items.splice(u.items.indexOf(i), 1); } setLetter(b, at[0], at[1], X ? 'x' : 'i'); if (X) { b.flags[`seen:${at[0]},${at[1]}`] = true; const got = d.chests?.[`${at[0]},${at[1]}`]; if (got) give(b, u, got); if (R) R.seenAll++; } }
-  if (u.hp > 0 && A.k !== 'wait' && w.canto && cls(u).canto && movement(u) - u.spent > 0 && !u.carriedBy && !verdict(b)) { const q = decide(new Mind(b, w), u, 2, true), k = reach(b, u).stop.get(key(b, q.x, q.y)); u.spent += k?.cost ?? 0; u.x = q.x; u.y = q.y; }
+  else if (A.k === 'visit') {
+    visit(b, u, c.co);
+    if (R) R.seenAll++;
+  } else if (A.k === 'talk') {
+    const t = d.talks!.find((q) => q.a === u.id && q.b === A.v!.id)!;
+    b.flags[t.scene] = true;
+    if (t.join) {
+      A.v!.side = 'player';
+      A.v!.ai = undefined;
+      A.v!.done = true;
+    }
+  } else if (A.k === 'chest' || A.k === 'door') {
+    const at = A.at ?? [u.x, u.y],
+      X = A.k === 'chest';
+    if (A.k === 'door' && !hasKey(u, 'D')) {
+      batter(b, at[0], at[1]);
+      u.done = true;
+      return;
+    }
+    if (u.cls !== 'rogue') {
+      const i = u.items.find((q) => q.id === 'lockpick' && canUse(u, item(q))) ?? u.items.find((q) => q.id === (X ? 'chestkey' : 'doorkey'))!;
+      if (--i.uses <= 0) u.items.splice(u.items.indexOf(i), 1);
+    }
+    setLetter(b, at[0], at[1], X ? 'x' : 'i');
+    if (X) {
+      b.flags[`seen:${at[0]},${at[1]}`] = true;
+      const got = d.chests?.[`${at[0]},${at[1]}`];
+      if (got) give(b, u, got);
+      if (R) R.seenAll++;
+    }
+  }
+  if (u.hp > 0 && A.k !== 'wait' && w.canto && cls(u).canto && movement(u) - u.spent > 0 && !u.carriedBy && !verdict(b)) {
+    const q = decide(new Mind(b, w), u, 2, true),
+      k = reach(b, u).stop.get(key(b, q.x, q.y));
+    u.spent += k?.cost ?? 0;
+    u.x = q.x;
+    u.y = q.y;
+  }
   u.done = true;
 }
 const team = (b: Battle) => b.units.filter((u) => u.side === 'player' && u.hp > 0 && !u.carriedBy);
 function ours(b: Battle, w: W, c: Ctx) {
-  for (let pass = 0; pass < 3; pass++) for (const u of [...team(b)].sort(inTurn)) {
-    if (u.done || u.hp <= 0 || u.carriedBy) continue; const p = decide(new Mind(b, w), u, pass); if (pass < 2 && p.s < 0) continue; if (pass < 2 && p.act.k === 'wait' && !(p.s > 0)) continue; doAct(b, u, p, c, w); if (verdict(b)) return;
-  }
+  for (let pass = 0; pass < 3; pass++)
+    for (const u of [...team(b)].sort(inTurn)) {
+      if (u.done || u.hp <= 0 || u.carriedBy) continue;
+      const p = decide(new Mind(b, w), u, pass);
+      if (pass < 2 && p.s < 0) continue;
+      if (pass < 2 && p.act.k === 'wait' && !(p.s > 0)) continue;
+      doAct(b, u, p, c, w);
+      if (verdict(b)) return;
+    }
 }
 function others(b: Battle, side: 'enemy' | 'ally', c: Ctx) {
   for (const u of [...b.units]) {
-    if (u.side !== side || u.hp <= 0 || u.done || u.carriedBy) continue; const o = think(b, u), [x, y] = o.path[o.path.length - 1]!; u.x = x; u.y = y; const A = o.act;
-    if (A.kind === 'attack') { const v = byId(b, A.target)!; if (TR && c.rec) console.log(`   foe ${u.id} ${u.cls} ${A.weapon.id} @${x},${y} -> ${v.id} ${v.hp}`); strike(b, u, u.items.find((q) => q === A.weapon) ?? u.items[0]!, v, c, 'enemy'); }
-    else if (A.kind === 'staff') heals(b, u, A.staff, byId(b, A.target)!);
-    else if (A.kind === 'raze') { b.flags[`seen:${A.x},${A.y}`] = true; if (letter(b, A.x, A.y) === 'Q') setLetter(b, A.x, A.y, 'q'); else { b.flags.razed = true; setLetter(b, A.x, A.y, 'r'); } }
-    else if (A.kind === 'loot') { b.flags[`seen:${A.x},${A.y}`] = true; const got = BATTLES[b.id]!.chests?.[`${A.x},${A.y}`]; if (got && u.items.length < 5) u.items.push({ ...carried(got), drop: true }); setLetter(b, A.x, A.y, 'x'); }
-    else if (A.kind === 'smash') smash(b, A.x, A.y); else if (A.kind === 'leave') { if (u.side === 'ally') depart(b, u); else u.hp = 0; }
-    u.done = true; if (verdict(b)) return;
+    if (u.side !== side || u.hp <= 0 || u.done || u.carriedBy) continue;
+    const o = think(b, u),
+      [x, y] = o.path[o.path.length - 1]!;
+    u.x = x;
+    u.y = y;
+    const A = o.act;
+    if (A.kind === 'attack') {
+      const v = byId(b, A.target)!;
+      if (TR && c.rec) console.log(`   foe ${u.id} ${u.cls} ${A.weapon.id} @${x},${y} -> ${v.id} ${v.hp}`);
+      strike(b, u, u.items.find((q) => q === A.weapon) ?? u.items[0]!, v, c, 'enemy');
+    } else if (A.kind === 'staff') heals(b, u, A.staff, byId(b, A.target)!);
+    else if (A.kind === 'raze') {
+      b.flags[`seen:${A.x},${A.y}`] = true;
+      if (letter(b, A.x, A.y) === 'Q') setLetter(b, A.x, A.y, 'q');
+      else {
+        b.flags.razed = true;
+        setLetter(b, A.x, A.y, 'r');
+      }
+    } else if (A.kind === 'loot') {
+      b.flags[`seen:${A.x},${A.y}`] = true;
+      const got = BATTLES[b.id]!.chests?.[`${A.x},${A.y}`];
+      if (got && u.items.length < 5) u.items.push({ ...carried(got), drop: true });
+      setLetter(b, A.x, A.y, 'x');
+    } else if (A.kind === 'smash') smash(b, A.x, A.y);
+    else if (A.kind === 'leave') {
+      if (u.side === 'ally') depart(b, u);
+      else u.hp = 0;
+    }
+    u.done = true;
+    if (verdict(b)) return;
   }
 }
 /** everything up to the next turn of the player */
-let WAVE: Opt['wave'], CALM = false;
+let WAVE: Opt['wave'],
+  CALM = false;
 function rest(b: Battle, c: Ctx, dodge = false): string | undefined {
-  endTurn(b); for (const u of b.units) if (u.side === 'player') u.done = false;
-  begin(b, 'enemy'); if (c.rec) { c.hpAt = new Map(b.units.map((u) => [u.id, u.hp])); c.hitBy = new Map(); }
-  for (const a of arrivals(b, 'enemy')) { WAVE?.(b, a.units); if (dodge) for (const u of a.units) u.done = true; }
-  if (!CALM || b.turn > 1) others(b, 'enemy', c); let v = verdict(b); if (v) return v;
-  if (b.units.some((u) => u.side === 'ally' && u.hp > 0 && !u.carriedBy)) { begin(b, 'ally'); others(b, 'ally', c); if ((v = verdict(b))) return v; }
-  b.turn++; return verdict(b);
+  endTurn(b);
+  for (const u of b.units) if (u.side === 'player') u.done = false;
+  begin(b, 'enemy');
+  if (c.rec) {
+    c.hpAt = new Map(b.units.map((u) => [u.id, u.hp]));
+    c.hitBy = new Map();
+  }
+  for (const a of arrivals(b, 'enemy')) {
+    WAVE?.(b, a.units);
+    if (dodge) for (const u of a.units) u.done = true;
+  }
+  if (!CALM || b.turn > 1) others(b, 'enemy', c);
+  let v = verdict(b);
+  if (v) return v;
+  if (b.units.some((u) => u.side === 'ally' && u.hp > 0 && !u.carriedBy)) {
+    begin(b, 'ally');
+    others(b, 'ally', c);
+    if ((v = verdict(b))) return v;
+  }
+  b.turn++;
+  return verdict(b);
 }
-const dawn = (b: Battle, c: Ctx) => { shift(b); call(b); begin(b, 'player'); arrivals(b, 'player', c.co); };
-const judge = (b: Battle, fell0: number) => { const v = verdict(b); const P = b.units.filter((u) => u.side === 'player' && (u.hp <= 0 || !u.carriedBy)); let s = v === 'won' ? 400 : v === 'lost' ? -900 : 0; for (const u of P) s += u.hp <= 0 ? -120 : (u.hp / u.stats.hp) * 14; for (const u of b.units) if (u.side === 'enemy' && u.hp > 0) s -= 9 + (u.hp / u.stats.hp) * 9 + (u.boss ? 14 : 0); if (b.goal.kind === 'bring') for (const u of b.units) if (u.side === 'ally') s += u.hp <= 0 ? -150 : u.carriedBy ? 40 : (u.hp / u.stats.hp) * 20; if (b.goal.kind === 'free') { const p = pens(b); s += p.open * 60 - p.lost * 80; } if (b.goal.kind === 'leave') { for (const u of P) if (u.hp > 0) s -= u.y < 24 ? (28 - u.y) * 1.2 : 0; } void fell0; return s; };
-export type Opt = { dodge?: boolean; calm?: boolean; max?: number; picked?: string[] | null; tweak?: (b: Battle) => void; lost?: string[]; wave?: (b: Battle, units: Unit[]) => void };
+const dawn = (b: Battle, c: Ctx) => {
+  shift(b);
+  call(b);
+  begin(b, 'player');
+  arrivals(b, 'player', c.co);
+};
+const judge = (b: Battle, fell0: number) => {
+  const v = verdict(b);
+  const P = b.units.filter((u) => u.side === 'player' && (u.hp <= 0 || !u.carriedBy));
+  let s = v === 'won' ? 400 : v === 'lost' ? -900 : 0;
+  for (const u of P) s += u.hp <= 0 ? -120 : (u.hp / u.stats.hp) * 14;
+  for (const u of b.units) if (u.side === 'enemy' && u.hp > 0) s -= 9 + (u.hp / u.stats.hp) * 9 + (u.boss ? 14 : 0);
+  if (b.goal.kind === 'bring') for (const u of b.units) if (u.side === 'ally') s += u.hp <= 0 ? -150 : u.carriedBy ? 40 : (u.hp / u.stats.hp) * 20;
+  if (b.goal.kind === 'free') {
+    const p = pens(b);
+    s += p.open * 60 - p.lost * 80;
+  }
+  if (b.goal.kind === 'leave') {
+    for (const u of P) if (u.hp > 0) s -= u.y < 24 ? (28 - u.y) * 1.2 : 0;
+  }
+  void fell0;
+  return s;
+};
+export type Opt = {
+  dodge?: boolean;
+  calm?: boolean;
+  max?: number;
+  picked?: string[] | null;
+  tweak?: (b: Battle) => void;
+  lost?: string[];
+  wave?: (b: Battle, units: Unit[]) => void;
+};
 export function battle(id: string, co: Company, w: W, seed: number, o: Opt = {}): Rec {
-  const b = start(id, co, o.picked ?? null, seed, undefined, o.lost ?? []); WAVE = o.wave; CALM = !!o.calm; o.tweak?.(b);
-  const R: Rec = { id, won: false, why: '', turns: 0, fallen: [], low: 1, avg: 1, dmg: {}, kills: {}, acts: {}, taken: {}, wpn: {}, heal: {}, pots: 0, b, seenAll: 0, quiet: 0, tail: 0 }, c: Ctx = { rec: R, co };
-  let blows = 0, struck = 0; const count = () => Object.values(R.acts).reduce((s, n) => s + n, 0) + Object.values(R.taken).reduce((s, n) => s + n, 0), hurt = () => Object.values(R.taken).reduce((s, n) => s + n, 0); let harm = 0;
-  const end = (v: string) => { if (hurt() > harm) struck = b.turn; R.tail = b.turn - struck; R.won = v === 'won'; R.turns = b.turn; if (!R.won) R.why = b.units.some((u) => u.lead && u.hp <= 0) ? 'lead' : v === 'lost' ? 'goal' : 'time'; return R; };
-  const all0 = b.units.filter((u) => u.side === 'player').length; void all0; const max = o.max ?? 40;
+  const b = start(id, co, o.picked ?? null, seed, undefined, o.lost ?? []);
+  WAVE = o.wave;
+  CALM = !!o.calm;
+  o.tweak?.(b);
+  const R: Rec = {
+      id,
+      won: false,
+      why: '',
+      turns: 0,
+      fallen: [],
+      low: 1,
+      avg: 1,
+      dmg: {},
+      kills: {},
+      acts: {},
+      taken: {},
+      wpn: {},
+      heal: {},
+      pots: 0,
+      b,
+      seenAll: 0,
+      quiet: 0,
+      tail: 0,
+    },
+    c: Ctx = { rec: R, co };
+  let blows = 0,
+    struck = 0;
+  const count = () => Object.values(R.acts).reduce((s, n) => s + n, 0) + Object.values(R.taken).reduce((s, n) => s + n, 0),
+    hurt = () => Object.values(R.taken).reduce((s, n) => s + n, 0);
+  let harm = 0;
+  const end = (v: string) => {
+    if (hurt() > harm) struck = b.turn;
+    R.tail = b.turn - struck;
+    R.won = v === 'won';
+    R.turns = b.turn;
+    if (!R.won) R.why = b.units.some((u) => u.lead && u.hp <= 0) ? 'lead' : v === 'lost' ? 'goal' : 'time';
+    return R;
+  };
+  const all0 = b.units.filter((u) => u.side === 'player').length;
+  void all0;
+  const max = o.max ?? 40;
   while (b.turn <= max) {
-    if (b.turn > 1 && count() === blows) R.quiet++; blows = count(); if (hurt() > harm) { struck = b.turn - 1; harm = hurt(); }
-    dawn(b, c); let ww = w;
-    if (w.plan) { // tries several ways to play the turn, each with other dice than the real ones, and takes the best
-      let bs = -1e9; const alts: Partial<W>[] = [{}, { fear: 0.5 }, { fear: 1.8 }, { fear: 0.25, hurry: 2 }, { fear: 3, hurry: 0.5 }, { hurry: 0 , fear: 1.3}, { fear: 0.7, hurry: 3 }, { fear: 1.3, counter: 1.5 }].slice(0, w.plan);
-      for (const a of alts) { let s = 0; const N = 2; const v = { ...w, ...a, plan: undefined } as W; for (let i = 0; i < N; i++) { const t = structuredClone(b); t.seed = (seed * 31 + b.turn * 977 + i * 7919 + 5) >>> 0; const cc: Ctx = { co }; ours(t, v, cc); if (!verdict(t)) rest(t, cc, o.dodge); s += judge(t, 0) / N; } if (s > bs) { bs = s; ww = v; } }
+    if (b.turn > 1 && count() === blows) R.quiet++;
+    blows = count();
+    if (hurt() > harm) {
+      struck = b.turn - 1;
+      harm = hurt();
     }
-    ours(b, ww, c); let v = verdict(b); if (v) return end(v);
-    v = rest(b, c, o.dodge) as typeof v; const T = team(b); if (T.length) { R.low = Math.min(R.low, ...T.map((u) => u.hp / u.stats.hp)); R.avg = Math.min(R.avg, b.units.filter((u) => u.side === 'player').reduce((s, u) => s + (u.carriedBy ? 1 : Math.max(0, u.hp) / u.stats.hp), 0) / b.units.filter((u) => u.side === 'player').length); }
+    dawn(b, c);
+    let ww = w;
+    if (w.plan) {
+      // tries several ways to play the turn, each with other dice than the real ones, and takes the best
+      let bs = -1e9;
+      const alts: Partial<W>[] = [
+        {},
+        { fear: 0.5 },
+        { fear: 1.8 },
+        { fear: 0.25, hurry: 2 },
+        { fear: 3, hurry: 0.5 },
+        { hurry: 0, fear: 1.3 },
+        { fear: 0.7, hurry: 3 },
+        { fear: 1.3, counter: 1.5 },
+      ].slice(0, w.plan);
+      for (const a of alts) {
+        let s = 0;
+        const N = 2;
+        const v = { ...w, ...a, plan: undefined } as W;
+        for (let i = 0; i < N; i++) {
+          const t = structuredClone(b);
+          t.seed = (seed * 31 + b.turn * 977 + i * 7919 + 5) >>> 0;
+          const cc: Ctx = { co };
+          ours(t, v, cc);
+          if (!verdict(t)) rest(t, cc, o.dodge);
+          s += judge(t, 0) / N;
+        }
+        if (s > bs) {
+          bs = s;
+          ww = v;
+        }
+      }
+    }
+    ours(b, ww, c);
+    let v = verdict(b);
+    if (v) return end(v);
+    v = rest(b, c, o.dodge) as typeof v;
+    const T = team(b);
+    if (T.length) {
+      R.low = Math.min(R.low, ...T.map((u) => u.hp / u.stats.hp));
+      R.avg = Math.min(
+        R.avg,
+        b.units.filter((u) => u.side === 'player').reduce((s, u) => s + (u.carriedBy ? 1 : Math.max(0, u.hp) / u.stats.hp), 0) /
+          b.units.filter((u) => u.side === 'player').length,
+      );
+    }
     if (v) return end(v);
   }
   return end('time');
 }
 // ------------------------------------------------------------------ between the battles
 export type Life = Game & { log: any[]; bought: Record<string, number>; spent: number; earned: number; promoted: Record<string, string> };
-export const power = (u: Unit) => { const w = armed(u); return (w ? u.stats.pow + item(w).mt! : 0) * (speed(u, w && item(w)) >= 10 ? 1.4 : 1) + u.stats.def * 0.8 + u.stats.res * 0.4 + u.stats.hp * 0.35 + u.stats.spd * 0.6 + (staves(u).length ? 14 : 0) + (cls(u).tier === 2 ? 3 : 0); };
-const wscore = (u: Unit, id: string) => { const i = item(id), over = Math.max(0, i.wt! - u.stats.con); return i.mt! * 1.3 + i.hit! * 0.08 + i.crit! * 0.12 - Math.min(over, u.stats.spd) * 1.3 + (i.range![1] > 1 && i.range![0] === 1 ? 1 : 0); };
+export const power = (u: Unit) => {
+  const w = armed(u);
+  return (
+    (w ? u.stats.pow + item(w).mt! : 0) * (speed(u, w && item(w)) >= 10 ? 1.4 : 1) +
+    u.stats.def * 0.8 +
+    u.stats.res * 0.4 +
+    u.stats.hp * 0.35 +
+    u.stats.spd * 0.6 +
+    (staves(u).length ? 14 : 0) +
+    (cls(u).tier === 2 ? 3 : 0)
+  );
+};
+const wscore = (u: Unit, id: string) => {
+  const i = item(id),
+    over = Math.max(0, i.wt! - u.stats.con);
+  return i.mt! * 1.3 + i.hit! * 0.08 + i.crit! * 0.12 - Math.min(over, u.stats.spd) * 1.3 + (i.range![1] > 1 && i.range![0] === 1 ? 1 : 0);
+};
 export let PATHS: Record<string, string> = {};
 export function camp(g: Life, w: W, next: string) {
-  const co = g.co, done = g.done, U = co.units;
+  const co = g.co,
+    done = g.done,
+    U = co.units;
   // friends talk
-  for (let i = 0; i < 3; i++) for (const [k, at] of Object.entries(BONDS)) { const [a, c] = k.split('+'), r = co.ranks[k] ?? 0; if (r < 3 && U.some((u) => u.id === a) && U.some((u) => u.id === c) && (co.bonds[k] ?? 0) >= at[r]!) co.ranks[k] = r + 1; }
+  for (let i = 0; i < 3; i++)
+    for (const [k, at] of Object.entries(BONDS)) {
+      const [a, c] = k.split('+'),
+        r = co.ranks[k] ?? 0;
+      if (r < 3 && U.some((u) => u.id === a) && U.some((u) => u.id === c) && (co.bonds[k] ?? 0) >= at[r]!) co.ranks[k] = r + 1;
+    }
   const goods = new Set(PLACES.filter((p) => p.goods && p.battle && done.includes(p.battle)).flatMap((p) => p.goods!));
   const all = () => [...U.flatMap((u) => u.items.map((c) => ({ c, from: u.items as Carried[] }))), ...co.convoy.map((c) => ({ c, from: co.convoy }))];
-  const sell = (c: Carried, from: Carried[]) => { const v = item(c).price ? Math.floor((item(c).price * (c.uses / item(c).uses)) / 2) : 0; from.splice(from.indexOf(c), 1); co.gold += v; g.earned += v; };
+  const sell = (c: Carried, from: Carried[]) => {
+    const v = item(c).price ? Math.floor((item(c).price * (c.uses / item(c).uses)) / 2) : 0;
+    from.splice(from.indexOf(c), 1);
+    co.gold += v;
+    g.earned += v;
+  };
   // everything that isn't a weapon somebody can use goes to where it helps
   if (goods.size) for (const { c, from } of all()) if (item(c).use === 'sell') sell(c, from);
-  for (const { c, from } of all()) if (item(c).use === 'boost') { const s = item(c).stat!; const v = [...U].filter((u) => !u.lead || s !== 'mov').sort((p, q) => power(q) - power(p)).find((u) => (s === 'mov' ? true : u.stats[s as 'pow'] + 2 <= cls(u).cap[s as 'pow'])); if (v) { from.splice(from.indexOf(c), 1); drink({} as Battle, Object.assign(v, { items: [c, ...v.items] }), c); } }
+  for (const { c, from } of all())
+    if (item(c).use === 'boost') {
+      const s = item(c).stat!;
+      const v = [...U]
+        .filter((u) => !u.lead || s !== 'mov')
+        .sort((p, q) => power(q) - power(p))
+        .find((u) => (s === 'mov' ? true : u.stats[s as 'pow'] + 2 <= cls(u).cap[s as 'pow']));
+      if (v) {
+        from.splice(from.indexOf(c), 1);
+        drink({} as Battle, Object.assign(v, { items: [c, ...v.items] }), c);
+      }
+    }
   const crest = () => all().find(({ c }) => item(c).use === 'promote');
-  for (;;) { const q = [...U].filter((u) => !u.lead && u.level >= 10 && cls(u).tier === 1 && cls(u).to?.length).sort((p, r) => r.level - p.level)[0]; if (!q) break; let cr = crest(); if (!cr && goods.has('crest') && co.gold >= 10000 && w.shop === 'good') { co.gold -= 10000; g.spent += 10000; g.bought.crest = (g.bought.crest ?? 0) + 1; co.convoy.push(carried('crest')); cr = crest(); } if (!cr) break; cr.from.splice(cr.from.indexOf(cr.c), 1); const to = PATHS[q.id] ?? cls(q).to![0]!; promote(q, to); g.promoted[q.id] = `${to}@${next}`; }
+  for (;;) {
+    const q = [...U].filter((u) => !u.lead && u.level >= 10 && cls(u).tier === 1 && cls(u).to?.length).sort((p, r) => r.level - p.level)[0];
+    if (!q) break;
+    let cr = crest();
+    if (!cr && goods.has('crest') && co.gold >= 10000 && w.shop === 'good') {
+      co.gold -= 10000;
+      g.spent += 10000;
+      g.bought.crest = (g.bought.crest ?? 0) + 1;
+      co.convoy.push(carried('crest'));
+      cr = crest();
+    }
+    if (!cr) break;
+    cr.from.splice(cr.from.indexOf(cr.c), 1);
+    const to = PATHS[q.id] ?? cls(q).to![0]!;
+    promote(q, to);
+    g.promoted[q.id] = `${to}@${next}`;
+  }
   // weapons
-  const buy = (id: string, to: Carried[]) => { const p = item(id).price; if (!goods.has(id) || p > co.gold) return false; co.gold -= p; g.spent += p; g.bought[id] = (g.bought[id] ?? 0) + 1; to.push(carried(id)); return true; };
+  const buy = (id: string, to: Carried[]) => {
+    const p = item(id).price;
+    if (!goods.has(id) || p > co.gold) return false;
+    co.gold -= p;
+    g.spent += p;
+    g.bought[id] = (g.bought[id] ?? 0) + 1;
+    to.push(carried(id));
+    return true;
+  };
   // the one good thing of every town, once there is gold to spare
-  if (w.shop !== 'none') for (const p of PLACES) if (p.special && p.battle && done.includes(p.battle) && !g.seen.includes(`sold:${p.id}`) && co.gold >= item(p.special).price * (w.shop === 'good' ? 1.4 : 2) && U.some((u) => canUse(u, item(p.special!)))) { const q = item(p.special).price; co.gold -= q; g.spent += q; g.bought[p.special] = 1; g.seen.push(`sold:${p.id}`); co.convoy.push(carried(p.special)); }
+  if (w.shop !== 'none')
+    for (const p of PLACES)
+      if (
+        p.special &&
+        p.battle &&
+        done.includes(p.battle) &&
+        !g.seen.includes(`sold:${p.id}`) &&
+        co.gold >= item(p.special).price * (w.shop === 'good' ? 1.4 : 2) &&
+        U.some((u) => canUse(u, item(p.special!)))
+      ) {
+        const q = item(p.special).price;
+        co.gold -= q;
+        g.spent += q;
+        g.bought[p.special] = 1;
+        g.seen.push(`sold:${p.id}`);
+        co.convoy.push(carried(p.special));
+      }
   const rank = [...U].sort((p, q) => Number(!!q.lead) - Number(!!p.lead) || power(q) - power(p));
-  for (const u of U) for (const c of [...u.items]) if (!canUse(u, item(c)) && c.id !== 'chestkey' && c.id !== 'doorkey') { u.items.splice(u.items.indexOf(c), 1); co.convoy.push(c); }
+  for (const u of U)
+    for (const c of [...u.items])
+      if (!canUse(u, item(c)) && c.id !== 'chestkey' && c.id !== 'doorkey') {
+        u.items.splice(u.items.indexOf(c), 1);
+        co.convoy.push(c);
+      }
   for (const u of rank) {
     if (!Object.keys(cls(u).kinds).length) continue;
-    const kinds = Object.keys(cls(u).kinds), mine = () => u.items.filter((c) => isWeapon(item(c)) && canUse(u, item(c))), uses = () => mine().reduce((s, c) => s + c.uses, 0);
-    for (const kind of kinds) if (kind !== 'staff') { // better things from the wagon
-      for (const c of [...co.convoy].filter((c) => item(c).kind === kind && canUse(u, item(c))).sort((p, q) => wscore(u, q.id) - wscore(u, p.id))) { if (u.items.length >= 5) break; const best = Math.max(0, ...mine().map((m) => wscore(u, m.id))); if (wscore(u, c.id) > best + 0.3 || (uses() < 25) ) { co.convoy.splice(co.convoy.indexOf(c), 1); u.items.push(c); } } }
-    if (cls(u).kinds.staff !== undefined && staves(u).reduce((s, c) => s + c.uses, 0) < 14) { const c = co.convoy.find((q) => item(q).kind === 'staff' && item(q).heal && canUse(u, item(q))); if (c) { co.convoy.splice(co.convoy.indexOf(c), 1); u.items.push(c); } else for (const id of ['mend', 'heal']) if (canUse(u, item(id)) && u.items.length < 5 && buy(id, u.items)) break; }
-    const need = w.shop === 'good' ? 25 : 14, opts = () => [...goods].filter((id) => isWeapon(item(id)) && canUse(u, item(id))).sort((p, q) => wscore(u, q) - wscore(u, p));
-    if (w.shop !== 'none' && kinds.some((k) => k !== 'staff')) {
-      const best = Math.max(0, ...mine().filter((c) => c.uses > 6).map((m) => wscore(u, m.id)));
-      const o = opts().filter((id) => item(id).price <= co.gold * (w.shop === 'good' ? 0.5 : 0.35)); const up = o[0];
-      if (up && u.items.length < 5 && (uses() < need || (w.shop === 'good' && wscore(u, up) > best + 1.2))) buy(up, u.items);
-      if (!mine().some((c) => item(c).range![1] >= 2) && u.items.length < 5 && w.shop === 'good') { const t = o.find((id) => item(id).range![1] >= 2 && item(id).range![0] === 1); if (t && co.gold > 1500) buy(t, u.items); }
-      if (!mine().length) { const t = opts().filter((id) => item(id).price <= co.gold)[0]; if (t && u.items.length < 5) buy(t, u.items); }
+    const kinds = Object.keys(cls(u).kinds),
+      mine = () => u.items.filter((c) => isWeapon(item(c)) && canUse(u, item(c))),
+      uses = () => mine().reduce((s, c) => s + c.uses, 0);
+    for (const kind of kinds)
+      if (kind !== 'staff') {
+        // better things from the wagon
+        for (const c of [...co.convoy].filter((c) => item(c).kind === kind && canUse(u, item(c))).sort((p, q) => wscore(u, q.id) - wscore(u, p.id))) {
+          if (u.items.length >= 5) break;
+          const best = Math.max(0, ...mine().map((m) => wscore(u, m.id)));
+          if (wscore(u, c.id) > best + 0.3 || uses() < 25) {
+            co.convoy.splice(co.convoy.indexOf(c), 1);
+            u.items.push(c);
+          }
+        }
+      }
+    if (cls(u).kinds.staff !== undefined && staves(u).reduce((s, c) => s + c.uses, 0) < 14) {
+      const c = co.convoy.find((q) => item(q).kind === 'staff' && item(q).heal && canUse(u, item(q)));
+      if (c) {
+        co.convoy.splice(co.convoy.indexOf(c), 1);
+        u.items.push(c);
+      } else for (const id of ['mend', 'heal']) if (canUse(u, item(id)) && u.items.length < 5 && buy(id, u.items)) break;
     }
-    u.items.sort((p, q) => Number(isWeapon(item(q)) && canUse(u, item(q))) - Number(isWeapon(item(p)) && canUse(u, item(p))) || (isWeapon(item(p)) && isWeapon(item(q)) ? wscore(u, q.id) - wscore(u, p.id) : 0));
+    const need = w.shop === 'good' ? 25 : 14,
+      opts = () => [...goods].filter((id) => isWeapon(item(id)) && canUse(u, item(id))).sort((p, q) => wscore(u, q) - wscore(u, p));
+    if (w.shop !== 'none' && kinds.some((k) => k !== 'staff')) {
+      const best = Math.max(
+        0,
+        ...mine()
+          .filter((c) => c.uses > 6)
+          .map((m) => wscore(u, m.id)),
+      );
+      const o = opts().filter((id) => item(id).price <= co.gold * (w.shop === 'good' ? 0.5 : 0.35));
+      const up = o[0];
+      if (up && u.items.length < 5 && (uses() < need || (w.shop === 'good' && wscore(u, up) > best + 1.2))) buy(up, u.items);
+      if (!mine().some((c) => item(c).range![1] >= 2) && u.items.length < 5 && w.shop === 'good') {
+        const t = o.find((id) => item(id).range![1] >= 2 && item(id).range![0] === 1);
+        if (t && co.gold > 1500) buy(t, u.items);
+      }
+      if (!mine().length) {
+        const t = opts().filter((id) => item(id).price <= co.gold)[0];
+        if (t && u.items.length < 5) buy(t, u.items);
+      }
+    }
+    u.items.sort(
+      (p, q) =>
+        Number(isWeapon(item(q)) && canUse(u, item(q))) - Number(isWeapon(item(p)) && canUse(u, item(p))) ||
+        (isWeapon(item(p)) && isWeapon(item(q)) ? wscore(u, q.id) - wscore(u, p.id) : 0),
+    );
   }
-  for (const u of rank) { if (u.items.some((c) => item(c).use === 'heal') || u.items.length >= 5) continue; const c = co.convoy.find((q) => item(q).use === 'heal'); if (c) { co.convoy.splice(co.convoy.indexOf(c), 1); u.items.push(c); } else if (w.shop !== 'none' && co.gold > 900) buy('vulnerary', u.items); }
-  const f = U.find((u) => u.cls === 'thief' && !u.items.some((c) => c.id === 'lockpick')); if (f) { const c = co.convoy.find((q) => q.id === 'lockpick'); if (c && f.items.length < 5) { co.convoy.splice(co.convoy.indexOf(c), 1); f.items.push(c); } }
+  for (const u of rank) {
+    if (u.items.some((c) => item(c).use === 'heal') || u.items.length >= 5) continue;
+    const c = co.convoy.find((q) => item(q).use === 'heal');
+    if (c) {
+      co.convoy.splice(co.convoy.indexOf(c), 1);
+      u.items.push(c);
+    } else if (w.shop !== 'none' && co.gold > 900) buy('vulnerary', u.items);
+  }
+  const f = U.find((u) => u.cls === 'thief' && !u.items.some((c) => c.id === 'lockpick'));
+  if (f) {
+    const c = co.convoy.find((q) => q.id === 'lockpick');
+    if (c && f.items.length < 5) {
+      co.convoy.splice(co.convoy.indexOf(c), 1);
+      f.items.push(c);
+    }
+  }
   // what nobody needs is sold, except good things for later
-  if (w.shop === 'good') for (const c of [...co.convoy]) if (isWeapon(item(c)) && !U.some((u) => cls(u).kinds[item(c).kind as 'sword'] !== undefined && !canUse(u, item(c))) && c.uses < 12) sell(c, co.convoy);
+  if (w.shop === 'good')
+    for (const c of [...co.convoy])
+      if (isWeapon(item(c)) && !U.some((u) => cls(u).kinds[item(c).kind as 'sword'] !== undefined && !canUse(u, item(c))) && c.uses < 12) sell(c, co.convoy);
 }
 export function choose(g: Life, w: W, id: string): string[] | null {
-  const d = BATTLES[id]!, later = joins(d), all = g.co.units.filter((u) => !later.has(u.id)), fixed = Object.values(d.start), mine = new Set(all.map((u) => u.id)), must = fixed.filter((q) => mine.has(q)), slots = (d.slots ?? 99) - (fixed.length - must.length); if (all.length <= slots) return null;
-  const list = d.rule ? [...all].sort((p, q) => Number(useful(d.rule!, q)) - Number(useful(d.rule!, p)) || (w.pick === 'strong' ? power(q) - power(p) : 0)) : w.pick === 'strong' ? [...all].sort((p, q) => power(q) - power(p)) : all; if (w.pick === 'first') return [...suggest(g, all, new Set(must), slots, d.rule)]; const on = new Set(must); for (const u of list) if (on.size < slots) on.add(u.id); return [...on];
+  const d = BATTLES[id]!,
+    later = joins(d),
+    all = g.co.units.filter((u) => !later.has(u.id)),
+    fixed = Object.values(d.start),
+    mine = new Set(all.map((u) => u.id)),
+    must = fixed.filter((q) => mine.has(q)),
+    slots = (d.slots ?? 99) - (fixed.length - must.length);
+  if (all.length <= slots) return null;
+  const list = d.rule
+    ? [...all].sort((p, q) => Number(useful(d.rule!, q)) - Number(useful(d.rule!, p)) || (w.pick === 'strong' ? power(q) - power(p) : 0))
+    : w.pick === 'strong'
+      ? [...all].sort((p, q) => power(q) - power(p))
+      : all;
+  if (w.pick === 'first') return [...suggest(g, all, new Set(must), slots, d.rule)];
+  const on = new Set(must);
+  for (const u of list) if (on.size < slots) on.add(u.id);
+  return [...on];
 }
-export function newLife(casual: boolean): Life { return { ...fresh(1, casual), log: [], bought: {}, spent: 0, earned: 0, promoted: {} } as Life; }
-export function before(g: Life, id: string) { for (const h of byBattle(id).joins ?? []) if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) g.co.units.push(hero(h)); }
+export function newLife(casual: boolean): Life {
+  return { ...fresh(1, casual), log: [], bought: {}, spent: 0, earned: 0, promoted: {} } as Life;
+}
+export function before(g: Life, id: string) {
+  for (const h of byBattle(id).joins ?? []) if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) g.co.units.push(hero(h));
+}
 export function after(g: Life, id: string, r: Rec) {
-  const p = byBattle(id), gold0 = g.co.gold; homecoming(g, r.b); g.earned += g.co.gold - gold0;
+  const p = byBattle(id),
+    gold0 = g.co.gold;
+  homecoming(g, r.b);
+  g.earned += g.co.gold - gold0;
   for (const h of p.then ?? []) if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) g.co.units.push(hero(h));
-  for (const h of p.leaves ?? []) { const i = g.co.units.findIndex((u) => u.id === h); if (i >= 0) { g.co.convoy.push(...g.co.units[i]!.items); g.co.units.splice(i, 1); } }
+  for (const h of p.leaves ?? []) {
+    const i = g.co.units.findIndex((u) => u.id === h);
+    if (i >= 0) {
+      g.co.convoy.push(...g.co.units[i]!.items);
+      g.co.units.splice(i, 1);
+    }
+  }
   if (!g.done.includes(id)) g.done.push(id);
-  g.last = r.b.units.filter((u) => u.side === 'player').map((u) => u.id); g.known = [...new Set([...g.known, ...g.co.units.map((u) => u.id)])];
+  g.last = r.b.units.filter((u) => u.side === 'player').map((u) => u.id);
+  g.known = [...new Set([...g.known, ...g.co.units.map((u) => u.id)])];
 }
 /** the whole game once; a battle that is lost is tried again, up to `tries` times, then played by the careful one */
-export function life(w: W, o: { sides: boolean; casual: boolean; seed: number; reset?: boolean; tower?: boolean; /** the last battle anybody asks about */ until?: string; won?: (g: Life, id: string, r: Rec) => void; each?: (g: Life, id: string) => void }): Life {
-  const g = newLife(o.casual), route = [...WHOLE.filter((q) => o.sides || !q.startsWith('s')), ...(o.tower ? ['t1', 't2', 't3', 't4'] : [])];
+export function life(
+  w: W,
+  o: {
+    sides: boolean;
+    casual: boolean;
+    seed: number;
+    reset?: boolean;
+    tower?: boolean;
+    /** the last battle anybody asks about */ until?: string;
+    won?: (g: Life, id: string, r: Rec) => void;
+    each?: (g: Life, id: string) => void;
+  },
+): Life {
+  const g = newLife(o.casual),
+    route = [...WHOLE.filter((q) => o.sides || !q.startsWith('s')), ...(o.tower ? ['t1', 't2', 't3', 't4'] : [])];
   for (const id of route) {
-    const pl = byBattle(id); if (pl.who && g.lost.includes(pl.who)) continue; if (id !== 'p0') camp(g, w, id); before(g, id); o.each?.(g, id);
-    let r: Rec | null = null, n = 0, best: Rec | null = null; const T = o.reset ? 12 : 8;
-    while (n < T) { r = battle(id, g.co, w, (o.seed * 7919 + n * 104729 + id.charCodeAt(0) * 31 + id.charCodeAt(1) * 1013) >>> 0, { picked: choose(g, w, id), lost: g.lost }); n++; if (r.won) { if (!o.reset || !r.fallen.length) { best = r; break; } if (!best || r.fallen.length < best.fallen.length) best = r; } }
-    const forced = !best; if (!best) for (let k = 0; k < 30 && !best; k++) { const q = battle(id, g.co, { ...KIND.careful!, name: 'forced' }, (o.seed * 53 + k * 7907) >>> 0, { picked: choose(g, KIND.careful!, id), lost: g.lost }); if (q.won) best = q; }
-    if (!best) { g.log.push({ id, dead: true }); return g; }
+    const pl = byBattle(id);
+    if (pl.who && g.lost.includes(pl.who)) continue;
+    if (id !== 'p0') camp(g, w, id);
+    before(g, id);
+    o.each?.(g, id);
+    let r: Rec | null = null,
+      n = 0,
+      best: Rec | null = null;
+    const T = o.reset ? 12 : 8;
+    while (n < T) {
+      r = battle(id, g.co, w, (o.seed * 7919 + n * 104729 + id.charCodeAt(0) * 31 + id.charCodeAt(1) * 1013) >>> 0, { picked: choose(g, w, id), lost: g.lost });
+      n++;
+      if (r.won) {
+        if (!o.reset || !r.fallen.length) {
+          best = r;
+          break;
+        }
+        if (!best || r.fallen.length < best.fallen.length) best = r;
+      }
+    }
+    const forced = !best;
+    if (!best)
+      for (let k = 0; k < 30 && !best; k++) {
+        const q = battle(id, g.co, { ...KIND.careful!, name: 'forced' }, (o.seed * 53 + k * 7907) >>> 0, {
+          picked: choose(g, KIND.careful!, id),
+          lost: g.lost,
+        });
+        if (q.won) best = q;
+      }
+    if (!best) {
+      g.log.push({ id, dead: true });
+      return g;
+    }
     const lv = Object.fromEntries(g.co.units.map((u) => [u.id, u.level + (cls(u).tier === 2 ? 20 : 0)]));
-    g.log.push({ id, tries: n, forced, turns: best.turns, fell: best.fallen.map((f) => f.id), low: best.low, avg: best.avg, gold: g.co.gold, lv, dmg: best.dmg, kills: best.kills, acts: best.acts, taken: best.taken, wpn: best.wpn, heal: best.heal, pots: best.pots, came: best.b.units.filter((u) => u.side === 'player').map((u) => u.id), seen: best.seenAll });
-    o.won?.(g, id, best); after(g, id, best); if (id === o.until) return g;
+    g.log.push({
+      id,
+      tries: n,
+      forced,
+      turns: best.turns,
+      fell: best.fallen.map((f) => f.id),
+      low: best.low,
+      avg: best.avg,
+      gold: g.co.gold,
+      lv,
+      dmg: best.dmg,
+      kills: best.kills,
+      acts: best.acts,
+      taken: best.taken,
+      wpn: best.wpn,
+      heal: best.heal,
+      pots: best.pots,
+      came: best.b.units.filter((u) => u.side === 'player').map((u) => u.id),
+      seen: best.seenAll,
+    });
+    o.won?.(g, id, best);
+    after(g, id, best);
+    if (id === o.until) return g;
   }
   return g;
 }
