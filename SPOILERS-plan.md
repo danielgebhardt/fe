@@ -1,0 +1,150 @@
+# The plan for chapters 7 to 26 (SPOILERS: Daniel plays without knowing any of this)
+
+What happens and why stands in `SPOILERS-story.md`. This is the framework: battles, people, rewards, new rules, order of building.
+Asked for by Daniel on 2026-12-26: 15 to 20 hours, more variety in missions, bigger maps, a dozen side battles more, a challenge tower, **no split path**. Nothing after chapter 6 is built before Daniel has said yes to the structure.
+
+## Length
+`npx tsx tools/length.ts` (fitted to Daniel's 59 minutes for prologue to chapter 2, give or take a quarter):
+| | Hours |
+|---|---|
+| Prologue to chapter 6 (live) | 3.1 |
+| Chapters 7 to 26 | 12.2 |
+| 15 side battles (3 live) | 4.7 |
+| Tower, 12 floors once each | 2.1 |
+| **Story alone / everything** | **15 / 22** |
+
+Sizes in the tables are people of ours, foes in all (with those who arrive later), and turns a person will take. They are what makes the length: a chapter of 12 people and 26 foes lasts about 40 minutes. Keep to 12 people as a rule; more make each turn long and not better. Three or four short chapters (13, 18, 23) stand between the long ones on purpose.
+When a chapter is built its row in `PLAN` of the tool is replaced by the real battle (add the id to `ORDER`).
+
+## The battles
+Every chapter has a goal or a rule that the one before it didn't have. "New" = has to be built.
+| No. | Name | Goal | What makes it different | Map | Ours / foes / turns |
+|---|---|---|---|---|---|
+| 7 | The Salt Road | Bring everyone to the end of the road | **New:** a pursuer who can't be beaten comes on from turn 4, two tiles nearer than yesterday; people leave the map one by one | 14 x 30, night, coast | 10 / 18 / 8 |
+| 8 | Low Water | Get three carts of children across | **New:** the tide covers and uncovers the causeways every third turn (shown a turn ahead); allies who walk by themselves | 18 x 22, sand | 10 / 18 / 8 |
+| 9 | Saint Avis | Let nobody reach the chapel door for 8 turns | **New:** place four barricades before the battle; foes who make for a tile and not for you | 18 x 20, abbey | 11 / 24 / 8 |
+| 10 | The Drowned Tomb | Reach the king's chair, then get out | **New:** levers raise and lower the water; dark rooms, sight of 4 tiles, torches | 20 x 24, inside | 10 / 20 / 9 |
+| 11 | The Column | Reach the far side unseen | **New:** sleepers who wake if one fights beside them, sentries whose view is drawn on the ground; fighting is the worse way | 22 x 24, night | 8 / 20 / 8 |
+| 12 | Two Banks | Defeat Vane's two sergeants | The company is split in two by the player, a river between; what one bank opens helps the other | 22 x 22 | 12 / 24 / 8 |
+| 13 | Nine Ribbons | Hold the hill for 7 turns | A small company without half of its people, who come back on turn 5 | 14 x 16 | 7 / 18 / 7 |
+| 14 | Three Bells | Silence three bell towers | **New:** three places to seize in any order; each bell still ringing calls foes every second turn | 24 x 24, night, town | 12 / 26 / 9 |
+| 15 | The Purser's Barges | Stop three barges | **New:** the goal moves: barges go down the river each turn, and one must jump aboard from the landings | 28 x 14, towpath | 10 / 22 / 7 |
+| 16 | Kingsmoot | Win over three of the five lords | **New:** a third side that fights nobody until spoken to; lords can be hurt by the foe and then listen better | 22 x 22, standing stones | 10 / 24 / 8 |
+| 17 | The Old Watch | Beat the man in the fort | The map of chapter 4 from outside, turned round; he uses every trick the player used there | 15 x 22 | 12 / 24 / 9 |
+| 18 | Supper with the Regent | Keep the regent alive for 7 turns | Protecting the enemy; he sits in the middle and won't get up; three doors and a kitchen hatch | 16 x 20, hall | 8 / 20 / 7 |
+| 19 | Harrow Field | Let twenty allies escape, then follow | A lost battle: a big allied line breaks, and one covers it; nobody has to be beaten | 24 x 28 | 13 / 34 / 8 |
+| 20 | Larkmoor in October | Protect the village: at most two houses may burn | The prologue's ground, grown up; foes with torches; Crane fights as an ally | 20 x 24 | 12 / 28 / 8 |
+| 21 | Up the Ash | Take the flagship | **New:** decks: boats are joined by planks that shift every other turn; whoever stands on a boat goes with it | 26 x 18, river | 11 / 24 / 8 |
+| 22 | The White Bridges | Bring 12 of 20 townspeople to their own | **New:** a townsperson beside the right Sworn sets them free; the pairs are shown by a thread; three bridges | 24 x 28, city | 13 / 30 / 9 |
+| 23 | The King's Rooms | Bring the king to the hall | Dark, doors, guards with a view (from 11), and a boy of 10 who knows the secret passages | 20 x 22, palace | 9 / 22 / 8 |
+| 24 | The Regent | Reach the chair before the snow lies (8 turns) | A race through a hall in three parts; the regent weakens by the turn and must live | 18 x 22 | 12 / 22 / 7 |
+| 25 | Stay With Me | Call everyone back | **New:** each turn more of ours stand still; whoever is their friend frees them by standing beside them. Friendships of the whole game count, everybody else needs two turns | 20 x 20, square | 13 / 16 / 6 |
+| 26 | The First Banner | Unravel it | Four corners to be held at once, then the pole; the **whole** company comes, 14 at first and the rest on turn 3 | 20 x 26, snow | 14 / 26 / 9 |
+
+### Bosses: each asks for something else, none has a big pool of health
+A hint before the battle, none during it, and a visible sign when something changes.
+| No. | Who | What they do |
+|---|---|---|
+| 7 | Garrick (hunter), Captain Ulla Strand at the gate | He can be slowed by blocking the road, never beaten. She fights from behind a gate that opens every third turn |
+| 8 | Commodore Pask, on a sloop | Out of reach at high water, aground at low |
+| 9 | Justiciar Wenna Locke | Doesn't fight. Reads out a name each turn: that person is everybody's target |
+| 10 | Provost Aldith Kerr, hexer | Stands in the light, strikes whoever stands in the dark |
+| 11 | Captain Sorrel (may be left alone) | If he falls, everyone near him wakes, on nobody's side |
+| 12 | Vane's sergeants, twins of a kind | Whoever is alone on a bank gets stronger by the turn |
+| 13 | Brannoc, a hunter with dogs | Marks one person and follows the trail through forest |
+| 14 | Three bell captains: First, Second, Third | Lance, magic, bow; each falls easily to what the other two are strong against |
+| 15 | Purser Grool | Buys back his guards: throws gold, and foes nearby act twice. A thief can take his purse |
+| 16 | Vane | Hits lords, not us. Leaves at half health |
+| 17 | Garrick | Holds the gate, swaps lance and sword by who comes, gets a wall of two men back every other turn |
+| 18 | Sir Joss Maule | Rushes the chair, never looks at anybody else |
+| 19 | Crane | Comes on slowly over the whole field and stops whenever somebody of ours stands between her and those who run |
+| 20 | Vane | Commands: each turn two of his people act a second time. Alone he is nothing |
+| 21 | Pask again | Cuts planks |
+| 22 | Captain Fennimore of Larkmoor, Sworn | Can't be beaten for good: the baker of Larkmoor has to reach him |
+| 23 | Chamberlain Thrale, hexer | Puts out lamps; is where the light went out last |
+| 24 | Sir Anselm Roake | Takes the blows meant for the regent's guard; strongest while he stands next to one |
+| 25 | nobody | |
+| 26 | The First Banner and four captains of cloth | A captain comes back unless all four corners are held; then the pole has three turns bare |
+
+## Side battles (3 live, 12 new)
+Each belongs to one of the company, tells something about them, and gives a person or a weapon. Open until chapter 24, and never needed. If the person it belongs to has fallen, it stays closed (6, 8 and 13 can always be played).
+| Id | After | Name | Whose | Mission | Reward |
+|---|---|---|---|---|---|
+| s4 | 7 | Butter's Cliff | Signe | Open four pens before the poachers haul the gryphons off | Cliff Lance: light, strong against fliers |
+| s5 | 9 | The Bird Who Flew | Finch, Linnet | Night: catch a thief before she is out of the town | **Wren**, rogue |
+| s6 | 10 | The Witch of the Meres | Emeric | Marsh in fog: find her before the villagers do | **Ysmay**, hexer |
+| s7 | 11 | Candles for Larkmoor | Hob | Escort a slow wagon past five ambushes | The Door: a shield worn as an item, turns arrows |
+| s8 | 13 | The Last Page | Nadira | A hall of hired blades: beat only the one who holds the contract | **Idris**, mercenary |
+| s9 | 14 | The Good Blanket | Corbin, Wystan | Horse thieves: a race over open country, 7 turns | Two halves of one weapon, stronger side by side |
+| s10 | 15 | The Marigold | Magnus | Keep the winch going for 8 turns until the ferry is up | Boat Hook: an axe that reaches two tiles |
+| s11 | 16 | Dinner at Ferrers | Lucan | A cousin has taken the house: take it back without killing the household | Warden's Lance |
+| s12 | 17 | Eleven People and a Cart | Garrick | Twelve against forty on a hill, with things to roll down it | Rosamund's sword, for Tamsin |
+| s13 | 18 | Thimble's Wing | Rhosyn | All fliers: talk down four of her old wing among the others | Wing Lance; each one saved comes to chapter 22 |
+| s14 | 20 | The Goose | Edda | The goose is back, and is a boss | Poacher's Bow, three tiles |
+| s15 | 21 | The Burning College | Emeric, Ambrose | Carry six crates of books out of the fire | Two rare spells, and Hale's own page |
+
+## Sir Percival's Tower
+Percival is "too ill" for an oath and lives in a ruined tower behind Ashby, with everybody else who would rather not go to Calloway. They have nothing to do, so they fight each other for pie. He greets the company as strangers if side battle 2 wasn't played.
+- Twelve small floors (6 people, 10 foes, about 10 minutes): 1 to 4 open after chapter 9, 5 to 8 after 15, 9 to 12 after 21. Blunted weapons (`friendly`): nobody is lost, in Classic either.
+- Each floor has a rule of its own, on a sign at the door: only bows and magic; no healing; the triangle turned round; everybody has one weapon; the floor falls away; fight your own copies; and so on.
+- A prize once per floor (crests, rings, rare weapons), experience every time. A floor can be fought again as often as one likes, so that people who fell behind can catch up. No battle of the story is tuned for it.
+- Floor 8 is Percival himself: **he joins**. Floor 12 has the best of the tower, two at a time.
+- Whoever has been met in the tower stands in the crowd of chapter 22.
+
+## Company: 13 now, 24 at the end
+| Who | Class | Level | Comes |
+|---|---|---|---|
+| Rhosyn Dacre | wyvern rider | 11 | 7, by talking to Signe or Tamsin; by herself afterwards if nobody did |
+| Mother Perpetua | bishop | 1 (second class) | 9 |
+| Tolly Birch | soldier | 4, grows best of all | 11 |
+| Jory Larke | piper (**new class**: lets somebody act again; doesn't fight) | 8 | 12 |
+| Ambrose Pell | monk | 12 | 15 |
+| Dame Ottilie Brandt | general | 4 | 16, if spoken to; else after the battle |
+| Garrick | paladin | 8 | 17 again. His old self was not kept when he left, so he returns by a new row; friendships are still in the save. If he fell before chapter 4 in Classic he comes back in scenes only |
+| Isaura Crane | general | 9 | 20, if at most three sleepers were killed in chapter 11. If not, she fights as an ally in 20 and 22 and goes her own way. The scene before 11 says plainly that they can't lift an arm |
+| Wren, Ysmay, Idris, Percival | rogue, hexer, mercenary, champion | 13, 13, 14, second class 6 | s5, s6, s8, tower 8 |
+
+Nobody of the story can be missed. Those of the side battles can.
+**Friends**: every newcomer gets three pairs, and every pair of the first thirteen gets its talks up to the third (today most stop at the first). New ones: Rhosyn with Signe, Tamsin, Hob. Perpetua with Linnet, Garrick, Magnus. Tolly with Hob, Edda, Finch. Jory with Magnus, Corbin, Ysmay. Ambrose with Emeric, Linnet, Tolly. Ottilie with Lucan, Garrick, Percival. Crane with Garrick, Tamsin, Rhosyn. Wren with Finch, Linnet, Idris. Idris with Nadira, Wystan, Wren. Ysmay with Emeric, Nadira, Jory. Percival with Corbin, Ottilie, Hob.
+Chapter 25 needs a friend for everybody, so nobody may be without a pair that lives.
+
+## Growth
+- About half a level per foe: who fights often is at 9 or 10 after chapter 6, promoted (level 10 or more) between chapters 9 and 14, and at about level 6 of the second class at the end of the story, 12 or so with everything. Newcomers come a little under the average of the best eight.
+- **Crests**: one a chapter from 7 to 16, two each in 19 and 22, and in shops from chapter 9 on: 14 by the way, enough for a whole company with the tower.
+- **Tamsin** is made a banneret at the end of chapter 13 without a crest. If a player has used one on her before, she gets a stat ring of the player's choice instead.
+- Weapons: steel to 9, rank B and strong-against weapons to 13, silver from 14, rank A with a rule of their own from 18 (from side battles and the tower), one famous weapon for each kind by 24. Foes are in their second class one by one from 12, all captains from 14, half of everybody from 20.
+- Gold: 3,000 to 6,000 a chapter, so that arming twelve people is possible and buying everything isn't.
+
+## The country
+The map of the world grows to the west by about 18 columns; saves keep the name of a place and not its position, so nothing breaks (`way` in `atlas.ts` has the pass at a fixed tile, which moves along). In today's columns:
+Salt Road (15,7), Low Water (17,14), Saint Avis (13,21), Drowned Tomb (16,23), tower (16,25), West Road (-2,16), Two Banks (-4,19), Shepherds' Hill (-6,22), Fenwick with the bells (-5,11), towpath (-9,18), Kingsmoot (2,14), Harrow Field (-1,9), the wide water of the Ash (-10,19), Calloway on its island (-14,18).
+Old places are visited again: the Old Watch (17), Pomfret's Keep (18), Larkmoor (20). A place then needs more than one battle, which `PLACES` can't do yet.
+Shops stay open. The year goes on: June, July (9, 10), August (11 to 13), September (14 to 16), October (17 to 20), November (21 to 23), first snow (24).
+
+## Rules that have to be built
+In `src/rules/`, pure and tested like the others, each shown on the map and in the forecast where it changes one:
+1. More than one place or goal at once, goals about allies (reach, protect, escape one by one), turn limits, a goal that counts (7, 8, 9, 14, 16, 20, 22). `Goal` today knows rout, seize, boss, hold and escape by the leader.
+2. Ground that changes by the turn or by a lever, shown a turn ahead (8, 10, 15, 21, 24).
+3. People who walk by themselves with a place to go to; a third side that fights nobody (8, 16, 19, 22).
+4. Dark and fog: sight per person, torches (10, 23, s6). Sentries' view (11, 23, s5).
+5. Two groups chosen before the battle (12). People who are away for a time **with everything they have**: `leaves` today throws the levels away and `then` starts from new (13, and Garrick).
+6. Setting somebody free by name (11, 15, 17, 22), standing still and being called (25), acting again (Jory), barricades before a battle (9), several battles at one place (17, 18, 20).
+7. The tower: floors, rules per floor, fighting them again without `done` getting in the way.
+A battle kept in the middle by an older version must open after each of these: a default for every new field, a kept game per part in `tests/save.test.ts`.
+
+## Order of building
+Each part is put live once it passes its checks, with side battles and friends' talks of the same part. Feedback from Daniel's play goes before the next part.
+| Part | Contents | New rules |
+|---|---|---|
+| A | 7, 8, 9, s4, s5, tower 1 to 4, the wider map | 1, 2, 3, part of 6 and 4, 7 |
+| B | 10 to 13, s6 to s8 | 4, 5, Jory, setting free |
+| C | 14 to 17, s9 to s11, tower 5 to 8 | third side, barges |
+| D | 18 to 20, s12 to s14 | none: a rest for the rules and room for the story |
+| E | 21 to 26, s15, tower 9 to 12, the pages after the end | decks, crowd, chapter 25 |
+
+## What Daniel's play has taught so far
+- Two marks on one tile: show both. What is used up must look used up. If something seems impossible, look at the screen and not only at the rules (fords).
+- A first chapter that can't be saved everywhere is fine if nobody promises it.
+- Bosses: variety and not health, a clue before and nothing during the battle (from the other games).
+- An unwanted "wait" is easily tapped: every rule with one chance only (tide, planks, the race in 24) has to survive a mistake, by going back to the start of the turn or by enough room.
+- Daniel knows how many chapters there are and what kinds of missions, and nothing else. Names of chapters, bosses and newcomers stay out of messages.

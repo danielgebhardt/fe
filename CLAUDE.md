@@ -1,8 +1,8 @@
 # Banneret: notes for Claude
 
 - A successor to the two GBA Fire Emblem games for a phone (upright first, sideways works), original in story, names, art and music. Working title in `src/name.ts`. It began as a folder of rpg-strategy-game and shares nothing with that game.
-- **The owner plays it without knowing the plot**: keep story out of replies, PR text, commit messages and pictures. The outline is `SPOILERS-story.md`.
-- Finished: the prologue, chapters 1 to 6 and three side battles. The rest of the story is an outline.
+- **The owner plays it without knowing the plot**: keep story out of replies, PR text, commit messages and pictures. The outline is `SPOILERS-story.md` (what happens and why, what has already been told), the framework `SPOILERS-plan.md` (every battle to come, side battles, tower, people, new rules, order of building). Read both before building a chapter.
+- Finished: the prologue, chapters 1 to 6 and three side battles. Planned: 26 chapters, 15 side battles and an optional tower, about 15 hours for the story and 22 with everything; no split path (Daniel's picks, 2026-12-26).
 - Dialogue: plain American English, full sentences, short enough for a phone, clear references, no British idioms. A hint about a boss before the battle at most, never during it.
 - TypeScript, Three.js, Vite, Vitest, Playwright; npm with exact versions. No image or audio files: everything is modeled, drawn or played by code.
 - Changes reach `main` through pull requests; a push to `main` tests, builds and deploys to https://danielgebhardt.github.io/fe/ (`.github/workflows/pages.yml`). The web origin is shared with the owner's other games: keys `banneret.*` and caches `banneret-*` only, also if the working title changes.
@@ -28,6 +28,7 @@
 ## Checks
 - `npm test` (rules, maps, story, songs, battles played by a simple player), `npm run build`, then `npx tsx e2e/phone.ts` (installing, offline, Back, lost context). Everything below needs `npm run dev` (port 5210).
 - `npx tsx tools/through.ts "/?done=p0,c1&next=c2" --to=c2 [--scenes]` plays battles in a browser by tapping. `npx tsx tools/campaign.ts 24 [0|1]` plays the whole route on paper (1 = with side battles); a battle should be won about 90 to 100% by that simple player. `tools/first.ts`: who can be hurt before the player has moved.
+- `npx tsx tools/length.ts`: how long the game takes, live battles measured and the rest as planned.
 - `npx tsx e2e/supplies.ts [--size=360x640] [--shots=<dir>]`: giving, swapping, buying and selling by taps.
 - Pictures: `tools/maps.ts <dir> c1 …`, `tools/scenes.ts <dir> c1a …`, `tools/faces.ts out.png "who=…&moods=1"` (all SPOILERS), `tools/bout.ts` (one fight as a strip), `tools/walk.ts <dir> "<url>" "adv 3; tap 5,10; shot a; film f 12 .05"` (any script), `tools/cost.ts` (triangles and time per frame).
 - `npx tsx tools/sound.ts`: the load of the music may not climb while it plays, and sound comes back after the phone took it away. Every sound made of nodes needs `until(...)` in `engine.ts`, or it goes on costing time after it is over.
