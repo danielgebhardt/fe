@@ -6,13 +6,23 @@ import { hero, start } from './rules/setup.ts';
 import { CAST } from './story/cast.ts';
 import { ask } from './ui/ask.ts';
 import { phone } from './ui/phone.ts';
-import { onTrouble } from './game/save.ts';
+import { keep, onClash, onTrouble } from './game/save.ts';
+import { button, el, quotes, show } from './ui/dom.ts';
 if (import.meta.env.PROD && 'serviceWorker' in navigator) window.addEventListener('load', () => void navigator.serviceWorker.register('sw.js').catch(() => {}));
 const app = new App(), q = new URLSearchParams(location.search);
 (window as unknown as { __bn: unknown }).__bn = { app };
 phone(app);
 // something nobody thought of: say so, and offer the way back to the last thing that was kept
-let fell = false; const oops = (e: unknown) => { console.error(e); if (fell || app.manual) return; fell = true; void ask(app, 'Something went wrong. Your game is safe: it was saved a moment ago.', 'Load it again', 'Go on').then((ok) => { fell = false; if (ok) location.reload(); }); };
+let fell = false; const oops = (e: unknown) => { console.error(e); if (fell || app.manual) return; fell = true; rescue(); };
+/** In a battle whatever was going on has stopped for good, so there is no going on from here: only back to what was kept, or out of this battle if that is what doesn't work. */
+function rescue() {
+  const c = (window as unknown as { __bn: { game?: Campaign } }).__bn.game, g = c?.g, id = g?.battle?.id ?? c?.fight?.b.id, veil = show(app.ui, el('div', 'veil top'));
+  const leave = (next: boolean) => () => { g!.next = next ? { id: id!, part: 'before', picked: g!.picked ?? null } : undefined; g!.battle = g!.round = g!.before = g!.defeat = undefined; keep(g!); location.reload(); };
+  veil.append(el('div', 'ask', el('p', {}, quotes('Something went wrong. Your game is safe: it was saved a moment ago.')), el('div', 'keys col', button('Load it again', () => location.reload(), { class: 'main', id: 'reload' }),
+    ...(g && id ? [button('Start the battle over', leave(true), { id: 'over' }), g.done.length ? button('Back to the map', leave(false), { id: 'tomap' }) : null] : [button('Go on', () => { fell = false; veil.remove(); }, { id: 'no' })]))));
+}
+// an older game in this window must not be written over a newer one from another
+onClash((g) => void ask(app, 'This game was changed in another window. Load that one, or go on with the game in this window? The other one would be lost.', 'Load that one', 'Go on here').then((ok) => { if (ok) location.reload(); else keep(g, true); }));
 window.addEventListener('error', (e) => oops(e.error ?? e.message)); window.addEventListener('unhandledrejection', (e) => oops(e.reason));
 // a full or forbidden storage is told once, not found out later
 onTrouble(() => void ask(app, 'This browser won\'t let the game save. If you close it now, your progress since the last save is lost.', 'All right', 'Go on'));

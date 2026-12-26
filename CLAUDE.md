@@ -36,6 +36,9 @@
 ## Rules to keep
 - Every pair in `BONDS` needs all three talks (`tests/story.test.ts`). They can come up any time, so nothing in them may depend on where the story is; whoever else is named may have fallen (`if hob … else … fi`). `if won:s2` asks for a battle.
 - The world map (`LAND` in `route.ts`) is 38 columns wide; `atlas.ts` opens the pass at a fixed tile, which moves along if columns are ever added on the west. `MapPicture.small` gives trees seen from far away fewer and bigger leaves: look at `npx tsx tools/cost.ts world` before adding more forest.
+- Saves (`save.ts`): a slot is only written over through `settle` (sets the old game aside, `banneret.before.v1`) or `keep`, which refuses when another window has written since (`banneret.stamp.<n>.v1`). What can't be read is copied to `banneret.damaged.<n>.v1`. A kept battle goes through `whole`, which fills what is missing from a new one.
+- A locked door (`D`) also gives way to three blows (`batter`), so no goal depends on a key. Whatever somebody gets goes through `take`: a key stays in full hands.
+- Everything a battle needs is loaded with the game, never by `import()` later: an update may have deleted the file.
 - Never rename a shipped battle, hero, item, place or scene id. A new field in `Game` needs a default in `fresh()`.
 - Whatever fixed places a battle gives, `start(…, lost)` leaves out who fell for good.
 - A visited house or village carries the company's banner (`visited` in `houses.ts`, from the flags `seen:x,y`), has dark windows and no smoke.
@@ -47,7 +50,8 @@
 - `npx tsx tools/through.ts "/?done=p0,c1&next=c2" --to=c2 [--scenes]` plays battles in a browser by tapping. `npx tsx tools/campaign.ts 24 [0|1]` plays the whole route on paper (1 = with side battles); a battle should be won about 90 to 100% by that simple player. `tools/first.ts`: who can be hurt before the player has moved.
 - `npx tsx tools/length.ts`: how long the game takes, live battles measured and the rest as planned.
 - `npx tsx e2e/supplies.ts [--size=360x640] [--shots=<dir>]`: giving, swapping, buying and selling by taps.
-- `npx tsx e2e/round.ts`: back to the start of the turn (`Game.round`, a copy of the battle made when the player's turn begins), also after closing the game and after a defeat. Nothing that happens in a battle may be written outside `Battle` before it is over, or going back would not undo it.
+- `npx tsx e2e/books.ts`: the slots on the first page, a game as text (`game/transfer.ts`), a second window, an error in a battle, a door without a key.
+- `npx tsx e2e/round.ts`: back to the start of the turn (`Game.round`, a copy of the battle made when the player's turn begins; `Game.before` is the turn before it), also after closing the game and after a defeat (`Game.defeat` until something is chosen), and taking back a wait. Nothing that happens in a battle may be written outside `Battle` before it is over, or going back would not undo it.
 - `npx tsx tools/speech.ts`: every line of the story measured in the speech box on four small screens; none may be cut off. After changing a map, read again every line that names a road, a bridge or a direction.
 - Heroes before and after a promotion: `/figures.html?set=map&zoom=2&ppt=64&heroes=hob,edda` (SPOILERS).
 - Pictures: `tools/maps.ts <dir> c1 …`, `tools/scenes.ts <dir> c1a …`, `tools/faces.ts out.png "who=…&moods=1"` (all SPOILERS), `tools/bout.ts` (one fight as a strip), `tools/walk.ts <dir> "<url>" "adv 3; tap 5,10; shot a; film f 12 .05"` (any script), `tools/cost.ts` (triangles and time per frame).
