@@ -16,6 +16,7 @@ import { MOODS } from './moods.ts';
 import { play } from '../audio/music.ts';
 import { sfx, type Sound } from '../audio/sfx.ts';
 import { settings } from './settings.ts';
+import { hear, keepSaid } from './said.ts';
 import { DZ, Stage } from '../gfx/stage.ts';
 export type Line = [who: string, text: string, mood?: Mood];
 type Side = 'left' | 'right';
@@ -41,6 +42,7 @@ class Speaker {
 export async function talk(app: App, what: string | Line[], over?: Scene): Promise<void> {
   const list = typeof what === 'string' ? linesFor(SCENES[what] ?? '') : what.map(([w, t, m]) => `${w}${m ? `(${m})` : ''}: ${t}`);
   if (!list.length) return;
+  hear('', '');
   const s = app.stage, box = show(app.ui, el('div', `stage${list.some((l) => l.startsWith('bg ')) ? '' : ' over'}`)), cast = el('div', 'cast'), here = new Map<string, Speaker>(); box.append(cast); app.ui.classList.add('telling');
   const map = list.some((l) => l.startsWith('bg ')) ? s.leave() : null, before = app.scene; let skip = false, saying: Speaker | null = null, tapped: (() => void) | null = null;
   const go = () => { const t = tapped; tapped = null; t?.(); }, tap = () => new Promise<void>((r) => { if (skip) r(); else tapped = r; });
@@ -63,7 +65,8 @@ export async function talk(app: App, what: string | Line[], over?: Scene): Promi
   };
   let field: Field | null = null;
   for (const l of list) {
-    const [k, ...r] = l.split(' ') as [string, ...string[]]; if (skip && !/^(song|black)$/.test(k)) continue;
+    const [k, ...r] = l.split(' ') as [string, ...string[]]; if (k === '>') hear('', r.join(' ')); else { const m = /^([\w:]+)(?:\(\w+\))?: (.*)$/.exec(l); if (m) hear(m[1]!, m[2]!); }
+    if (skip && !/^(song|black)$/.test(k)) continue;
     if (k === 'bg') {
       if (field) { await app.fade(1, 0.25); for (const p of [...here.values()]) leave(p); } else if (s.fade < 1) await app.fade(1, 0.25);
       if (field) Stage.discard(s.leave()); s.fresh(1); field = arena(s, r[0]!, r[1] ?? 'green', r[2] ?? 'day', Number(r[3] ?? ([...(typeof what === 'string' ? what : 'talk')].reduce((n, q) => n * 5 + q.charCodeAt(0), 1) % 211))); s.mood = { ...(MOODS[r[2] ?? 'day'] ?? MOODS.day!), vignette: 0.18 }; s.dirty(); app.scene = new Backdrop(app, field); s.cx = MIDDLE; s.cy = LINE * DZ * Math.sin(s.pitch); await app.fade(0, 0.45);
@@ -75,5 +78,5 @@ export async function talk(app: App, what: string | Line[], over?: Scene): Promi
     else { const m = /^([\w:]+)(?:\((\w+)\))?: (.*)$/.exec(l); if (!m) throw new Error(`scene ${typeof what === 'string' ? what : ''}: ${l}`); const p = await enter(m[1]!, undefined, m[2] as Mood); if (!m[2]) p.mood = 'plain'; else if (MOOD_WORDS.has(m[2] as Mood)) p.mood = m[2] as Mood; p.draw(); await say(p, m[3]!); }
   }
   if (map) { await app.fade(1, 0.3); const was = s.leave(); s.enter(map); Stage.discard(was); app.scene = over ?? before; app.scene?.resize?.(); if (over) await app.fade(0, 0.3); }
-  alive = false; hide(box); app.ui.classList.remove('telling');
+  keepSaid(); alive = false; hide(box); app.ui.classList.remove('telling');
 }

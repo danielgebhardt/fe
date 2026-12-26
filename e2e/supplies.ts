@@ -22,12 +22,12 @@ const open = async (url: string) => {
   const s0 = await state(); await tap('#company'); await tap('[data-who=garrick] [data-item=vulnerary]'); await tap('[data-who=hob] .give');
   let s = await state(); ok('two taps give something away', s.hob!.includes('vulnerary') && !s.garrick!.includes('vulnerary'));
   await tap('#undo'); ok('undo puts it back', JSON.stringify(await state()) === JSON.stringify(s0));
-  await tap('.cart [data-item=steellance]'); await tap('[data-who=garrick] .top'); await tap('.cart [data-item=vulnerary]'); await tap('[data-who=garrick] .mug'); s = await state(); ok('from the wagon until the hands are full', s.garrick!.length === 5 && s.wagon!.length === s0.wagon!.length - 2);
+  await tap('.cart [data-item=steellance]'); await tap('[data-who=garrick] .top'); await tap('.cart [data-item=vulnerary]'); await tap('[data-who=garrick] :is(.mug, .top):visible'); s = await state(); ok('from the wagon until the hands are full', s.garrick!.length === 5 && s.wagon!.length === s0.wagon!.length - 2);
   await tap('[data-who=hob] [data-item=ironlance]'); await tap('[data-who=garrick] .give'); ok('full hands take nothing without a swap', (await state()).garrick!.length === 5 && (await p.locator('.held').innerText()).includes('hands are full'));
   await tap('[data-who=garrick] [data-item=steellance]'); s = await state(); ok('a swap', s.garrick!.length === 5 && s.garrick!.includes('ironlance') && s.hob!.includes('steellance'));
   await tap('[data-who=garrick] [data-item=javelin]'); await tap('#hand'); s = await state(); ok('something else in hand', s.garrick![0] === 'javelin');
   await tap('[data-who=garrick] [data-item=silverlance]'); await tap('.cart .top'); s = await state(); ok('a tap on the wagon puts it there', s.wagon!.includes('silverlance'));
-  await tap('[data-who=tamsin] .mug'); ok('a face opens the page about somebody', await p.locator('.unitpage').isVisible()); await tap('.unitpage #close'); await p.waitForTimeout(300); await tap('.page.tall #close'); await p.waitForTimeout(300);
+  await tap('[data-who=tamsin] :is(.mug, .top):visible'); ok('a face opens the page about somebody', await p.locator('.unitpage').isVisible()); await tap('.unitpage #close'); await p.waitForTimeout(300); await tap('.page.tall #close'); await p.waitForTimeout(300);
   await p.evaluate(() => { const a = (window as never as Hook).__bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.id === 'dunmere'); a.paint(); }); await p.waitForTimeout(300); await tap('#shop'); const s1 = await state();
   await tap('.ware[data-item=handaxe]'); await tap('.buyer[data-who=corbin]'); s = await state(); ok('two taps buy something for somebody', s.gold === s1.gold - 300 && s.corbin!.includes('handaxe'));
   await tap('#undo'); ok('undo gives the gold back', JSON.stringify(await state()) === JSON.stringify(s1));

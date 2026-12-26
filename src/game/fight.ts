@@ -130,7 +130,7 @@ export class Fight implements Scene {
       const boss = b.units.find((u) => u.boss && u.hp > 0); if (boss) { await this.view.show(boss.x, boss.y); await this.app.wait(0.7); await this.view.show(L.x, L.y); }
       await this.placing();
       await this.phase('player');
-    } else { await this.app.fade(0, 0.5); if (b.phase === 'player') this.idle(); else await this.others(); }
+    } else { await this.app.fade(0, 0.5); if (b.over && (await this.check())) return; if (b.phase === 'player') this.idle(); else await this.others(); }
   }
   /** before the first turn: who stands where */
   private async placing(): Promise<void> {
@@ -236,12 +236,14 @@ export class Fight implements Scene {
     for (const id of f.dead) { const u = R.byId(b, id)!; await this.last(u); }
     if (woke.length) await this.woken(woke);
     this.view.sync(b.units); pa.rest(); pd.rest();
-    for (const e of f.exp) { const u = R.byId(b, e.id)!; await gained(this.app, u, e.n, f.ups.find((x) => x.id === e.id)); const up = f.ups.find((x) => x.id === e.id); if (up) await levelUp(this.app, u, up); }
+    for (const e of f.exp) { const u = R.byId(b, e.id)!; await this.learned(u, e.n, f.ups.find((x) => x.id === e.id)); const up = f.ups.find((x) => x.id === e.id); if (up) await levelUp(this.app, u, up); }
     for (const r of f.ranks) if (R.byId(b, r.id)!.side === 'player') await notice(this.app, `${R.byId(b, r.id)!.name} reached rank ${r.rank} with ${{ sword: 'swords', lance: 'lances', axe: 'axes', bow: 'bows', anima: 'the elements', light: 'light', dark: 'the dark', staff: 'staves' }[r.kind]}.`);
     for (const x of f.blows) if (x.broke) { const u = x.by === 'a' ? a : d; if (u.side === 'player') await notice(this.app, `${u.name}'s ${x.broke} broke.`); }
     if (great && !R.verdict(b)) play(b.phase === 'enemy' && !this.def.friendly ? this.def.foeSong ?? 'foe' : this.def.song);
     if (f.drop) await this.got(R.byId(b, f.drop.to)!, f.drop.item, f.drop.wagon);
   }
+  /** without battle scenes a number over the head has to do */
+  private async learned(u: Unit, n: number, up?: R.LevelUp) { if (settings.scenes) return gained(this.app, u, n, up); if (n > 0 && u.hp > 0) { this.fx.number(this.at(u), `+${n} EXP`, 'exp'); if (up) await this.app.wait(0.5); } }
   /** their captain has fallen: the tin goes out of their eyes, and they leave the field */
   private async woken(list: Unit[]) {
     const b = this.b; for (const v of list) this.fx.heal(this.at(v)); sfx('heal'); await this.app.wait(0.9);
@@ -277,7 +279,7 @@ export class Fight implements Scene {
   private async mend(u: Unit, c: Carried, v: Unit) {
     const staff = c.id, before = v.hp, r = R.heals(this.b, u, c, v), p = this.view.pieces.get(u.id)!; p.turnTo(v.x, v.y); p.keen = true; this.fx.cast(this.at(u)); sfx('charge'); await this.app.wait(0.45);
     void staff; void before; this.fx.heal(this.at(v)); sfx('heal'); this.watched = v.id; if (r.n) this.fx.number(this.at(v), String(r.n), 'heal'); await this.app.wait(0.8); this.watched = null; p.keen = false; p.rest();
-    if (r.exp) { await gained(this.app, u, r.exp, r.up); if (r.up) await levelUp(this.app, u, r.up); }
+    if (r.exp) { await this.learned(u, r.exp, r.up); if (r.up) await levelUp(this.app, u, r.up); }
     if (r.broke) await notice(this.app, `${u.name}'s ${r.broke} is used up.`);
   }
 
@@ -534,7 +536,7 @@ export class Fight implements Scene {
   /** is it over? */
   private async check(): Promise<boolean> {
     const v = R.verdict(this.b); if (!v) return false;
-    this.state = 'busy'; this.b.over = v; this.panel(); this.light(new Map()); this.view.unpoint(); this.view.sync(this.b.units); this.keep(null);
+    this.state = 'busy'; this.b.over = v; this.panel(); this.light(new Map()); this.view.unpoint(); this.view.sync(this.b.units); this.keep(v === 'won' ? this.b : null); // a victory counts from here on, whatever happens to the page
     await this.app.wait(0.4); play(v === 'won' ? 'won' : 'lost');
     const e = show(this.app.ui, el('div', `verdict ${v}`, el('h1', {}, v === 'won' ? 'Victory' : 'Defeat'))); await this.app.wait(v === 'won' ? 2 : 2.4); await this.app.fade(1, 0.6); hide(e); this.close();
     this.done({ won: v === 'won', b: this.b }); return true;

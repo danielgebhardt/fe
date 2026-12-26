@@ -124,6 +124,8 @@ export type Blow = { by: 'a' | 'd'; hit: boolean; crit: boolean; dmg: number; hp
 export type LevelUp = { id: string; level: number; gains: Partial<Record<Stat, number>> };
 export type Fight = { a: string; d: string; blows: Blow[]; exp: { id: string; n: number }[]; ups: LevelUp[]; dead: string[]; far: boolean; dist: number; wa?: string; wd?: string; hpA0: number; hpD0: number; ranks: { id: string; kind: Kind; rank: string }[]; /** the Sworn who woke up because their captain fell */ woke?: string[]; drop?: { to: string; item: string; /** the hands were full, and this went to the wagon instead */ wagon?: string } };
 
+/** how many blows can land at most: a weapon that breaks doesn't strike again, whatever the speed */
+export const landing = (o: Odds) => Math.min(o.times, o.weapon?.uses ?? 9);
 /** two dice averaged: what is likely gets likelier, as in the old games */
 const lands = (b: Battle, chance: number) => (roll(b) + roll(b)) / 2 < chance;
 function wear(b: Battle, u: Unit, c: Carried): string | undefined {

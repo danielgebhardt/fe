@@ -36,7 +36,7 @@ describe('a kept game', () => {
   });
   it('starts a new game with the prologue', () => { expect(again(fresh(1, true)).next?.id).toBe('p0'); });
   it('comes home with the same people even if the prologue was won a second time', () => {
-    const g = at(['p0', 'c1']), who = g.co.units.map((u) => [u.id, u.level, u.items.map((i) => i.id).join()]); homecoming(g, start('p0', g.co, null)); g.next = { id: 'p0', part: 'after', picked: null };
+    const g = at(['p0', 'c1']); for (const u of g.co.units) u.level = 5; const who = g.co.units.map((u) => [u.id, u.level, u.items.map((i) => i.id).join()]); homecoming(g, start('p0', g.co, null)); g.next = { id: 'p0', part: 'after', picked: null };
     const h = again(g); expect(h.next).toBeUndefined(); expect(h.co.units.map((u) => [u.id, u.level, u.items.map((i) => i.id).join()])).toEqual(who);
   });
   it('brings home what a battle promises, and more if everyone got through', () => {

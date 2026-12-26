@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aid, batter, begin, byId, canRescue, canSteal, doorLeft, drop, expFor, fell, fight, forecast, gain, item, path, promote, reach, rescue, seen, take, terrain, triangle, verdict } from '../src/rules/battle.ts';
+import { aid, batter, begin, byId, canRescue, canSteal, doorLeft, drop, expFor, fell, fight, forecast, gain, item, landing, path, promote, reach, rescue, seen, take, terrain, triangle, verdict } from '../src/rules/battle.ts';
 import { CLASSES, ITEMS } from '../src/rules/data.ts';
 import { arrivals, carried, expected, foe, hero, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
@@ -36,6 +36,13 @@ describe('a fight', () => {
     const a = at(hero('garrick'), 4, 4), d = bad('soldier', ['ironlance'], 4, 5, 1), b = field([a, d]), w = a.items[0]!, uses = w.uses, f = forecast(b, a, w, d), r = fight(b, a, w, d);
     for (const q of r.blows) if (q.hit) expect(q.dmg).toBe((q.by === 'a' ? f.a : f.d).dmg * (q.crit ? 3 : 1));
     expect(uses - w.uses).toBe(r.blows.filter((q) => q.by === 'a' && q.hit).length); expect(r.blows[0]!.by).toBe('a');
+  });
+  it('never promises more blows than the weapon has uses left', () => {
+    for (let s = 1; s < 60; s++) for (const uses of [1, 2, 45]) {
+      const a = at(hero('garrick'), 4, 4), d = bad('knight', ['ironlance'], 4, 5, 9), b = field([a, d]), w = a.items[0]!; a.stats.spd = 30; a.stats.skl = 60; d.stats.hp = d.hp = 200; w.uses = uses; b.seed = s;
+      const f = forecast(b, a, w, d); expect(f.a.times).toBe(2); const n = landing(f.a), r = fight(b, a, w, d); expect(n).toBe(Math.min(2, uses));
+      expect(r.blows.filter((q) => q.by === 'a' && q.hit).length).toBeLessThanOrEqual(n);
+    }
   });
   it('ends for a weapon that breaks', () => {
     for (let s = 1; s < 40; s++) { const a = at(hero('garrick'), 4, 4), d = bad('knight', ['ironlance'], 4, 5, 9), b = field([a, d]), w = a.items[0]!; w.uses = 1; b.seed = s; const r = fight(b, a, w, d), mine = r.blows.filter((q) => q.by === 'a'); if (mine[0]!.hit) { expect(mine.length).toBe(1); expect(a.items.includes(w)).toBe(false); expect(mine[0]!.broke).toBe(item(w).name); return; } }

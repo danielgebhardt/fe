@@ -43,8 +43,8 @@ export const CAST: Record<string, Hero> = {
 };
 /** how fast two people grow close: C, B and A at these numbers */
 export const BONDS: Record<string, [number, number, number]> = {};
-const bond = (a: string, b: string, at: [number, number, number] = [12, 32, 60]) => { BONDS[a < b ? `${a}+${b}` : `${b}+${a}`] = at; };
-bond('tamsin', 'edda', [8, 26, 52]); bond('tamsin', 'garrick', [8, 26, 52]); bond('tamsin', 'lucan'); bond('tamsin', 'hob'); bond('tamsin', 'nadira');
-bond('corbin', 'wystan', [8, 26, 52]); bond('linnet', 'finch', [8, 26, 52]); bond('hob', 'linnet'); bond('edda', 'wystan'); bond('magnus', 'hob'); bond('magnus', 'finch'); bond('nadira', 'corbin'); bond('nadira', 'emeric'); bond('lucan', 'signe', [8, 26, 52]); bond('emeric', 'linnet'); bond('signe', 'edda'); bond('garrick', 'magnus');
-bond('rhosyn', 'signe', [8, 26, 52]); bond('rhosyn', 'tamsin'); bond('rhosyn', 'hob');
-bond('perpetua', 'linnet', [8, 26, 52]); bond('perpetua', 'magnus'); bond('wren', 'finch', [8, 26, 52]); bond('wren', 'linnet');
+const bond = (a: string, b: string, at: [number, number, number] = [7, 27, 54]) => { BONDS[a < b ? `${a}+${b}` : `${b}+${a}`] = at; };
+bond('tamsin', 'edda', [5, 22, 46]); bond('tamsin', 'garrick', [5, 22, 46]); bond('tamsin', 'lucan'); bond('tamsin', 'hob'); bond('tamsin', 'nadira');
+bond('corbin', 'wystan', [5, 22, 46]); bond('linnet', 'finch', [5, 22, 46]); bond('hob', 'linnet'); bond('edda', 'wystan'); bond('magnus', 'hob'); bond('magnus', 'finch'); bond('nadira', 'corbin'); bond('nadira', 'emeric'); bond('lucan', 'signe', [5, 22, 46]); bond('emeric', 'linnet'); bond('signe', 'edda'); bond('garrick', 'magnus');
+bond('rhosyn', 'signe', [5, 22, 46]); bond('rhosyn', 'tamsin'); bond('rhosyn', 'hob');
+bond('perpetua', 'linnet', [5, 22, 46]); bond('perpetua', 'magnus'); bond('wren', 'finch', [5, 22, 46]); bond('wren', 'linnet');

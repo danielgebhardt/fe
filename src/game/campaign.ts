@@ -7,6 +7,8 @@ import { MOODS } from './moods.ts';
 import { talk } from './talk.ts';
 import { aside, damaged, erase, fresh, homecoming, keep, load, newest, settle, SLOTS, type Game } from './save.ts';
 import { bringIn, sendOut } from '../ui/transfer.ts';
+import { recall } from './said.ts';
+import { recapPage } from '../ui/help.ts';
 import { atHome } from '../story/script.ts';
 import { hero, start } from '../rules/setup.ts';
 import { BATTLES } from '../story/battles.ts';
@@ -93,6 +95,7 @@ export class Campaign {
   /** tells the scenes who is there and who is gone */
   private tell(g: Game) { atHome([...g.co.units.map((u) => u.id), ...g.lost.filter((id) => CAST[id]?.plot), ...Object.keys(CAST).filter((id) => !g.lost.includes(id) && !g.co.units.some((u) => u.id === id)).map((id) => `new:${id}`), ...g.done.map((id) => `won:${id}`), ...(g.next?.saw ?? []).map((q) => `saw:${q}`)], g.lost.filter((id) => !CAST[id]?.plot)); }
   private async play(g: Game) {
+    recall(g); if (g.saved && Date.now() - g.saved > AWAY && !g.next && !this.app.manual) this.away = true;
     for (;;) {
       if (g.defeat) { const d = g.defeat; if ((await this.lost(g, d.id, d.picked, g.round, d.why)) === 'title') return; continue; }
       if (g.battle) { if ((await this.battle(g, true)) === 'title') return; continue; }
@@ -102,30 +105,31 @@ export class Campaign {
         if (g.done.includes(id)) { g.next = undefined; g.at = p.id; keep(g); continue; } // a floor of the tower, fought again
         if (d.after) await talk(this.app, d.after); await this.settle(g, id); continue;
       }
-      this.tell(g); const a = (this.atlas = new Atlas(this.app, g)), way = await (async () => { const r = a.choose(); await this.news(g); return r; })();
+      this.tell(g); const a = (this.atlas = new Atlas(this.app, g)), way = await (async () => { const r = a.choose(); if (this.away) { this.away = false; await new Promise<void>((done) => recapPage(this.app, g, done)); } await this.news(g); return r; })();
       await this.app.fade(1, 0.45); a.close(); this.atlas = null;
       if (way === 'title') return; g.next = { id: way.go, part: 'before', picked: way.picked }; keep(g);
     }
   }
   /** the end of a chapter: who leaves, what was earned */
   private async settle(g: Game, id: string) {
-    const p = byBattle(id);
-    for (const h of p.then ?? []) if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) { g.co.units.push(hero(h)); this.came = h; }
+    const p = byBattle(id); let came: string | undefined;
+    for (const h of p.then ?? []) if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) { g.co.units.push(hero(h)); came = h; }
     for (const h of p.leaves ?? []) { const i = g.co.units.findIndex((u) => u.id === h); if (i >= 0) { g.co.convoy.push(...g.co.units[i]!.items); g.co.units.splice(i, 1); } }
-    if (!g.done.includes(id)) g.done.push(id); g.next = undefined; if (p.at) g.at = p.id; keep(g);
-    this.told = id;
+    if (!g.done.includes(id)) g.done.push(id); g.next = undefined; if (p.at) g.at = p.id; g.news = { id, came }; keep(g);
   }
+  /** the game was closed for hours: the story so far comes first */
+  private away = false;
   /** the scene before this battle has been seen a moment ago, and the player only went back to bring other people */
   private heard: string | null = null;
-  private told: string | null = null; private came: string | null = null;
   private async news(g: Game) {
-    const id = this.told; this.told = null; if (!id) return; await this.app.wait(0.8); const d = BATTLES[id]!, p = byBattle(id);
+    const { id, came } = g.news ?? {}; if (!id) return; await this.app.wait(0.8); const d = BATTLES[id]!, p = byBattle(id);
     if (d.gold) await notice(this.app, `The company earned ${d.gold.toLocaleString('en-US')} gold.`);
     if (d.prize) await notice(this.app, [itemIcon(d.prize.item), d.prize.text]);
     if (d.extra && g.seen.includes(`all:${id}`)) await notice(this.app, d.extra.text);
-    if (this.came) { await notice(this.app, `${nameOf(this.came)} is with the company now.`); this.came = null; }
+    if (came) await notice(this.app, `${nameOf(came)} is with the company now.`);
     const gone = (p.leaves ?? []).filter((h) => CAST[h]); for (const h of gone) await notice(this.app, `${nameOf(h)} is no longer with the company. The things they carried are in the wagon.`);
     if (p.goods && p.battle) await notice(this.app, `The shops of ${place(p.id).name} are open to you now.`);
+    g.news = undefined; keep(g); // told to the end; whoever closes the game before that hears it again
     if (!nextOf(g.done)) await notice(this.app, 'This is as far as the road goes for now. The story continues in the next part.');
   }
   private battle(g: Game, resume: boolean, picked: string[] | null = null): Promise<'on' | 'title'> {
@@ -151,6 +155,8 @@ export class Campaign {
       v.append(el('div', 'ask', el('p', {}, quotes(why)), el('div', 'keys col', round ? button(`Back to the start of turn ${round.turn}`, () => end(() => void this.again(g, round).then(done)), { class: 'main', id: 'round' }) : null as never, button('Start the battle over', () => end(() => { g.next = { id, part: 'before', picked }; void this.battle(g, false, picked).then(done); }), { class: round ? '' : 'main', id: 'retry' }), g.done.length ? button('Back to the map', () => end(() => { g.defeat = g.round = g.before = undefined; keep(g); done('on'); }), { id: 'tomap' }) : null as never, button('Title', () => end(() => done('title')), { id: 'totitle' })))); });
   }
 }
+/** after this long the story so far is told on Continue */
+const AWAY = 3 * 3600e3;
 /** what the scene after a battle may ask about */
 const SAW = ['awake'];
 const where = (g: Game) => { const id = g.battle?.id ?? g.defeat?.id ?? g.next?.id ?? nextOf(g.done)?.battle; return id ? `${BATTLES[id]!.no}: ${BATTLES[id]!.name}` : 'The road so far'; };

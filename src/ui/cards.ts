@@ -1,9 +1,10 @@
 /** The panels that say something about a person, a weapon, a tile or a fight to come. */
 import { add, el, type Kid } from './dom.ts';
+import { chance } from './odds.ts';
 import { sfx } from '../audio/sfx.ts';
 import { itemIcon, kindIcon, sign } from '../art/icons.ts';
 import { face } from '../art/faces.ts';
-import { aid, armed, canUse, cls, doorLeft, isWeapon, item, key, movement, reach, speed, stat, terrain, type Forecast } from '../rules/battle.ts';
+import { aid, armed, canUse, cls, doorLeft, isWeapon, item, key, landing, movement, reach, speed, stat, terrain, type Forecast } from '../rules/battle.ts';
 import { CLASSES, rankOf, STATS, type Kind, type Stat, type Terrain } from '../rules/data.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 
@@ -61,16 +62,18 @@ export function itemRow(c: Carried, o: { u?: Unit; on?: () => void; picked?: boo
   return e;
 }
 const arrow = (t: number) => (t ? el('i', { class: `tri ${t > 0 ? 'good' : 'bad'}` }, t > 0 ? '▲' : '▼') : null);
+const about = (hit: number) => { const c = chance(hit); return c > 99 && hit < 100 ? 'over 99' : c < 1 && hit > 0 ? 'under 1' : String(Math.round(c)); };
+const truly = (d: Unit, D: Forecast['a'], a: Unit, A: Forecast['a']) => `Two dice are averaged, so good chances are better than they look. Out of 100 blows, ${[A.can ? `${a.name} lands ${about(A.hit)}` : '', D.can ? `${d.name} lands ${about(D.hit)}` : ''].filter(Boolean).join(' and ')}.`;
 /** the fight to come, side by side: whoever attacks on the right, where the company also stands in the fight itself */
 export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
   void b;
   // a weapon that breaks doesn't strike again, whatever the speed
-  const most = (o: Forecast['a']) => Math.min(o.times, o.weapon?.uses ?? 9), breaks = f.a.can && f.a.weapon!.uses <= f.a.times;
+  const most = landing, breaks = f.a.can && f.a.weapon!.uses <= f.a.times;
   const lossA = f.d.can ? f.d.dmg * most(f.d) : 0, lossD = f.a.dmg * most(f.a);
   const side = (u: Unit, o: Forecast['a'], loss: number, right: boolean) => { const w = o.weapon ?? armed(u); return el('div', `fc ${u.side}${right ? ' right' : ''}`, el('div', 'mug', faceOf(u)), el('div', 'names', el('b', {}, u.name), el('span', 'wp', w ? [arrow(o.can ? o.tri : 0), itemIcon(w.id), el('span', {}, item(w).name)] : 'Unarmed')), el('div', 'health', el('b', {}, u.hp), loss > 0 ? [el('span', 'to', '→'), el('b', { class: u.hp - loss <= 0 ? 'zero' : '' }, Math.max((u === a ? d : a).mild && !u.lead ? 1 : 0, u.hp - loss))] : null), hpBar(u.hp, u.stats.hp, { after: u.hp - loss })); };
   const num = (o: Forecast['a'], k: 'dmg' | 'hit' | 'crit') => (!o.can ? '–' : k === 'dmg' ? [String(o.dmg), most(o) > 1 ? el('em', {}, `×${most(o)}`) : null, o.eff ? el('em', 'eff', '!') : null] : `${o[k]}`);
   const r = (label: string, k: 'dmg' | 'hit' | 'crit') => el('div', 'cmp', el('b', { class: k }, num(f.d, k)), el('span', {}, label), el('b', { class: k }, num(f.a, k)));
-  return el('div', 'forecast', d.iron ? el('p', 'warn', 'No weapon works on this one.') : null, breaks ? el('p', 'warn', f.a.weapon!.uses === 1 ? `${item(f.a.weapon!).name}: the next hit breaks it.` : `${item(f.a.weapon!).name}: only ${f.a.weapon!.uses} hits are left.`) : null, el('div', 'sides', side(d, f.d, lossD, false), side(a, f.a, lossA, true)), el('div', 'nums', r('Damage', 'dmg'), r('Hit %', 'hit'), r('Crit %', 'crit')));
+  return el('div', 'forecast', d.iron ? el('p', 'warn', 'No weapon works on this one.') : null, breaks ? el('p', 'warn', f.a.weapon!.uses === 1 ? `${item(f.a.weapon!).name}: the next hit breaks it.` : `${item(f.a.weapon!).name}: only ${f.a.weapon!.uses} hits are left.`) : null, el('div', 'sides', side(d, f.d, lossD, false), side(a, f.a, lossA, true)), ((g) => asks(g, [[g.children[1] as HTMLElement, truly(d, f.d, a, f.a)]]))(el('div', 'nums', r('Damage', 'dmg'), r('Hit %', 'hit'), r('Crit %', 'crit'))));
 }
 const BEAT: Partial<Record<Kind, [string, string]>> = { sword: ['axes', 'lances'], axe: ['lances', 'swords'], lance: ['swords', 'axes'], anima: ['light', 'the dark'], light: ['the dark', 'the elements'], dark: ['the elements', 'light'] };
 /** all there is to know about a thing somebody carries */

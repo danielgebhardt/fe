@@ -1,19 +1,20 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
-import { perfect } from '../rules/battle.ts';
+import { cls, gain, grow, pair, perfect } from '../rules/battle.ts';
 import { carried, hero, start, type Company } from '../rules/setup.ts';
-import type { Battle } from '../rules/types.ts';
+import type { Battle, Unit } from '../rules/types.ts';
+import { BONDS, CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
 import { ITEMS, CLASSES } from '../rules/data.ts';
 import { PLACES, type Place } from '../story/route.ts';
 export type Game = {
   v: 1; slot: number; co: Company; /** battles won */ done: string[]; /** the place the company stands at */ at: string; seconds: number; turns: number; born: number; saved: number;
   /** on the way into or out of a battle: what has to be told next */ next?: { id: string; part: 'before' | 'after'; picked: string[] | null; /** what happened in the battle that the scene afterwards asks about (`if saw:awake`) */ saw?: string[] };
-  battle?: Battle; /** the same battle as it stood when the player's turn began, to go back to */ round?: Battle; /** and as it stood one turn before that */ before?: Battle; /** lost, and nothing chosen yet: the way back is still open */ defeat?: { id: string; picked: string[] | null; why?: string }; picked?: string[] | null; /** what has been said or shown once */ seen: string[]; /** who fell for good */ lost: string[];
+  battle?: Battle; /** the same battle as it stood when the player's turn began, to go back to */ round?: Battle; /** and as it stood one turn before that */ before?: Battle; /** lost, and nothing chosen yet: the way back is still open */ defeat?: { id: string; picked: string[] | null; why?: string }; picked?: string[] | null; /** what has been said or shown once */ seen: string[]; /** who came along the last time there was a choice, and who had been asked by then: a new face is always suggested once */ last: string[]; known: string[]; /** what a battle earned and nobody has been told yet */ news?: { id: string; came?: string }; /** who fell for good */ lost: string[];
 };
 export const SLOTS = [1, 2, 3];
 const key = (n: number) => `${KEY}.save${n}.v1`; // book 0 is only for trials
-export const fresh = (slot: number, casual: boolean): Game => ({ v: 1, slot, co: { units: ['tamsin', 'garrick', 'edda'].map(hero), bonds: {}, ranks: {}, gold: 0, convoy: [], casual }, done: [], at: 'larkmoor', seconds: 0, turns: 0, born: Date.now(), saved: 0, seen: [], lost: [], next: { id: 'p0', part: 'before', picked: null } });
+export const fresh = (slot: number, casual: boolean): Game => ({ v: 1, slot, co: { units: ['tamsin', 'garrick', 'edda'].map(hero), bonds: {}, ranks: {}, gold: 0, convoy: [], casual }, done: [], at: 'larkmoor', seconds: 0, turns: 0, born: Date.now(), saved: 0, seen: [], lost: [], last: [], known: [], next: { id: 'p0', part: 'before', picked: null } });
 /** puts a kept game right, whatever version wrote it; nothing at all = it can't be read */
 export function repair(q: unknown, slot: number): Game | null {
   const g = q as Game; if (!g || g.v !== 1 || !g.co || !Array.isArray(g.co.units)) return null;
@@ -31,6 +32,7 @@ export function repair(q: unknown, slot: number): Game | null {
   const now = out.battle ?? (out.defeat && out.round);
   if (out.round && (out.round.id !== (out.battle?.id ?? out.defeat?.id) || out.round.turn !== now?.turn)) out.round = undefined;
   if (out.before && (out.before.id !== out.round?.id || out.before.turn !== out.round.turn - 1)) out.before = undefined;
+  if (out.news && !BATTLES[out.news.id]) out.news = undefined;
   if (out.next && (!BATTLES[out.next.id] || out.done.includes(out.next.id))) out.next = undefined; return out;
 }
 /** a part that isn't of the kind it should be is as in a new game; the rest stays */
@@ -95,6 +97,17 @@ export function settle(g: Game, slot: number) {
   keep(g, true); if (old) write(ASIDE, old);
 }
 export const newest = () => SLOTS.map(load).filter((g): g is Game => !!g).sort((a, b) => b.saved - a.saved)[0] ?? null;
+/** how far somebody has come: a promotion begins at level 1 again */
+export const rank = (u: Unit) => u.level + (cls(u).tier === 2 ? 10 : 0);
+/** whoever stays at home practices: never more than two levels behind the others, as far as their level goes */
+export function catchUp(g: Game, fought: Set<string>, b: Battle) {
+  const went = g.co.units.filter((u) => fought.has(u.id)); if (!went.length) return;
+  // the one in the middle counts, so that a single veteran pulls nobody up
+  const all = went.map(rank).sort((p, q) => p - q), goal = all[(all.length - 1) >> 1]! - 2;
+  for (const u of g.co.units) if (!fought.has(u.id)) { while (rank(u) < goal && u.level < 20) { const exp = u.exp; u.exp = 0; gain(b, u, 100); u.exp = exp; } u.hp = u.stats.hp; }
+}
+/** friends who come through the same battle get a little closer, wherever they stood */
+function together(b: Battle) { const p = b.units.filter((u) => u.side === 'player' && u.hp > 0 && CAST[u.id]); for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) if (BONDS[pair(p[i]!.id, p[j]!.id)]) grow(b, p[i]!.id, p[j]!.id, 1); }
 /** a battle is over: who comes home, and with what */
 export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[] } {
   const co = g.co, left: Company['convoy'] = [], before = new Set(co.units.map((u) => u.id)), fell: string[] = [], came: string[] = [], casual = co.casual || !!BATTLES[b.id]!.friendly;
@@ -105,6 +118,7 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     if (u.hp <= 0 && !casual && !u.lead) { fell.push(u.id); if (i >= 0) co.units.splice(i, 1); left.push(...v.items); if (!g.lost.includes(u.id)) g.lost.push(u.id); continue; }
     if (i >= 0) co.units[i] = v; else co.units.push(v); if (!before.has(u.id)) came.push(u.id);
   }
+  const home = new Set(b.units.filter((u) => u.side === 'player').map((u) => u.id)); together(b); catchUp(g, home, b);
   co.bonds = { ...b.bonds }; co.ranks = { ...b.ranks }; const again = g.done.includes(b.id) /* a floor of the tower: the prize is given once */, extra = perfect(b) ? BATTLES[b.id]!.extra : undefined; co.gold = b.gold + (again ? 0 : (BATTLES[b.id]!.gold ?? 0) + (extra?.gold ?? 0)); co.convoy = [...b.convoy.map((c) => ({ ...c })), ...left, ...(again ? [] : [extra?.item, BATTLES[b.id]!.prize?.item]).flatMap((i) => (i ? [carried(i)] : []))]; if (extra) g.seen.push(`all:${b.id}`); g.turns += b.turn;
   return { fell, came };
 }

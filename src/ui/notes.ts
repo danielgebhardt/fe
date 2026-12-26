@@ -12,7 +12,8 @@ import type { Unit } from '../rules/types.ts';
 const until = (app: App, e: HTMLElement, s: number) => new Promise<void>((r) => { let done = false; const end = () => { if (done) return; done = true; r(); }; e.addEventListener('click', end); void app.wait(s).then(end); });
 export async function notice(app: App, what: Kid | Kid[]) {
   const kids = (Array.isArray(what) ? what : [what]).map((k) => (typeof k === 'string' ? quotes(k) : k)), veil = show(app.ui, el('div', 'veil clear')), box = show(veil, el('div', 'notice', el('span', {}, kids)));
-  const n = kids.filter((k) => typeof k === 'string').join('').length; await until(app, veil, 1.1 + n * 0.035); hide(box); hide(veil); await app.wait(0.12);
+  // whatever brings something, or takes a while to read, waits for a tap
+  const n = kids.filter((k) => typeof k === 'string').join('').length, stay = n > 60 || kids.some((k) => k instanceof Node); if (stay) box.append(el('i', 'more')); await until(app, veil, stay ? Infinity : 1.1 + n * 0.035); hide(box); hide(veil); await app.wait(0.12);
 }
 export async function gained(app: App, u: Unit, n: number, up?: LevelUp) {
   if (n <= 0 || u.hp <= 0) return;
