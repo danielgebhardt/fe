@@ -156,6 +156,16 @@ await click('#before');
 await click('#yes');
 await until(`${F}?.state === 'idle'`);
 must((await state()) === dawn, 'the turn before can still be gone back to');
+// closed in the middle of an ordinary fight: nothing is lost by that
+const kept = () => p.evaluate((k) => JSON.parse(localStorage.getItem(k)!), `${KEY}.save1.v1`) as Promise<Game>;
+await p.evaluate(`(() => { const f = ${F}, u = f.b.units.find((q) => q.lead), d = f.b.units.find((q) => q.side === 'enemy' && q.hp > 0 && !q.boss);
+  u.hp = u.stats.hp = d.hp = d.stats.hp = 60; void f.strike(u, u.items[0], d); })()`);
+await go(0.6);
+must(await p.evaluate(`${F}.state !== 'idle' || ${F}.away || !!document.querySelector('.duelhud')`), 'a fight is going on');
+must(!(await kept()).defeat && (await kept()).battle, 'no defeat is written down for it');
+await p.reload();
+await cont();
+must(!(await p.locator('#retry').count()) && (await state()) === dawn, 'and the battle goes on from before it');
 // a wait is taken back, and so is a whole turn that has ended by itself
 const who = () => p.evaluate(`JSON.stringify(${F}.b.units.filter(u => u.side === 'player').map(u => [u.id, u.x, u.y, u.done, u.spent]))`),
   was = await who();
@@ -210,4 +220,5 @@ await p.waitForFunction('window.__bn?.ready');
 await go(1);
 await click('#continue');
 must(await until(`__bn.game.g?.done.includes('c2') || __bn.game.g?.next?.part === 'after'`), 'counts, also when the game was closed on that screen');
+must(!(await kept()).defeat, 'and no defeat stands beside it');
 await b.close();

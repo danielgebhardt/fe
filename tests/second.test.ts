@@ -100,6 +100,16 @@ it("the others' turn is over before its report is read: the way back stays", () 
   expect(repair(plain(g), 1)!.round).toBeUndefined();
 });
 
+it('a victory that had a defeat written beside it is a victory', () => {
+  const g = game();
+  g.done = [];
+  g.next = { id: 'p0', part: 'after', picked: null };
+  g.defeat = { id: 'p0', picked: null };
+  g.round = start('p0', g.co, null, 1);
+  const r = repair(plain(g), 1)!;
+  expect(r.defeat).toBeUndefined();
+  expect(r.next).toEqual({ id: 'p0', part: 'after', picked: null });
+});
 describe('the forecast goes blow by blow', () => {
   const pair = () => {
     const b = start('c2', co(), null, 3),
@@ -118,7 +128,7 @@ describe('the forecast goes blow by blow', () => {
     const f = forecast(b, a, a.items[0]!, d);
     expect(f.a.hit).toBe(100);
     expect(f.d.can).toBe(true);
-    expect(toll(f, a, d).a).toBe(0);
+    expect(toll(f, a, d)).toMatchObject({ a: 0, back: false });
     expect(fight(b, a, a.items[0]!, d).blows.length).toBe(1);
   });
   it('and whoever may still stand does', () => {
@@ -127,11 +137,11 @@ describe('the forecast goes blow by blow', () => {
     const f = forecast(b, a, a.items[0]!, d);
     f.a.hit = 99;
     f.a.times = f.d.times = 1;
-    expect(toll(f, a, d)).toEqual({ a: f.d.dmg, d: f.a.dmg });
+    expect(toll(f, a, d)).toEqual({ a: f.d.dmg, d: f.a.dmg, back: true });
     f.a.hit = 100;
     d.hp = f.a.dmg + 1;
     f.a.times = 2;
-    expect(toll(f, a, d)).toEqual({ a: f.d.dmg, d: f.a.dmg * 2 });
+    expect(toll(f, a, d)).toEqual({ a: f.d.dmg, d: f.a.dmg * 2, back: true });
   });
 });
 describe('the last foes to arrive', () => {
@@ -181,6 +191,19 @@ describe('before a battle', () => {
     expect(remedies(u, wagon).map((c) => c.id)).toEqual(['heal']);
     equip(u, wagon, wagon[0]!);
     expect(worry(u)).toBeNull();
+  });
+  it('a full bag never gives up the last staff for a tome, nor the last tome for a staff', () => {
+    for (const first of [tome, 'heal']) {
+      const u = both(),
+        rest = first === tome ? 'heal' : tome;
+      u.wexp.staff = Math.max(1, u.wexp.staff ?? 0);
+      u.items = [{ id: rest, uses: 1 }, { id: first, uses: 1 }, ...[1, 2, 3].map(() => ({ id: 'vulnerary', uses: 3 }))];
+      const wagon = [{ id: first, uses: 30 }];
+      expect(remedies(u, wagon).map((c) => c.id)).toEqual([first]);
+      expect(equip(u, wagon, wagon[0]!)).toEqual({ id: first, uses: 1 });
+      expect(u.items.some((c) => c.id === rest)).toBe(true);
+      expect(worry(u)).toMatch(/1 use/);
+    }
   });
   it('"No staves" means none', () => {
     const u = both();

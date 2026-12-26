@@ -19,6 +19,7 @@ p.on('pageerror', (e) => {
 });
 await p.addInitScript(() => {
   (window as never as { __manual: boolean }).__manual = true;
+  (window as never as { __name: unknown }).__name = (f: unknown) => f;
 });
 await p.goto('http://localhost:5210' + url);
 await p.waitForFunction('window.__bn?.ready');
@@ -37,6 +38,7 @@ const t0 = Date.now(),
   log: string[] = [],
   to = arg('to');
 let end = '',
+  tries = 0,
   frames = 0;
 const seen = new Set<string>();
 for (let i = 0; i < 4000 && !end && Date.now() - t0 < Number(arg('limit') || 540) * 1000; i++) {
@@ -44,10 +46,15 @@ for (let i = 0; i < 4000 && !end && Date.now() - t0 < Number(arg('limit') || 540
     .evaluate(async (look) => {
       const n = window as never as { __bn: { app: { frame: (dt: number, d: boolean) => void } } },
         { step } = (await import('/tests/robot.ts' as string)) as { step: (q: unknown) => string },
-        out: string[] = [];
+        out: string[] = [],
+        over = () => {
+          const f = (window as never as { __bn: { game?: { fight?: { b: { over?: string } } } } }).__bn.game?.fight;
+          if (f?.b.over) (window as never as { __fell?: string }).__fell = f.b.over;
+        };
       for (let k = 0; k < 40; k++) {
         for (let j = 0; j < 4; j++) {
           n.__bn.app.frame(0.05, false);
+          over();
           for (let q = 0; q < 14; q++) await null;
         }
         if (k % 5 === 0) await new Promise((z) => setTimeout(z, 0));
@@ -76,7 +83,18 @@ for (let i = 0; i < 4000 && !end && Date.now() - t0 < Number(arg('limit') || 540
     .catch((e: Error) => [`CRASH ${e.message.slice(0, 500)}`]);
   frames++;
   log.push(...r);
-  const s = r.at(-1) ?? '';
+  let s = r.at(-1) ?? '';
+  // the simple player may lose now and then and tries again; a defeat without one is an error of the game
+  if (s === 'LOST') {
+    const real = await p.evaluate(async () => {
+      const w = window as never as { __bn: { game: { g: { next?: unknown } } }; __fell?: string };
+      return w.__fell === 'lost' && !w.__bn.game.g.next;
+    });
+    if (real && tries++ < 3) {
+      await p.evaluate(`window.__fell = undefined; document.querySelector('.veil:not(.out) #retry').click()`);
+      s = '';
+    } else s = real ? 'LOST four times' : 'LOST without a defeat';
+  }
   if (/^(STUCK|MAP|LOST|CRASH)/.test(s)) end = s;
   if (arg('shots') && i % 6 === 0) {
     await p.evaluate('__bn.app.frame(0.01, true)');
@@ -109,4 +127,7 @@ if (/STUCK|CRASH/.test(end) || !end) {
 }
 console.log(end || 'OUT OF TIME', g, `errors ${bad}`, `${((Date.now() - t0) / 1000).toFixed(0)}s`);
 await b.close();
-process.exit(bad || /STUCK|CRASH/.test(end) || !end ? 1 : 0);
+// with --to that battle has to be won, and without it at least the way back to the map has to be found
+const won = ((JSON.parse(g as string) as { done?: string[] }).done ?? []).includes(to) || !to;
+if (!won) console.log(`${to} was not won`);
+process.exit(bad || !/^(MAP|reached)/.test(end) || !won ? 1 : 0);

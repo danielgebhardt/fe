@@ -42,7 +42,7 @@ describe('ready for a battle', () => {
     t.items[1]!.uses = 1;
     t.items[0]!.uses = 1;
     const wagon = [carried('slimsword')];
-    expect(makesRoom(t)!.id).toBe('ironsword');
+    expect(makesRoom(t, wagon[0]!)!.id).toBe('ironsword');
     equip(t, wagon, wagon[0]!);
     expect(t.items.length).toBe(5);
     expect(wagon[0]!.id).toBe('ironsword');
