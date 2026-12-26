@@ -1,4 +1,5 @@
 /** Whether the tiles somebody can walk to, attack or be attacked on can be seen on every kind of ground: compares the picture with and without each mark (`npx tsx e2e/marks.ts [c1,c2,…]`, needs `npm run dev`). */
+import { availableParallelism } from 'node:os';
 import { launch } from './browser.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { TERRAIN } from '../src/rules/data.ts';
@@ -44,6 +45,7 @@ const worker = async () => {
     console.log(wrong.length ? 'NO' : 'ok', id, wrong.map(([l, ...n]) => `"${l}" ${n.map((v) => v.toFixed(0)).join('/')}`).join(', '));
   }
 };
-await Promise.all([1, 2, 3, 4].map(worker));
+// a page keeps about two cores busy
+await Promise.all(Array.from({ length: Math.max(1, availableParallelism() >> 1) }, worker));
 await b.close();
 if (bad) process.exit(1);
