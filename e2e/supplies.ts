@@ -29,14 +29,14 @@ const open = async (url: string) => {
   await tap('[data-who=garrick] [data-item=silverlance]'); await tap('.cart .top'); s = await state(); ok('a tap on the wagon puts it there', s.wagon!.includes('silverlance'));
   await tap('[data-who=tamsin] .mug'); ok('a face opens the page about somebody', await p.locator('.unitpage').isVisible()); await tap('.unitpage #close'); await p.waitForTimeout(300); await tap('.page.tall #close'); await p.waitForTimeout(300);
   await p.evaluate(() => { const a = (window as never as Hook).__bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.id === 'dunmere'); a.paint(); }); await p.waitForTimeout(300); await tap('#shop'); const s1 = await state();
-  await tap('.good[data-item=handaxe]'); await tap('.buyer[data-who=corbin]'); s = await state(); ok('two taps buy something for somebody', s.gold === s1.gold - 300 && s.corbin!.includes('handaxe'));
+  await tap('.ware[data-item=handaxe]'); await tap('.buyer[data-who=corbin]'); s = await state(); ok('two taps buy something for somebody', s.gold === s1.gold - 300 && s.corbin!.includes('handaxe'));
   await tap('#undo'); ok('undo gives the gold back', JSON.stringify(await state()) === JSON.stringify(s1));
   await tap('.buyer[data-who=garrick]'); s = await state(); ok(s1.garrick!.length < 5 ? 'room for one more' : 'full hands buy nothing', s1.garrick!.length < 5 ? s.garrick!.length === s1.garrick!.length + 1 : s.gold === s1.gold);
   const s2 = await state(); await tap('.tocart'); s = await state(); ok('into the wagon', s.wagon!.length === s2.wagon!.length + 1);
   await tap('#tabsell'); const s3 = await state(); await tap('.team .cart [data-item=handaxe]'); await tap('#sell'); s = await state(); ok('selling out of the wagon', s.gold === s3.gold + 150 && s.wagon!.length === s3.wagon!.length - 1);
   await tap('#undo'); ok('undo buys it back', JSON.stringify(await state()) === JSON.stringify(s3));
   // kept in a real slot, closed with the shop still open, and picked up again from the title
-  await p.evaluate(() => { (window as never as { __bn: { game: { g: { slot: number } } } }).__bn.game.g.slot = 1; }); await tap('#tabbuy'); await tap('.good[data-item=vulnerary]'); await tap('.buyer[data-who=edda]'); const s4 = await state(); ok('bought for the slot', s4.edda!.length === s3.edda!.length + 1);
+  await p.evaluate(() => { (window as never as { __bn: { game: { g: { slot: number } } } }).__bn.game.g.slot = 1; }); await tap('#tabbuy'); await tap('.ware[data-item=vulnerary]'); await tap('.buyer[data-who=edda]'); const s4 = await state(); ok('bought for the slot', s4.edda!.length === s3.edda!.length + 1);
   await p.goto('http://localhost:5210/'); await p.waitForSelector('#continue'); await adv(1.5); await tap('#continue'); await adv(3); ok('the map is there again', await p.locator('#company').isVisible()); ok('and everything is where it was', JSON.stringify(await state()) === JSON.stringify(s4)); await p.close();
 }
 {
@@ -44,5 +44,15 @@ const open = async (url: string) => {
   // the page that two people side by side get in a battle: whoever's turn it is gives and takes, nobody else
   await p.evaluate(async () => { const m = await import(/* @vite-ignore */ '/src/ui/supplies.ts' as string) as { tradePage: (...a: unknown[]) => void }, n = (window as never as Hook).__bn, u = n.game.g.co.units; m.tradePage(n.app, u[0], [u[1], u[2]], (did: boolean) => { (window as never as { did: boolean }).did = did; }); });
   await tap('[data-who=garrick] [data-item=javelin]'); ok('in a battle only the one whose turn it is can take it', (await p.locator('.give').count()) === 1); await tap('[data-who=tamsin] .give'); await tap('#undo'); await tap('.page.tall #close'); ok('nothing done, so the turn isn\'t used', (await p.evaluate('window.did')) === false); await p.close();
+}
+{
+  // late in the game: twenty people with full bags, and a wagon to match
+  const { p, adv, tap } = await open('/?done=p0,c1,c2,s1,c3,c4,c5'); await adv(2.5);
+  await p.evaluate(() => { const c = (window as never as Hook).__bn.game.g.co, n = c.units.length; for (let i = 0; c.units.length < 20; i++) { const u = structuredClone(c.units[i % n]!); u.id += `x${i}`; c.units.push(u); } for (const u of c.units.slice(0, 19)) while (u.items.length < 5) u.items.push({ id: 'ironsword', uses: u.items.length }); const all = ['ironsword', 'steelsword', 'ironlance', 'steellance', 'ironaxe', 'ironbow', 'ember', 'heal', 'vulnerary', 'elixir']; for (let i = 0; i < 40; i++) c.convoy.push({ id: all[i % 10]!, uses: 1 + (i % 7) }); });
+  const last = () => p.evaluate(() => (window as never as Hook).__bn.game.g.co.units[19]!.items.length), had = await last(), seen = (s: string) => p.evaluate((q) => { const r = document.querySelector(q)!.getBoundingClientRect(), t = document.querySelector('.team')!.getBoundingClientRect(); return r.top >= t.top - 1 && r.bottom <= t.bottom + 1; }, s);
+  await tap('#company'); ok('the list shows that it goes on', await p.locator('.team.below').count() === 1); await tap('.rail .face1:last-child'); ok('a small face finds somebody at the end of the list', await seen('.man:last-child'));
+  await tap('.rail .face1:first-child'); await tap('.man:first-child .slot:nth-child(2)'); await tap('.rail .face1:last-child'); ok('two taps reach the last of twenty', (await last()) === had + 1 && await seen('.man:last-child'));
+  if (await p.locator('#all').isVisible()) { const was = await p.locator('.cart .slots').evaluate((e) => e.clientHeight); await tap('#all'); ok('the wagon opens up', (await p.locator('.cart .slots').evaluate((e) => e.clientHeight)) > was * 1.5); }
+  await tap('.cart .slot[data-item=heal]'); ok('out of a crowded wagon', (await p.locator('.held').innerText()).includes('Wagon')); await p.close();
 }
 await b.close(); console.log(bad ? `${bad} wrong` : 'all well'); process.exit(bad ? 1 : 0);

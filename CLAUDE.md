@@ -15,7 +15,7 @@
 - `src/figure/`: people and mounts built from shapes on a skeleton (`rig.ts`: a `Pose` says where hands and feet are; `motion.ts`: fighting moves). The same figure stands on the map with a bigger head.
 - `src/art/portrait/`: faces painted by code (`pen.ts` works in ramps, `head.ts`, `hair.ts`, `dress.ts`); a face is a row in `art/faces.ts` or `story/people.ts`.
 - `src/game/`: `app.ts` (clock, fingers), `fight.ts` (a battle as it is played), `mapview.ts`, `duel.ts` (a fight from the side), `fx.ts`, `talk.ts`, `atlas.ts` (world map), `campaign.ts` (title, order of things), `save.ts` (three slots; saved after every step; `repair`), `trial.ts` (a made-up game for looking at any part).
-- `src/ui/`: panels in HTML. `supplies.ts`: who has what (Company), trading in a battle and the shop, all worked alike: tap an item, then whoever gets it, with an Undo; the rules behind it are in `rules/supplies.ts`. `phone.ts`: Back button, full screen, a lost graphics context.
+- `src/ui/`: panels in HTML. `supplies.ts`: who has what (Company), trading in a battle and the shop, all worked alike: tap an item, then whoever gets it, with an Undo; the rules behind it are in `rules/supplies.ts`. With more than seven people their small faces stand above the list (`rail`), and a wagon with many things opens up. `style.css` is one sheet for everything: look whether a class name is taken before using it. `phone.ts`: Back button, full screen, a lost graphics context.
 - `src/audio/`: songs as notes, sounds.
 
 ## Rules to keep
