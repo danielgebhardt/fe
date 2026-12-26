@@ -1,6 +1,7 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
-import { hero, type Company } from '../rules/setup.ts';
+import { perfect } from '../rules/battle.ts';
+import { carried, hero, type Company } from '../rules/setup.ts';
 import type { Battle } from '../rules/types.ts';
 import { BATTLES } from '../story/battles.ts';
 import { ITEMS, CLASSES } from '../rules/data.ts';
@@ -45,6 +46,6 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     if (u.hp <= 0 && !casual && !u.lead) { fell.push(u.id); if (i >= 0) co.units.splice(i, 1); left.push(...v.items); if (!g.lost.includes(u.id)) g.lost.push(u.id); continue; }
     if (i >= 0) co.units[i] = v; else co.units.push(v); if (!before.has(u.id)) came.push(u.id);
   }
-  co.bonds = { ...b.bonds }; co.ranks = { ...b.ranks }; co.gold = b.gold + (BATTLES[b.id]!.gold ?? 0); co.convoy = [...b.convoy.map((c) => ({ ...c })), ...left]; g.turns += b.turn;
+  co.bonds = { ...b.bonds }; co.ranks = { ...b.ranks }; const extra = perfect(b) ? BATTLES[b.id]!.extra : undefined; co.gold = b.gold + (BATTLES[b.id]!.gold ?? 0) + (extra?.gold ?? 0); co.convoy = [...b.convoy.map((c) => ({ ...c })), ...left, ...[extra?.item, BATTLES[b.id]!.prize?.item].flatMap((i) => (i ? [carried(i)] : []))]; if (extra) g.seen.push(`all:${b.id}`); g.turns += b.turn;
   return { fell, came };
 }

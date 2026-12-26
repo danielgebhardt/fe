@@ -10,7 +10,8 @@ export const TERRAIN: Record<string, Terrain> = {
   '=': T('Bridge', 0, 0, 1, 1, 1, 1, 1), '|': T('Bridge', 0, 0, 1, 1, 1, 1, 1), 'H': T('House', 0, 10, 1, 1, 1, 1, 1), 'V': T('Village', 0, 10, 1, 1, 1, 1, 1), 'v': T('Village', 0, 0, X, X, X, X, X, { see: true }), 'r': T('Ruins', 0, 10, 1, 1, 1, 1, 1),
   'T': T('Fort', 2, 20, 1, 2, 2, 1, 1, { heal: 20 }), 'C': T('Gate', 3, 20, 1, 1, 1, 1, 1, { heal: 10 }), 'c': T('Castle', 0, 0, X, X, X, X, X, { see: true }), 'a': T('Armory', 0, 10, 1, 1, 1, 1, 1), 'o': T('Shop', 0, 10, 1, 1, 1, 1, 1),
   '#': T('Wall', 0, 0, X, X, X, X, X), 'i': T('Floor', 0, 0, 1, 1, 1, 1, 1), 'p': T('Pillar', 1, 20, 2, 3, 3, 2, 2), 'D': T('Door', 0, 0, X, X, X, X, X), 'X': T('Chest', 0, 0, 1, 1, 1, 1, 1), 'x': T('Opened chest', 0, 0, 1, 1, 1, 1, 1), 'S': T('Throne', 3, 30, 1, 1, 1, 1, 1, { heal: 10 }),
-  'u': T('Stairs', 0, 0, 1, 1, 1, 1, 1), 'K': T('Cliff', 0, 0, X, X, X, X, X, { see: true }), 'e': T('Fence', 0, 0, X, X, X, X, X, { see: true }), 'm': T('Marsh', 0, 10, 2, 3, 3, 2, 2), 'g': T('Graves', 1, 10, 1, 1, 2, 1, 1), 'k': T('Crops', 0, 10, 1, 2, 2, 1, 1), 'M': T('Mill', 0, 0, X, X, X, X, X, { see: true }), 'B': T('Barricade', 0, 0, X, X, X, X, X, { see: true }), 'b': T('Cracked barricade', 0, 0, X, X, X, X, X, { see: true }), 'G': T('Portcullis', 0, 0, X, X, X, X, X, { see: true }), 'O': T('Raised portcullis', 1, 10, 1, 1, 1, 1, 1), 'L': T('Lord\'s tent', 2, 10, 1, 1, 1, 1, 1, { heal: 10 }),
+  'u': T('Stairs', 0, 0, 1, 1, 1, 1, 1), 'K': T('Cliff', 0, 0, X, X, X, X, X, { see: true }), 'e': T('Fence', 0, 0, X, X, X, X, X, { see: true }), 'm': T('Marsh', 0, 10, 2, 3, 3, 2, 2), 'g': T('Graves', 1, 10, 1, 1, 2, 1, 1), 'k': T('Crops', 0, 10, 1, 2, 2, 1, 1), 'M': T('Mill', 0, 0, X, X, X, X, X, { see: true }), 'B': T('Barricade', 0, 0, X, X, X, X, X, { see: true }), 'b': T('Cracked barricade', 0, 0, X, X, X, X, X, { see: true }), 'G': T('Portcullis', 0, 0, X, X, X, X, X, { see: true }), 'O': T('Raised portcullis', 1, 10, 1, 1, 1, 1, 1), 'z': T('Tidal sand', 0, 0, 1, 2, 2, 1, 1), 'P': T('Deck', 0, 10, 1, 1, 1, 1, 1), 'Q': T('Gryphon pen', 0, 10, 1, 1, 1, 1, 1), 'q': T('Empty pen', 0, 10, 1, 1, 1, 1, 1),
+  'L': T('Lord\'s tent', 2, 10, 1, 1, 1, 1, 1, { heal: 10 }),
 };
 
 export type Kind = 'sword' | 'lance' | 'axe' | 'bow' | 'anima' | 'light' | 'dark' | 'staff';
@@ -45,6 +46,7 @@ W('silverlance', 'Silver Lance', 'lance', 'A', 14, 75, 0, 10, R1, 20, 1200, 'A f
 W('javelin', 'Javelin', 'lance', 'E', 6, 65, 0, 11, R12, 20, 400, 'Can be thrown at a foe two tiles away.', { look: 'javelin' });
 W('horselance', 'Horseslayer', 'lance', 'D', 7, 70, 0, 13, R1, 16, 1040, 'Strong against horses.', { eff: ['horse'] });
 W('keenlance', 'Keen Lance', 'lance', 'C', 10, 70, 30, 9, R1, 20, 1200, 'Lands critical hits often.');
+W('clifflance', 'Cliff Lance', 'lance', 'D', 8, 85, 5, 4, R1, 35, 1900, 'Light enough to hold in the wind. Strong against fliers.', { eff: ['fly'] });
 W('ironaxe', 'Iron Axe', 'axe', 'E', 8, 75, 0, 10, R1, 45, 270, 'Strong, but easy to dodge.');
 W('steelaxe', 'Steel Axe', 'axe', 'D', 11, 65, 0, 15, R1, 30, 360, 'Hits very hard when it hits.');
 W('silveraxe', 'Silver Axe', 'axe', 'A', 15, 70, 0, 12, R1, 20, 1000, 'A fine axe for an expert.');
@@ -135,5 +137,6 @@ C('monk', 'Monk', 1, 5, 'mage', { light: 1 }, [18, 3, 3, 4, 0, 2, 6, 7], [55, 45
 C('bishop', 'Bishop', 2, 6, 'mage', { light: 71, staff: 31 }, [21, 5, 5, 5, 0, 4, 9, 8], [55, 50, 45, 40, 40, 15, 50, 0], 'Light and healing. Strong against the Sworn.', { gain: stats(3, 2, 1, 1, 0, 3, 2, 1), magic: true });
 C('hexer', 'Hexer', 1, 5, 'mage', { dark: 1 }, [18, 5, 2, 2, 0, 2, 5, 8], [65, 50, 35, 30, 15, 20, 40, 0], 'Knows words that should have stayed forgotten.', { to: ['archhexer'], magic: true });
 C('archhexer', 'Arch-Hexer', 2, 6, 'mage', { dark: 121, staff: 1 }, [23, 8, 5, 5, 0, 5, 9, 9], [65, 55, 40, 35, 15, 25, 45, 0], 'The dark answers to them, for now.', { gain: stats(3, 2, 3, 3, 0, 2, 3, 1), magic: true });
+C('cart', 'Cart', 1, 5, 'foot', {}, [30, 0, 0, 1, 0, 8, 5, 20], [80, 0, 0, 10, 20, 25, 20, 0], 'A pony cart. It finds its own way and doesn\'t fight.', { power: 1 });
 C('brigand', 'Brigand', 1, 5, 'wild', { axe: 1 }, [20, 5, 1, 5, 0, 3, 0, 12], [80, 50, 25, 30, 15, 12, 5, 0], 'At home in the mountains. Burns villages.', { to: ['reaver'], power: 3, raze: true });
 C('reaver', 'Reaver', 2, 6, 'wild', { axe: 121 }, [24, 8, 5, 8, 0, 5, 1, 13], [80, 55, 35, 40, 15, 15, 5, 0], 'Fights like a landslide. Lands critical hits more often.', { gain: stats(4, 2, 2, 2, 0, 2, 2, 1), crit: 15, raze: true });

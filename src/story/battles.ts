@@ -13,13 +13,13 @@ export type Def = {
   start: Record<string, string>; slots?: number; waves?: Wave[]; houses?: Record<string, Gift>; villages?: Record<string, Gift>; chests?: Record<string, string>; shops?: Record<string, string[]>;
   talks?: { a: string; b: string; scene: string; join?: boolean }[]; quotes?: Record<string, { fight?: string; dies?: string }>;
   mood: string; ground?: string; song: string; foeSong?: string; before?: string; after?: string; opening?: string; gold?: number; friendly?: boolean; side?: boolean; seed?: number; inside?: boolean; events?: { turn: number; scene: string }[];
-  /** ground that changes from turn to turn */ flow?: Flow; /** one foe that comes on and can't be stopped: the tiles it reaches next turn always show */ hunter?: string;
+  /** ground that changes from turn to turn */ flow?: Flow; /** what is said when it was lost some other way than by Tamsin's fall */ lose?: string; lostText?: string; /** a thank-you if nothing at all was lost */ /** what the company finds afterwards, whatever happened */ prize?: { item: string; text: string }; extra?: { text: string; item?: string; gold?: number }; /** one foe that comes on and can't be stopped: the tiles it reaches next turn always show */ hunter?: string;
 };
 const brig = (lv: number, o: Partial<Foe> = {}): Foe => ({ cls: 'brigand', lv, items: ['ironaxe'], ...o });
 export const BATTLES: Record<string, Def> = {};
 const add = (d: Def) => { BATTLES[d.id] = d; };
 /** the same map with some letters turned into others */
-const turned = (id: string, to: Record<string, string>) => BATTLES[id]!.rows.map((r) => [...r].map((c) => to[c] ?? c).join(''));
+const turned = (id: string, to: Record<string, string>, rows = BATTLES[id]!.rows) => rows.map((r) => [...r].map((c) => to[c] ?? c).join(''));
 
 add({
   id: 'p0', no: 'Prologue', name: 'A Banner of Her Own', place: 'Larkmoor',
@@ -591,4 +591,122 @@ add({
   chests: { '1,1': 'boots', '12,1': 'silverbow', '1,9': 'physic', '12,9': 'longbow' },
   quotes: { philippa: { fight: 'Wipe your feet, dears. This is a family business.', dies: 'Not on... the good rug...' } },
 });
-export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'];
+{
+  const rows = [
+    'ff.....:...f.szz~~',
+    'f..H...:..ff.szz~~',
+    '.......::...sszz~~',
+    's...f...:..sszzz~~',
+    'sss....ss:ssszzz~~',
+    '~zzsssssssszzzzz~~',
+    '~~zzzzzzz~~~~~~~~~',
+    '~~zzzzzzz~~~~~~~~~',
+    '~zzss.szzzzzzzzz~~',
+    '~zzs.f.szzzz~zzzz~',
+    '~zzs.T..szz~~~zzz~',
+    '~zzss.f.szzz~zzzz~',
+    '~~zzss.sszzzzzszz~',
+    '~~~~~~zszzzss.sszz',
+    '~~~~~zzPPzzs.f..sz',
+    '~~~~~zzPPzzs.T..sz',
+    '~~~~~zzPPzzzs..szz',
+    '~~~~~~zPPz~zzzzzzz',
+    '~~~~~~~~~~~zzzzzzz',
+    'ss~~~~~~~sssssssss',
+    '..sss~ssss..:.f...',
+    'f.H..ff.....::..H.'];
+  add({
+    id: 'c8', no: 'Chapter 8', name: 'Low Water', place: 'Low Water', rows,
+    marks: [
+      '     7 8 9        ',
+      '     ++++         ',
+      '    +++1++        ',
+      '                  ',
+      '                  ',
+      '                  ',
+      '               g  ',
+      '                  ',
+      '                  ',
+      '   l   m          ',
+      '     a            ',
+      '      x         g ',
+      '                  ',
+      '            k     ',
+      '       B      l   ',
+      '             w    ',
+      '       o      p   ',
+      '                  ',
+      '                  ',
+      '                  ',
+      '           c      ',
+      '              x   '],
+    start: { 1: 'tamsin' }, slots: 10,
+    foes: {
+      7: { cls: 'cart', lv: 5, items: [], side: 'ally', ai: 'walk', to: [12, 21], id: 'cart1', name: 'Nia\'s Cart', face: 'nia' }, 8: { cls: 'cart', lv: 5, items: [], side: 'ally', ai: 'walk', to: [13, 21], id: 'cart2', name: 'The Twins\' Cart', face: 'twin' }, 9: { cls: 'cart', lv: 5, items: [], side: 'ally', ai: 'walk', to: [14, 21], id: 'cart3', name: 'The Little Ones\' Cart', face: 'joss' },
+      l: { cls: 'soldier', lv: 10, items: ['steellance'], ai: 'wait', sight: 6, sworn: true }, m: { cls: 'mercenary', lv: 9, items: ['steelsword'], ai: 'wait', sight: 6 }, a: { cls: 'archer', lv: 9, items: ['steelbow'], ai: 'wait', sight: 7 }, x: { cls: 'fighter', lv: 9, items: ['steelaxe'], ai: 'wait', sight: 6 },
+      g: { cls: 'gryphon', lv: 9, items: ['ironlance'], ai: 'wait', sight: 9, sworn: true }, o: { cls: 'archer', lv: 9, items: ['ironbow'], ai: 'hold' }, k: { cls: 'knight', lv: 10, items: ['steellance'], ai: 'wait', sight: 5, sworn: true }, w: { cls: 'mage', lv: 9, items: ['bolt'], ai: 'wait', sight: 6 }, p: { cls: 'cleric', lv: 9, items: ['mend'], ai: 'heal' },
+      c: { cls: 'cavalier', lv: 9, items: ['ironlance', 'ironsword'], ai: 'wait', sight: 7 }, h: { cls: 'mercenary', lv: 9, items: ['ironsword'] }, H: { cls: 'fighter', lv: 9, items: ['handaxe'] },
+      B: { cls: 'marksman', lv: 2, items: ['longbow', 'steelbow', '!crest'], ai: 'hold', name: 'Commodore Pask', id: 'pask', boss: true, face: 'pask', plus: { hp: 4, def: 1 } },
+    },
+    waves: [{ turn: 4, who: [['h', 12, 2], ['H', 12, 3]], note: 'A boat! It came in with the water.' }, { turn: 6, who: [['g', 17, 9]] }],
+    goal: { kind: 'bring', need: 2, tiles: [[12, 21], [13, 21], [14, 21]] }, goalText: 'Get the three carts across the sands', how: 'The carts go by themselves, after the foes, and stop when a foe is within three tiles of their way. At least two of them have to reach the gold tiles in the south. The sea stays out for three turns and comes back for two.',
+    lose: 'Lost if two carts are broken, or if Tamsin falls.', lostText: 'Two of the carts are broken, and the children are back on the beach where they started. This isn\'t how it was meant to end.', extra: { text: 'All three carts got across. The children have tied something to the wagon: 2,000 gold in very small coins.', gold: 2000 },
+    flow: { kind: 'tide', first: 4, stay: [3, 2], names: ['Low water', 'High water'], rows: turned('', { z: '~' }, rows) },
+    mood: 'morning', song: 'field', before: 'c8a', opening: 'c8b', after: 'c8c', gold: 3000,
+    houses: { '3,1': { text: ['The man with the list? Oh, he was here. I was in the chimney. I\'m eighty-one, and I still fit in the chimney.', 'Listen. The sea is out for three turns, and then it\'s back for two. My husband always said he could make it in one more. He was a good swimmer.'], item: 'elixir' }, '2,21': { text: ['You walked all the way around to this door? Nobody does that. The dog has forgotten how to bark.', 'Take this. My daughter flew one of those big birds, before they came for her. She said it helped her hold on.'], item: 'swiftband' }, '16,21': { text: ['That ship can\'t go anywhere while the sea is out. She just sits there on the sand and looks silly. I\'ve waited three weeks for somebody to notice.'], gold: 1000 } },
+    quotes: { pask: { fight: 'Log. A quarter past nine. Persons on my deck. None of them wiped their boots.', dies: 'Log... The Commodore... goes below. No further... entries...' }, cart1: { dies: 'The wheel\'s gone! Everybody out! Run back to the beach! Hold hands!' }, cart2: { dies: 'It wasn\'t me! It was the wheel! Run!' }, cart3: { dies: 'Everybody off! Leave the blankets! Back to the beach!' } },
+  });
+}
+
+add({
+  id: 's4', no: 'Side battle', name: 'Butter\'s Cliff', place: 'Butter\'s Cliff', side: true,
+  rows: [
+    '^^^^^^^^^^^^^^',
+    '^^..Q.^^^.^^^^',
+    '^...h..^...Q^^',
+    '^.f..h.f.....^',
+    '^^....::...f.^',
+    '^^^.f.:..h..^^',
+    '^^^^..:...^^^^',
+    '......:::.....',
+    '.f....f.::..f.',
+    '..Q..^^...:..Q',
+    '....^^^^..::..',
+    '^..f.^^..f.:..',
+    '^^.........:.^',
+    '^^^.h.::::::^^',
+    '^^....:....^^^',
+    '^.....:.....^^',
+    '^^....:...f^^^'],
+  marks: [
+    '              ',
+    '              ',
+    '     b    a   ',
+    '              ',
+    '   k     s    ',
+    '              ',
+    '       B      ',
+    '              ',
+    '    m         ',
+    '           m  ',
+    '              ',
+    '  a       b   ',
+    '              ',
+    '              ',
+    '    +2+       ',
+    '    +1++      ',
+    '     ++       '],
+  start: { 1: 'tamsin', 2: 'signe' }, slots: 9,
+  foes: {
+    b: brig(10, { ai: 'wait', sight: 6, items: ['steelaxe'], name: 'Poacher' }), a: { cls: 'archer', lv: 9, items: ['steelbow'], ai: 'wait', sight: 6, name: 'Poacher' }, k: { cls: 'fighter', lv: 9, items: ['halberd'], ai: 'wait', sight: 5, name: 'Poacher' }, s: { cls: 'mage', lv: 9, items: ['ember'], ai: 'wait', sight: 6 }, m: { cls: 'mercenary', lv: 9, items: ['steelsword'], ai: 'wait', sight: 5 },
+    r: brig(9, { ai: 'raze', name: 'Hauler', items: ['ironaxe'] }), R: brig(10, { ai: 'raze', name: 'Hauler', items: ['handaxe'] }),
+    B: { cls: 'ranger', lv: 1, items: ['steelbow', 'steelsword', '!ruby'], ai: 'wait', sight: 7, name: 'Mother Crake', id: 'crake', boss: true, face: 'crake', plus: { hp: 4, def: 1 } },
+  },
+  waves: [{ turn: 3, who: [['r', 0, 8], ['r', 13, 8]], note: 'Haulers with ropes and a cart!' }, { turn: 5, who: [['R', 0, 7], ['R', 13, 7]] }],
+  goal: { kind: 'free', need: 3 }, goalText: 'Open the four pens before the haulers do', how: 'Stand at a pen and choose Open. The haulers make for the pens and take away what they find there. At least three of the four gryphons have to fly.', lose: 'Lost if two gryphons are hauled away, or if Tamsin falls.', lostText: 'Two of the gryphons are gone, down the road and on a cart. This isn\'t how it was meant to end.',
+  prize: { item: 'clifflance', text: 'The Cliff Lance is in the wagon. It is light, and strong against fliers.' }, extra: { text: 'All four gryphons are free. In the poachers\' tent there is a Sapphire that nobody will miss.', item: 'bluegem' },
+  mood: 'gold', song: 'field', before: 's4a', after: 's4c', gold: 1500,
+  houses: Object.fromEntries((['4,1', '11,2', '2,9', '13,9'] as const).map((k, i) => [k, { text: [], scene: `s4p${i + 1}` }])),
+  quotes: { crake: { fight: 'Mind the hat, dear. There are eleven kinds of feather in this hat, and one of them could be yours.', dies: 'My hat... somebody pick up... my hat...' } },
+});
+export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'];

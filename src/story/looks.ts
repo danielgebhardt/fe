@@ -46,6 +46,8 @@ export const BOSSES: Record<string, Look> = {
   joram: own('wyvern', { main: 'black', trim: 'steel', cape: 'slate' }, { hat: 'none', skin: 'skindark', hair: 'hairsilver', style: 'long', cape: 'slate', mount: { kind: 'wyvern', coat: 'scale', cloth: 'slate', trim: 'steel' } }),
   ferrers: own('warden', { main: 'navy', trim: 'steel', cape: 'slate', metal: 'iron' }, { hat: 'none', skin: 'skin', hair: 'hairsilver', style: 'swept', beard: 'full', cape: 'slate' }),
   strand: own('warrior', { main: 'teal', trim: 'bronze', cape: 'slate' }, { hat: 'none', female: true, bare: false, skin: 'skintan', hair: 'hairsilver', style: 'braids', beard: 'none', fur: 'white', broad: 1.24, tall: 1.06, cape: 'slate', quiver: true }),
+  pask: own('marksman', { main: 'navy', trim: 'gold', cape: 'navy' }, { skin: 'skin', hair: 'hairsilver', style: 'swept', beard: 'mustache', hat: 'none', metal: 'steel', armor: 1, cape: 'navy', capeLen: 0.7, tall: 1.06 }),
+  crake: own('ranger', { main: 'violet', trim: 'gold', cape: 'hide' }, { female: true, skin: 'skintan', hair: 'hairsilver', style: 'curly', hat: 'winged', hatTrim: 'orange', cape: 'hide', capeLen: 0.6, fur: 'hide', mount: horse('horsebay', 'violet', 'gold') }),
   bettany: own('fighter', { main: 'yellow', trim: 'crimson' }, { female: true, bare: false, skin: 'skintan', hair: 'hairred', style: 'bun', beard: 'none', hat: 'none', broad: 1.2, main: 'olive', sleeves: 'linen' }),
   percival: own('champion', TEAM.tourney!, { hat: 'plume', hatTrim: 'orange', skin: 'skin', hair: 'hairblond', style: 'swept', beard: 'mustache' }),
   philippa: own('champion', { main: 'teal', trim: 'gold', cape: 'teal' }, { hat: 'none', female: true, skin: 'skin', hair: 'hairsilver', style: 'bun', broad: 1.1, tall: 0.96 }),
@@ -54,6 +56,8 @@ export const BOSSES: Record<string, Look> = {
 const MOUNTS: Record<string, Mount> = {
   garrick: horse('horsewhite', 'navy', 'gold', 'hairsilver', 'iron'), corbin: horse('horsebay', 'red', 'gold', 'hairred'), wystan: horse('horseblack', 'green', 'gold', 'hairblack'), rhosyn: { kind: 'wyvern', coat: 'scalegreen', cloth: 'orange', trim: 'bronze' }, signe: { kind: 'gryphon', coat: 'horsebay', mane: 'white', cloth: 'blue', trim: 'gold' }, tamsin: horse('horsewhite', 'crimson', 'gold', 'hairred'),
 };
+/** a pony cart, and the child who drives it */
+const cartLook = (n: number): Look => ({ skin: pick(SKIN, n), hair: pick(HAIR, n >> 2), style: pick(['messy', 'braids', 'bob'] as const, n), main: pick(['teal', 'olive', 'brick'] as const, n), second: 'linen', trim: 'leather', skirt: 'tunic', scarf: pick(['brick', 'blue', 'yellow'] as const, n), tall: 1, mount: { kind: 'horse', coat: pick(['horsebay', 'horsewhite', 'hairbrown'] as const, n), mane: pick(['hairblack', 'hairsilver', 'hairblond'] as const, n), cloth: 'linen', trim: 'leather', cart: pick(['blue', 'crimson', 'green'] as const, n) } }) as Look;
 const RIDES = new Set(['cavalier', 'paladin', 'greatknight', 'banneret', 'gryphon', 'stormrider', 'wyvern', 'wyvernknight', 'wyvernlord', 'ranger', 'spellknight', 'almoner']);
 const seedOf = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 export function lookOf(u: Pick<Unit, 'id' | 'cls' | 'side' | 'sworn'>, o: { tourney?: boolean } = {}): Look {
@@ -63,6 +67,7 @@ export function lookOf(u: Pick<Unit, 'id' | 'cls' | 'side' | 'sworn'>, o: { tour
     const fly = u.cls.startsWith('wyvern'), m = MOUNTS[u.id];
     return { ...h.look, skirt: h.look.skirt === 'robe' ? 'tunic' : h.look.skirt, mount: fly && m?.kind !== 'wyvern' ? { kind: 'wyvern', coat: 'scale', cloth: h.look.main, trim: h.look.trim } : m ?? horse('horsebay', h.look.main, h.look.trim) };
   }
+  if (u.cls === 'cart') return cartLook({ cart1: 0, cart2: 1, cart3: 2 }[u.id] ?? seedOf(u.id));
   if (BOSSES[u.id]) return BOSSES[u.id]!;
   const t = o.tourney ? 'tourney' : u.sworn ? 'sworn' : u.side === 'ally' ? 'ally' : ['brigand', 'reaver', 'thief', 'fighter'].includes(u.cls) ? 'brigand' : 'enemy', team = u.cls === 'fighter' || u.cls === 'thief' ? { ...TEAM[t]!, main: t === 'brigand' ? 'crimson' as Ramp : TEAM[t]!.main } : TEAM[t]!, L = classLook(u.cls, team, seedOf(u.id));
   return u.sworn ? { ...L, sash: 'white', eyes: 'light' } : L;

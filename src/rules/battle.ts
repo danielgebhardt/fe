@@ -282,15 +282,22 @@ export function verdict(b: Battle): 'won' | 'lost' | undefined {
   if (g.kind === 'hold' && (b.turn > g.turns || (!foesLeft.length && !b.flags.more))) return 'won';
   if (g.kind === 'leave' && !b.units.some((u) => u.side === 'player' && u.hp > 0 && !gone(b, u))) return 'won';
   if (g.kind === 'bring') { const safe = b.units.filter((u) => u.to && u.side === 'ally' && u.carriedBy === OUT).length, there = b.units.filter((u) => u.to && u.side === 'ally' && u.hp > 0).length; if (there < g.need) return 'lost'; if (safe === there) return 'won'; }
+  if (g.kind === 'free') { const { open, left } = pens(b); if (open + left < g.need) return 'lost'; if (!left) return 'won'; }
   if (g.kind === 'guard') { const v = unitAt(b, g.x, g.y); if (v?.side === 'enemy') return 'lost'; if (b.turn > g.turns || (!foesLeft.length && !b.flags.more)) return 'won'; }
   if (b.flags.seized || b.flags.escaped) return 'won';
   return;
 }
+/** the pens of a battle about them: opened, hauled away, still shut */
+export function pens(b: Battle): { open: number; lost: number; left: number } { let open = 0, lost = 0, left = 0; b.rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === 'q') lost++; else if (c === 'Q') { if (b.flags[`seen:${x},${y}`]) open++; else left++; } })); return { open, lost, left }; }
+/** nothing was lost that could have been: every cart across, every pen opened */
+export function perfect(b: Battle): boolean { const g = b.goal; return g.kind === 'bring' ? !b.units.some((u) => u.to && u.side === 'ally' && u.carriedBy !== OUT) : g.kind === 'free' ? !pens(b).lost : false; }
+/** how it stands in a battle where something is counted */
+export function tally(b: Battle): string { const g = b.goal; if (g.kind === 'bring') { const all = b.units.filter((u) => u.to && u.side === 'ally'), over = all.filter((u) => u.carriedBy === OUT).length, on = all.filter((u) => u.hp > 0).length - over; return `${over} across, ${on} on the way`; } if (g.kind === 'free') { const p = pens(b); return `${p.open} open, ${p.left} to go${p.lost ? `, ${p.lost} lost` : ''}`; } return ''; }
 /** whoever has left the field alive is carried by the road: out of reach for everybody, and still with the company afterwards */
 export const OUT = '*road';
 export function depart(b: Battle, u: Unit) { const c = u.carries && byId(b, u.carries); if (c) { c.carriedBy = OUT; u.carries = undefined; } u.carriedBy = OUT; u.done = true; }
 export const gone = (b: Battle, u: Unit): boolean => u.carriedBy === OUT || (!!u.carriedBy && byId(b, u.carriedBy)?.carriedBy === OUT);
 /** the tiles this battle is about */
-export const spots = (g: Battle['goal']): [number, number][] => ('x' in g ? [[g.x, g.y]] : g.kind === 'leave' ? g.tiles : []);
+export const spots = (g: Battle['goal']): [number, number][] => ('x' in g ? [[g.x, g.y]] : g.kind === 'leave' || g.kind === 'bring' ? g.tiles : []);
 /** where somebody has been already: houses, villages and chests, as "x,y" */
 export const seen = (b: Battle) => new Set(Object.keys(b.flags).filter((k) => k.startsWith('seen:')).map((k) => k.slice(5)));

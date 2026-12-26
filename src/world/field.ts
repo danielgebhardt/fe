@@ -20,6 +20,10 @@ export const GROUNDS: Record<string, { g: Ground; leaf: Ramp[]; pine: Ramp; rock
   dusk: { g: { ground: 'grassdry', road: 'dirt', sand: 'sand', bank: 'mud', cliff: 'rockwarm', floor: 'mud' }, leaf: ['autumn', 'autumn', 'leaf'], pine: 'pine', rock: 'rockwarm', roof: 'roofblue', style: { wall: 'stonewarm', top: 'stonewarm', floor: 'stone', inside: false, cave: false, banner: 'slate' } },
 };
 
+/** how high a ship lies, and its deck above the ground's zero */
+const shipAt = (dry: boolean) => (dry ? -0.12 : -0.42);
+export const deckAt = (dry: boolean) => shipAt(dry) + 0.44;
+
 export class Field {
   g: Grid; land: Land; mesh: THREE.Mesh; smoke: [number, number, number][] = []; lamps: Lamp[] = [];
   /** where the sails of a mill turn */
@@ -85,6 +89,9 @@ export class Field {
           else if (c === 'S') P.throne(m, ...put(0.5, 0.42), S);
           else if (c === 'p') P.pillar(m, ...put(0.5, 0.45), S);
           else if (c === 'u') P.stairs(m, ...put(0.5, 0.5), S);
+          else if (c === 'Q' || c === 'q') P.pen(m, rnd, ...put(0.5, 0.5), c === 'q' ? 'gone' : map.seen?.has(`${x},${y}`) ? 'open' : 'shut');
+          else if (c === 'P') { if (g.at(x - 1, y) !== 'P' && g.at(x, y - 1) !== 'P') { let w = 1, h = 1; while (g.at(x + w, y) === 'P') w++; while (g.at(x, y + h) === 'P') h++; P.sloop(m, x + w / 2, shipAt(g.tidal), (y + h / 2) * DZ, w, h * DZ, !g.tidal); } }
+          else if (c === 'z') P.strand(m, rnd, x, y, up, near('~P'));
           else if (c === 'e') P.fence(m, g, x, y, up(x + 0.5, y + 0.5));
           else if (c === 'k') P.crops(m, rnd, up, x, y, g);
           else if (c === 'g') P.graves(m, rnd, ...put(0.5, 0.5));

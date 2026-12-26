@@ -13,7 +13,8 @@ export type Unit = {
 };
 export type Goal = { kind: 'rout' } | { kind: 'seize'; x: number; y: number } | { kind: 'boss' } | { kind: 'hold'; turns: number } | { kind: 'escape'; x: number; y: number }
   /** everybody who still stands leaves by one of these tiles, one after the other */ | { kind: 'leave'; tiles: [number, number][] }
-  /** this many of those who walk by themselves get where they are going */ | { kind: 'bring'; need: number }
+  /** this many of those who walk by themselves get where they are going */ | { kind: 'bring'; need: number; tiles: [number, number][] }
+  /** this many pens are opened before anybody hauls away what is in them */ | { kind: 'free'; need: number }
   /** no foe may stand on this tile until these turns are over */ | { kind: 'guard'; x: number; y: number; turns: number };
 export type Battle = {
   id: string; rows: string[]; levels?: string[]; turn: number; phase: Side; units: Unit[]; gone: string[]; gold: number; seed: number; goal: Goal; /** what has happened: villages seen, chests opened, talks had */ flags: Record<string, boolean>;

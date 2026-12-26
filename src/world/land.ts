@@ -10,19 +10,21 @@ import { Mesh, type V3 } from '../gfx/mesh.ts';
 export const RES = 16; // samples of the fields on a tile
 const CELL = 8; // corners of the surface on a tile
 
-export type Grid = { w: number; h: number; at: (x: number, y: number) => string; level: (x: number, y: number) => number };
+export type Grid = { w: number; h: number; at: (x: number, y: number) => string; level: (x: number, y: number) => number; /** the same, but what lies under a ship */ bed: (x: number, y: number) => string; tidal: boolean };
 export const grid = (rows: string[], levels?: string[]): Grid => {
   const h = rows.length, w = rows[0]!.length;
   const c = (v: number, m: number) => clamp(v, 0, m - 1);
   /** beyond the map the edge goes on, but a range opens into wooded valleys here and there */
   const at = (x: number, y: number) => { const q = rows[c(y, h)]![c(x, w)]!; return q === '^' && (x < -1 || x > w) && noise2(x * 0.31, y * 0.27, 71) > 0.67 ? 'f' : q; };
-  return { w, h, at, level: (x, y) => (levels ? Number(levels[c(y, h)]![c(x, w)]) || 0 : 0) };
+  const u = under(rows); return { w, h, at, bed: (x, y) => u(at(x, y)), tidal: rows.some((r) => r.includes('z')), level: (x, y) => (levels ? Number(levels[c(y, h)]![c(x, w)]) || 0 : 0) };
 };
 
 /** a bank is no more than a rim where water runs under a roof */
 const WATER = '~w=|';
 const ROAD = ':';
-const SAND = 's';
+const SAND = 'sz';
+/** a ship lies in whatever is around it: on the sand while the water is out, in the water otherwise */
+const under = (rows: string[]) => { const dry = rows.some((r) => r.includes('z')); return (c: string) => (c === 'P' ? (dry ? 'z' : '~') : c); };
 
 /** a field that is 1 on tiles that count and falls off softly around them */
 class Field {
@@ -60,23 +62,24 @@ function blur(a: Float32Array, w: number, h: number, r: number, across: boolean)
 
 export class Land {
   water: Field; road: Field; sand: Field; shade: Field; hasWater: boolean;
-  private lift: Field; private lifted: boolean; private hill: Field; private hilly = false;
+  private lift: Field; private lifted: boolean; private hill: Field; private hilly = false; private flat: Field; private tidal = false;
   constructor(public g: Grid, public margin: [number, number] = [6, 6]) {
     const pad = Math.max(...margin) + 1;
-    const is = (s: string) => (x: number, y: number) => (s.includes(g.at(x, y)) ? 1 : 0);
+    const is = (s: string) => (x: number, y: number) => (s.includes(g.bed(x, y)) ? 1 : 0);
     this.water = new Field(g, is(WATER), 0.42, pad);
     this.road = new Field(g, (x, y) => {
       const c = g.at(x, y);
       if (ROAD.includes(c)) return 1;
       return 0;
     }, 0.34, pad);
-    this.sand = new Field(g, (x, y) => (SAND.includes(g.at(x, y)) || (WATER.includes(g.at(x, y)) && [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([i, j]) => g.at(x + i!, y + j!) === SAND)) ? 1 : 0), 0.4, pad);
-    this.shade = new Field(g, (x, y) => ('F'.includes(g.at(x, y)) ? 1 : 'f'.includes(g.at(x, y)) ? 0.62 : 0), 0.2, pad);
+    this.sand = new Field(g, (x, y) => (SAND.includes(g.bed(x, y)) || (WATER.includes(g.bed(x, y)) && [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([i, j]) => SAND.includes(g.bed(x + i!, y + j!)))) ? 1 : 0), 0.4, pad);
+    this.shade = new Field(g, (x, y) => ('F'.includes(g.at(x, y)) ? 1 : 'f'.includes(g.at(x, y)) ? 0.62 : g.bed(x, y) === 'z' ? 0.5 : 0), 0.2, pad);
+    this.flat = new Field(g, (x, y) => (g.bed(x, y) === 'z' ? 1 : 0), 0.4, pad); this.tidal = g.tidal;
     this.lift = new Field(g, (x, y) => g.level(x, y), 0.07, pad);
     this.hill = new Field(g, is('h'), 0.3, pad);
     this.lifted = false;
     this.hasWater = false;
-    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) { if (g.level(x, y)) this.lifted = true; if (WATER.includes(g.at(x, y))) this.hasWater = true; if (g.at(x, y) === 'h') this.hilly = true; }
+    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) { if (g.level(x, y)) this.lifted = true; if (WATER.includes(g.bed(x, y))) this.hasWater = true; if (g.at(x, y) === 'h') this.hilly = true; }
   }
   /** how watery a place is, with the bank a little uneven */
   wet(x: number, y: number) { return this.water.at(...this.bend(x, y, 0.3)) + (fbm2(x * 2.6, y * 2.6, 5) - 0.5) * 0.12; }
@@ -95,6 +98,8 @@ export class Land {
       h += (f + smooth(0.3, 0.7, e - f)) * LEVEL;
     }
     if (this.hilly) { const u = this.hill.at(x + (noise2(x * 1.6, y * 1.6, 71) - 0.5) * 0.4, y + (noise2(x * 1.6, y * 1.6, 72) - 0.5) * 0.4); h += smooth(0.12, 0.95, u) * (0.34 + noise2(x * 1.9, y * 1.9, 73) * 0.22); }
+    // sands that the sea has left lie lower than the shore, in long ripples
+    if (this.tidal) { const q = this.flat.at(x, y); if (q > 0.02) h -= smooth(0.2, 0.9, q) * (0.1 + 0.02 * Math.sin(y * 9 + noise2(x * 0.7, y * 0.7, 31) * 7)); }
     const w = this.wet(x, y);
     if (w > 0.3) h -= smooth(0.4, 0.62, w) * 0.3 + smooth(0.6, 1, w) * 0.42;
     return h;
