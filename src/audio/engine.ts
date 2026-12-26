@@ -36,7 +36,8 @@ function echo(c: AudioContext, secs: number, fade: number, wet: number, to: Audi
 function up(): AudioContext | null {
   if (ctx) return ctx;
   try {
-    ctx = new AudioContext();
+    // a little more in hand than the least there is, so that a busy moment doesn't tear the music
+    ctx = new AudioContext({ latencyHint: 0.05 });
   } catch {
     return null;
   }
@@ -61,18 +62,42 @@ function up(): AudioContext | null {
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   return ctx;
 }
+/** Whether the clock of the sound still moves: a phone can take the speaker away (a call, another app, a headset) and not give it back. */
+let clock = -1;
+let stuck = 0;
+function watch() {
+  if (!ctx || document.hidden) return void (stuck = 0);
+  if (ctx.state !== 'running') return void (stuck = 0, void ctx.resume().catch(() => {}));
+  stuck = ctx.currentTime === clock ? stuck + 1 : 0;
+  clock = ctx.currentTime;
+  if (stuck < 3) return;
+  // begin again with a new one, and go on with the song
+  stuck = 0;
+  const old = ctx;
+  if (playing) {
+    clearInterval(playing.timer);
+    left.set(playing.name, playing.at());
+    playing = null;
+  }
+  ctx = null;
+  wave = null;
+  plucks.clear();
+  void old.close().catch(() => {});
+  unlock();
+}
+if (typeof window !== 'undefined' && typeof document !== 'undefined') window.setInterval(watch, 1000);
 /** Browsers only allow sound after a click or a key. */
 export function unlock() {
   const c = up();
-  if (c && c.state === 'suspended' && !document.hidden) void c.resume();
+  if (c && c.state !== 'running' && !document.hidden) void c.resume().catch(() => {});
   if (want && !playing) start(want);
 }
 for (const n of ['pointerdown', 'keydown']) if (typeof window !== 'undefined') window.addEventListener(n, unlock, { capture: true });
 if (typeof document !== 'undefined')
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
-    if (document.hidden) void ctx.suspend();
-    else void ctx.resume();
+    if (document.hidden) void ctx.suspend().catch(() => {});
+    else void ctx.resume().catch(() => {});
   });
 export function volumes(m: number, s: number) {
   vol.music = m;
@@ -99,14 +124,30 @@ function env(c: AudioContext, t: number, a: number, peak: number, d: number, s: 
   g.gain.setTargetAtTime(0.0001, end, r);
   return g;
 }
+/** Worked out once for every 128 samples instead of for each: nobody hears it, and it saves a good part of the work. */
+function slow(p: AudioParam) {
+  try {
+    p.automationRate = 'k-rate';
+  } catch {
+    /* as it is */
+  }
+}
 function osc(c: AudioContext, type: OscillatorType, f: number, t: number, end: number, det = 0) {
   const o = c.createOscillator();
   o.type = type;
   o.frequency.value = f;
   o.detune.value = det;
+  slow(o.frequency);
   o.start(t);
   o.stop(end);
   return o;
+}
+/**
+ * Takes a sound's last link out once it is over. Without this its filters are worked out again and again until the browser happens to clean up,
+ * which can take minutes: the load grows all the time, and on a phone the music stutters and then stops.
+ */
+function until(src: AudioScheduledSourceNode, last: AudioNode) {
+  src.addEventListener('ended', () => last.disconnect(), { once: true });
 }
 /** A plucked string, worked out once for every third key and then played faster or slower for the keys between (Karplus and Strong's way). */
 const plucks = new Map<string, { buf: AudioBuffer; f: number }>();
@@ -194,6 +235,7 @@ function pulse(c: AudioContext) {
 function voice(c: AudioContext, inst: Inst, f: number, t: number, len: number, v: number, to: GainNode) {
   const low = c.createBiquadFilter();
   low.type = 'lowpass';
+  slow(low.frequency);
   switch (inst) {
     case 'lute':
     case 'harp': {
@@ -208,14 +250,17 @@ function voice(c: AudioContext, inst: Inst, f: number, t: number, len: number, v
       b.connect(low).connect(g).connect(to);
       b.start(t);
       b.stop(end);
+      until(b, g);
       return;
     }
     case 'strings': {
       const end = t + len + 0.9;
       low.frequency.value = Math.min(3600, 700 + f * 2.2);
       const g = env(c, t, Math.min(0.24, len * 0.35), 0.11 * v, 0.6, 0.85, t + len, 0.2);
-      for (const d of [-9, 1, 8]) osc(c, 'sawtooth', f, t, end, d).connect(low);
+      const on = [-9, 1, 8].map((d) => osc(c, 'sawtooth', f, t, end, d));
+      for (const o of on) o.connect(low);
       low.connect(g).connect(to);
+      until(on[0], g);
       return;
     }
     case 'viol': {
@@ -229,6 +274,7 @@ function voice(c: AudioContext, inst: Inst, f: number, t: number, len: number, v
       if (len > 0.35) shake(c, on, f, t, end, 5.6, 0.007);
       for (const o of on) o.connect(low);
       low.connect(g).connect(to);
+      until(on[0], g);
       return;
     }
     case 'choir': {
@@ -238,6 +284,7 @@ function voice(c: AudioContext, inst: Inst, f: number, t: number, len: number, v
       shake(c, on, f, t, end, 4.6, 0.004);
       for (const o of on) o.connect(g);
       g.connect(to);
+      until(on[0], g);
       return;
     }
     case 'flute': {
@@ -261,6 +308,7 @@ function voice(c: AudioContext, inst: Inst, f: number, t: number, len: number, v
       b.start(t, Math.random() * 0.8);
       b.stop(end);
       g.connect(to);
+      until(b, g);
       return;
     }
     case 'horn': {
@@ -270,8 +318,10 @@ function voice(c: AudioContext, inst: Inst, f: number, t: number, len: number, v
       low.frequency.setTargetAtTime(f * 2.6, t + 0.1, 0.3);
       const g = env(c, t, 0.045, 0.2 * v, 0.35, 0.75, t + len * 0.94, 0.1);
       for (const d of [-5, 5]) osc(c, 'sawtooth', f, t, end, d).connect(low);
-      osc(c, 'sine', f, t, end).connect(low);
+      const o = osc(c, 'sine', f, t, end);
+      o.connect(low);
       low.connect(g).connect(to);
+      until(o, g);
       return;
     }
     case 'trumpet': {
@@ -284,6 +334,7 @@ function voice(c: AudioContext, inst: Inst, f: number, t: number, len: number, v
       if (len > 0.5) shake(c, on, f, t, end, 5.4, 0.005);
       for (const o of on) o.connect(low);
       low.connect(g).connect(to);
+      until(on[0], g);
       return;
     }
     // a narrow, hollow tone, a greeting from small machines with two buttons
@@ -291,6 +342,7 @@ function voice(c: AudioContext, inst: Inst, f: number, t: number, len: number, v
       const end = t + len + 0.3;
       const o = c.createOscillator();
       o.setPeriodicWave(pulse(c));
+      slow(o.frequency);
       o.frequency.value = f;
       o.start(t);
       o.stop(end);
@@ -298,6 +350,7 @@ function voice(c: AudioContext, inst: Inst, f: number, t: number, len: number, v
       low.frequency.value = 3400;
       const g = env(c, t, 0.012, 0.36 * v, 0.2, 0.7, t + len * 0.9, 0.05);
       o.connect(low).connect(g).connect(to);
+      until(o, g);
       return;
     }
     case 'bass': {
@@ -305,9 +358,11 @@ function voice(c: AudioContext, inst: Inst, f: number, t: number, len: number, v
       low.frequency.setValueAtTime(900, t);
       low.frequency.setTargetAtTime(420, t, 0.08);
       const g = env(c, t, 0.012, 0.21 * v, 0.35, 0.5, t + len * 0.9, 0.07);
-      osc(c, 'triangle', f, t, end).connect(low);
+      const o = osc(c, 'triangle', f, t, end);
+      o.connect(low);
       osc(c, 'sawtooth', f, t, end, 4).connect(low);
       low.connect(g).connect(to);
+      until(o, g);
       return;
     }
     case 'bell': {
@@ -317,7 +372,9 @@ function voice(c: AudioContext, inst: Inst, f: number, t: number, len: number, v
         g.gain.setValueAtTime(0, t);
         g.gain.linearRampToValueAtTime(0.13 * v * q, t + 0.004);
         g.gain.setTargetAtTime(0, t + 0.004, d);
-        osc(c, 'sine', f * k, t, t + d * 5).connect(g).connect(to);
+        const o = osc(c, 'sine', f * k, t, t + d * 5);
+        o.connect(g).connect(to);
+        until(o, g);
       }
       return;
     }
@@ -334,6 +391,7 @@ function drum(c: AudioContext, k: string, t: number, v: number, to: AudioNode) {
     g.gain.setValueAtTime(peak * v, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + len);
     o.connect(g).connect(to);
+    until(o, g);
   };
   const rattle = (type: BiquadFilterType, f: number, peak: number, len: number) => {
     const g = c.createGain();
@@ -349,6 +407,7 @@ function drum(c: AudioContext, k: string, t: number, v: number, to: AudioNode) {
     b.connect(p).connect(g).connect(to);
     b.start(t, Math.random() * 0.8);
     b.stop(t + len);
+    until(b, g);
   };
   // k and t: a big skin drum and a smaller one, each with the knock of the stick; s: a field drum; h: a shaker; c: a cymbal
   if (k === 'k') skin(72, 0.75, 0.5), rattle('lowpass', 900, 0.22, 0.04);
@@ -389,12 +448,16 @@ let want: string | null = null;
 let playing: { name: string; gains: GainNode[]; timer: number; at: () => number } | null = null;
 /** where a song was left, in steps: the music of a side's turn goes on instead of starting over each time */
 const left = new Map<string, number>();
+let waiting = false;
 
 function start(name: string) {
   const c = ctx;
   const song: Song | undefined = SONGS[name];
   if (!c || !song || c.state !== 'running') {
-    if (c && song) setTimeout(() => want === name && !playing && c.state === 'running' && start(name), 120);
+    if (c && song && !waiting) {
+      waiting = true;
+      setTimeout(() => ((waiting = false), want && !playing && start(want)), 250);
+    }
     return;
   }
   const gains = [music, hall].map((to) => {
@@ -413,13 +476,13 @@ function start(name: string) {
   const turn = parts.map((p) => Math.floor(from / p.len) + (p.notes.length && !p.notes.some((n) => n.at >= from % p.len) ? 1 : 0));
   const pump = () => {
     if (!ctx || ctx.state !== 'running') return;
-    const until = c.currentTime + 0.5;
+    const ahead = c.currentTime + 1.2; // far enough that a scene being built doesn't leave a hole
     parts.forEach((p, k) => {
       for (;;) {
         if (!p.notes.length) return;
         const n = p.notes[queue[k]];
         const t = bar0 + (turn[k] * p.len + n.at - from) * step;
-        if (t > until) return;
+        if (t > ahead) return;
         if (song.once && turn[k] * p.len + n.at >= total) return;
         if (t > c.currentTime - 0.05) {
           // nobody plays quite evenly
@@ -466,6 +529,7 @@ function tone(type: OscillatorType, f0: number, f1: number, len: number, v: numb
   g.gain.linearRampToValueAtTime(v, t + Math.min(0.012, len * 0.2));
   g.gain.exponentialRampToValueAtTime(0.0008, t + len);
   o.connect(g).connect(fx);
+  until(o, g);
 }
 function hiss(kind: BiquadFilterType, f0: number, f1: number, len: number, v: number, at = 0, q = 0.9) {
   const c = ctx!;
@@ -487,6 +551,7 @@ function hiss(kind: BiquadFilterType, f0: number, f1: number, len: number, v: nu
   b.connect(p).connect(g).connect(fx);
   b.start(t, Math.random() * 0.5);
   b.stop(t + len);
+  until(b, g);
 }
 const chord = (fs: number[], gap = 0.07, len = 0.5, v = 0.13) => fs.forEach((f, i) => (tone('triangle', f, f, len, v, i * gap), tone('sine', f * 2, f * 2, len * 0.6, v * 0.3, i * gap)));
 /** Struck metal: tones that don't belong together, the high ones gone first. */
@@ -501,6 +566,7 @@ const pluck = (f: number, v: number, at = 0) => {
   b.connect(g).connect(fx);
   b.start(t);
   b.stop(t + 0.8);
+  until(b, g);
 };
 /** A little higher or lower each time, so that a sound heard often doesn't tire. */
 const near = (f: number, by = 0.06) => f * (1 + (Math.random() * 2 - 1) * by);
