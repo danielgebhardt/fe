@@ -12,7 +12,7 @@ const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', a
 const [w, h] = (process.argv[2] ?? '412x892').split('x').map(Number) as [number, number], dir = process.argv[3]; let n = 0;
 const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(), wrong: string[] = []; p.on('pageerror', (e) => wrong.push(e.message));
 const shot = async () => { if (dir) { await p.waitForTimeout(280); await p.screenshot({ path: `${dir}/turns${n++}.png` }); } }, must = (ok: unknown, t: string) => { if (!ok) throw new Error(`NOT: ${t}`); console.log(`ok  ${t}`); };
-await p.addInitScript(`window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move","danger","odds","wheel","ground","rescue","trade"]')`);
+await p.addInitScript(`window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move","danger","odds","wheel","spots","ground","rescue","trade"]')`);
 const go = async (s: number) => { for (let i = 0; i < s * 4; i++) { await p.evaluate(`(() => { const a = __bn.app; for (let i = 0; i < 5; i++) a.frame(.05, false); a.frame(.001, true); })()`); await p.waitForTimeout(12); } };
 const F = '__bn.game.fight', js = <T = unknown>(s: string) => p.evaluate(s) as Promise<T>, until = async (q: string, m = 80) => { for (let i = 0; i < m && !(await js(q)); i++) await go(0.5); return js(q); };
 const click = async (s: string) => { await p.locator(s).last().tap({ timeout: 5000 }); await p.waitForTimeout(260); await go(0.4); }, count = (s: string) => p.locator(s).count();

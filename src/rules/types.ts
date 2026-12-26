@@ -22,4 +22,7 @@ export type Battle = {
   id: string; rows: string[]; levels?: string[]; turn: number; phase: Side; units: Unit[]; gone: string[]; gold: number; seed: number; goal: Goal; /** what has happened: villages seen, chests opened, talks had */ flags: Record<string, boolean>;
   over?: 'won' | 'lost'; bonds: Record<string, number>; ranks: Record<string, number>; convoy: Carried[]; casual: boolean; turnsTotal?: number; found: string[]; /** whom every foe is after this turn */ mark?: string;
   /** the sign on this floor of the tower, and everything people brought there */ rule?: Rule; aside?: Record<string, Carried[]>;
+  /** what the others' turn brought, told in one go before the company's next one */ report?: News[];
 };
+/** a line of that report: somebody grew, or something broke or was won */
+export type News = { who: string; text?: string; item?: string; level?: number; gains?: Partial<Record<keyof Stats, number>> };

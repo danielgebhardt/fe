@@ -57,6 +57,7 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
   sound(out, base); if (!['player', 'enemy', 'ally'].includes(out.phase)) out.phase = 'player';
   if (!out.goal.kind) out.goal = base.goal;
   if (out.rows.length !== base.rows.length || out.rows.some((r) => typeof r !== 'string' || r.length !== base.rows[0]!.length)) out.rows = base.rows;
+  out.report = Array.isArray(out.report) ? out.report.filter((n) => n && out.units.some((u) => u.id === n.who) && (!n.item || ITEMS[n.item])) : undefined;
   for (const u of out.units) u.items = (u.items ?? []).filter((i) => ITEMS[i.id]);
   return out;
 }

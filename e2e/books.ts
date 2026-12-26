@@ -12,7 +12,7 @@ const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', a
 const [w, h] = (process.argv[2] ?? '412x892').split('x').map(Number) as [number, number], dir = process.argv[3]; let n = 0;
 const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, permissions: ['clipboard-read', 'clipboard-write'] }), p = await ctx.newPage(); let wrong: string[] = []; p.on('pageerror', (e) => wrong.push(e.message));
 const must = (ok: unknown, t: string) => { if (!ok) throw new Error(`NOT: ${t}`); console.log(`ok  ${t}`); }, shot = async () => { if (dir) { await p.waitForTimeout(300); await p.screenshot({ path: `${dir}/books${n++}.png` }); } };
-await p.addInitScript(`window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move","danger","odds","wheel","ground","rescue"]')`);
+await p.addInitScript(`window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move","danger","odds","wheel","spots","ground","rescue"]')`);
 const go = async (s: number) => { for (let i = 0; i < s * 4; i++) { await p.evaluate(`(() => { const a = __bn.app; for (let i = 0; i < 5; i++) a.frame(.05, false); a.frame(.001, true); })()`); await p.waitForTimeout(12); } };
 const until = async (q: string, n = 60) => { for (let i = 0; i < n && !(await p.evaluate(q)); i++) await go(0.5); return p.evaluate(q); };
 const click = async (s: string) => { await p.locator(`${s}:not(.out ${s})`).first().tap({ timeout: 5000 }); await p.waitForTimeout(260); await go(0.4); }, text = (s: string) => p.locator(s).last().innerText();

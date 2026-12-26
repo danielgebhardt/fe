@@ -11,7 +11,7 @@ const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', a
 const [w, h] = (process.argv[2] ?? '412x892').split('x').map(Number) as [number, number], dir = process.argv[3]; let n = 0;
 const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(); p.on('pageerror', (e) => { throw e; });
 const must = (ok: unknown, t: string) => { if (!ok) throw new Error(`NOT: ${t}`); console.log(`ok  ${t}`); }, shot = async () => { if (dir) { await p.waitForTimeout(300); await p.screenshot({ path: `${dir}/round${n++}.png` }); } };
-await p.addInitScript(`window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move","danger","odds","wheel","ground","rescue"]')`);
+await p.addInitScript(`window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move","danger","odds","wheel","spots","ground","rescue"]')`);
 const g: Game = { ...trial(['p0', 'c1']), slot: 1 }; g.battle = start('c2', g.co, null, 5); g.battle.phase = 'player'; g.picked = null; // a save from before there was a copy of the turn's start
 await p.goto('http://localhost:5210/'); await p.evaluate(([k, t]) => localStorage.setItem(k!, t!), [`${KEY}.save1.v1`, JSON.stringify(g)]); await p.reload();
 const go = async (s: number) => { for (let i = 0; i < s * 4; i++) { await p.evaluate(`(() => { const a = __bn.app; for (let i = 0; i < 5; i++) a.frame(.05, false); a.frame(.001, true); })()`); await p.waitForTimeout(12); } };
