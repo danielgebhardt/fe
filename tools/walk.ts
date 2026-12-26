@@ -2,11 +2,11 @@
  * Plays by script and takes pictures, with the game's clock stepped by hand, so that it is quick and always the same:
  * `npx tsx tools/walk.ts <dir> "/?map=p0" "adv 3; tap 5,10; adv .5; shot a; click #end; film f 12 .05"` (needs `npm run dev`)
  */
-import { existsSync } from 'node:fs';
-import { chromium, type Page } from 'playwright';
+import { type Page } from 'playwright';
+import { launch } from '../e2e/browser.ts';
 const [dir, url, script] = process.argv.slice(2) as [string, string, string], arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const [w, h] = arg('size', '412x892').split('x').map(Number) as [number, number], dpr = Number(arg('dpr', '2'));
-const b = await chromium.launch({ executablePath: existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await launch();
 const p: Page = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, hasTouch: true });
 p.on('console', (m) => m.type() === 'error' && !m.text().includes('404') && console.log(m.type(), m.text().slice(0, 1500))); p.on('response', (r) => { if (r.status() >= 500) { console.log('server', r.status(), r.url()); process.exit(1); } }); p.on('pageerror', (e) => console.log('PAGE', e.stack?.slice(0, 900)));
 await p.addInitScript(() => { (window as never as { __manual: boolean }).__manual = true; });

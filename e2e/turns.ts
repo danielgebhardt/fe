@@ -3,19 +3,19 @@
  * a rider who may only ride on, a page that explains itself, foes who are announced, and a phone that is turned.
  * `npx tsx e2e/turns.ts [412x892] [folder for pictures]` (needs `npm run dev`)
  */
-import { chromium } from 'playwright';
+import { launch } from './browser.ts';
 import { trial } from '../src/game/trial.ts';
 import { start } from '../src/rules/setup.ts';
 import type { Game } from '../src/game/save.ts';
 import { KEY } from '../src/name.ts';
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await launch();
 const [w, h] = (process.argv[2] ?? '412x892').split('x').map(Number) as [number, number], dir = process.argv[3]; let n = 0;
 const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(), wrong: string[] = []; p.on('pageerror', (e) => wrong.push(e.message));
 const shot = async () => { if (dir) { await p.waitForTimeout(280); await p.screenshot({ path: `${dir}/turns${n++}.png` }); } }, must = (ok: unknown, t: string) => { if (!ok) throw new Error(`NOT: ${t}`); console.log(`ok  ${t}`); };
 await p.addInitScript(`window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move","danger","odds","wheel","spots","ground","rescue","trade"]')`);
 const go = async (s: number) => { for (let i = 0; i < s * 4; i++) { await p.evaluate(`(() => { const a = __bn.app; for (let i = 0; i < 5; i++) a.frame(.05, false); a.frame(.001, true); })()`); await p.waitForTimeout(12); } };
 const F = '__bn.game.fight', js = <T = unknown>(s: string) => p.evaluate(s) as Promise<T>, until = async (q: string, m = 80) => { for (let i = 0; i < m && !(await js(q)); i++) await go(0.5); return js(q); };
-const click = async (s: string) => { await p.locator(s).last().tap({ timeout: 5000 }); await p.waitForTimeout(260); await go(0.4); }, count = (s: string) => p.locator(s).count();
+const click = async (s: string) => { await p.locator(s).last().tap({ timeout: 30000 }); await p.waitForTimeout(260); await go(0.4); }, count = (s: string) => p.locator(s).count();
 const tile = async (x: number, y: number) => { const [a, c] = await js<[number, number]>(`${F}.app.stage.screenAt(${x} + .5, ${y} + .6, ${F}.view.field.land.height(${x} + .5, ${y} + .6))`); await p.touchscreen.tap(a, c); await p.waitForTimeout(60); await go(0.6); };
 const back = async () => { await p.goBack().catch(() => {}); await p.waitForTimeout(350); await go(0.4); }, unit = (id: string) => `${F}.b.units.find((u) => u.id === '${id}')`;
 const g: Game = { ...trial(['p0', 'c1']), slot: 1, saved: Date.now() }; const cont = async () => { await p.reload(); await p.waitForFunction('window.__bn?.ready'); await go(0.8); await click('#continue'); return until(`['idle', 'place'].includes(${F}?.state)`); };

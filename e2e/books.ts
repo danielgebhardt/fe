@@ -3,19 +3,19 @@
  * a battle that stops with an error; and a locked door without a key.
  * `npx tsx e2e/books.ts [412x892] [folder for pictures]` (needs `npm run dev`)
  */
-import { chromium } from 'playwright';
+import { launch } from './browser.ts';
 import type { Game } from '../src/game/save.ts';
 import { trial } from '../src/game/trial.ts';
 import { start } from '../src/rules/setup.ts';
 import { KEY } from '../src/name.ts';
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await launch();
 const [w, h] = (process.argv[2] ?? '412x892').split('x').map(Number) as [number, number], dir = process.argv[3]; let n = 0;
 const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, permissions: ['clipboard-read', 'clipboard-write'] }), p = await ctx.newPage(); let wrong: string[] = []; p.on('pageerror', (e) => wrong.push(e.message));
 const must = (ok: unknown, t: string) => { if (!ok) throw new Error(`NOT: ${t}`); console.log(`ok  ${t}`); }, shot = async () => { if (dir) { await p.waitForTimeout(300); await p.screenshot({ path: `${dir}/books${n++}.png` }); } };
 await p.addInitScript(`window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move","danger","odds","wheel","spots","ground","rescue"]')`);
 const go = async (s: number) => { for (let i = 0; i < s * 4; i++) { await p.evaluate(`(() => { const a = __bn.app; for (let i = 0; i < 5; i++) a.frame(.05, false); a.frame(.001, true); })()`); await p.waitForTimeout(12); } };
 const until = async (q: string, n = 60) => { for (let i = 0; i < n && !(await p.evaluate(q)); i++) await go(0.5); return p.evaluate(q); };
-const click = async (s: string) => { await p.locator(`${s}:not(.out ${s})`).first().tap({ timeout: 5000 }); await p.waitForTimeout(260); await go(0.4); }, text = (s: string) => p.locator(s).last().innerText();
+const click = async (s: string) => { await p.locator(`${s}:not(.out ${s})`).first().tap({ timeout: 30000 }); await p.waitForTimeout(260); await go(0.4); }, text = (s: string) => p.locator(s).last().innerText();
 const set = (k: string, t: string) => p.evaluate(([a, c]) => localStorage.setItem(a!, c!), [`${KEY}.${k}.v1`, t]), get = (k: string) => p.evaluate((a) => localStorage.getItem(a), `${KEY}.${k}.v1`), open = async () => { await p.reload(); await p.waitForFunction('window.__bn?.ready'); await go(1); };
 const g: Game = { ...trial(['p0', 'c1', 'c2']), slot: 1, saved: Date.now() }; g.battle = start('c3', g.co, null, 5); const F = '(__bn.game.fight)';
 await p.goto('http://localhost:5210/'); await set('save1', '{"v":1,"co"'); await set('save2', JSON.stringify({ ...g, slot: 2 })); await open();

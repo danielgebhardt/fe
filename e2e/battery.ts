@@ -1,8 +1,8 @@
 /** What the game costs while nobody needs anything from it: pictures a second, music that is turned off, and the world map, which is worked out beforehand. `npx tsx e2e/battery.ts` (needs `npm run dev`) */
-import { chromium } from 'playwright';
+import { launch } from './browser.ts';
 import { trial } from '../src/game/trial.ts';
 import { KEY } from '../src/name.ts';
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+const b = await launch('--autoplay-policy=no-user-gesture-required');
 const p = await b.newPage({ viewport: { width: 412, height: 892 } }), wrong: string[] = []; p.on('pageerror', (e) => wrong.push(e.message));
 const js = <T = unknown>(s: string) => p.evaluate(s) as Promise<T>, must = (ok: unknown, t: string) => { if (!ok) throw new Error(`NOT: ${t}`); console.log(`ok  ${t}`); };
 await p.addInitScript(`const A = AudioContext; window.AC = []; window.AudioContext = class extends A { constructor(o) { super(o); window.AC.push(this); } }; localStorage.setItem('${KEY}.taught.v1', '["wear","friends"]')`);

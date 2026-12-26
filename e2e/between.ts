@@ -2,14 +2,13 @@
  * What is done between two battles, by touch: who comes along and is remembered, a look at the field, warnings, refusals, Help, what was said, the wagon's parts, selling in one go, the news after closing the game.
  * `npx tsx e2e/between.ts [412x892] [folder for pictures]` (needs `npm run dev`)
  */
-import { existsSync } from 'node:fs';
-import { chromium } from 'playwright';
+import { launch } from './browser.ts';
 import { trial } from '../src/game/trial.ts';
 import type { Game } from '../src/game/save.ts';
 import { KEY } from '../src/name.ts';
 const [w, h] = (process.argv[2] ?? '412x892').split('x').map(Number) as [number, number], dir = process.argv[3]; let n = 0;
-const b = await chromium.launch({ executablePath: existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const p = await (await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true })).newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => { throw e; });
+const b = await launch();
+const p = await (await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true })).newPage(); p.setDefaultTimeout(30000); p.on('pageerror', (e) => { throw e; });
 const must = (ok: unknown, t: string) => { if (!ok) throw new Error(`NOT: ${t}`); console.log(`ok  ${t}`); };
 const go = async (s: number) => { for (let i = 0; i < s * 4; i++) { await p.evaluate(`(async () => { const a = __bn.app; for (let i = 0; i < 5; i++) { a.frame(.05, false); for (let k = 0; k < 12; k++) await null; } a.frame(.001, true); })()`); await p.waitForTimeout(5); } };
 const shot = async (t: string) => { if (dir) { await p.waitForTimeout(250); await p.screenshot({ path: `${dir}/${String(++n).padStart(2, '0')}-${t}.png` }); } };

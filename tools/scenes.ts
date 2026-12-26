@@ -1,8 +1,7 @@
 /** One picture out of every scene: `npx tsx tools/scenes.ts <dir> [--size=] [--tap=3] p0a c1a ...` (needs `npm run dev`; SPOILERS) */
-import { existsSync } from 'node:fs';
-import { chromium } from 'playwright';
+import { launch } from '../e2e/browser.ts';
 const [dir, ...rest] = process.argv.slice(2), arg = (k: string, d: string) => rest.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d, ids = rest.filter((a) => !a.startsWith('--')), [w, h] = arg('size', '412x892').split('x').map(Number) as [number, number], taps = Number(arg('tap', '3'));
-const b = await chromium.launch({ executablePath: existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await launch();
 const jobs = [...ids];
 await Promise.all([0, 1, 2, 3].map(async () => { for (let id = jobs.shift(); id; id = jobs.shift()) {
   const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 }); p.on('pageerror', (e) => console.log(id, e.stack?.slice(0, 400)));

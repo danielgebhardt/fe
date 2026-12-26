@@ -2,14 +2,13 @@
  * Who has what, by real taps on a phone's screen: giving, a swap with full hands, the wagon, undo, buying, selling, trading in a battle.
  * `npx tsx e2e/supplies.ts [--size=360x640] [--shots=<dir>]` (needs `npm run dev`)
  */
-import { existsSync } from 'node:fs';
-import { chromium } from 'playwright';
+import { launch } from './browser.ts';
 const arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d, [w, h] = arg('size', '412x892').split('x').map(Number) as [number, number], shots = arg('shots', '');
-const b = await chromium.launch({ executablePath: existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await launch();
 let bad = 0; const ok = (what: string, yes: boolean) => { console.log(yes ? 'ok  ' : 'BAD ', what); if (!yes) bad++; };
 type Bag = { id: string; uses: number }[]; type Hook = { __bn: { app: { frame: (dt: number, d: boolean) => void; ui: Element }; game: { g: { co: { units: { id: string; items: Bag }[]; convoy: Bag; gold: number } }; atlas: { flags(): { id: string }[]; at: unknown; sel: unknown; paint(): void } } } };
 const open = async (url: string) => {
-  const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }); p.on('pageerror', (e) => ok(`no error: ${e.message}`, false)); p.setDefaultTimeout(5000);
+  const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }); p.on('pageerror', (e) => ok(`no error: ${e.message}`, false)); p.setDefaultTimeout(30000);
   await p.addInitScript(() => { (window as never as { __manual: boolean }).__manual = true; localStorage.setItem('banneret.taught.v1', JSON.stringify(['wear', 'friends'])); });
   await p.goto('http://localhost:5210' + url); await p.waitForFunction('window.__bn?.ready');
   const adv = async (s: number) => { await p.evaluate(async (t) => { const a = (window as never as Hook).__bn.app; for (let i = 0; i < t * 30; i++) { a.frame(1 / 30, false); for (let k = 0; k < 12; k++) await null; if (i % 10 === 9) await new Promise((r) => setTimeout(r, 0)); } }, s); };

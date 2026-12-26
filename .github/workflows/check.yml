@@ -18,3 +18,20 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npx tsx e2e/phone.ts
+  # everything that is checked by tapping, side by side
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        checks: [turns turns-small, round, books pace, between between-small, supplies battery speech, marks, through late]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e -- ${{ matrix.checks }}

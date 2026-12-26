@@ -2,13 +2,13 @@
  * How quickly a battle goes, by touch: how many taps an attack takes, also from another tile or with another weapon, and how long the same foes' turn lasts with every fight shown from the side and without;
  * what that turn brought is told in one go. `npx tsx e2e/pace.ts [360x640] [folder for pictures]` (needs `npm run dev`)
  */
-import { chromium } from 'playwright';
+import { launch } from './browser.ts';
 import { trial } from '../src/game/trial.ts';
 import { carried, start } from '../src/rules/setup.ts';
 import { terrain } from '../src/rules/battle.ts';
 import type { Game } from '../src/game/save.ts';
 import { KEY } from '../src/name.ts';
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const b = await launch();
 const [w, h] = (process.argv[2] ?? '360x640').split('x').map(Number) as [number, number], dir = process.argv[3]; let n = 0;
 const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(), wrong: string[] = []; p.on('pageerror', (e) => wrong.push(e.message));
 const shot = async () => { if (dir) { await p.waitForTimeout(280); await p.screenshot({ path: `${dir}/pace${n++}.png` }); } }, must = (ok: unknown, t: string) => { if (!ok) throw new Error(`NOT: ${t}`); console.log(`ok  ${t}`); };
@@ -17,7 +17,7 @@ const F = '__bn.game.fight', js = <T = unknown>(s: string) => p.evaluate(s) as P
 const go = async (s: number) => { for (let i = 0; i < s * 4; i++) { await js(`(() => { const a = __bn.app; for (let i = 0; i < 5; i++) a.frame(.05, false); a.frame(.001, true); })()`); await p.waitForTimeout(12); } };
 /** the clock runs without a picture until something is so: how many seconds of the game that took */
 const run = (q: string, tap = '') => js<number>(`(async () => { const a = __bn.app; let t = 0; while (!(${q}) && t < 200) { a.frame(.05, false); t += .05; ${tap} await new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } return t; })()`);
-let taps = 0; const click = async (s: string) => { taps++; await p.locator(s).last().tap({ timeout: 5000 }); await p.waitForTimeout(260); await go(0.4); };
+let taps = 0; const click = async (s: string) => { taps++; await p.locator(s).last().tap({ timeout: 30000 }); await p.waitForTimeout(260); await go(0.4); };
 const tile = async (x: number, y: number) => { taps++; const [a, c] = await js<[number, number]>(`${F}.app.stage.screenAt(${x} + .5, ${y} + .6, ${F}.view.field.land.height(${x} + .5, ${y} + .6))`); await p.touchscreen.tap(a, c); await p.waitForTimeout(60); await go(1.4); };
 const g: Game = { ...trial(['p0', 'c1']), slot: 1, saved: Date.now() }, unit = (id: string) => `${F}.b.units.find((u) => u.id === '${id}')`;
 const B = start('c2', g.co, null, 5), foe = B.units.find((u) => u.side === 'enemy' && !u.boss)!, me = B.units.find((u) => u.id === 'garrick')!, open = (x: number, y: number) => terrain(B, x, y).cost.foot === 1;
