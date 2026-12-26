@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aid, begin, canRescue, canSteal, drop, expFor, fight, forecast, gain, item, promote, reach, rescue, triangle, verdict } from '../src/rules/battle.ts';
+import { aid, begin, canRescue, canSteal, drop, expFor, fight, forecast, gain, item, promote, reach, rescue, seen, triangle, verdict } from '../src/rules/battle.ts';
 import { CLASSES, ITEMS } from '../src/rules/data.ts';
 import { foe, hero, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
@@ -101,5 +101,12 @@ describe('from battle to battle', () => {
     const g = fresh(2, false); g.battle = start('p0', g.co, null, 3); g.next = undefined; const r = repair(JSON.parse(JSON.stringify(g)), 2)!; expect(r.battle!.units.length).toBe(g.battle.units.length); expect(r.co.units.length).toBe(3);
     for (const junk of [null, 3, {}, { v: 1 }, { v: 1, co: {} }, { v: 1, co: { units: [] } }]) expect(repair(junk, 1)).toBeNull();
     const odd = JSON.parse(JSON.stringify(g)); odd.co.units[0].items.push({ id: 'nothing', uses: 1 }); odd.battle.units[0].items.push({ id: 'nothing', uses: 1 }); odd.at = 'nowhere'; odd.next = { id: 'zz' }; const m = repair(odd, 2)!; expect(m.at).toBe('larkmoor'); expect(m.next).toBeUndefined(); expect(m.battle!.units[0]!.items.every((i) => ITEMS[i.id])).toBe(true);
+  });
+});
+
+describe('houses and villages', () => {
+  it('remember who has been there, also in a kept battle', () => {
+    const b = field([at(hero('edda'), 4, 4)]); expect(seen(b).size).toBe(0);
+    b.flags['seen:4,15'] = true; b.flags['4,15'] = true; b.flags.razed = true; expect([...seen(JSON.parse(JSON.stringify(b)) as Battle)]).toEqual(['4,15']);
   });
 });

@@ -25,8 +25,8 @@ export function unitCard(u: Unit, o: { note?: Kid } = {}) {
     o.note ? el('div', 'line note', o.note) : el('div', 'line gear', w ? [itemIcon(w.id), el('span', {}, item(w).name), u.side !== 'enemy' && el('small', {}, String(w.uses))] : el('span', {}, 'Unarmed'), ...(u.status ?? []).map((s) => el('em', `st ${s.kind}`, { poison: 'Poisoned', sleep: 'Asleep', silence: 'Silenced', ward: 'Warded' }[s.kind])), u.carries && el('em', 'st', 'Carrying'))));
 }
 export function groundCard(b: Battle, x: number, y: number) {
-  const t = terrain(b, x, y), no = t.cost.foot >= 99;
-  return el('div', 'card ground', el('b', 'name', t.name), el('span', 'facts', no ? (t.cost.fly < 99 ? 'Only fliers can cross' : 'Nobody can cross') : t.def || t.avo || t.heal ? [t.def ? el('span', {}, 'Defense ', el('b', {}, `+${t.def}`)) : null, t.avo ? el('span', {}, 'Avoid ', el('b', {}, `+${t.avo}`)) : null, t.heal ? el('span', {}, 'Heals ', el('b', {}, `${t.heal}%`)) : null] : t.cost.foot > 1 ? 'Slow to cross' : 'No cover'));
+  const t = terrain(b, x, y), no = t.cost.foot >= 99, been = b.flags[`seen:${x},${y}`], door = 'HV'.includes(b.rows[y]![x]!);
+  return el('div', 'card ground', el('b', 'name', t.name), door ? el('span', been ? 'been' : 'home', been ? 'Visited' : 'Not visited yet') : null, el('span', 'facts', no ? (t.cost.fly < 99 ? 'Only fliers can cross' : 'Nobody can cross') : t.def || t.avo || t.heal ? [t.def ? el('span', {}, 'Defense ', el('b', {}, `+${t.def}`)) : null, t.avo ? el('span', {}, 'Avoid ', el('b', {}, `+${t.avo}`)) : null, t.heal ? el('span', {}, 'Heals ', el('b', {}, `${t.heal}%`)) : null] : t.cost.foot > 1 ? 'Slow to cross' : 'No cover'));
 }
 /** what a weapon does, in one line of numbers */
 export function weaponFacts(u: Unit | null, c: Carried): string {

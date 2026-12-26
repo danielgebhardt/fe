@@ -31,7 +31,7 @@ export class Fight implements Scene {
   private left = false; private hurry = false; private quoted = new Set<string>();
   constructor(public app: App, public b: Battle, public co: Company, private done: (o: Outcome) => void, private keep: (b: Battle | null) => void) {
     this.def = BATTLES[b.id]!; app.stage.fade = 1; app.haste = 1;
-    this.view = new MapView(app.stage, this.def, b.rows); this.view.sync(b.units); this.fx = new Fx(app.stage);
+    this.view = new MapView(app.stage, this.def, b.rows, undefined, R.seen(b)); this.view.sync(b.units); this.fx = new Fx(app.stage);
     app.scene = this; app.ui.replaceChildren(this.bar, this.dock); this.resize(); this.top();
     const s = b.units.find((u) => u.lead) ?? b.units[0]!; this.view.look(s.x, s.y, true);
     const press = (on: boolean) => () => { this.hurry = on && this.state === 'busy' && this.b.phase !== 'player'; };
@@ -392,6 +392,7 @@ export class Fight implements Scene {
   private async visit(g: Gift, village: boolean) {
     const u = this.plan!.u, b = this.b, k = `${u.x},${u.y}`; this.state = 'busy'; this.panel(); this.light(new Map()); b.flags[`seen:${k}`] = true;
     if (g.scene) await talk(this.app, g.scene, this); if (g.text.length) await talk(this.app, g.text.map((t) => [`villager:${this.b.id}_${u.x}_${u.y}`, t] as [string, string]), this);
+    this.view.field.change(b.rows, R.seen(b)); this.fx.dust([u.x + 0.5, 0.1, u.y + 0.95], 1, 1); sfx('land'); this.app.wake(); await this.app.wait(0.45); // a small banner stays at the door
     if (g.item) await this.give(u, g.item); if (g.gold) { b.gold += g.gold; sfx('gold'); await notice(this.app, `You got ${g.gold.toLocaleString('en-US')} gold.`); }
     if (g.join) { b.flags[k] = true; const h = this.co.units.find((q) => q.id === g.join) ?? (await import('../rules/setup.ts')).hero(g.join); const spot = this.free(u.x, u.y); const v = { ...structuredClone(h), x: spot[0], y: spot[1], side: 'player' as const, done: true, hp: h.stats.hp }; b.units.push(v); this.view.sync(b.units); sfx('join'); await notice(this.app, `${v.name} joins you.`); }
     void village; await this.after();

@@ -283,3 +283,5 @@ export function verdict(b: Battle): 'won' | 'lost' | undefined {
   if (b.flags.seized || b.flags.escaped) return 'won';
   return;
 }
+/** where somebody has been already: houses, villages and chests, as "x,y" */
+export const seen = (b: Battle) => new Set(Object.keys(b.flags).filter((k) => k.startsWith('seen:')).map((k) => k.slice(5)));

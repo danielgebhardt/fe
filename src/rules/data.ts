@@ -72,7 +72,7 @@ S('physic', 'Physic', 'B', 15, 3750, [1, 9], 'physic', 'Restores health to an al
 S('restore', 'Restore', 'C', 10, 2000, R1, 'cure', 'Cures poison, sleep and silence.', 0, 4);
 S('barrier', 'Ward', 'C', 15, 2250, R1, 'barrier', 'Raises an ally\'s resistance for a while.', 0, 4);
 const U = (id: string, name: string, uses: number, price: number, use: Item['use'], text: string, o: Partial<Item> = {}) => (ITEMS[id] = { id, name, kind: 'use', uses, price, use, text, ...o });
-U('vulnerary', 'Vulnerary', 3, 300, 'heal', 'Restores 10 health.', { amount: 10 });
+U('vulnerary', 'Tonic', 3, 300, 'heal', 'Restores 10 health.', { amount: 10 });
 U('elixir', 'Elixir', 3, 3000, 'heal', 'Restores all health.', { amount: 99 });
 U('antitoxin', 'Antitoxin', 3, 450, 'cure', 'Cures poison.');
 U('chestkey', 'Chest Key', 1, 300, 'chest', 'Opens one chest.');

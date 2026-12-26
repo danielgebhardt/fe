@@ -9,7 +9,7 @@ import { bush, flower, pine, reeds, tree, tuft } from './plants.ts';
 import * as B from './houses.ts';
 import * as P from './places.ts';
 
-export type MapPicture = { rows: string[]; levels?: string[]; seed?: number; ground?: string; /** how many tiles of country around the map, across and down */ margin?: [number, number]; /** the back of a fight, not a map: how small what stands on a row looks from afar, and what else is put there */ far?: (y: number) => number; decor?: (m: Mesh, at: { land: Land; lamps: Lamp[]; style: P.Style; leaf: Ramp[]; pine: Ramp; snow: boolean; roof: Ramp }) => void };
+export type MapPicture = { rows: string[]; /** houses and villages that have been visited, as "x,y" */ seen?: Set<string>; levels?: string[]; seed?: number; ground?: string; /** how many tiles of country around the map, across and down */ margin?: [number, number]; /** the back of a fight, not a map: how small what stands on a row looks from afar, and what else is put there */ far?: (y: number) => number; decor?: (m: Mesh, at: { land: Land; lamps: Lamp[]; style: P.Style; leaf: Ramp[]; pine: Ramp; snow: boolean; roof: Ramp }) => void };
 /** what a kind of country is made of */
 export const GROUNDS: Record<string, { g: Ground; leaf: Ramp[]; pine: Ramp; rock: Ramp; snow?: boolean; style: P.Style; bare?: boolean; roof: Ramp }> = {
   green: { g: { ground: 'grass', road: 'dirt', sand: 'sand', bank: 'mud', cliff: 'rockwarm', floor: 'mud' }, leaf: ['leaf', 'leaf', 'leafblue'], pine: 'pine', rock: 'rockwarm', roof: 'roofred', style: { wall: 'stonewarm', top: 'stonewarm', floor: 'stone', inside: false, cave: false, banner: 'slate' } },
@@ -37,7 +37,7 @@ export class Field {
     stage.lamps = this.lamps; stage.dirty();
   }
   /** a door has opened, a chest is empty: the things are put up again (the ground keeps its shape) */
-  change(rows: string[]) { this.map.rows = rows; this.g = grid(rows, this.map.levels); this.mesh.geometry.dispose(); this.smoke = []; this.lamps.length = 0; for (const h of this.hubs) h.removeFromParent(); this.hubs = []; this.mesh.geometry = this.shape(); this.stage.dirty(); }
+  change(rows: string[], seen = this.map.seen) { this.map.rows = rows; this.map.seen = seen; this.g = grid(rows, this.map.levels); this.mesh.geometry.dispose(); this.smoke = []; this.lamps.length = 0; for (const h of this.hubs) h.removeFromParent(); this.hubs = []; this.mesh.geometry = this.shape(); this.stage.dirty(); }
   private shape(): THREE.BufferGeometry {
     const g = this.g, land = this.land, map = this.map, m = new Mesh(), rnd = rng(map.seed ?? 7), k = GROUNDS[map.ground ?? 'green']!, S = k.style, [M, L] = (map.margin ?? [6, 6]).map((n) => n - 1) as [number, number], inside = S.inside;
     land.ground(m);
@@ -65,9 +65,9 @@ export class Field {
         } else if (c === '=' || c === '|') B.bridge(m, x, y, c === '=', g);
         if (!on && 'cC'.includes(c)) P.castle(m, g, x, y, up(x + 0.5, y + 0.5), S, false);
         if (on) {
-          if (c === 'H') B.house(m, rnd, ...put(0.5, 0.56), this.smoke, k.snow ? 'slate' : undefined, k.snow);
+          if (c === 'H') B.house(m, rnd, ...put(0.5, 0.56), this.smoke, k.snow ? 'slate' : undefined, k.snow, map.seen?.has(`${x},${y}`));
           else if (c === 'T') B.fort(m, rnd, ...put(0.5, 0.5));
-          else if (c === 'V') P.village(m, rnd, x - 1, up(x, y), (y - 1) * DZ, this.smoke, false);
+          else if (c === 'V') P.village(m, rnd, x - 1, up(x, y), (y - 1) * DZ, this.smoke, false, map.seen?.has(`${x},${y}`));
           else if (c === 'r') P.village(m, rnd, x - 1, up(x, y), (y - 1) * DZ, this.smoke, true);
           else if (c === 'a' || c === 'o') P.shop(m, ...put(0.5, 0.5), c, this.smoke);
           else if (c === '#') P.wall(m, g, x, y, up(x + 0.5, y + 0.5), S, rnd);

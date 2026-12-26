@@ -21,7 +21,7 @@ export function gable(m: Mesh, x: number, y: number, z: number, w: number, d: nu
 }
 
 export type Plan = 'gable' | 'long' | 'ell' | 'hall';
-type Home = { w: number; d: number; h: number; roof: Ramp; plan?: Plan; thatch?: boolean; snow?: boolean; id?: number; door?: boolean; flip?: boolean };
+type Home = { w: number; d: number; h: number; roof: Ramp; plan?: Plan; thatch?: boolean; snow?: boolean; id?: number; door?: boolean; flip?: boolean; /** nobody waits for a visit any more: no light in the windows */ dark?: boolean };
 
 /** snow that has slid a little way down both slopes and left the lowest rows of tiles bare */
 const snowed = (m: Mesh, x: number, y: number, z: number, w: number, d: number, rise: number, id: number) => gable(m, x, y + rise * 0.24 + 0.05, z, w - 0.02, d * 0.76, rise * 0.76, 'snow', id, { over: 0.07, thick: 0.05, pat: 'none' });
@@ -45,7 +45,7 @@ function lying(m: Mesh, x: number, y: number, z: number, w: number, d: number, h
   for (const s of [-1, 1]) m.box(x + s * (w / 2 - 0.02), y, f, 0.045, h, 0.03, { ramp: 'timber', id }); m.box(x, t - 0.04, f, w, 0.05, 0.03, { ramp: 'timber', id });
   gable(m, x, t, z, w, d, rise, o.roof, id, { over: 0.075, pat: o.thatch ? 'thatch' : 'tiles' }); if (o.snow) snowed(m, x, t, z, w, d, rise, id);
 }
-const window_ = (m: Mesh, x: number, y: number, f: number, id: number, k = 1) => { m.box(x, y, f + 0.005, 0.15 * k, 0.16 * k, 0.03, { ramp: 'timber', id }); m.box(x, y + 0.025 * k, f + 0.012, 0.1 * k, 0.11 * k, 0.03, { ramp: 'glow', pat: 'glow', tone: -0.9, id }); for (const s of [-1, 1]) m.box(x + s * 0.1 * k, y + 0.01, f + 0.014, 0.045 * k, 0.14 * k, 0.02, { ramp: 'teal', tone: -0.2, id }); };
+const window_ = (m: Mesh, x: number, y: number, f: number, id: number, k = 1, dark = false) => { m.box(x, y, f + 0.005, 0.15 * k, 0.16 * k, 0.03, { ramp: 'timber', id }); m.box(x, y + 0.025 * k, f + 0.012, 0.1 * k, 0.11 * k, 0.03, dark ? { ramp: 'slate', tone: -1.1, id } : { ramp: 'glow', pat: 'glow', tone: -0.9, id }); for (const s of [-1, 1]) m.box(x + s * 0.1 * k, y + 0.01, f + 0.014, 0.045 * k, 0.14 * k, 0.02, { ramp: 'teal', tone: -0.2, id }); };
 const entry = (m: Mesh, x: number, y: number, f: number, id: number, k = 1) => { m.box(x, y - 0.01, f + 0.01, 0.2 * k, 0.36 * k, 0.03, { ramp: 'timber', id }); m.box(x, y - 0.01, f + 0.02, 0.145 * k, 0.32 * k, 0.03, { ramp: 'wood', pat: 'planks', tone: -0.7, id }); m.box(x, y - 0.06, f + 0.07, 0.24 * k, 0.07, 0.12, { ramp: 'stone', tone: 0.3, id }); };
 
 /** a dwelling, front to the viewer, after one of four plans; returns where its smoke comes out */
@@ -55,31 +55,40 @@ export function home(m: Mesh, x: number, y: number, z: number, o: Home): [number
   y += 0.02;
   if (plan === 'gable') {
     const rise = w * 0.52; base(x, z, w, d); gabled(m, x, y, z, w, d, h, rise, o, id);
-    if (o.door !== false) entry(m, x - s * w * 0.18, y, z + d / 2, id, w); window_(m, x + s * w * 0.22, y + h * 0.36, z + d / 2, id, w * 1.1); window_(m, x, y + h + rise * 0.1, z + d / 2 + 0.012, id, w * 0.72);
+    if (o.door !== false) entry(m, x - s * w * 0.18, y, z + d / 2, id, w); window_(m, x + s * w * 0.22, y + h * 0.36, z + d / 2, id, w * 1.1, o.dark); window_(m, x, y + h + rise * 0.1, z + d / 2 + 0.012, id, w * 0.72, o.dark);
     return pot(x + s * w * 0.27, z - d * 0.2, h + rise * 1.02);
   }
   if (plan === 'long') {
     const rise = d * 0.6; base(x, z, w, d); lying(m, x, y, z, w, d, h, rise, o, id);
-    entry(m, x, y, z + d / 2, id, 0.9); for (const q of [-1, 1]) window_(m, x + q * w * 0.31, y + h * 0.36, z + d / 2, id, 0.8);
+    entry(m, x, y, z + d / 2, id, 0.9); for (const q of [-1, 1]) window_(m, x + q * w * 0.31, y + h * 0.36, z + d / 2, id, 0.8, o.dark);
     return pot(x + s * w * 0.3, z - 0.02, h + rise * 1.35);
   }
   if (plan === 'ell') {
     // the main body lies across, a wing comes forward with its gable
     const db = d * 0.58, zb = z - d / 2 + db / 2, rise = db * 0.6, wg = w * 0.48, xg = x - s * (w / 2 - wg / 2); base(x, zb, w, db); base(xg, z, wg, d);
     lying(m, x, y, zb, w, db, h, rise, o, id); gabled(m, xg, y, z + d * 0.12, wg, d * 0.76, h * 0.96, wg * 0.56, o, id);
-    window_(m, xg, y + h * 0.34, z + d / 2, id, 0.85); entry(m, x + s * w * 0.2, y, zb + db / 2, id, 0.85);
+    window_(m, xg, y + h * 0.34, z + d / 2, id, 0.85, o.dark); entry(m, x + s * w * 0.2, y, zb + db / 2, id, 0.85);
     return pot(x + s * w * 0.33, zb - 0.03, h + rise * 1.4);
   }
   // a hall: long, with a porch in the middle
-  const rise = d * 0.58; base(x, z, w, d); lying(m, x, y, z, w, d, h, rise, o, id); gabled(m, x, y, z + d * 0.42, w * 0.36, d * 0.36, h * 0.9, w * 0.2, o, id); entry(m, x, y, z + d * 0.6, id, 0.8); for (const q of [-1, 1]) window_(m, x + q * w * 0.34, y + h * 0.36, z + d / 2, id, 0.75);
+  const rise = d * 0.58; base(x, z, w, d); lying(m, x, y, z, w, d, h, rise, o, id); gabled(m, x, y, z + d * 0.42, w * 0.36, d * 0.36, h * 0.9, w * 0.2, o, id); entry(m, x, y, z + d * 0.6, id, 0.8); for (const q of [-1, 1]) window_(m, x + q * w * 0.34, y + h * 0.36, z + d / 2, id, 0.75, o.dark);
   return pot(x + s * w * 0.36, z - 0.03, h + rise * 1.35);
 }
 
-export function house(m: Mesh, rnd: Rnd, x: number, y: number, z: number, smoke: [number, number, number][], roof?: Ramp, snow = false) {
+/** the company's colors, left with whoever has been visited: a hanging banner that looks at the viewer; `y` = where its top is, `pole` = how far down it stands */
+export function visited(m: Mesh, x: number, y: number, z: number, pole = 0, k = 1) {
+  const id = newId(), w = 0.2 * k, h = 0.56 * k, p = (u: number, v: number, f = 0): V3 => [x + u * w, y - v * h, z + 0.05 + f + v * 0.05], up = [0, 0.4, 0.9] as V3;
+  if (pole) m.tube([[x, y - pole, z], [x, y + 0.08, z]], [0.03, 0.024], { ramp: 'wood', tone: 0.2, id }, { seg: 5 });
+  m.tube([[x - w * 1.25, y + 0.02, z + 0.04], [x + w * 1.25, y + 0.02, z + 0.04]], [0.024, 0.024], { ramp: 'gold', tone: 0.6, id }, { seg: 5 }); m.ball(x, y + 0.1, z, 0.045, 0.055, 0.045, { ramp: 'gold', tone: 0.8, id }, 6, 4);
+  m.face([p(-1, 0), p(-1, 1), p(0, 0.76), p(0, 0)], { ramp: 'blue', id }, undefined, up); m.face([p(0, 0), p(0, 0.76), p(1, 1), p(1, 0)], { ramp: 'blue', id, tone: -0.3 }, undefined, up);
+  m.face([p(0, 0.12, 0.02), p(-0.5, 0.38, 0.02), p(0, 0.64, 0.02), p(0.5, 0.38, 0.02)], { ramp: 'gold', id, tone: 0.7 }, undefined, up);
+}
+
+export function house(m: Mesh, rnd: Rnd, x: number, y: number, z: number, smoke: [number, number, number][], roof?: Ramp, snow = false, seen = false) {
   // which plan a house has goes by where it stands, so that two of them on one map rarely look alike
   const k = Math.floor(hash2(Math.floor(x), Math.floor(z), 17) * 4), r = roof ?? (['roofred', 'roofblue', 'thatch', 'roofred'] as const)[Math.floor(hash2(Math.floor(z), Math.floor(x), 5) * 4)]!, flip = rnd() > 0.5;
-  const o: Home = { ...([{ plan: 'ell', w: 0.94, d: 0.86, h: 0.44 }, { plan: 'gable', w: 0.76, d: 0.84, h: 0.46 }, { plan: 'ell', w: 0.92, d: 0.88, h: 0.46 }, { plan: 'hall', w: 0.96, d: 0.62, h: 0.44 }] as const)[k]!, roof: r, thatch: r === 'thatch', snow, flip };
-  smoke.push(home(m, x, y, z - 0.03, o));
+  const o: Home = { ...([{ plan: 'ell', w: 0.94, d: 0.86, h: 0.44 }, { plan: 'gable', w: 0.76, d: 0.84, h: 0.46 }, { plan: 'ell', w: 0.92, d: 0.88, h: 0.46 }, { plan: 'hall', w: 0.96, d: 0.62, h: 0.44 }] as const)[k]!, roof: r, thatch: r === 'thatch', snow, flip, dark: seen };
+  const top = home(m, x, y, z - 0.03, o); if (seen) visited(m, x + (flip ? 0.4 : -0.4), y + 1.02, z + 0.42, 1.05); else smoke.push(top);
   // a wood pile, a barrel or a patch of herbs by the wall
   const id = newId(), side = flip ? -1 : 1; if (k !== 2) for (let i = 0; i < 5; i++) m.tube([[x + side * 0.36, y + 0.04 + Math.floor(i / 3) * 0.07, z + 0.42 + (i % 3) * 0.075], [x + side * 0.36 + 0.16, y + 0.04 + Math.floor(i / 3) * 0.07, z + 0.42 + (i % 3) * 0.075]], [0.038, 0.038], { ramp: 'wood', tone: (i % 2) * 0.6, id }, { seg: 6 });
   else for (const [bx, bz] of [[0.32, 0.42], [0.42, 0.34]] as const) m.lathe(x + side * bx, y, z + bz, [[0.05, 0], [0.066, 0.07], [0.052, 0.15]], { ramp: 'wood', id }, { seg: 8 });
