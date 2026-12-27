@@ -28,7 +28,7 @@ export function callsLeft(b: Battle): number {
 
 // ------------------------------------------------------------------ boats
 export type Boats = {
-  /** tiles a turn */ pace: number;
+  /** tiles a turn (`paceOf`) */ pace: number;
   list: {
     /** its western column and its size */ x: number;
     w: number;
@@ -56,9 +56,12 @@ export const tillers = (b: Battle): [number, number][] =>
 export function moor(b: Battle, x: number, y: number) {
   for (const { o, s } of boatsOf(b)) if (s.y !== undefined && o.x + o.tiller[0] === x && s.y + o.tiller[1] === y) s.still = true;
 }
+/** how many tiles the river takes them in a turn: fewer when there is hardly anybody left to be on both banks (`few` in `setup.ts`), or a Classic game could never get past them */
+export const paceOf = (b: { id: string; few?: number }): number =>
+  Math.max(1, (BATTLES[b.id]?.boats?.pace ?? 0) - ((b.few ?? 0) >= 3 ? 1 : 0) - ((b.few ?? 0) >= 5 ? 1 : 0));
 /** how far each boat gets when the turn is over: until it runs up against one in front of it. `off`: it has nothing more in front of it and is gone. */
 function drifts(b: Battle): { i: number; to: number; off: boolean }[] {
-  const pace = BATTLES[b.id]?.boats?.pace ?? 0,
+  const pace = paceOf(b),
     all = boatsOf(b).filter((q) => q.s.y !== undefined && !q.s.off),
     at = new Map(all.map((q) => [q.i, q.s.y!])),
     out: { i: number; to: number; off: boolean }[] = [];

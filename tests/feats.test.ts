@@ -30,7 +30,7 @@ import {
 } from '../src/rules/feats.ts';
 import { aboard, arrivals, expected, hero, joined, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
-import { BATTLES } from '../src/story/battles.ts';
+import { BATTLES, howOf } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
 import { latest, PLACES } from '../src/story/route.ts';
 
@@ -121,6 +121,19 @@ describe('barges', () => {
     expect(d.ways.map((w) => w.id).sort()).toEqual(['edda', 'tamsin']);
     b.rows.forEach((r, y) => [...r].forEach((c, x) => expect(c === 'E', `${x},${y}`).toBe((x === 6 || x === 7) && y >= 8 && y < 12)));
     for (const q of ['6,9', '7,11']) expect(shown).toContain(q);
+  });
+  it('drift more slowly for a company that has lost too many people to be on both banks, and the goal says so', () => {
+    const d = BATTLES.c15!,
+      far = [0, 3, 4, 5, 6, 7].map((few) => {
+        const { b, first } = river();
+        if (few) b.few = few;
+        const left = hurry(b)!;
+        drift(b);
+        expect(howOf(d, b)).toContain(['', 'drifts one tile further', 'drifts two tiles further', 'drifts three tiles further'][first.y! - 5]!);
+        return [first.y! - 5, left];
+      });
+    expect(far.map((q) => q[0])).toEqual([3, 2, 2, 1, 1, 1]);
+    expect(far[5]![1]).toBeGreaterThan(2 * far[0]![1]!);
   });
   it('lie still once somebody has the tiller, and only then', () => {
     const { b, first } = river();

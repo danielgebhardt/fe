@@ -4,10 +4,10 @@ import type { Game } from '../game/save.ts';
 import { keep } from '../game/save.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import type { Def } from '../story/battles.ts';
-import { BATTLES, howOf } from '../story/battles.ts';
+import { BATTLES } from '../story/battles.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { SCENES } from '../story/scenes.ts';
-import { hurt, joins, seats } from '../rules/setup.ts';
+import { howAhead, hurt, joins, seats } from '../rules/setup.ts';
 import { equip, makesRoom, remedies, worry } from '../rules/ready.ts';
 import { suggest } from '../rules/suggest.ts';
 import { snapshot } from '../rules/supplies.ts';
@@ -350,7 +350,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
           'goalbox',
           rule ? el('em', 'says', quotes(RULES[rule].sign)) : null,
           el('b', {}, d.goalText),
-          d.how ? el('span', {}, quotes(howOf(d))) : null,
+          d.how ? el('span', {}, quotes(howAhead(d, g.co.units, g.lost))) : null,
           d.split !== undefined ? el('span', {}, 'You choose who stands on which bank once you are there.') : null,
           ill
             ? el(

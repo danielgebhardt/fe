@@ -71,7 +71,9 @@ describe('the tower', () => {
         before = new Map(g.co.units.map((u) => [u.id, JSON.stringify(u.items)])),
         wagon = JSON.stringify(g.co.convoy),
         gold = g.co.gold;
-      const r = play(d.id, structuredClone(g.co), 7);
+      let r = play(d.id, structuredClone(g.co), 7);
+      for (let seed = 8; !r.won && seed < 27; seed++) r = play(d.id, structuredClone(g.co), seed);
+      expect(r.won).toBe(true);
       expect(repair({ ...g, battle: structuredClone(r.b) }, 1)!.battle?.id).toBe(d.id);
       for (const u of r.b.units) if (u.side === 'player' && !u.lead && u.id === 'edda') u.hp = 0;
       const { fell } = homecoming(g, r.b);

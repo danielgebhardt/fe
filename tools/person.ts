@@ -304,6 +304,8 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
   const foesHere = b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy && !v.iron && !v.home && !asleep(v)),
     wants = calls(b, u),
     herd = g.kind === 'herd' ? foesHere.filter((v) => v.ai === 'flee') : [];
+  // with up to three people left nobody can be spared for foes or houses while a barge is adrift
+  const last = g.kind === 'boats' && near.length < 3;
   const tag = seize && u.lead && bossDead ? 'seat' : 'foe';
   const talkT = (d.talks ?? []).find((t) => t.a === u.id && !b.flags[t.scene] && byId(b, t.b) && byId(b, t.b)!.side !== 'player' && byId(b, t.b)!.hp > 0),
     tv = talkT && byId(b, talkT.b)!;
@@ -324,6 +326,16 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
       aim2 = aimF;
       aimF = M.far(u, 'foe', () => foesHere.filter((v) => strikes(v)).map((v) => [v.x, v.y]));
     }
+    // they wait on a landing for the next barge
+    if (last)
+      aimF = M.far(u, 'landings', () => [
+        ...wants,
+        ...d.boats!.list.flatMap((o, i): [number, number][] => {
+          const at = b.boats![i]!;
+          if (at.y === undefined || at.still) return [];
+          return b.rows.flatMap((r, y) => (y < at.y! ? [] : [o.x - 1, o.x + o.w].filter((x) => r[x] === 'J').map((x): [number, number] => [x, y])));
+        }),
+      ]);
   } else if (herd.length) aimF = M.far(u, 'herd', () => herd.map((v) => [v.x, v.y]));
   else if (g.kind === 'free' && shut(b).length) aimF = M.far(u, 'pens', () => shut(b));
   else if (fetch && !out) {
@@ -340,7 +352,7 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
     if (boss && (seize || g.kind === 'boss')) aim2 = M.far(u, 'boss', () => [[boss.x, boss.y]]);
   }
   const things: [number, number][] = [];
-  if (w.greed && !canto) {
+  if (w.greed && !canto && !last) {
     const all = { ...(d.villages ?? {}), ...(d.houses ?? {}) };
     for (const [k, gift] of Object.entries(all))
       if ((gift.item || gift.gold || gift.join || g.kind === 'free') && !b.flags[`seen:${k}`]) {
@@ -1104,7 +1116,8 @@ export function life(
     route = way(o);
   for (const id of route) {
     const pl = byBattle(id);
-    if (pl.who && g.lost.includes(pl.who)) continue;
+    // (shut for good, as `open` in route.ts has it)
+    if (pl.who ? g.lost.includes(pl.who) : pl.any?.every((q) => g.lost.includes(q))) continue;
     if (id !== 'p0') camp(g, w, id);
     before(g, id);
     o.each?.(g, id);
@@ -1137,6 +1150,8 @@ export function life(
       }
     if (!best) {
       g.log.push({ id, dead: true });
+      // nobody has to win a battle at the side: it is left alone, and the story goes on
+      if (id.startsWith('s')) continue;
       return g;
     }
     const lv = Object.fromEntries(g.co.units.map((u) => [u.id, u.level + (cls(u).tier === 2 ? 20 : 0)]));
