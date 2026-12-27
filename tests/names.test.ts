@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { think } from '../src/rules/ai.ts';
 import { begin, byId, key, perfect, verdict, views } from '../src/rules/battle.ts';
 import { bars, call, carryBar, marked, smash } from '../src/rules/ground.ts';
-import { hero, start, type Company } from '../src/rules/setup.ts';
+import { hero, joined, start, type Company } from '../src/rules/setup.ts';
 import type { Battle } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
 
@@ -87,7 +87,7 @@ describe('somebody who runs', () => {
   it('is caught once she is on our side, and it is worth more if no guard noticed', () => {
     const b = town();
     expect(verdict(b)).toBeUndefined();
-    byId(b, 'wren')!.side = 'player';
+    joined(byId(b, 'wren')!);
     expect(verdict(b)).toBe('won');
     expect(perfect(b)).toBe(true);
     b.flags.alarm = true;

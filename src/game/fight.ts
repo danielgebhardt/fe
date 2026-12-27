@@ -1,7 +1,7 @@
 /** A battle as it is played: what a tap does, what is lit, whose turn it is. The rules are in rules/, the picture in mapview.ts. */
 import { RULES } from '../rules/tower.ts';
 import type { App, Scene } from './app.ts';
-import { HEIGHT, MapView, type Tint } from './mapview.ts';
+import { below, HEIGHT, MapView, type Tint } from './mapview.ts';
 import { button, el, hide, quotes, show, type Kid } from '../ui/dom.ts';
 import { act, faceOf, forecastCard, groundCard, tooFar, itemRow, unitCard, unitPage, usesOf, weaponFacts } from '../ui/cards.ts';
 import { itemIcon, sign } from '../art/icons.ts';
@@ -13,7 +13,7 @@ import { think, threat, type Order } from '../rules/ai.ts';
 import { bars, call, carryBar, coming, flowName, heir, lasts, marked, pull, shift, smash, turns } from '../rules/ground.ts';
 import { asleep } from '../rules/column.ts';
 import { gloomed, lights, unseen } from '../rules/dark.ts';
-import { arrivals, carried, expected, hero, places, start, type Arrival, type Company } from '../rules/setup.ts';
+import { arrivals, carried, expected, hero, joined, places, start, type Arrival, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { CAST } from '../story/cast.ts';
 import { keepSettings, settings } from './settings.ts';
@@ -147,9 +147,13 @@ export class Fight implements Scene {
   private away = false;
   resize() {
     const wide = innerWidth > innerHeight * 1.05;
-    this.view.pad = wide ? { top: 44, bottom: 12 } : { top: 54, bottom: this.under() };
+    this.view.pad = { top: this.covered(), bottom: wide ? 12 : this.under() };
     this.view.padRight = wide ? 300 : 0;
     this.view.settle();
+  }
+  /** how much of the picture the goal covers: the map can be pulled out from under it, however many lines it has */
+  private covered() {
+    return below(this.bar);
   }
   /** how much of the picture the panel covers on a phone held upright */
   private under() {
@@ -273,6 +277,7 @@ export class Fight implements Scene {
         button(sign('menu'), () => this.menu(), { class: 'round', id: 'menu' }),
       ),
     );
+    this.view.pad.top = this.covered();
   }
   /** how the ground stands, and what the next turn does to it */
   private flowing() {
@@ -1893,8 +1898,7 @@ export class Fight implements Scene {
     await this.tell(t.scene);
     if (t.join) {
       const v = R.byId(this.b, t.b)!;
-      v.side = 'player';
-      v.ai = undefined;
+      joined(v);
       v.done = true;
       this.view.sync(this.b.units);
       sfx('join');
@@ -2313,7 +2317,7 @@ export class Fight implements Scene {
       if (q.target === v) end();
     });
     v.append(e);
-    e.append(button(sign('close'), end, { class: 'x', sound: 'back', id: 'close' }));
+    e.firstElementChild!.append(button(sign('close'), end, { class: 'x', sound: 'back', id: 'close' }));
     return v;
   }
   menu() {

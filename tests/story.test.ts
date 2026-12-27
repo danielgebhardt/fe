@@ -74,7 +74,7 @@ describe('scenes', () => {
           open++;
           expect(
             r[0] === 'all' ||
-              /^saw:(\w+:)?(awake|boss|kept|broken|struck:\d+)$/.test(r[0]!) ||
+              /^saw:(\w+:)?(awake|boss|kept|back|fell:\w+|broken|struck:\d+)$/.test(r[0]!) ||
               /^hurt:(garrick|rhosyn)$/.test(r[0]!) ||
               (r[0]!.startsWith('won:') ? !!BATTLES[r[0]!.slice(4)] : r[0]!.split(/[|&]/).every((q) => known(q.replace('new:', '')))),
             l,

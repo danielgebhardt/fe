@@ -96,7 +96,7 @@ describe('the wagon with the candles', () => {
     expect(expected(b)).toEqual([]);
     for (const [y, n] of [
       [20, 3],
-      [13, 4],
+      [12, 3],
       [8, 3],
       [5, 3],
     ] as const) {

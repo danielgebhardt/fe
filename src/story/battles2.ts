@@ -487,8 +487,8 @@ const s7: Def = {
       id: 'candles',
       name: "Barnaby's Wagon",
       face: 'barnaby',
-      mov: -2,
-      plus: { hp: 16, def: 6 },
+      mov: -1,
+      plus: { hp: 34, def: 8 },
     },
     b: { cls: 'brigand', lv: 19, items: ['steelaxe'], ai: 'wait', sight: 5 },
     m: { cls: 'mercenary', lv: 19, items: ['steelsword'], ai: 'wait', sight: 5 },
@@ -513,11 +513,10 @@ const s7: Def = {
     },
     {
       turn: 0,
-      past: { id: 'candles', y: 13 },
+      past: { id: 'candles', y: 12 },
       who: [
         ['c', 9, 7],
         ['c', 2, 8],
-        ['c', 9, 14],
         ['q', 3, 6],
       ],
       note: 'Hooves! They want the horse, too.',
@@ -545,7 +544,7 @@ const s7: Def = {
   ],
   goal: { kind: 'bring', need: 1, tiles: [[5, 0]] },
   goalText: 'Bring the wagon to the north end of the hollow',
-  how: 'The wagon rolls on by itself after the enemy turn, three tiles at a time, and it stops when a foe is within three tiles of its way. Somebody is waiting behind nearly every bend.',
+  how: 'The wagon rolls on by itself after the enemy turn, four tiles at a time, and it stops when a foe is within three tiles of its way. Somebody is waiting behind nearly every bend.',
   lose: 'Lost if the wagon is broken, or if Tamsin falls.',
   lostText: 'There are candles all over the road, and the robbers are looking into the empty boxes for the gold. There never was any gold.',
   prize: { item: 'thedoor', text: 'The Door is in the wagon now. It is a real one. Arrows do nothing to whoever carries it.' },
@@ -956,7 +955,7 @@ const s8: Def = {
   ],
   quotes: {
     orrin: { fight: 'Mind the furniture, please! It was here before any of us!', dies: "Well struck! ...Somebody help me up. No, not you, you're bleeding." },
-    idris: { fight: 'I am very sorry about this! It is in the contract!', dies: 'It was... such a short paper...' },
+    idris: { fight: 'I am very sorry about this! It is in the contract!', dies: 'I give up! It was... such a short paper...' },
   },
 };
 

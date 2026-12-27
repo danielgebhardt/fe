@@ -3,7 +3,7 @@ import type { App, Scene } from './app.ts';
 import { MapView, picture } from './mapview.ts';
 import { finish } from '../world/land.ts';
 import { Groundwork, type MapPicture } from '../world/field.ts';
-import { LAND, open, place, PLACES, nextOf, type Place } from '../story/route.ts';
+import { LAND, place, nextOf, type Place } from '../story/route.ts';
 import { BATTLES, type Def } from '../story/battles.ts';
 import type { Game } from './save.ts';
 import { button, el } from '../ui/dom.ts';
@@ -13,7 +13,7 @@ import { play } from '../audio/music.ts';
 import { shopPage } from '../ui/supplies.ts';
 import { campMenu, companyPage, friendsPage, prepare, talksOpen, towerPage } from '../ui/camp.ts';
 import { quotes } from '../ui/dom.ts';
-import { keep } from './save.ts';
+import { keep, ways } from './save.ts';
 import { teach } from '../ui/teach.ts';
 
 const LANDDEF: Def = {
@@ -125,7 +125,7 @@ export class Atlas implements Scene {
     if (!this.walking) this.view.drag(dx, dy);
   }
   private flags() {
-    return PLACES.filter((p) => open(p, this.g.done, [...this.g.lost, ...this.g.away.map((u) => u.id)]));
+    return ways(this.g);
   }
   tap(sx: number, sy: number) {
     if (this.walking) return;

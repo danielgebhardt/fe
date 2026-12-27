@@ -713,6 +713,15 @@ b.max {
   gap: 12px;
   margin-bottom: 10px;
 }
+/* the title and the way out stay where they are while the rest of a long page goes by */
+.page > header:not(.tall > header) {
+  position: sticky;
+  top: -14px;
+  z-index: 3;
+  margin: -14px -14px 0;
+  padding: 14px 14px 10px;
+  background: #211f45;
+}
 .page h2 {
   font: 600 27px/1 var(--big);
   color: var(--gold2);
@@ -735,9 +744,9 @@ b.max {
   top: 12px;
   right: 12px;
 }
-.unitpage header {
+.unitpage > header {
   justify-content: flex-start;
-  padding-right: 52px;
+  padding-right: 66px;
 }
 .unitpage header > div:last-of-type {
   flex: 1;

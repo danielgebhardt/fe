@@ -16,6 +16,9 @@ import { isWeapon, item, canUse, spots } from '../rules/battle.ts';
 import { MOODS } from './moods.ts';
 import { sfx } from '../audio/sfx.ts';
 
+/** where the picture is free again below the goal of a battle */
+export const below = (box: HTMLElement) =>
+  Math.max(innerWidth > innerHeight * 1.05 ? 44 : 54, (box.querySelector('.goal')?.getBoundingClientRect().bottom ?? 0) + 6);
 export type Tint = 'move' | 'hit' | 'help' | 'danger' | 'place' | 'goal';
 const TINTS: Record<Tint, [number, number, number]> = {
   move: [70, 140, 255],

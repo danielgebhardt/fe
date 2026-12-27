@@ -1,15 +1,16 @@
 /** Two banks, two sworn friends, a piper, a company that parts and comes together again, a trail of blood, and a paper that passes from hand to hand. */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SONGS } from '../src/audio/songs.ts';
-import { homecoming, part, raise, repair, reunited, type Game } from '../src/game/save.ts';
+import { homecoming, part, raise, repair, reunited, told, ways, type Game } from '../src/game/save.ts';
 import { trial } from '../src/game/trial.ts';
-import { begin, byId, canPlay, cls, dist, perfect, pipe, RAGE, reach, terrain, verdict } from '../src/rules/battle.ts';
+import { begin, byId, canPlay, witnessed, cls, dist, perfect, pipe, RAGE, reach, terrain, verdict } from '../src/rules/battle.ts';
 import { call, heir, marked, pull, scent, shift, snatch } from '../src/rules/ground.ts';
 import { TERRAIN } from '../src/rules/data.ts';
-import { arrivals, hero, start } from '../src/rules/setup.ts';
+import { arrivals, foe, hero, joined, start } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
-import { open as isOpen, PLACES, WHOLE } from '../src/story/route.ts';
+import { PLACES, WHOLE } from '../src/story/route.ts';
 
 const upTo = (id: string) => trial(WHOLE.slice(0, WHOLE.indexOf(id))),
   open = (g: Game, id: string) => start(id, reunited(g, id), null, 7),
@@ -269,11 +270,89 @@ describe('nothing of an old turn is left', () => {
 });
 it('a side battle about somebody waits while they have gone their own way', () => {
   const g = upTo('c13'),
-    p = place('s4'),
-    missing = () => [...g.lost, ...g.away.map((u) => u.id)];
+    p = place('s4');
   g.done = g.done.filter((id) => id !== 's4');
   expect(g.away.some((u) => u.id === p.who)).toBe(true);
-  expect(isOpen(p, g.done, missing())).toBe(false);
+  expect(ways(g)).not.toContain(p);
   g.away = [];
-  expect(isOpen(p, g.done, missing())).toBe(true);
+  expect(ways(g)).toContain(p);
+});
+
+describe('whoever was a foe before and comes along', () => {
+  const marks = (u: Unit) => [u.side, u.ai, u.sight, u.to, u.iron, u.mild, u.sworn, u.mov];
+  it('keeps nothing of what they only had for that battle', () => {
+    for (const d of Object.values(BATTLES))
+      for (const f of Object.values(d.foes))
+        if (f.hero && f.side !== 'ally') {
+          const u = foe(f, 1, 1, 'x');
+          joined(u);
+          expect(marks(u), f.hero).toEqual(['player', ...Array(7).fill(undefined)]);
+        }
+  });
+  it('is put right in a game that an older version kept, and keeps what they have learned to walk since', () => {
+    const g = upTo('c11'),
+      f = Object.values(BATTLES['s5']!.foes).find((q) => q.hero === 'wren')!,
+      w = { ...foe(f, 1, 1, 'x'), side: 'player' as const, ai: undefined };
+    w.mov = -1 + 2;
+    g.co.units = [...g.co.units.filter((u) => u.id !== 'wren'), w];
+    g.battle = open(g, 'c11');
+    g.battle.units.push({ ...structuredClone(w), id: 'wren', x: 0, y: 0 });
+    g.battle.units = g.battle.units.filter((u, i, l) => u.id !== 'wren' || i === l.length - 1);
+    const out = repair(structuredClone(g), 0)!;
+    for (const u of [out.co.units.find((q) => q.id === 'wren')!, byId(out.battle!, 'wren')!])
+      expect(marks(u)).toEqual(['player', ...Array(6).fill(undefined), 2]);
+  });
+});
+it('the save knows whom the company struck down before they could come along', () => {
+  const b = start('c3', upTo('c3').co, null, 1);
+  expect(witnessed(b)).toEqual([]);
+  byId(b, 'nadira')!.hp = 0;
+  expect(witnessed(b)).toContain('fell:nadira');
+  const g = upTo('c3');
+  expect(told(g)[0]).toContain('new:nadira');
+  homecoming(g, b);
+  g.co.units = g.co.units.filter((u) => u.id !== 'nadira');
+  expect(told(g)[0]).not.toContain('new:nadira');
+});
+
+it('a game kept after side battle 5 by the version of 2026-12-26 heals the one who joined there, wherever they are written down', () => {
+  const old = JSON.parse(readFileSync(new URL('kept/after-s5-in-c10.json', import.meta.url), 'utf8')) as Game,
+    g = repair(structuredClone(old), 1)!;
+  expect(old.co.units.find((u) => u.id === 'wren')!.iron).toBe(true);
+  for (const units of [g.co.units, g.battle!.units, g.round!.units, g.before!.units]) {
+    const w = units.find((u) => u.id === 'wren')!;
+    expect([w.iron, w.to, w.mov]).toEqual([undefined, undefined, undefined]);
+  }
+});
+it('a battle kept before the stair of the tomb was moved has it where the goal is', () => {
+  const g = upTo('c10');
+  g.battle = open(g, 'c10');
+  g.battle.rows = g.battle.rows.map((r, y) => (y === 7 ? '#~~#i##iiiii##iiiiu#' : r));
+  const b = repair(structuredClone(g), 0)!.battle!;
+  for (const [x, y] of (b.goal as { tiles: [number, number][] }).tiles) expect(b.rows[y]![x]).toBe('u');
+  expect(b.rows[7]!.length).toBe(20);
+});
+it('whoever left the night before says nothing until they are back on the field', () => {
+  const g = upTo('c13');
+  g.next = { id: 'c13', part: 'before', picked: null };
+  const away = g.away.map((u) => u.id);
+  expect(told(g)[1]).toEqual(expect.arrayContaining(away));
+  expect(told(g, true)[0]).toEqual(expect.arrayContaining(away));
+  const b = open(g, 'c13');
+  b.turn = 5;
+  expect(witnessed(b)).not.toContain('back');
+  arrivals(b, 'player', reunited(g, 'c13'));
+  expect(witnessed(b)).toContain('back');
+  homecoming(g, b);
+  expect(g.co.units.every((u) => !u.back)).toBe(true);
+});
+it('comes home clean from the battle in which they were won over, also if they still had it all when it ended', () => {
+  const g = upTo('s5'),
+    b = start('s5', g.co, null, 3),
+    w = byId(b, 'wren')!;
+  w.side = 'player';
+  expect([w.iron, w.mov]).toEqual([true, -1]);
+  homecoming(g, b);
+  const u = g.co.units.find((q) => q.id === 'wren')!;
+  expect([u.iron, u.to, u.mov, u.ai]).toEqual([undefined, undefined, undefined, undefined]);
 });
