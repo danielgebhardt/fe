@@ -205,7 +205,8 @@ export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
   // a weapon that breaks doesn't strike again, whatever the speed
   const most = landing,
     breaks = f.a.can && !item(f.a.weapon!).lasting && f.a.weapon!.uses <= f.a.times;
-  const { a: lossA, d: lossD } = toll(f, a, d);
+  const { a: lossA, d: lossD, back } = toll(f, a, d),
+    foe = { ...f.d, can: f.d.can && back }; // whoever is sure to fall first has no blow to tell about
   const side = (u: Unit, o: Forecast['a'], loss: number, right: boolean) => {
     const w = o.weapon ?? armed(u);
     return el(
@@ -227,7 +228,7 @@ export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
   const num = (o: Forecast['a'], k: 'dmg' | 'hit' | 'crit') =>
     !o.can ? '–' : k === 'dmg' ? [String(o.dmg), most(o) > 1 ? el('em', {}, `×${most(o)}`) : null, o.eff ? el('em', 'eff', '!') : null] : `${o[k]}`;
   const r = (label: string, k: 'dmg' | 'hit' | 'crit') =>
-    el('div', 'cmp', el('b', { class: k }, num(f.d, k)), el('span', {}, label), el('b', { class: k }, num(f.a, k)));
+    el('div', 'cmp', el('b', { class: k }, num(foe, k)), el('span', {}, label), el('b', { class: k }, num(f.a, k)));
   return el(
     'div',
     'forecast',
@@ -239,8 +240,8 @@ export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
           f.a.weapon!.uses === 1 ? `${item(f.a.weapon!).name}: the next hit breaks it.` : `${item(f.a.weapon!).name}: only ${f.a.weapon!.uses} hits are left.`,
         )
       : null,
-    el('div', 'sides', side(d, f.d, lossD, false), side(a, f.a, lossA, true)),
-    ((g) => asks(g, [[g.children[1] as HTMLElement, truly(d, f.d, a, f.a)]]))(el('div', 'nums', r('Damage', 'dmg'), r('Hit %', 'hit'), r('Crit %', 'crit'))),
+    el('div', 'sides', side(d, foe, lossD, false), side(a, f.a, lossA, true)),
+    ((g) => asks(g, [[g.children[1] as HTMLElement, truly(d, foe, a, f.a)]]))(el('div', 'nums', r('Damage', 'dmg'), r('Hit %', 'hit'), r('Crit %', 'crit'))),
   );
 }
 const BEAT: Partial<Record<Kind, [string, string]>> = {

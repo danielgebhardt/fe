@@ -431,7 +431,7 @@ export class Campaign {
           done('on');
           return;
         }
-        g.round = g.before = undefined;
+        g.round = g.before = g.defeat = undefined;
         const { came } = homecoming(g, o.b);
         g.next = { id, part: 'after', picked: null, saw: witnessed(o.b) };
         keep(g);
@@ -444,16 +444,16 @@ export class Campaign {
         g.co,
         (o) => void over(o),
         (q, dawn) => {
-          if (q) {
-            g.battle = q;
-            if (dawn) {
-              g.before = g.round?.id === q.id && g.round.turn === q.turn - 1 ? g.round : undefined;
-              g.round = structuredClone(q);
-            }
-            keep(g);
-          } else fell(b);
+          g.battle = q;
+          g.defeat = undefined;
+          if (dawn) {
+            g.before = g.round?.id === q.id && g.round.turn === q.turn - 1 ? g.round : undefined;
+            g.round = structuredClone(q);
+          }
+          keep(g);
         },
       ));
+      f.onLost = () => fell(b);
       f.dawn = () => g.round;
       f.eve = () => g.before;
       f.canChoose = g.done.length > 0;

@@ -268,14 +268,15 @@ export function strikes(f: Forecast): ('a' | 'd')[] {
   return order;
 }
 /** what a fight can cost both sides if every blow lands, one after the other: whoever is sure to have fallen by then doesn't strike any more */
-export function toll(f: Forecast, a: Unit, d: Unit): { a: number; d: number } {
-  const lost = { a: 0, d: 0 },
+export function toll(f: Forecast, a: Unit, d: Unit): { a: number; d: number; /** the one attacked gets to strike at all */ back: boolean } {
+  const lost = { a: 0, d: 0, back: false },
     sure = { a: 0, d: 0 },
     left = { a: landing(f.a), d: landing(f.d) };
   for (const by of strikes(f)) {
     const [u, v, o, to] = by === 'a' ? ([a, d, f.a, 'd'] as const) : ([d, a, f.d, 'a'] as const);
     if (!o.can || left[by]-- <= 0) continue;
     lost[to] += o.dmg;
+    if (by === 'd') lost.back = true;
     if (o.hit >= 100) sure[to] = Math.min(sure[to] + o.dmg, u.mild && !v.lead ? v.hp - 1 : Infinity);
     if (sure[to] >= v.hp) break;
   }
