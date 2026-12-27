@@ -1,11 +1,12 @@
 /** Whoever has fallen, stayed behind or left the field says nothing, and nobody answers them. */
 import { describe, expect, it } from 'vitest';
-import { fight, byId, verdict } from '../src/rules/battle.ts';
+import { fight, byId, verdict, witnessed } from '../src/rules/battle.ts';
 import { threat } from '../src/rules/ai.ts';
 import { arrivals, hero, start, type Company } from '../src/rules/setup.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
 import { SCENES } from '../src/story/scenes.ts';
+import { fresh, homecoming } from '../src/game/save.ts';
 import { atHome, company, linesFor, onField } from '../src/story/script.ts';
 
 const all = Object.keys(CAST),
@@ -29,7 +30,7 @@ export function loose(text: string, sure: Set<string>): string[] {
     const [k, a] = l.split(' ') as [string, string?];
     if (k === 'if') {
       open.push({
-        ids: a === 'all' ? all : /^(won|saw):/.test(a!) ? [] : a!.split(/[|&]/).map((q) => q.replace('new:', '')),
+        ids: a === 'all' ? all : /^(won|saw|hurt):/.test(a!) ? [] : a!.split(/[|&]/).map((q) => q.replace('new:', '')),
         any: a!.includes('|'),
         not: false,
       });
@@ -90,6 +91,26 @@ describe('who speaks', () => {
     atHome(all, ['wystan']);
     expect(company.here.has('edda')).toBe(true);
     expect([...company.gone]).toEqual(['wystan']);
+  });
+  it('whoever is too badly hurt to fight speaks between battles, but not on the field', () => {
+    const rest = all.filter((q) => q !== 'linnet');
+    atHome([...rest, 'linnet', 'hurt:linnet'], []); // as the campaign tells it: the story keeps her
+    onField(start('s5', co(rest), null, 1, undefined, ['linnet']), rest);
+    expect(company.gone.has('linnet')).toBe(true);
+    expect(company.here.has('finch')).toBe(true);
+    expect(linesFor(SCENES.s5b!)).toContain("finch: She won't stop for a stranger. It has to be me.");
+    atHome([...rest, 'linnet', 'hurt:linnet'], []);
+    expect(company.gone.has('linnet')).toBe(false);
+  });
+  it('the story remembers how a battle went', () => {
+    const b = start('c8', co(), null, 1);
+    expect(witnessed(b)).toEqual([]);
+    byId(b, 'pask')!.hp = 0;
+    byId(b, 'cart2')!.hp = 0;
+    expect(witnessed(b)).toEqual(['boss', 'broken']);
+    const g = fresh(1, true);
+    homecoming(g, b);
+    expect(g.seen).toEqual(['saw:c8:boss', 'saw:c8:broken']);
   });
   it("somebody who isn't with the company yet may speak", () => {
     atHome([], []);

@@ -1351,7 +1351,7 @@ add({
     quotes: {
       pask: {
         fight: 'Log. A quarter past nine. Persons on my deck. None of them wiped their boots.',
-        dies: 'Log... The Commodore... goes below. No further... entries...',
+        dies: 'Log. The Commodore is... being carried below. Mind the... mind the ink...',
       },
       cart1: { dies: "The wheel's gone! Everybody out! Run back to the beach! Hold hands!" },
       cart2: { dies: "It wasn't me! It was the wheel! Run!" },

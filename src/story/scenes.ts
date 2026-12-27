@@ -259,6 +259,8 @@ right tamsin
 finch: So. That lock took me nine breaths. I'm a bit ashamed. It should have been five.
 tamsin(glad): Finch, I take back everything I said about the pie you stole.
 finch: What did you say about the pie?
+finch: Never mind. Look, this was hanging next to the keys. It's what he pays his guards, with all their contracts in the back.
+tamsin: ...Not on the last page, it isn't.
 left garrick
 garrick: There are forty people down here, my lady. Farmers, a priest, half a garrison. None of them wanted to swear.
 tamsin: Then we take them out through the front door. And I want to read that letter.
@@ -270,8 +272,8 @@ nadira: Stop there, please. I'm paid to guard this door until midnight. It isn't
 tamsin: What's behind the door?
 nadira: Onions, as far as I know.
 tamsin: There were forty prisoners behind the other one. Did he tell you about them?
-nadira: ...He told me "storage".
-tamsin: I've read what he makes people sign. On the last page he keeps the right to pay you nothing at all.
+nadira: ...I saw children. He said their parents would come for them. The rest of the cellar was "storage".
+tamsin: I've read the contract he gives his guards. On the last page he keeps the right to pay you nothing at all.
 nadira(shock): There is a last page?
 nadira(shut): ...
 nadira: Nadira Sool. I came two thousand miles to work for an honest man, and I have been guarding onions.
@@ -379,6 +381,9 @@ song grief
 garrick: This is a good gate. It is only wide enough for one, too.
 tamsin(shock): No.
 garrick: My lady. Tamsin. I carried that banner behind your mother for twenty years. I know what it looks like when somebody is meant to hold it.
+if hurt:garrick
+garrick: And this leg won't climb a mountain. But a man can lean on a good gate and hold it shut for a long time.
+fi
 tamsin(angry): I'm not ordering you to do this!
 garrick(glad): No. That is the beauty of the old law. You can't.
 > He unties a faded blue ribbon from the pole, looks at it, and ties it back on again, a little higher.
@@ -540,13 +545,17 @@ right tamsin
 edda: There. On the far hill. They must have come while we were burying people.
 > Torches, in perfectly straight rows, as far as anyone can see. In front of them stands a woman in black armor.
 right crane
-crane: Lady Hale. I am General Crane. I command the Sworn. I'm told you have been kind to my men, and I thank you for that.
+crane: Lady Hale. I am General Crane. I command the Sworn.
+crane: I'm told you sat with my men on Crow Pass when they woke up, and I thank you for that.
 crane: I am not sworn myself. Somebody has to be able to say no. So believe me when I say I have asked for this carefully.
 crane: Give me the banner. In return this town keeps its walls, its lord, and its sleep.
 tamsin: And if I don't?
 crane(sad): Then I'll send somebody down to ask you again. I would rather not. You know him.
 song grief
 > A man steps out of the first row. He wears a navy cape. He stands very straight.
+if hurt:garrick
+> He is standing on the bad leg. It bends in the wrong place, and he doesn't look down at it.
+fi
 tamsin(shock): Garrick!
 > His eyes shine like tin.
 garricktin(sad): My lady. The general has told me to bring her the banner.
@@ -609,6 +618,9 @@ song grief
 garricktin(sad): My lady. The hour is over.
 tamsin(shock): Garrick...
 garricktin(shut): She said "Go down the road and get it." She didn't say... "Gallop." So I'm walking. I can't... make it any slower than this.
+if hurt:garrick
+garricktin(sad): The leg is no better. It just... isn't asked.
+fi
 garricktin: You should know that nothing you have will stop me. And I can't tell you to run. I tried. The words won't... come out.
 tamsin(sad): You just told us.
 garricktin(sad): ...So I did. Don't stand near me, my lady. I still never miss.
@@ -652,6 +664,8 @@ rhosyn: My whole wing swore. Eleven riders. I left the night before, and I told 
 signe: Then you're on the wrong side of this beach. The people who left are over here. We've got a flag and everything.
 rhosyn: Is it always like this with you?
 signe(glad): No, usually Butter does the talking.
+rhosyn: If your lady ever finds out how to wake somebody up for good, I want to be the first one she tells.
+signe: She'll tell you. She can't keep a secret. It's why we like her.
 > Rhosyn pulls a strip of leather off her reins and ties it to the banner.
 `,
   c7v: `
@@ -684,6 +698,14 @@ emeric: What did she order, exactly? "Go down the road and get it." I believe th
 tamsin(sad): ...
 edda: That clever old man.
 song home
+if new:rhosyn
+right rhosyn
+left tamsin
+rhosyn: I read my orders again. They say to keep you on that side of the gate. You're on this side now, so I'm out of orders.
+rhosyn(sad): My wing swore. Eleven riders. I left the night before, and I told them too late. I'd like to stop hiding.
+tamsin: Then come with us. I have somebody to wake up, too. If I find out how it's done, I'll tell you first.
+> She tears the paper in half and ties one strip of it to the banner.
+fi
 left rhosyn
 right lucan
 rhosyn: So this is all of you? I thought there would be more. The general talks about you as if you were an army.
@@ -777,7 +799,12 @@ tamsin: Then we go first. And nobody stays on the wet sand when the water comes 
   c8c: `
 bg sea green day
 song home
+if saw:broken
+> By noon the sea is back, and the road is gone. One cart lies out there on its side.
+> Its children ran back to the beach, and Thimble has fetched every one of them, two at a time. The last flight was for a cat.
+else
 > By noon the sea is back, and the road is gone. Thimble has flown across four more times, for everybody who missed a cart, and for one boot and a cat.
+fi
 if hob
 left hob
 right nia
@@ -795,6 +822,9 @@ fi
 left rhosyn
 right tamsin
 rhosyn(shut): The ships are leaving. All three of them, with every sail they have. They aren't even looking at us.
+if saw:boss
+rhosyn: They had to carry the commodore below. He was still telling somebody what to write down.
+fi
 tamsin: Isn't that good?
 rhosyn: They're sailing south, to the abbey harbor. You don't send three ships for one flag. You send three ships if you want to carry a lot of people.
 song none
@@ -1059,6 +1089,9 @@ tamsin(angry): Please do.
 bg cliff green gold
 song home
 > The young gryphons sit on the cliff in a row and shout at each other. Every now and then one of them falls off, and remembers in the middle.
+if saw:broken
+> There is a gap in the row. Far down the road something small is calling from a cart, and all of them stop and listen until it is gone.
+fi
 if signe
 left signe
 right tamsin
@@ -1090,7 +1123,7 @@ bg n green dusk
 song home
 left perpetua
 right linnet
-perpetua: Before we go, I want to show you two something. It's in the flour. Nobody ever looks in the flour.
+perpetua: Come here, you two. I want to show you something. It's in the flour. Nobody ever looks in the flour.
 > A big jar, full of small purses. There are thirty-six of them.
 perpetua: One comes every month. There is never a letter. But look at the knot.
 left finch
@@ -1168,7 +1201,7 @@ wren: How many of them are "l"?
 finch(glad): One. I'll show you.
 left tamsin
 right wren
-tamsin: We're four days from a lake that I don't like the sound of. I could use somebody who can get into places.
+tamsin: Most of the places I have to go don't want me in them. I could use somebody who can get into places.
 wren: What does it pay?
 tamsin: Soup.
 wren(glad): ...I'll take it. But I'm keeping the boots.
@@ -2178,9 +2211,9 @@ left signe
 right rhosyn
 signe: I've been thinking. When this is over, you should see my mountains. There's a ledge that's big enough for two.
 rhosyn: Two riders?
-signe: Two riders, one gryphon, one wyvern. And ten more, if they'd like to come. We'd have to build a bigger ledge.
+signe: Two riders, one gryphon, one wyvern. And eleven more, if they'd like to come. We'd have to build a bigger ledge.
 rhosyn(shock): ...You counted my wing.
-signe: You said eleven names. One of them's yours, isn't it? You always leave yourself out.
+signe: You say eleven names every night. There were twelve of you. You always leave yourself out.
 rhosyn(sad): I didn't think anyone was listening.
 signe(glad): Butter was. He tells me everything.
 > Rhosyn doesn't walk around that night, or the night after it.

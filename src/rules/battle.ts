@@ -723,6 +723,12 @@ export function perfect(b: Battle): boolean {
         ? !b.flags.alarm && b.units.some((u) => u.ai === 'watch')
         : false;
 }
+/** what the story may ask about later: the Sworn woke up, a leader was beaten, something was lost that could have been saved */
+export const witnessed = (b: Battle): string[] => [
+  ...(b.flags.awake ? ['awake'] : []),
+  ...(b.units.some((u) => u.boss && u.side === 'enemy' && u.hp <= 0) ? ['boss'] : []),
+  ...((b.goal.kind === 'bring' || b.goal.kind === 'free') && !perfect(b) ? ['broken'] : []),
+];
 /** how it stands in a battle where something is counted */
 export function tally(b: Battle): string {
   const g = b.goal;

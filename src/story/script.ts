@@ -3,7 +3,7 @@ import { byId, gone as left } from '../rules/battle.ts';
 import type { Battle } from '../rules/types.ts';
 import { CAST } from './cast.ts';
 
-/** who is with the company and who can't speak: lines of the gone are left out, `if hob` looks at who is here, `if won:s2` whether a battle was won, and `if saw:awake` whether that happened in the battle that has just ended */
+/** who is with the company and who can't speak: lines of the gone are left out, `if hob` looks at who is here, `if won:s2` whether a battle was won, `if saw:awake` whether that happened in the battle that has just ended (`witnessed`), `if saw:c8:boss` the same of an earlier one, and `if hurt:garrick` whether somebody of the story can't fight any more */
 export type Company = { here: Set<string>; gone: Set<string> };
 export const company: Company = { here: new Set(), gone: new Set() };
 /** as the campaign knows it, between battles */
@@ -19,7 +19,8 @@ export function onField(b: Battle, members: string[]) {
       const u = byId(b, id);
       return !!u && u.hp > 0 && !left(b, u);
     },
-    ours = new Set([...members, ...b.units.filter((u) => u.side === 'player').map((u) => u.id)]);
+    // those too badly hurt to fight still speak between battles, but they aren't on the field
+    ours = new Set([...members, ...[...home.here].filter((id) => CAST[id]), ...b.units.filter((u) => u.side === 'player').map((u) => u.id)]);
   company.gone = new Set([...home.gone, ...[...ours].filter((id) => !stands(id))]);
   company.here = new Set([...[...home.here].filter((id) => !company.gone.has(id)), ...b.units.filter((u) => CAST[u.id] && stands(u.id)).map((u) => u.id)]);
 }

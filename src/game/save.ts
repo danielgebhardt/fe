@@ -1,6 +1,6 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
-import { cls, gain, grow, pair, perfect } from '../rules/battle.ts';
+import { cls, gain, grow, pair, perfect, witnessed } from '../rules/battle.ts';
 import { carried, expected, hero, start, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
@@ -313,6 +313,7 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     ...(again ? [] : [extra?.item, BATTLES[b.id]!.prize?.item]).flatMap((i) => (i ? [carried(i)] : [])),
   ];
   if (extra) g.seen.push(`all:${b.id}`);
+  if (!again) g.seen.push(...witnessed(b).map((q) => `saw:${b.id}:${q}`));
   g.turns += b.turn;
   return { fell, came };
 }
