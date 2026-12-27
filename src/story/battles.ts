@@ -130,6 +130,7 @@ export type Def = {
     every: number;
     most: number;
     note: string;
+    /** the same when only one of them comes */ one: string;
   };
   /** people of a house who fight for the wrong side: these of the company can send them home, and no more than `most` may be struck down */ house?: {
     by: string[];

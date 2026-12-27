@@ -509,6 +509,16 @@ describe('men at a gate', () => {
     }
     expect(n).toBe(d.most);
   });
+  it('it is said how many come', () => {
+    for (const fallen of [1, 2]) {
+      const b = field('c17');
+      b.turn = 2;
+      for (const u of b.units.filter((q) => q.post).slice(0, fallen)) u.hp = 0;
+      const [a] = arrivals(b, 'enemy').filter((q) => q.units.some((u) => u.post));
+      expect(a!.units.length).toBe(fallen);
+      expect(a!.note).toMatch(fallen === 1 ? /^One man / : /^Two men /);
+    }
+  });
   it('nobody comes for one who has only been pushed off his place', () => {
     const b = field('c17');
     b.turn = 2;

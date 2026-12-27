@@ -31,7 +31,7 @@ import {
   verdict,
 } from '../src/rules/battle.ts';
 import { CLASSES, ITEMS } from '../src/rules/data.ts';
-import { arrivals, carried, expected, foe, hero, joins, places, start, type Company } from '../src/rules/setup.ts';
+import { arrivals, carried, expected, foe, hero, joins, places, standing, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
@@ -410,6 +410,12 @@ describe('from battle to battle', () => {
         const co: Company = { ...fresh(1, false).co, units: who.filter((id) => !gone.includes(id)).map(hero) },
           n = (lost: string[], units = co.units) => start(d.id, { ...co, units }, null, 1, undefined, lost).units.filter((u) => u.side === 'player').length;
         expect(n(gone), `${d.id} without ${gone.join()}`).toBe(Math.min(n([], who.map(hero)), co.units.length));
+        // and whoever stands where one of them would have can be moved like anybody else
+        const b = start(d.id, co, null, 1, undefined, gone),
+          free = new Set(standing(b).map(String));
+        if (d.split === undefined)
+          for (const u of b.units)
+            if (u.side === 'player' && !fixed.includes(u.id)) expect(free.has(`${u.x},${u.y}`), `${d.id} without ${gone.join()}: ${u.id}`).toBe(true);
         short++;
       }
     }

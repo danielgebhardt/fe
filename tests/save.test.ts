@@ -4,6 +4,7 @@ import { fresh, homecoming, repair, type Game } from '../src/game/save.ts';
 import { trial } from '../src/game/trial.ts';
 import { enemyTurn } from './sim.ts';
 import { begin, verdict } from '../src/rules/battle.ts';
+import { relief } from '../src/rules/feats.ts';
 import { hero, start } from '../src/rules/setup.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { PLACES, nextOf, open, promised, type Place } from '../src/story/route.ts';
@@ -162,9 +163,29 @@ describe('a battle that was decided while a turn began', () => {
     expect(h.before).toBeUndefined();
     expect(plain(again(h))).toEqual(plain(h));
   });
+  it('and if that turn was lost as well there is no way back to it', () => {
+    const g = g0();
+    g.battle!.flags.lost = g.round!.flags.lost = g.before!.flags.lost = true;
+    const h = again(g);
+    expect([h.defeat?.id, h.round, h.before]).toEqual(['c3', undefined, undefined]);
+  });
   it('and one that isn’t stays as it is', () => {
     const h = again(g0());
     expect([h.battle?.turn, h.round?.turn, h.before?.turn, h.defeat]).toEqual([7, 7, 6, undefined]);
+  });
+});
+describe('the first men at a gate', () => {
+  it('count among those who hold it in a battle that an older version kept, too', () => {
+    const g = at(before('c17')),
+      b = start('c17', g.co, null, 5),
+      held = b.units.filter((u) => u.post).map((u) => u.id);
+    expect(held.length).toBeGreaterThan(0);
+    for (const u of b.units) delete u.post;
+    b.turn = 2;
+    g.battle = b;
+    const h = again(g).battle!;
+    expect(h.units.filter((u) => u.post).map((u) => u.id)).toEqual(held);
+    expect(relief(h)).toEqual([]);
   });
 });
 describe('somebody who comes along after a battle in any case', () => {

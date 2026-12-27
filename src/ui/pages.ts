@@ -168,11 +168,7 @@ export function choosePath(app: App, u: Unit, pick: (to: string) => void) {
     body = el(
       'div',
       'paths',
-      el(
-        'p',
-        'forgood',
-        `This is for good. ${u.name} gets better at everything at once, starts again at level 1, and learns less than half as fast from then on.`,
-      ),
+      el('p', 'forgood', `This is for good. ${u.name} gets stronger at once, starts again at level 1, and learns less than half as fast from then on.`),
     );
   const s = sheet(app, `A new path for ${u.name}`, body, () => {});
   body.append(

@@ -31,7 +31,7 @@ import {
 } from '../rules/feats.ts';
 import { asleep } from '../rules/column.ts';
 import { gloomed, lights, unseen } from '../rules/dark.ts';
-import { arrivals, carried, expected, hero, joined, places, start, type Arrival, type Company } from '../rules/setup.ts';
+import { arrivals, carried, expected, hero, joined, standing, start, type Arrival, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { CAST } from '../story/cast.ts';
 import { keepSettings, settings } from './settings.ts';
@@ -40,6 +40,7 @@ import { DZ } from '../gfx/stage.ts';
 import { Fx } from './fx.ts';
 import { talk } from './talk.ts';
 import { promised } from '../story/route.ts';
+import { voice } from '../story/people.ts';
 import { onField } from '../story/script.ts';
 import { teach, untold } from '../ui/teach.ts';
 import { gained, levelUp, notice, reportPage } from '../ui/notes.ts';
@@ -505,7 +506,7 @@ export class Fight implements Scene {
     if (this.def.split !== undefined) await teach(this.app, 'banks');
     const free0 = (x: number, y: number) => walls.some(([i, j]) => i === x && j === y),
       barAt = (x: number, y: number) => free0(x, y) && this.b.rows[y]![x] === 'B';
-    const { free } = places(this.def),
+    const free = standing(this.b),
       own = this.b.units.filter((u) => u.side === 'player'),
       spots = [...free, ...(this.def.split === undefined ? [] : own.map((u): [number, number] => [u.x, u.y]))].filter(
         ([x, y]) => R.terrain(this.b, x, y).cost.foot < 99,
@@ -1987,7 +1988,7 @@ export class Fight implements Scene {
     this.state = 'busy';
     this.panel();
     this.light(new Map());
-    await talk(this.app, [[v.id, goodbye(b, u, v)]], this);
+    await talk(this.app, [[voice(v), goodbye(b, u, v)]], this);
     R.depart(b, v);
     const e = R.earn(b, u, 10);
     this.seal();

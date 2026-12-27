@@ -142,6 +142,19 @@ export function places(d: Def): { fixed: Record<string, [number, number]>; free:
   );
   return { fixed, free };
 }
+/** the tiles people may be put on before a battle: also the one of somebody who would always stand there, but has fallen for good */
+export const spare = (d: Def, lost: string[]): [number, number][] => {
+  const { fixed, free } = places(d);
+  return [...free, ...Object.keys(fixed).flatMap((h) => (lost.includes(h) ? [fixed[h]!] : []))];
+};
+/** the same in a battle that has been set up */
+export const standing = (b: Battle): [number, number][] => {
+  const d = BATTLES[b.id]!;
+  return spare(
+    d,
+    Object.values(d.start).filter((h) => !b.units.some((u) => u.id === h)),
+  );
+};
 /** those who only come along in the course of this battle */
 export const joins = (d: Def) =>
   new Set(
@@ -177,7 +190,7 @@ export function start(
   const d = BATTLES[id];
   if (!d) throw new Error(`no battle ${id}`);
   n = 0;
-  const { fixed, free } = places(d),
+  const { fixed } = places(d),
     units: Unit[] = [];
   const put = (u: Unit, x: number, y: number) => {
     u.x = x;
@@ -197,10 +210,7 @@ export function start(
       .filter((u) => u.id !== out && !fixed[u.id] && !later.has(u.id) && (!picked || picked.includes(u.id)))
       .sort((p, q) => (d.rule ? Number(useful(d.rule, q)) - Number(useful(d.rule, p)) : 0))
       .slice(0, seats(d, lost));
-  // (where somebody who has fallen would have stood is a place like any other)
-  const open = [...free, ...Object.keys(fixed).flatMap((h) => (lost.includes(h) ? [fixed[h]!] : []))].filter(
-    (p) => !Object.values(spots ?? {}).some((q) => q[0] === p[0] && q[1] === p[1]),
-  );
+  const open = spare(d, lost).filter((p) => !Object.values(spots ?? {}).some((q) => q[0] === p[0] && q[1] === p[1]));
   if (d.split !== undefined) deal(d.split, rest, open, Object.values(fixed));
   const placed = new Set<string>();
   for (const u of rest) {
@@ -417,7 +427,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
       });
     for (const { at, who } of called(b, b.turn)) out.push({ units: send(who, 'r'), bell: at });
     const men = relief(b);
-    if (men.length) out.push({ units: send(men, 'g', true), note: d.post!.note });
+    if (men.length) out.push({ units: send(men, 'g', true), note: d.post![men.length > 1 ? 'note' : 'one'] });
   }
   for (const w of d.waves ?? []) {
     if (comes(b, w) !== b.turn || (w.side ?? 'enemy') !== side) continue;

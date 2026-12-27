@@ -2,10 +2,11 @@
 import { describe, expect, it } from 'vitest';
 import { fight, byId, verdict, witnessed } from '../src/rules/battle.ts';
 import { threat } from '../src/rules/ai.ts';
-import { aboard, arrivals, hero, joined, start, type Company } from '../src/rules/setup.ts';
+import { aboard, arrivals, hero, joined, joins, start, type Company } from '../src/rules/setup.ts';
 import { BATTLES, type Def } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
-import { byBattle } from '../src/story/route.ts';
+import { byBattle, promised } from '../src/story/route.ts';
+import { nameOf, voice } from '../src/story/people.ts';
 import { SCENES } from '../src/story/scenes.ts';
 import { fresh, homecoming, told } from '../src/game/save.ts';
 import { atHome, company, linesFor, onField } from '../src/story/script.ts';
@@ -165,6 +166,7 @@ describe('who speaks', () => {
           });
   it('whoever was struck down as a foe or an ally and speaks afterwards has something to show for it', () => {
     const seen: string[] = [];
+    let came = 0;
     for (const d of Object.values(BATTLES)) {
       const text = SCENES[d.after ?? ''] ?? '';
       for (const id of new Set(struck(d))) {
@@ -189,7 +191,29 @@ describe('who speaks', () => {
         }
       }
     }
+    // the same for those who joined in the middle of it and come along whatever happens
+    for (const d of Object.values(BATTLES).filter((q) => !q.friendly))
+      for (const id of promised(d.id).filter((q) => joins(d).has(q))) {
+        const read = (hp: number) => {
+          const b = start(d.id, co(all.filter((q) => q !== id)), null, 1),
+            g = fresh(1, false);
+          b.units = [...b.units.filter((u) => u.id !== id), { ...structuredClone(hero(id)), side: 'player' as const, hp }];
+          for (const t of d.talks ?? []) if (t.b === id || t.a === id) b.flags[t.scene] = true;
+          g.co.units = all.filter((q) => q !== id).map(hero);
+          homecoming(g, b);
+          g.next = { id: d.id, part: 'after', picked: null, saw: witnessed(b) };
+          const [here, gone] = told(g);
+          return linesFor(SCENES[d.after!]!, { here: new Set(here), gone: new Set(gone) }).join('\n');
+        };
+        expect(read(0), `${d.after}: ${id}`).toMatch(new RegExp(`^${id}[(:]`, 'm'));
+        expect(read(0), `${d.after}: ${id}`).not.toBe(read(20));
+        came++;
+      }
+    expect(came).toBeGreaterThan(3);
     expect([...new Set(seen)].sort()).toEqual(expect.arrayContaining(['agnes', 'ambrose', 'hugo', 'idris', 'ottilie', 'thora']));
+  });
+  it('whoever speaks on the field is called what their card says, also those who have no name of their own', () => {
+    for (const d of Object.values(BATTLES)) for (const u of start(d.id, co(), null, 1).units) expect(u.name, `${d.id}: ${u.id}`).toContain(nameOf(voice(u)));
   });
   it('everybody with a name has a last word when they are struck down', () => {
     for (const d of Object.values(BATTLES))

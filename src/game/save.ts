@@ -91,10 +91,11 @@ export function repair(q: unknown, slot: number): Game | null {
     out.defeat = { id: q.id, picked: out.picked ?? null, why: whyLost(q) };
     out.battle = out.next = undefined;
   }
-  if (out.round && verdict(out.round) === 'lost') {
-    out.round = out.before;
-    out.before = undefined;
-  }
+  for (let i = 0; i < 2; i++)
+    if (out.round && verdict(out.round) === 'lost') {
+      out.round = out.before;
+      out.before = undefined;
+    }
   const now = out.battle ?? (out.defeat && out.round);
   if (out.round && (out.round.id !== (out.battle?.id ?? out.defeat?.id) || out.round.turn !== (now?.turn ?? 0) - (now?.dawn ? 1 : 0))) out.round = undefined;
   if (out.before && (out.before.id !== out.round?.id || out.before.turn !== out.round.turn - 1)) out.before = undefined;

@@ -336,4 +336,61 @@ for (const close of [true, false]) {
   }
   must((await heard()) === 1 && (await spent()), 'and once it is said, it counts');
 }
+// whoever is sent home has no name of their own, but is called what they are, and not by the number they have on the field
+const put = async (q: Game) => {
+  await p.evaluate(
+    ([k, t]) => {
+      (window as never as { __bn: { game: { g: unknown } } }).__bn.game.g = null;
+      for (const o of Object.keys(localStorage)) if (/save|stamp/.test(o)) localStorage.removeItem(o);
+      localStorage.setItem(k!, t!);
+    },
+    [`${KEY}.save1.v1`, JSON.stringify(q)],
+  );
+  await p.reload();
+};
+const hall: Game = { ...trial(before('s11'), 's11'), slot: 1 };
+hall.battle = start('s11', hall.co, null, 5, undefined, hall.lost);
+hall.battle.phase = 'player';
+const master = hall.battle.units.find((u) => u.id === 'lucan')!,
+  servant = hall.battle.units.find((u) => u.home && u.name === 'Gamekeeper')!;
+[master.x, master.y] = [servant.x, servant.y + 1];
+hall.battle.units = hall.battle.units.filter((u) => u === master || u.x !== master.x || u.y !== master.y);
+await put(hall);
+await cont();
+await p.evaluate(`(() => { const f = ${F}, u = f.b.units.find((q) => q.id === 'lucan'); f.pick(u); f.toMenu(); })()`);
+await go(0.3);
+await p.locator('.act', { hasText: 'Send home' }).first().tap();
+must(await until(`!!document.querySelector('.speech.in .tag')`), 'somebody of the household answers');
+const tag = await p.locator('.speech.in .tag').first().textContent();
+await shot();
+must(
+  hall.battle.units.some((u) => u.home && u.name === tag),
+  `and is called what their card says (${tag})`,
+);
+// somebody stands where one who has fallen for good would have stood, and can be given another place like anybody else
+const herd: Game = { ...trial(before('s9'), 's9'), slot: 1 };
+herd.co.casual = false;
+herd.co.units = herd.co.units.filter((u) => u.id !== 'edda');
+herd.lost = ['edda'];
+herd.battle = undefined;
+herd.next = undefined;
+await put(herd);
+await cont();
+await p.evaluate(`(() => { const c = __bn.game; c.g.next = { id: 's9', part: 'before', picked: null }; void c.battle(c.g, false, null); })()`);
+for (let i = 0; i < 200 && (await p.evaluate(`${F}?.state`)) !== 'place'; i++) {
+  // (what is said and explained first)
+  if (await p.locator('.stage, .veil').count()) await p.touchscreen.tap(w / 2, h / 2);
+  await go(0.4);
+}
+must((await p.evaluate(`${F}?.state`)) === 'place', 'the company is being placed');
+await shot();
+const swap = (await p.evaluate(`(() => {
+  const f = ${F}, own = f.b.units.filter((u) => u.side === 'player' && u.id !== 'tamsin'), row = f.def.marks.findIndex((r) => r.includes('2')),
+    at = [f.def.marks[row].indexOf('2'), row], a = own.find((u) => u.x === at[0] && u.y === at[1]), b = own.find((u) => u !== a);
+  if (!a) return 'nobody';
+  const to = [b.x, b.y];
+  f.placeTap(...at); f.placeTap(...to);
+  return a.x === to[0] && a.y === to[1] && b.x === at[0] && b.y === at[1] ? 'swapped' : 'stuck';
+})()`)) as string;
+must(swap === 'swapped', `whoever stands in a fallen starter's place can be swapped (${swap})`);
 await b.close();

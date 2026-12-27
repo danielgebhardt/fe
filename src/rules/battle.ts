@@ -7,6 +7,8 @@ import { heir, scent, snatch } from './ground.ts';
 import { CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
 import { ROOM } from './supplies.ts';
+import { joins } from './setup.ts';
+import { promised } from '../story/route.ts';
 import { aloof, away, callsLeft, hurry, listening, payday, ringing, runners, struckHome, sway, wind, winds, wonOver } from './feats.ts';
 
 export const cls = (u: Unit) => CLASSES[u.cls]!;
@@ -947,6 +949,11 @@ export const witnessed = (b: Battle): string[] => [
   ...(BATTLES[b.id]?.friendly ? [] : b.units)
     .filter((u) => u.hp <= 0 && (u.lord || (u.side === 'enemy' && (CAST[u.id] || (u.home && u.face)))))
     .map((u) => `fell:${u.id}`),
+  // somebody who joined in the middle of it, was struck down as one of the company, and comes along afterwards all the same
+  ...(BATTLES[b.id]?.friendly
+    ? []
+    : [...joins(BATTLES[b.id]!)].filter((id) => promised(b.id).includes(id) && b.units.some((u) => u.id === id && u.side === 'player' && u.hp <= 0))
+  ).map((id) => `fell:${id}`),
   ...wonOver(b).map((id) => `lord:${id}`),
   ...((b.goal.kind === 'bring' || b.goal.kind === 'free' || BATTLES[b.id]?.house) && !perfect(b) ? ['broken'] : []),
 ];

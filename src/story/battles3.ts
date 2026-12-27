@@ -671,6 +671,7 @@ const c17: Def = {
     every: 2,
     most: 10,
     note: 'Two men step up in front of the gate, where the last ones stood.',
+    one: 'One man steps up in front of the gate, where the last one stood.',
   },
   waves: [
     {
@@ -693,7 +694,7 @@ const c17: Def = {
   ],
   goal: { kind: 'boss' },
   goalText: 'Bring Garrick down',
-  how: 'Garrick stands behind the gate and never leaves his place. As long as he stands, two men take their places in front of him every other turn. The gate and the doors are locked, but each of them gives way to three blows. He will live.',
+  how: 'Garrick stands behind the gate and never leaves his place. As long as he stands, every empty place in front of him is filled again every other turn. The gate and the doors are locked, but each of them gives way to three blows. He will live.',
   prize: {
     item: 'talisman',
     text: 'In the armory of the fort there is a list of everything in it, in very neat writing. Under "Talisman, one" it says: "For Lady Hale, should she come by."',

@@ -212,7 +212,7 @@ bg barge green day
 song home
 > Three barges lie in the mud, one behind the other. Eben Tull has gone to see about his flowerpot. It is still there.
 if saw:heard:c15t
-if hurt:ambrose
+if saw:fell:ambrose
 > Ambrose has a bandage around his head and a stick in his hand. He limps along the deck with his book and opens one hatch after the other.
 else
 > Ambrose walks along the deck with his book and opens one hatch after the other.
