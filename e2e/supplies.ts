@@ -173,16 +173,22 @@ const open = async (url: string) => {
     const m = (await import(/* @vite-ignore */ '/src/ui/supplies.ts' as string)) as { tradePage: (...a: unknown[]) => void },
       n = (window as never as Hook).__bn,
       u = n.game.g.co.units;
-    m.tradePage(n.app, u[0], [u[1], u[2]], (did: boolean) => {
-      (window as never as { did: boolean }).did = did;
-    });
+    m.tradePage(
+      n.app,
+      u[0],
+      [u[1], u[2]],
+      () => {},
+      (did: boolean) => {
+        ((window as never as { did: boolean[] }).did ??= []).push(did);
+      },
+    );
   });
   await tap('[data-who=garrick] [data-item=javelin]');
   ok('in a battle only the one whose turn it is can take it', (await p.locator('.give').count()) === 1);
   await tap('[data-who=tamsin] .give');
   await tap('#undo');
   await tap('.page.tall #close');
-  ok("nothing done, so the turn isn't used", (await p.evaluate('window.did')) === false);
+  ok("nothing done, so the turn isn't used", JSON.stringify(await p.evaluate('window.did')) === '[true,false]');
   await p.close();
 }
 {
