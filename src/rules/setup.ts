@@ -334,7 +334,10 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
           for (let dy = -(r - Math.abs(dx)); dy <= r - Math.abs(dx) && !at; dy++) if (free(x0 + dx, y0 + dy)) at = [x0 + dx, y0 + dy];
       if (!at && !'~^'.includes(b.rows[y0]![x0]!)) continue;
       const [x, y] = at ?? [x0, y0],
-        u = side === 'player' ? { ...structuredClone(co?.units.find((q) => q.id === k) ?? hero(k)), x, y } : foe(d.foes[k]!, x, y, `${k}w${b.turn}`);
+        u =
+          side === 'player'
+            ? { ...structuredClone(co?.units.find((q) => q.id === k) ?? hero(k)), x, y, done: false, spent: 0, past: undefined }
+            : foe(d.foes[k]!, x, y, `${k}w${b.turn}`);
       // nobody is struck by a foe who wasn't there a moment ago: they are seen first and act from the next turn
       if (u.side === 'enemy') u.done = true;
       b.units.push(u);

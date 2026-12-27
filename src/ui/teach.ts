@@ -92,7 +92,7 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
     sign: 'escape',
     title: 'Everybody has to get away',
     text: () => [
-      el('p', {}, 'Bring Tamsin to a tile with gold corners and choose Leave. For everybody else it is enough to be past the wall.'),
+      el('p', {}, 'Bring Tamsin to a tile with gold corners and choose Leave. The goal says how far everybody else has to get.'),
       el('p', {}, 'Others can leave by those tiles, too. Whoever has left is safe.'),
     ],
   },

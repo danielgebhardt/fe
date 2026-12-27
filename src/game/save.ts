@@ -1,6 +1,6 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
-import { cls, gain, grow, pair, perfect, promote, witnessed } from '../rules/battle.ts';
+import { cls, gain, grow, pair, perfect, promote, rested, witnessed } from '../rules/battle.ts';
 import { carried, expected, hero, start, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
@@ -66,7 +66,10 @@ export function repair(q: unknown, slot: number): Game | null {
   out.next = g.next; // on the map there is nothing to come next, and a new game's prologue must not be put in its place
   out.co.units = out.co.units.filter((u) => u && CLASSES[u.cls]);
   out.away = out.away.filter((u) => u && CLASSES[u.cls] && !out.co.units.some((v) => v.id === u.id));
-  for (const u of [...out.co.units, ...out.away]) u.items = things(u.items);
+  for (const u of [...out.co.units, ...out.away]) {
+    u.items = things(u.items);
+    rested(u); // older versions kept what was left of somebody's last turn
+  }
   out.co.convoy = things(out.co.convoy);
   out.done = out.done.filter((d) => BATTLES[d]);
   if (!PLACES.some((p) => p.id === out.at)) out.at = 'larkmoor';
@@ -303,8 +306,7 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     const v = structuredClone(u);
     if (b.aside?.[u.id]) v.items = b.aside[u.id]!.map((c) => ({ ...c }));
     v.hp = v.stats.hp;
-    v.done = false;
-    v.spent = 0;
+    rested(v);
     v.x = v.y = 0;
     v.bonus = undefined;
     v.status = undefined;
@@ -343,7 +345,8 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     ...(again ? [] : [extra?.item, BATTLES[b.id]!.prize?.item]).flatMap((i) => (i ? [carried(i)] : [])),
   ];
   if (extra) g.seen.push(`all:${b.id}`);
-  if (!again) g.seen.push(...witnessed(b).map((q) => `saw:${b.id}:${q}`));
+  // `kept` = this version wrote down how it went; without it a later scene can't know (`if saw:c8:kept`)
+  if (!again) g.seen.push(...['kept', ...witnessed(b)].map((q) => `saw:${b.id}:${q}`));
   g.turns += b.turn;
   return { fell, came };
 }

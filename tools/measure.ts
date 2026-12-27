@@ -6,6 +6,7 @@
  */
 import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
+import { reunited } from '../src/game/save.ts';
 import { battle, choose, KIND, life, WHOLE } from './person.ts';
 
 type Line = { id: string; kind: string; won: boolean; turns: number; fell: number; first: number; low: number; quiet: number; tail: number; who: string[] };
@@ -32,7 +33,7 @@ if (process.send) {
           if (!ids.includes(id)) return;
           for (let i = 0; i < Number(fights); i++) {
             const c = structuredClone({ ...g, log: [] }),
-              r = battle(id, c.co, w, (seed * 911 + i * 7919 + id.charCodeAt(0) * 53 + id.charCodeAt(1) * 1013) >>> 0, {
+              r = battle(id, reunited(c, id), w, (seed * 911 + i * 7919 + id.charCodeAt(0) * 53 + id.charCodeAt(1) * 1013) >>> 0, {
                 picked: choose(c, w, id),
                 lost: c.lost,
               });

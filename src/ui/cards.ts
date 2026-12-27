@@ -5,25 +5,7 @@ import { chance } from './odds.ts';
 import { sfx } from '../audio/sfx.ts';
 import { itemIcon, kindIcon, sign } from '../art/icons.ts';
 import { face } from '../art/faces.ts';
-import {
-  aid,
-  armed,
-  canUse,
-  cls,
-  doorLeft,
-  isWeapon,
-  item,
-  key,
-  landing,
-  movement,
-  RAGE,
-  reach,
-  speed,
-  stat,
-  terrain,
-  toll,
-  type Forecast,
-} from '../rules/battle.ts';
+import { aid, armed, canUse, cls, doorLeft, isWeapon, item, key, movement, RAGE, reach, speed, stat, terrain, toll, type Forecast } from '../rules/battle.ts';
 import { CLASSES, rankOf, STATS, type Kind, type Stat, type Terrain } from '../rules/data.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 
@@ -217,9 +199,9 @@ const truly = (d: Unit, D: Forecast['a'], a: Unit, A: Forecast['a']) =>
 export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
   void b;
   // a weapon that breaks doesn't strike again, whatever the speed
-  const most = landing,
-    breaks = f.a.can && !item(f.a.weapon!).lasting && f.a.weapon!.uses <= f.a.times;
-  const { a: lossA, d: lossD, back } = toll(f, a, d),
+  const { a: lossA, d: lossD, back, blows } = toll(f, a, d),
+    breaks = f.a.can && !item(f.a.weapon!).lasting && f.a.weapon!.uses <= blows.a,
+    most = (o: Forecast['a']) => (o === f.a ? blows.a : blows.d),
     foe = { ...f.d, can: f.d.can && back }; // whoever is sure to fall first has no blow to tell about
   const side = (u: Unit, o: Forecast['a'], loss: number, right: boolean) => {
     const w = o.weapon ?? armed(u);

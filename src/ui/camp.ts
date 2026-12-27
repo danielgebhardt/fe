@@ -213,11 +213,18 @@ function remedyPage(app: App, g: Game, u: Unit, rule: Rule | undefined, given: (
   const list = remedies(u, g.co.convoy, rule),
     outs = [...new Set(list.map((c) => makesRoom(u, c)).filter((c) => !!c))];
   const row = (c: Carried) => {
+    const out = makesRoom(u, c);
     const e = el(
       'button',
       { type: 'button', class: 'row fix', 'data-item': c.id },
       itemIcon(c.id),
-      el('span', 'label', el('b', {}, item(c).name), el('small', {}, quotes(weaponFacts(u, c)))),
+      el(
+        'span',
+        'label',
+        el('b', {}, item(c).name),
+        el('small', {}, quotes(weaponFacts(u, c))),
+        out && outs.length > 1 ? el('small', {}, quotes(`The ${item(out).name} goes into the wagon`)) : null,
+      ),
       el('span', 'uses', String(c.uses), el('small', {}, ' uses')),
     );
     e.addEventListener('click', () => {

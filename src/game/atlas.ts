@@ -125,7 +125,7 @@ export class Atlas implements Scene {
     if (!this.walking) this.view.drag(dx, dy);
   }
   private flags() {
-    return PLACES.filter((p) => open(p, this.g.done, this.g.lost));
+    return PLACES.filter((p) => open(p, this.g.done, [...this.g.lost, ...this.g.away.map((u) => u.id)]));
   }
   tap(sx: number, sy: number) {
     if (this.walking) return;

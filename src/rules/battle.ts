@@ -273,14 +273,26 @@ export function strikes(f: Forecast): ('a' | 'd')[] {
   return order;
 }
 /** what a fight can cost both sides if every blow lands, one after the other: whoever is sure to have fallen by then doesn't strike any more */
-export function toll(f: Forecast, a: Unit, d: Unit): { a: number; d: number; /** the one attacked gets to strike at all */ back: boolean } {
-  const lost = { a: 0, d: 0, back: false },
+export function toll(
+  f: Forecast,
+  a: Unit,
+  d: Unit,
+): {
+  a: number;
+  d: number;
+  /** the one attacked gets to strike at all */
+  back: boolean;
+  /** how often each of them strikes */
+  blows: { a: number; d: number };
+} {
+  const lost = { a: 0, d: 0, back: false, blows: { a: 0, d: 0 } },
     sure = { a: 0, d: 0 },
     left = { a: landing(f.a), d: landing(f.d) };
   for (const by of strikes(f)) {
     const [u, v, o, to] = by === 'a' ? ([a, d, f.a, 'd'] as const) : ([d, a, f.d, 'a'] as const);
     if (!o.can || left[by]-- <= 0) continue;
     lost[to] += o.dmg;
+    lost.blows[by]++;
     if (by === 'd') lost.back = true;
     if (o.hit >= 100) sure[to] = Math.min(sure[to] + o.dmg, u.mild && !v.lead ? v.hp - 1 : Infinity);
     if (sure[to] >= v.hp) break;
@@ -341,7 +353,7 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
         blow.broke = x;
         broken[by] = true;
       }
-      if (hit) learned[u.id] = (learned[u.id] ?? 0) + (i.wexp ?? 1);
+      if (hit && !slept) learned[u.id] = (learned[u.id] ?? 0) + (i.wexp ?? 1);
     }
     blow.hpA = a.hp;
     blow.hpD = d.hp;
@@ -638,7 +650,12 @@ export function views(b: Battle): Set<number> {
   }
   return out;
 }
-/** a side's turn begins: forts heal, poison bites, sleepers wake, and guards notice who stands before them */
+/** nothing is left of what somebody did or couldn't do in their last turn */
+export function rested(u: Unit) {
+  u.done = false;
+  u.spent = 0;
+  u.past = undefined;
+}
 /** what every turn alone gives to one of two who have never fought alone */
 export const RAGE = { pow: 2, skl: 2, spd: 1, most: 5 };
 /** the one who is left of the two */
@@ -650,13 +667,12 @@ function widowed(b: Battle): Unit | undefined {
 export const canPlay = (u: Unit, v: Unit) =>
   !!cls(u).plays && v !== u && v.side === u.side && v.hp > 0 && v.done && !v.carriedBy && !cls(v).plays && !asleep(v) && dist(u, v) === 1;
 export function pipe(b: Battle, u: Unit, v: Unit): { exp: number; up?: LevelUp } {
-  v.done = false;
-  v.spent = 0;
-  v.past = undefined;
+  rested(v);
   grow(b, u.id, v.id, 1);
   return { exp: PIPE, up: gain(b, u, PIPE) };
 }
 const PIPE = 12;
+/** a side's turn begins: forts heal, poison bites, sleepers wake, and guards notice who stands before them */
 export function begin(b: Battle, side: Side): Dawn {
   const out: Dawn = [];
   b.phase = side;
@@ -696,9 +712,7 @@ export function begin(b: Battle, side: Side): Dawn {
   }
   for (const u of b.units) {
     if (u.side !== side || u.hp <= 0) continue;
-    u.done = false;
-    u.spent = 0;
-    u.past = undefined;
+    rested(u);
     const t = terrain(b, u.x, u.y);
     if (t.heal && u.hp < u.stats.hp && !u.carriedBy) {
       const n = Math.min(u.stats.hp - u.hp, Math.max(1, Math.floor((u.stats.hp * t.heal) / 100)));
@@ -810,7 +824,10 @@ export const witnessed = (b: Battle): string[] => [
 /** how it stands in a battle where something is counted */
 export function tally(b: Battle): string {
   const g = b.goal;
-  if (BATTLES[b.id]?.column) return `${struckDown(b) || 'No'} sleeper${struckDown(b) === 1 ? '' : 's'} struck down`;
+  if (BATTLES[b.id]?.column) {
+    const n = g.kind === 'leave' && g.wall !== undefined ? behind(b).filter((u) => u.y <= g.wall!).length : 0;
+    return `${n ? `${n} still to cross, ` : ''}${struckDown(b) || (n ? 'no' : 'No')} sleeper${struckDown(b) === 1 ? '' : 's'} struck down`;
+  }
   if (g.kind === 'leave' && g.wall !== undefined) {
     const n = behind(b).filter((u) => u.y <= g.wall!).length;
     return n ? `${n} still north of the wall` : 'Everybody is past the wall';
