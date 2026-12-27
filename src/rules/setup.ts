@@ -3,7 +3,8 @@ import { BATTLES, type Def, type Foe, type Wave } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
 import { CLASSES, ITEMS, STATS, type Kind } from './data.ts';
 import { threat } from './ai.ts';
-import { key } from './battle.ts';
+import { key, unitAt } from './battle.ts';
+import { doze, inStep, march } from './column.ts';
 import { bars } from './ground.ts';
 import { checkIn, useful } from './tower.ts';
 import type { Battle, Carried, Unit } from './types.ts';
@@ -177,6 +178,11 @@ export function start(
       }
     }),
   );
+  if (d.column)
+    d.column.lanes.forEach((y, l) => {
+      for (let x = 0; x < d.rows[0]!.length; x++)
+        if (inStep(d.column!, l, x, 0) && !units.some((u) => u.x === x && u.y === y)) units.push(doze(foe(d.foes[d.column!.foe]!, x, y, d.column!.foe)));
+    });
   const b: Battle = {
     id,
     rows: [...d.rows],
@@ -226,7 +232,18 @@ function shelter(b: Battle, who: Unit[]) {
     });
 }
 /** the turn on which a wave arrives */
-const comes = (b: Battle, w: Wave) => (w.read ? (b.read === undefined ? 99 : b.read + w.turn) : w.turn);
+const comes = (b: Battle, w: Wave) =>
+  w.past
+    ? b.flags[`sprung:${w.past.y}`]
+      ? 0
+      : b.units.some((u) => u.id === w.past!.id && u.hp > 0 && u.y <= w.past!.y)
+        ? b.turn
+        : 99
+    : w.read
+      ? b.read === undefined
+        ? 99
+        : b.read + w.turn
+      : w.turn;
 /** where foes will arrive as soon as the player's turn is over */
 export function expected(b: Battle): [number, number][] {
   const d = BATTLES[b.id]!;
@@ -238,10 +255,31 @@ export function expected(b: Battle): [number, number][] {
         .map(([, x, y]) => [x, y] as [number, number]),
     );
 }
+export type Arrival = {
+  units: Unit[];
+  note?: string;
+  scene?: string;
+  /** the steps of a column that goes on marching */ ways?: { id: string; way: [number, number][]; off: boolean }[];
+};
 /** who arrives on this turn; those whose place is taken stand beside it */
-export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): { units: Unit[]; note?: string; scene?: string }[] {
+export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arrival[] {
   const d = BATTLES[b.id]!,
-    out: { units: Unit[]; note?: string; scene?: string }[] = [];
+    out: Arrival[] = [];
+  if (d.column && side === 'enemy') {
+    const c = d.column,
+      W = b.rows[0]!.length,
+      ways = march(b),
+      units: Unit[] = [];
+    c.lanes.forEach((y, l) => {
+      for (let x = W - c.pace; x < W; x++)
+        if (inStep(c, l, x, b.turn) && !unitAt(b, x, y)) {
+          const u = doze(foe(d.foes[c.foe]!, x, y, `${c.foe}w${b.turn}`));
+          b.units.push(u);
+          units.push(u);
+        }
+    });
+    out.push({ units, ways });
+  }
   for (const w of d.waves ?? []) {
     if (comes(b, w) !== b.turn || (w.side ?? 'enemy') !== side) continue;
     const units: Unit[] = [];
@@ -266,6 +304,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): { u
       b.units.push(u);
       units.push(u);
     }
+    if (w.past) b.flags[`sprung:${w.past.y}`] = true;
     out.push({ units, note: w.note, scene: w.scene });
   }
   // the foes of this turn come after the player's part of it: until then more are on the way

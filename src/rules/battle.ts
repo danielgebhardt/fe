@@ -1,6 +1,7 @@
 /** The rules of a battle: moving, fighting, helping. Changes the battle it is given and says what happened. */
 import { CLASSES, ITEMS, need, rankOf, STATS, TERRAIN, type Item, type Kind, type Stat, type Stats, type Terrain } from './data.ts';
 import type { Battle, Carried, Side, Unit } from './types.ts';
+import { asleep, startle, struckDown } from './column.ts';
 import { gloomed } from './dark.ts';
 import { BATTLES } from '../story/battles.ts';
 
@@ -176,7 +177,7 @@ function odds(b: Battle, u: Unit, w: Carried | undefined, v: Unit, vw: Carried |
   const crit = i.crit! + Math.floor(stat(u, 'skl') / 2) + (cls(u).crit ?? 0) + h.crit + (wrank ? 5 : 0) - stat(v, 'lck') - g.dodge;
   const asleep = v.status?.some((s) => s.kind === 'sleep');
   return {
-    dmg: v.iron ? 0 : Math.max(0, atk - def),
+    dmg: v.iron || (i.kind === 'bow' && v.items.some((c) => item(c).id === 'thedoor')) ? 0 : Math.max(0, atk - def),
     hit: asleep ? 100 : Math.min(100, Math.max(0, hit - avo)),
     crit: Math.min(100, Math.max(0, crit)),
     times: (as - vas >= 4 ? 2 : 1) * (i.brave ? 2 : 1),
@@ -226,6 +227,7 @@ export type Fight = {
   hpD0: number;
   ranks: { id: string; kind: Kind; rank: string }[];
   /** the Sworn who woke up because their captain fell */ woke?: string[];
+  /** who was woken by the noise */ roused?: string[];
   drop?: { to: string; item: string; /** the hands were full, and this went to the wagon instead */ wagon?: string };
 };
 
@@ -302,6 +304,7 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
       hpD0: d.hp,
       ranks: [],
     };
+  const slept = asleep(d);
   const dw = f.d.can ? f.d.weapon : undefined;
   if (dw && d.items[0] !== dw) {
     d.items.splice(d.items.indexOf(dw), 1);
@@ -357,7 +360,7 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
     }
     if (v.hp <= 0) u.wins = (u.wins ?? 0) + 1;
     if (u.side !== 'player') continue;
-    const n = x ? expFor(u, v, dealt > 0, v.hp <= 0) : 0;
+    const n = x && !slept ? expFor(u, v, dealt > 0, v.hp <= 0) : 0; // nobody learns anything from striking a sleeper
     if (n) {
       out.exp.push({ id: u.id, n });
       const up = gain(b, u, n);
@@ -374,6 +377,8 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
       const w = wake(b, u);
       if (w.length) out.woke = w;
     }
+  const roused = a.side === 'player' ? startle(b, [a, d]).map((v) => v.id) : [];
+  if (roused.length) out.roused = roused;
   if (a.side === 'player' && d.side !== 'player')
     for (const v of b.units) if (v !== a && v.side === 'player' && v.hp > 0 && !v.carriedBy && dist(v, a) <= 1) grow(b, a.id, v.id, 1);
   return out;
@@ -420,8 +425,16 @@ export function fell(b: Battle, u: Unit) {
   b.gone.push(u.id);
 }
 
+/** how far the leader of a column holds those who walk in it */
+export const HELD = 6;
 /** once the captain has fallen who holds them, the Sworn on this field are free: they put down their weapons and go. Not somebody who has their orders from elsewhere (`iron`). */
 export function wake(b: Battle, u: Unit): string[] {
+  const c = BATTLES[b.id]?.column;
+  if (c?.by === u.id) {
+    const near = b.units.filter((v) => v.march && v.hp > 0 && !v.carriedBy && dist(u, v) <= HELD);
+    for (const v of near) depart(b, v);
+    return near.map((v) => v.id);
+  }
   if (!u.boss || !u.sworn || u.side !== 'enemy') return [];
   b.flags.awake = true;
   const free = b.units.filter((v) => v.sworn && v.side === 'enemy' && v.hp > 0 && !v.iron && !v.carriedBy);
@@ -592,9 +605,9 @@ export const canSteal = (u: Unit, v: Unit) =>
 
 // ------------------------------------------------------------------ turns
 export type Dawn = { id: string; heal?: number; hurt?: number }[];
-/** walls and houses stop a look */
+/** walls, houses and thickets stop a look */
 export const blind = (b: Battle, x: number, y: number) =>
-  'vVHM#DjA'.includes(b.rows[y]![x]!) || (terrain(b, x, y).cost.fly >= 99 && !'RUYy'.includes(b.rows[y]![x]!));
+  'vVHM#DjAF'.includes(b.rows[y]![x]!) || (terrain(b, x, y).cost.fly >= 99 && !'RUYy'.includes(b.rows[y]![x]!));
 /** nothing stands between two tiles that would stop a look */
 export function clear(b: Battle, x0: number, y0: number, x1: number, y1: number): boolean {
   const k = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
@@ -740,19 +753,21 @@ export function perfect(b: Battle): boolean {
     ? !b.units.some((u) => u.to && u.side === 'ally' && u.hp <= 0)
     : g.kind === 'free'
       ? !pens(b).lost
-      : g.kind === 'catch'
+      : g.kind === 'catch' || g.kind === 'leave'
         ? !b.flags.alarm && b.units.some((u) => u.ai === 'watch')
         : false;
 }
 /** what the story may ask about later: the Sworn woke up, a leader was beaten, something was lost that could have been saved */
 export const witnessed = (b: Battle): string[] => [
   ...(b.flags.awake ? ['awake'] : []),
+  ...(BATTLES[b.id]?.column ? [`struck:${struckDown(b)}`] : []),
   ...(b.units.some((u) => u.boss && u.side === 'enemy' && u.hp <= 0) ? ['boss'] : []),
   ...((b.goal.kind === 'bring' || b.goal.kind === 'free') && !perfect(b) ? ['broken'] : []),
 ];
 /** how it stands in a battle where something is counted */
 export function tally(b: Battle): string {
   const g = b.goal;
+  if (BATTLES[b.id]?.column) return `${struckDown(b) || 'No'} sleeper${struckDown(b) === 1 ? '' : 's'} struck down`;
   if (g.kind === 'leave' && g.wall !== undefined) {
     const n = behind(b).filter((u) => u.y <= g.wall!).length;
     return n ? `${n} still north of the wall` : 'Everybody is past the wall';

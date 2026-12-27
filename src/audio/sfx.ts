@@ -37,5 +37,6 @@ export type Sound =
   | 'flash'
   | 'charge'
   | 'warn'
+  | 'march'
   | 'bell';
 export const sfx = (s: Sound) => sound(s);

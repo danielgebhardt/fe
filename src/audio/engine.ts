@@ -633,6 +633,10 @@ const SFX: Record<Sound, () => unknown> = {
   tap: () => (hiss('bandpass', near(2400), 1800, 0.02, 0.07, 0, 2), tone('triangle', 880, 820, 0.045, 0.1)),
   pick: () => (pluck(587, 0.2), pluck(880, 0.2, 0.055)),
   back: () => (pluck(587, 0.16), pluck(440, 0.17, 0.055)),
+  // many feet, all of them at the same time
+  march: () => {
+    for (let k = 0; k < 4; k++) (hiss('lowpass', near(420, 0.1), 160, 0.12, 0.2, k * 0.3, 0.8), tone('sine', near(74, 0.05), 44, 0.12, 0.2, k * 0.3));
+  },
   warn: () => (tone('triangle', 156, 140, 0.09, 0.2), tone('triangle', 147, 131, 0.13, 0.2, 0.09)),
   // a church bell from not far away: a hum an octave down, a minor third in it, and the high ones dying first
   bell: () => {

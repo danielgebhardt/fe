@@ -42,6 +42,7 @@ import {
   weapons,
 } from '../src/rules/battle.ts';
 import { think, threat } from '../src/rules/ai.ts';
+import { asleep } from '../src/rules/column.ts';
 import { call, coming, shift, smash } from '../src/rules/ground.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { arrivals, carried, hero, joins, start, type Company } from '../src/rules/setup.ts';
@@ -177,6 +178,9 @@ function field(b: Battle, type: string, goals: [number, number][], doors: boolea
   }
   return d;
 }
+/** how many sleepers a blow would wake, as something to be afraid of */
+const noise = (b: Battle, x: number, y: number, v: Unit) =>
+  b.units.filter((u) => u.hp > 0 && asleep(u) && (dist(u, v) <= 1 || dist(u, { x, y }) <= 1)).length * 30;
 class Mind {
   risks = new Map<string, Float64Array>();
   fields = new Map<string, Float64Array>();
@@ -194,7 +198,7 @@ class Mind {
   ) {
     this.d = BATTLES[b.id]!;
     this.foesT = b.units
-      .filter((u) => u.side === 'enemy' && u.hp > 0 && u.ai !== 'none' && !(u.ai === 'watch' && !b.flags.alarm))
+      .filter((u) => u.side === 'enemy' && u.hp > 0 && u.ai !== 'none' && !asleep(u) && !(u.ai === 'watch' && !b.flags.alarm))
       .map((u) => ({ u, t: threat(b, u) }));
     this.wet = new Set(
       coming(b)
@@ -285,7 +289,7 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
     );
   };
   const exits = leave ? M.far(u, 'exit', () => (fetch ? fetch.tiles : spots(g))) : null;
-  const foesHere = b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy && !v.iron);
+  const foesHere = b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy && !v.iron && !asleep(v));
   const tag = seize && u.lead && bossDead ? 'seat' : 'foe';
   const talkT = (d.talks ?? []).find((t) => t.a === u.id && !b.flags[t.scene] && byId(b, t.b) && byId(b, t.b)!.side !== 'player' && byId(b, t.b)!.hp > 0),
     tv = talkT && byId(b, talkT.b)!;
@@ -394,7 +398,9 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
           (o.a.crit / 100) * 5 +
           (kill ? 22 * p : 0) -
           w.counter * (o.d.can ? ((o.d.dmg * o.d.times * o.d.hit) / 100) * (o.d.dmg * o.d.times >= u.hp ? 7 : 1) : 0) -
-          fear(x, y) * (kill ? 0.6 : 1) +
+          fear(x, y) * (kill ? 0.6 : 1) -
+          (d.column ? noise(b, x, y, v) * (w.fear ? 1 : 0.3) : 0) -
+          (d.goal.kind === 'leave' && v.ai === 'watch' && !b.flags.alarm && !(kill && p > 0.8) ? 40 : 0) +
           f +
           6 -
           item(q).price / item(q).uses / 40;
@@ -410,7 +416,7 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
     const pot = u.items.find((c) => item(c).use === 'heal' && item(c).amount! < 50) ?? u.items.find((c) => item(c).use === 'heal');
     if (pot && u.hp < u.stats.hp * w.pot && canDrink(u, item(pot))) put(22 - fear(x, y) + f, x, y, { k: 'drink', w: pot });
     if (exits) {
-      if (pass === 2) put(-fear(x, y) * 0.9 + f - exits[k]! * 3 * (w.hurry > 2 ? 1.3 : 1), x, y, { k: 'wait' });
+      if (pass === 2) put(-fear(x, y) * 0.9 + f - exits[k]! * (b.turn > 9 ? 9 : 3) * (w.hurry > 2 ? 1.3 : 1), x, y, { k: 'wait' });
     } else if (pass === 2 || hold) {
       const near1 = staves(u).length && !weapons(u).length ? 0.3 : 1;
       let go = 0;

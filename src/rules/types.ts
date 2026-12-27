@@ -51,6 +51,7 @@ export type Unit = {
   group?: number;
   /** where somebody who walks by themselves is going */ to?: [number, number];
   /** no weapon does anything to this one */ iron?: boolean;
+  /** came along in a column that walks in its sleep */ march?: boolean;
   /** never takes the last point of health from anybody but the lead */ mild?: boolean;
 };
 export type Goal =

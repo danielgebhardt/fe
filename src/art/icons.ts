@@ -277,6 +277,33 @@ const DRAW: Record<string, Draw> = {
       3,
     );
   },
+  door: (b) => {
+    b.poly(
+      [
+        [3, 1],
+        [13, 1],
+        [13, 15],
+        [3, 15],
+      ],
+      'leather',
+      3,
+    );
+    b.line(6, 2, 6, 14, 1, 'leather', 2);
+    b.line(10, 2, 10, 14, 1, 'leather', 2);
+    b.line(3, 4, 13, 4, 1, 'iron', 3);
+    b.line(3, 12, 13, 12, 1, 'iron', 3);
+    b.poly(
+      [
+        [5, 6],
+        [11, 6],
+        [11, 9],
+        [5, 9],
+      ],
+      'cloth',
+      4,
+    );
+    b.ball(11.5, 10.5, 1.2, 1.2, 'gold', 3, 5);
+  },
   crest: (b) => {
     b.poly(
       [
@@ -382,17 +409,19 @@ const kindOf = (i: Item): string =>
             ? 'torch'
             : i.use === 'promote'
               ? 'crest'
-              : i.use === 'sell'
-                ? 'gem'
-                : i.stat === 'mov'
-                  ? 'boots'
-                  : i.stat === 'skl'
-                    ? 'book'
-                    : i.stat === 'def'
-                      ? 'scale'
-                      : i.stat === 'lck'
-                        ? 'coin'
-                        : 'ring';
+              : i.use === 'carry'
+                ? 'door'
+                : i.use === 'sell'
+                  ? 'gem'
+                  : i.stat === 'mov'
+                    ? 'boots'
+                    : i.stat === 'skl'
+                      ? 'book'
+                      : i.stat === 'def'
+                        ? 'scale'
+                        : i.stat === 'lck'
+                          ? 'coin'
+                          : 'ring';
 const kept = new Map<string, string>();
 function draw(key: string, f: (b: ReturnType<typeof brush>) => void): string {
   let u = kept.get(key);

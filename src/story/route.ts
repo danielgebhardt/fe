@@ -268,6 +268,26 @@ export const PLACES: Place[] = [
     after: "Marsh and mist. There is a shop now where the witch used to live. It sells her things, and says she'll be back.",
   },
   {
+    id: 'westroad',
+    name: 'The West Road',
+    at: [16, 16],
+    battle: 'c11',
+    needs: ['c10'],
+    then: ['tolly'],
+    text: 'The long road to Calloway. It is never empty now, not even at night.',
+    after: 'The long road to Calloway. The dust still shows where they all put down their feet at the same time.',
+  },
+  {
+    id: 'hollow',
+    name: 'Bee Hollow',
+    at: [17, 28],
+    battle: 's7',
+    needs: ['c11'],
+    side: true,
+    text: 'A wooded valley with bees in it, and lately with robbers. Somebody wants to take a very slow wagon through.',
+    after: 'A wooded valley with bees in it. The honey is for sale again, and nobody has to hand it over.',
+  },
+  {
     id: 'tower',
     name: "Percival's Tower",
     at: [33, 27],
@@ -283,7 +303,7 @@ export const open = (p: Place, done: string[], lost: string[] = []) =>
 /** the story's next battle, if there is one */
 export const nextOf = (done: string[]) => PLACES.find((p) => p.battle && !p.side && !done.includes(p.battle) && open(p, done));
 /** everything there is to play, in the order somebody plays it who leaves nothing out */
-export const WHOLE = ['p0', 'c1', 's1', 'c2', 'c3', 's2', 'c4', 's3', 'c5', 'c6', 'c7', 's4', 'c8', 'c9', 's5', 'c10', 's6'];
+export const WHOLE = ['p0', 'c1', 's1', 'c2', 'c3', 's2', 'c4', 's3', 'c5', 'c6', 'c7', 's4', 'c8', 'c9', 's5', 'c10', 's6', 'c11', 's7'];
 /** who comes to the company in which battle */
 export const COMES: Record<string, string[]> = {
   p0: ['tamsin', 'garrick', 'edda'],
@@ -296,4 +316,5 @@ export const COMES: Record<string, string[]> = {
   c9: ['perpetua'],
   s5: ['wren'],
   s6: ['ysmay'],
+  c11: ['tolly'],
 };

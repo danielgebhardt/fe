@@ -525,6 +525,35 @@ export const CAST: Record<string, Hero> = {
       broad: 1.02,
     },
   },
+  tolly: {
+    id: 'tolly',
+    name: 'Tolly',
+    full: 'Tolly Birch',
+    cls: 'soldier',
+    level: 4,
+    stats: s(22, 7, 6, 7, 6, 6, 2, 8),
+    grow: s(95, 65, 65, 65, 60, 45, 35, 0),
+    wexp: { lance: 71 },
+    items: [it('steellance', 30), it('javelin', 20), it('vulnerary', 3)],
+    text: "The baker's boy from Larkmoor. Hops around the camp to make sure that it's him.",
+    dies: 'I walked here by myself... That was me... Tell Mum...',
+    hurts: "It's all right. It hurts. I can say that now.",
+    look: {
+      skin: 'skin',
+      hair: 'hairblond',
+      style: 'crop',
+      main: 'yellow',
+      second: 'linen',
+      trim: 'brick',
+      metal: 'iron',
+      armor: 1,
+      skirt: 'tunic',
+      scarf: 'brick',
+      boots: 'leather',
+      tall: 0.95,
+      broad: 0.94,
+    },
+  },
 };
 /** how fast two people grow close: C, B and A at these numbers */
 export const BONDS: Record<string, [number, number, number]> = {};
@@ -557,3 +586,6 @@ bond('wren', 'finch', [5, 22, 46]);
 bond('wren', 'linnet');
 bond('ysmay', 'emeric');
 bond('ysmay', 'nadira');
+bond('tolly', 'hob', [5, 22, 46]);
+bond('tolly', 'edda');
+bond('tolly', 'finch');
