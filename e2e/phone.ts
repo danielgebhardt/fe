@@ -187,6 +187,12 @@ try {
     await p.waitForSelector('#continue');
     must(!/Prologue/.test(await p.locator('#continue').innerText()), `a game ${name} doesn't say Prologue`);
     await tap('#continue');
+    // (the ways to go come once the tips have been read)
+    for (let i = 0; i < 6 && !(await until('#company, #got')); i++);
+    for (let i = 0; i < 6 && (await there('#got')); i++) {
+      await maybe('#got');
+      await until('#company, #got');
+    }
     must(await until('#company'), `a game ${name} goes on on the map`);
     must(/4,321/.test(await p.locator('.goal').innerText()), 'with its gold');
     if (g === book) {
