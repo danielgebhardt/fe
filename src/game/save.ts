@@ -156,6 +156,8 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
   const base = start(b.id, g.co, null),
     out = { ...base, ...b };
   sound(out, base);
+  // (how short of people the company was is only known from the day it set out: some may be on their way, and more may have fallen since)
+  out.few = typeof b.few === 'number' && b.few > 0 ? Math.min(7, b.few) : undefined;
   if (!['player', 'enemy', 'ally'].includes(out.phase)) out.phase = 'player';
   if (!out.goal.kind || out.goal.kind === base.goal.kind) out.goal = base.goal; // (a battle goes by its rules as they are now)
   if (out.rows.length !== base.rows.length || out.rows.some((r) => typeof r !== 'string' || r.length !== base.rows[0]!.length)) out.rows = base.rows;

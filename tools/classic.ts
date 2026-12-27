@@ -4,11 +4,11 @@
  */
 import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
-import { KIND, life } from './person.ts';
+import { KIND, life, WHOLE } from './person.ts';
 
 const games = Number(process.argv[2] ?? 24),
-  until = process.argv[3] ?? 'c9';
-type Line = { who: string; stuck?: string; left: number; low: number };
+  until = process.argv[3] ?? WHOLE.filter((id) => id.startsWith('c')).at(-1)!;
+type Line = { who: string; stuck?: string; left: number; low: number; /** battles at the side that couldn't be won */ hard: string[] };
 if (process.send) {
   const part = Number(process.env.PART),
     parts = Number(process.env.PARTS),
@@ -26,6 +26,7 @@ if (process.send) {
           stuck: end.dead ? end.id : undefined,
           left: g.co.units.length,
           low,
+          hard: g.log.filter((q) => q.dead && q !== end).map((q) => q.id),
         });
       }
   process.send(out);
@@ -46,6 +47,7 @@ if (process.send) {
   );
   const stuck = list.filter((q) => q.stuck),
     small = list.filter((q) => q.left <= 6).length;
+  for (const q of list) if (q.hard.length) console.log(`${q.who}: gives up on ${q.hard.join(', ')} at the side`);
   for (const q of stuck) console.log(`${q.who}: ${q.stuck} can't be won any more, with ${q.left} people left`);
   console.log(`${list.length} Classic games up to ${until}, ${small} of them ended with six people or fewer, ${stuck.length} stuck`);
   // (without small companies nothing has been tried)

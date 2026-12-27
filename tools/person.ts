@@ -1104,7 +1104,8 @@ export function life(
     route = way(o);
   for (const id of route) {
     const pl = byBattle(id);
-    if (pl.who && g.lost.includes(pl.who)) continue;
+    // (shut for good, as `open` in route.ts has it)
+    if (pl.who ? g.lost.includes(pl.who) : pl.any?.every((q) => g.lost.includes(q))) continue;
     if (id !== 'p0') camp(g, w, id);
     before(g, id);
     o.each?.(g, id);
@@ -1137,6 +1138,8 @@ export function life(
       }
     if (!best) {
       g.log.push({ id, dead: true });
+      // nobody has to win a battle at the side: it is left alone, and the story goes on
+      if (id.startsWith('s')) continue;
       return g;
     }
     const lv = Object.fromEntries(g.co.units.map((u) => [u.id, u.level + (cls(u).tier === 2 ? 20 : 0)]));

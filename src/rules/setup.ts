@@ -301,7 +301,7 @@ export function aboard(b: Battle, i: number): Unit[] {
   n = b.units.length;
   return o.crew.flatMap(([k, dx, dy]) => {
     if (unitAt(b, o.x + dx, y + dy)) return [];
-    const u = foe(BATTLES[b.id]!.foes[k]!, o.x + dx, y + dy, `${k}b${i}`);
+    const u = foe(eased(BATTLES[b.id]!.foes[k]!, b.few), o.x + dx, y + dy, `${k}b${i}`);
     b.units.push(u);
     return [u];
   });
@@ -434,7 +434,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
       who.flatMap(([k, x0, y0]) => {
         const at = beside(b, x0, y0);
         if (!at) return [];
-        const u = foe(d.foes[k]!, ...at, `${k}${tag}${b.turn}`);
+        const u = foe(eased(d.foes[k]!, b.few), ...at, `${k}${tag}${b.turn}`);
         u.done = true;
         if (post) u.post = true;
         b.units.push(u);

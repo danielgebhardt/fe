@@ -31,7 +31,8 @@ import {
   verdict,
 } from '../src/rules/battle.ts';
 import { CLASSES, ITEMS } from '../src/rules/data.ts';
-import { arrivals, carried, expected, foe, hero, joins, places, standing, start, type Company } from '../src/rules/setup.ts';
+import { aboard, arrivals, carried, expected, foe, hero, joins, places, standing, start, type Company } from '../src/rules/setup.ts';
+import { drift } from '../src/rules/feats.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
@@ -397,7 +398,8 @@ describe('from battle to battle', () => {
     }
   });
   it('a company that has lost too many people meets fewer and weaker foes, now and later, and nobody else does', () => {
-    const foes = (b: Battle) => b.units.filter((u) => u.side === 'enemy' && !u.iron),
+    // (whoever marches in their sleep is no part of it)
+    const foes = (b: Battle) => b.units.filter((u) => u.side === 'enemy' && !u.iron && !u.march),
       might = (l: Unit[]) => l.reduce((n, u) => n + u.level, 0) / l.length;
     let crowds = 0,
       waves = 0;
@@ -420,8 +422,11 @@ describe('from battle to battle', () => {
         if (!w.crowd || w.side) continue;
         waves++;
         const come = (b: Battle) => {
-          b.turn = w.turn;
-          return arrivals(b, 'enemy').flatMap((q) => q.units);
+          if (w.past) byId(b, w.past.id)!.y = w.past.y;
+          else b.turn = w.turn;
+          return arrivals(b, 'enemy')
+            .flatMap((q) => q.units)
+            .filter((u) => !u.march);
         };
         const [m, f] = [come(all), come(small)];
         expect(m.length, `${d.id}, turn ${w.turn}`).toBe(w.who.length + w.crowd.length);
@@ -429,8 +434,45 @@ describe('from battle to battle', () => {
         expect(might(f)).toBeLessThan(might(m) - 3);
       }
     }
-    expect(crowds).toBeGreaterThan(6);
-    expect(waves).toBeGreaterThan(4);
+    expect(crowds).toBeGreaterThan(18);
+    expect(waves).toBeGreaterThan(12);
+    // from chapter 5 on it is harder on purpose, so every battle of the story has to give way to a company that has lost many
+    for (const id of WHOLE.slice(WHOLE.indexOf('c5')).filter((q) => q.startsWith('c'))) expect(BATTLES[id]!.crowd?.length, id).toBeGreaterThan(1);
+  });
+  it('and that goes for everybody who comes later, too: with a wave, to a bell, aboard a boat or to a gate', () => {
+    const came = { wave: 0, bell: 0, boat: 0, gate: 0 };
+    for (const d of Object.values(BATTLES).filter((q) => q.crowd)) {
+      const g = trial(WHOLE.slice(0, WHOLE.indexOf(d.id)).filter((id) => /^[pc]/.test(id))),
+        kept = g.co.units.filter((u) => ['tamsin', 'edda'].includes(u.id)),
+        b = start(
+          d.id,
+          { ...g.co, casual: false, units: kept },
+          null,
+          1,
+          undefined,
+          g.co.units.filter((u) => !kept.includes(u)).map((u) => u.id),
+        );
+      const look = (l: Unit[]) => {
+        for (const u of l.filter((q) => q.side === 'enemy' && !q.march && !CAST[q.id])) {
+          const own = Object.values(d.foes).filter((f) => f.cls === u.cls && (f.name ?? '') === (f.name ? u.name : ''));
+          expect(
+            own.map((f) => Math.max(1, f.lv - b.few!)),
+            `${d.id}: ${u.name}, ${u.cls}`,
+          ).toContain(u.level);
+        }
+        return l.length;
+      };
+      look(b.units);
+      for (b.turn = 1; b.turn < 12; b.turn++) {
+        if (b.boats) for (const i of drift(b).came) came.boat += look(aboard(b, i));
+        for (const u of b.units) if (u.post) u.hp = 0;
+        for (const q of arrivals(b, 'enemy')) came[q.bell ? 'bell' : q.units.some((u) => u.post) ? 'gate' : 'wave'] += look(q.units);
+      }
+    }
+    for (const [k, n] of Object.entries(came)) expect(n, k).toBeGreaterThan(3);
+  });
+  it('nobody is above the last level there is', () => {
+    for (const d of Object.values(BATTLES)) for (const f of Object.values(d.foes)) expect(f.lv, `${d.id}: ${f.name ?? f.cls}`).toBeLessThanOrEqual(20);
   });
   it('whoever has to come along has a tile of their own on the map', () => {
     for (const d of Object.values(BATTLES)) expect(Object.keys(places(d).fixed).sort(), d.id).toEqual(Object.values(d.start).sort());
