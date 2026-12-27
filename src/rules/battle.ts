@@ -6,7 +6,8 @@ import { gloomed } from './dark.ts';
 import { heir, scent, snatch } from './ground.ts';
 import { CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
-import { aloof, away, hurry, listening, payday, ringing, runners, struckHome, sway, wind, winds, wonOver } from './feats.ts';
+import { ROOM } from './supplies.ts';
+import { aloof, away, callsLeft, hurry, listening, payday, ringing, runners, struckHome, sway, wind, winds, wonOver } from './feats.ts';
 
 export const cls = (u: Unit) => CLASSES[u.cls]!;
 export const item = (c: Carried | string): Item => {
@@ -57,12 +58,22 @@ export const unkey = (b: Battle, k: number): [number, number] => [k % b.rows[0]!
 export function reach(
   b: Battle,
   u: Unit,
-  o: { steps?: number; ignore?: boolean; /** barricades count as slow ground, for somebody who would break them down */ smash?: boolean } = {},
+  o: {
+    steps?: number;
+    ignore?: boolean;
+    /** barricades count as slow ground, for somebody who would break them down */ smash?: boolean;
+    /** may set out from any of these tiles as well: the second walk of somebody who acts twice */ from?: Iterable<number>;
+  } = {},
 ): { stop: Reach; all: Reach } {
   const type = cls(u).type,
     max = o.steps ?? movement(u) - u.spent,
     all: Reach = new Map([[key(b, u.x, u.y), { cost: 0, from: null }]]),
     open: [number, number, number][] = [[0, u.x, u.y]];
+  for (const k of o.from ?? [])
+    if (!all.has(k)) {
+      all.set(k, { cost: 0, from: null });
+      open.push([0, ...unkey(b, k)]);
+    }
   const who = new Map<number, Unit>();
   for (const v of b.units) if (v.hp > 0 && !v.carriedBy) who.set(key(b, v.x, v.y), v);
   while (open.length) {
@@ -92,7 +103,7 @@ export function reach(
   const stop: Reach = new Map();
   for (const [k, v] of all) {
     const w = who.get(k);
-    if (!w || w === u) stop.set(k, v);
+    if (!w || w.id === u.id) stop.set(k, v); // (by name: some ask for a copy of somebody)
   }
   stop.all = all;
   return { stop, all };
@@ -225,6 +236,24 @@ export function forecast(b: Battle, a: Unit, w: Carried, d: Unit, x = a.x, y = a
 }
 /** the top floor: everybody may attack the host only once, and any more attacks do nothing */
 export const metBoss = (b: Battle, a: Unit, d: Unit) => b.rule === 'once' && a.side === 'player' && !!d.boss && !!b.flags[`met:${a.id}`];
+
+/** the top floor: everybody has attacked the host, and nobody who is left has anything to strike back at him with, so nothing can happen to him any more */
+export function spent(b: Battle): boolean {
+  const h = b.rule === 'once' && b.units.find((u) => u.boss && u.side === 'enemy' && u.hp > 0);
+  if (!h) return false;
+  const team = b.units.filter((u) => u.side === 'player' && u.hp > 0 && u.carriedBy !== OUT),
+    // (things can still change hands)
+    bags = team.flatMap((u) => u.items.map(item)).filter(isWeapon),
+    his = weapons(h).map((c) => item(c).range!);
+  return !team.some((u) =>
+    bags.some((i) => canUse({ ...u, status: undefined }, i) && (!metBoss(b, u, h) || his.some(([lo, hi]) => i.range![0] <= hi && i.range![1] >= lo))),
+  );
+}
+/** what is said about a defeat; nothing special if the banner has fallen in earnest */
+export const whyLost = (b: Battle): string | undefined => {
+  const d = BATTLES[b.id]!;
+  return b.units.some((u) => u.lead && u.hp <= 0) ? (d.friendly ? d.lostText : undefined) : spent(b) ? (d.spentText ?? d.lostText) : d.lostText;
+};
 
 export type Blow = { by: 'a' | 'd'; hit: boolean; crit: boolean; dmg: number; hpA: number; hpD: number; broke?: string; heal?: number };
 export type LevelUp = { id: string; level: number; gains: Partial<Record<Stat, number>> };
@@ -663,8 +692,34 @@ export function drop(b: Battle, u: Unit, x: number, y: number) {
   v.done = true;
   return v;
 }
-export const canSteal = (u: Unit, v: Unit) =>
-  !!cls(u).steal && foes(u, v) && stat(u, 'spd') >= stat(v, 'spd') && u.items.length < 5 && v.items.some((c) => !isWeapon(item(c)) && item(c).kind !== 'staff');
+/** has something a thief could take, and isn't too fast for this one */
+export const canRob = (u: Unit, v: Unit) =>
+  !!cls(u).steal && foes(u, v) && stat(u, 'spd') >= stat(v, 'spd') && v.items.some((c) => !isWeapon(item(c)) && item(c).kind !== 'staff');
+export const canSteal = (u: Unit, v: Unit) => canRob(u, v) && u.items.length < ROOM;
+/** what somebody can't do any more once they have taken this path, and what they can do from then on */
+export function trades(from: string, to: string): { less: string[]; more: string[] } {
+  const a = CLASSES[from]!,
+    b = CLASSES[to]!,
+    less: string[] = [],
+    more: string[] = [];
+  if (a.steal && !b.steal) less.push('can no longer steal', 'sees less far in the dark');
+  if (a.lock && !b.lock) less.push('can no longer use a lockpick');
+  if (a.plays && !b.plays) less.push('can no longer let others act again');
+  if (a.canto && !b.canto) less.push('can no longer ride on after acting');
+  if (b.move < a.move) less.push('moves less far');
+  if (Object.keys(a.kinds).some((k) => !(k in b.kinds))) less.push('gives up a kind of weapon');
+  const cost = (c: string, k: typeof a) => TERRAIN[c]!.cost[k.type];
+  if (cost('f', b) > cost('f', a)) less.push('is slower in woods');
+  if (cost('^', b) >= 99 && cost('^', a) < 99) less.push("can't cross mountains any more");
+  for (const [t, of] of [
+    ['horse', 'horses'],
+    ['armor', 'armor'],
+  ] as const)
+    if (b.traits?.includes(t) && !a.traits?.includes(t)) less.push(`has to look out for weapons against ${of}`);
+  if (b.canto && !a.canto) more.push('can ride on after acting');
+  if (b.lock && !a.lock) more.push('can use a lockpick');
+  return { less, more };
+}
 
 // ------------------------------------------------------------------ turns
 export type Dawn = {
@@ -804,7 +859,7 @@ export function behind(b: Battle): Unit[] {
 }
 export function verdict(b: Battle): 'won' | 'lost' | undefined {
   if (b.units.some((u) => u.lead && u.hp <= 0) || b.flags.lost) return 'lost';
-  if (struckHome(b) > (BATTLES[b.id]?.house?.most ?? 99)) return 'lost';
+  if (struckHome(b) > (BATTLES[b.id]?.house?.most ?? 99) || spent(b)) return 'lost';
   const g = b.goal,
     foesLeft = b.units.filter((u) => u.side === 'enemy' && u.hp > 0 && !u.carriedBy);
   if (g.kind === 'rout' && !foesLeft.length && !b.flags.more) return 'won';
@@ -918,7 +973,9 @@ export function tally(b: Battle): string {
   }
   if (g.kind === 'bells') {
     const n = ringing(b).length;
-    return n === 1 ? 'One bell still rings' : `${n} bells still ring`;
+    const m = callsLeft(b),
+      more = !n ? '' : m ? `, and call${n === 1 ? 's' : ''} ${m === 1 ? 'once more' : `${m} more times`}` : ', but nobody is left to come';
+    return `${n === 1 ? 'One bell still rings' : `${n} bells still ring`}${more}`;
   }
   if (g.kind === 'boats') {
     const n = b.boats?.filter((s) => s.still).length ?? 0,

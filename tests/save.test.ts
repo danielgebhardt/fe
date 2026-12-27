@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { fresh, homecoming, repair, type Game } from '../src/game/save.ts';
 import { trial } from '../src/game/trial.ts';
 import { enemyTurn } from './sim.ts';
-import { begin } from '../src/rules/battle.ts';
-import { start } from '../src/rules/setup.ts';
-import { PLACES, nextOf, open, type Place } from '../src/story/route.ts';
+import { begin, verdict } from '../src/rules/battle.ts';
+import { hero, start } from '../src/rules/setup.ts';
+import { BATTLES } from '../src/story/battles.ts';
+import { PLACES, nextOf, open, promised, type Place } from '../src/story/route.ts';
+import { before } from './parties.ts';
 
 /** what is on the phone after closing the game, and what comes back */
 const again = (g: Game) => repair(JSON.parse(JSON.stringify(g)), 1)!;
@@ -136,4 +138,65 @@ describe('a kept game', () => {
       expect(homecoming(h, h.battle!)).toBeTruthy();
       expect(nextOf([...h.done, h.battle?.id ?? old.battle!.id])).toBeTruthy();
     });
+});
+
+describe('a battle that was decided while a turn began', () => {
+  const g0 = () => {
+    const g = at(['p0', 'c1', 'c2']),
+      b = start('c3', g.co, null, 5);
+    b.turn = 7;
+    g.battle = b;
+    g.round = structuredClone(b);
+    g.before = { ...structuredClone(b), turn: 6 };
+    return g;
+  };
+  it('is a defeat in a game that an older version kept as one that goes on, and the turn before it is the way back', () => {
+    const g = g0();
+    g.battle!.flags.lost = g.round!.flags.lost = true;
+    const h = again(g);
+    expect(h.battle).toBeUndefined();
+    expect(h.next).toBeUndefined();
+    expect(h.defeat).toMatchObject({ id: 'c3' });
+    expect(h.round?.turn).toBe(6);
+    expect(verdict(h.round!)).toBeUndefined();
+    expect(h.before).toBeUndefined();
+    expect(plain(again(h))).toEqual(plain(h));
+  });
+  it('and one that isn’t stays as it is', () => {
+    const h = again(g0());
+    expect([h.battle?.turn, h.round?.turn, h.before?.turn, h.defeat]).toEqual([7, 7, 6, undefined]);
+  });
+});
+describe('somebody who comes along after a battle in any case', () => {
+  it('can be asked to join in the middle of it without being lost by that, in Classic', () => {
+    let n = 0;
+    for (const id of Object.keys(BATTLES)) {
+      const d = BATTLES[id]!;
+      for (const who of promised(id)) {
+        const g = at(before(id));
+        g.co.casual = false;
+        g.co.units = g.co.units.filter((u) => u.id !== who);
+        const b = start(id, g.co, null, 5);
+        if (d.friendly) continue;
+        b.casual = false;
+        b.units = b.units.filter((u) => u.id !== who);
+        b.units.push({ ...hero(who), side: 'player', hp: 0 });
+        const { fell } = homecoming(g, b);
+        expect(fell, id).not.toContain(who);
+        expect(g.lost).not.toContain(who);
+        expect(g.co.units.filter((u) => u.id === who).map((u) => u.hp === u.stats.hp)).toEqual([true]);
+        n++;
+      }
+    }
+    expect(n).toBeGreaterThan(4);
+  });
+  it('but in the next battle like anybody else', () => {
+    const g = at(before('c16'));
+    g.co.casual = false;
+    const b = start('c16', g.co, null, 5);
+    b.casual = false;
+    const u = b.units.find((q) => q.side === 'player' && !q.lead)!;
+    u.hp = 0;
+    expect(homecoming(g, b).fell).toEqual([u.id]);
+  });
 });

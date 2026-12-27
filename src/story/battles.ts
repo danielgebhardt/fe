@@ -107,6 +107,7 @@ export type Def = {
   /** the scene when the lead reads what the company came for */ reads?: string;
   /** what is said when it was lost some other way than by Tamsin's fall */ lose?: string;
   lostText?: string;
+  /** and when nobody was left who could have won it (`spent`) */ spentText?: string;
   /** what the company finds afterwards, whatever happened */ prize?: {
     item: string;
     /** its other half */ also?: string;
@@ -122,7 +123,7 @@ export type Def = {
   };
   /** boats that drift down the river, `pace` tiles a turn; see `rules/feats.ts` */ boats?: Boats;
   /** as long as this one has a purse, everybody of theirs this near acts twice */ pays?: { by: string; range: number };
-  /** as long as this one stands, men are sent to these places again and again: those that have fallen, every so many turns, and no more than `most` in all */ post?: {
+  /** as long as this one stands, men are sent to these places again and again: those that have fallen, every so many turns, and no more than `most` in all, the first ones included */ post?: {
     by: string;
     who: [foe: string, x: number, y: number][];
     first: number;
@@ -133,7 +134,7 @@ export type Def = {
   /** people of a house who fight for the wrong side: these of the company can send them home, and no more than `most` may be struck down */ house?: {
     by: string[];
     most: number;
-    /** what they say as they go, one after the other */ says: string[];
+    /** what they say as they go, by their names, one after the other; `{lord}` = my lord or my lady, whoever sends them */ says: Record<string, string[]>;
     /** the question before one of them is struck, with `{name}` */ ask: string;
   };
   /** the scenes of a lord at a moot: the first good word of anybody, that of the one they listen to most, a blow by the other side, and their mind made up */ lords?: Record<

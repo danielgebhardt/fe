@@ -8,11 +8,10 @@ import { armed, canDrink, canUse, cls, drink, isWeapon, item, promote, stat } fr
 import { buy, change, full, move, piles, ROOM, sell, snapshot, takeUp, worth, type Purse } from '../rules/supplies.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { ask } from './ask.ts';
-import { BOOST, choosePath, precious, sheet, why } from './pages.ts';
+import { an, BOOST, choosePath, precious, sheet, why } from './pages.ts';
 
 type Bag = Unit | 'wagon';
 const gold = (n: number) => n.toLocaleString('en-US');
-const an = (s: string) => `${/^[AEIOU]/.test(s) ? 'an' : 'a'} ${s}`;
 type Look = { class?: string; n?: Kid; on: () => void };
 function slot(c: Carried, o: Look) {
   const i = item(c),
@@ -199,7 +198,8 @@ export function suppliesPage(app: App, o: Supplies) {
     const e = el(
       'div',
       {
-        class: `man${mine ? ' from' : ''}${can ? ' can' : ''}${swap === u ? ' swap' : ''}`,
+        // (whoever has been looked for by their face is shown with the names of everything they have)
+        class: `man${lean && eye === u ? ' names' : ''}${mine ? ' from' : ''}${can ? ' can' : ''}${swap === u ? ' swap' : ''}`,
         'data-who': u.id,
         on: () => {
           if (can) give(u);
@@ -338,7 +338,16 @@ export function suppliesPage(app: App, o: Supplies) {
     if (!held) {
       info.className = 'held idle';
       info.replaceChildren(
-        said ? el('p', {}, said) : el('p', 'dim', o.note && !did ? el('b', {}, `${o.note} `) : null, 'Tap an item, then whoever should have it.'),
+        said
+          ? el('p', {}, said)
+          : el(
+              'p',
+              'dim',
+              o.note && !did ? el('b', {}, `${o.note} `) : null,
+              crowd
+                ? 'Tap an item, then whoever should have it. A face in the top row shows what everything is called.'
+                : 'Tap an item, then whoever should have it.',
+            ),
         undo
           ? el(
               'div',

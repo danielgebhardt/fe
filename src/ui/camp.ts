@@ -7,7 +7,7 @@ import type { Def } from '../story/battles.ts';
 import { BATTLES, howOf } from '../story/battles.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { SCENES } from '../story/scenes.ts';
-import { hurt, joins } from '../rules/setup.ts';
+import { hurt, joins, seats } from '../rules/setup.ts';
 import { equip, makesRoom, remedies, worry } from '../rules/ready.ts';
 import { suggest } from '../rules/suggest.ts';
 import { snapshot } from '../rules/supplies.ts';
@@ -289,7 +289,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
     fixed = Object.values(d.start),
     mine = new Set(all.map((u) => u.id)),
     must = new Set(fixed.filter((id) => mine.has(id))),
-    slots = (d.slots ?? 99) - (fixed.length - must.size),
+    slots = seats(d, g.lost) + must.size,
     few = all.length > slots;
   const rule = d.rule,
     on = suggest(g, all, must, slots, rule);

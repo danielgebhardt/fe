@@ -219,6 +219,13 @@ const open = async (url: string) => {
   ok('the list shows that it goes on', (await p.locator('.team.below').count()) === 1);
   await tap('.rail .face1:last-child');
   ok('a small face finds somebody at the end of the list', await seen('.man:last-child'));
+  const names = await p.locator('.man:last-child .slot:not(.none)').evaluateAll((l) =>
+    l.map((e) => {
+      const t = e.querySelector('span')!;
+      return { name: t.textContent, whole: t.clientWidth > 0 && t.scrollWidth <= t.clientWidth + 1, height: e.clientHeight };
+    }),
+  );
+  ok('and shows what everything of theirs is called', names.length === had && names.every((q) => q.name && q.whole && q.height >= 44));
   await tap('.rail .face1:first-child');
   await tap('.man:first-child .slot:nth-child(2)');
   await tap('.rail .face1:last-child');

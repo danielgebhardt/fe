@@ -208,7 +208,7 @@ describe('who speaks', () => {
         d.prize?.text,
         d.extra?.text,
         d.house?.ask,
-        ...(d.house?.says ?? []),
+        ...Object.values(d.house?.says ?? {}).flat(),
         ...(d.waves ?? []).map((w) => w.note),
       ].join('\n');
       for (const h of Object.values(CAST))

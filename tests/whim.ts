@@ -102,7 +102,7 @@ function sound(g: Game): string[] {
     f = hook()?.game?.fight;
   if ([g.battle, g.next, g.defeat].filter(Boolean).length > 1) out.push('a battle, a way and a defeat at the same time');
   if (g.defeat && f?.b.over !== 'lost') out.push('a defeat is kept, but nobody has lost');
-  if (g.battle?.over === 'lost') out.push('a lost battle is kept as one that goes on');
+  if (g.battle?.over === 'lost' || (g.battle && R.verdict(g.battle) === 'lost')) out.push('a lost battle is kept as one that goes on');
   if (g.done.length !== new Set(g.done).size) out.push('a battle is won twice');
   const ids = [...g.co.units, ...g.away].map((u) => u.id);
   if (ids.length !== new Set(ids).size) out.push(`somebody is there twice: ${ids.join()}`);

@@ -1,5 +1,6 @@
 /** What single battles ask for that no other one does: bells, boats on a river, lords who listen, a winch, a household, men at a gate, a purse. */
 import { BATTLES, type Def } from '../story/battles.ts';
+import { CAST } from '../story/cast.ts';
 import { byId, depart, dist, key, setLetter, terrain, unitAt, cls, OUT, inside } from './battle.ts';
 import type { Battle, Unit } from './types.ts';
 
@@ -15,6 +16,14 @@ export function called(b: Battle, turn: number): { at: [number, number]; who: [s
     const who = d.calls[`${x},${y}`]?.[n];
     return who ? [{ at: [x, y] as [number, number], who }] : [];
   });
+}
+/** how often the bells will still call somebody, this turn included: there are only so many who can come */
+export function callsLeft(b: Battle): number {
+  const d = BATTLES[b.id]?.bells;
+  if (!d) return 0;
+  const most = Math.max(0, ...ringing(b).map(([x, y]) => d.calls[`${x},${y}`]?.length ?? 0)),
+    been = Math.max(0, Math.ceil((b.turn - d.first) / d.every));
+  return Math.max(0, most - been);
 }
 
 // ------------------------------------------------------------------ boats
@@ -171,12 +180,15 @@ export const wonOver = (b: Battle): string[] => (b.goal.kind === 'moot' ? b.goal
 export const listening = (b: Battle): number =>
   b.goal.kind === 'moot' ? wonOver(b).length + b.units.filter((u) => aloof(u) && u.hp > 0 && !b.flags[`lord:${u.id}`]).length : 0;
 export const canSway = (u: Unit, v: Unit) => aloof(v) && v.hp > 0 && u.side === 'player' && !v.lord!.heard.includes(u.id);
+/** whether this one's word would be the last that is needed */
+export const enough = (v: Unit, by: string) => v.lord!.words + (by === v.lord!.ear ? 2 : 1) >= WORDS;
 /** one more good word, or two; says whether it was enough */
 export function sway(b: Battle, v: Unit, by: string): boolean {
-  const l = v.lord!;
+  const l = v.lord!,
+    done = enough(v, by);
   l.heard.push(by);
   l.words = Math.min(WORDS, l.words + (by === l.ear ? 2 : 1));
-  if (l.words < WORDS) return false;
+  if (!done) return false;
   b.flags[`lord:${v.id}`] = true;
   v.ai = 'hold';
   return true;
@@ -187,22 +199,30 @@ export const runners = (b: Battle) => b.units.filter((u) => u.side === 'enemy' &
 export const away = (b: Battle) => runners(b).filter((u) => u.carriedBy === OUT).length;
 
 // ------------------------------------------------------------------ a winch
-/** what the end of this turn does to it, as people stand now */
-export const winds = (b: Battle): number =>
-  b.goal.kind === 'winch'
-    ? b.goal.tiles.reduce((n, [x, y]) => {
-        const u = unitAt(b, x, y);
-        return n + (!u ? 0 : u.side === 'enemy' ? -1 : 1);
-      }, 0)
-    : 0;
+/** what the end of this turn does to it, as people stand now: it can't be turned back past the beginning, nor further than it has to go */
+export function winds(b: Battle): number {
+  if (b.goal.kind !== 'winch') return 0;
+  const was = b.wound ?? 0,
+    all = b.goal.tiles.reduce((n, [x, y]) => {
+      const u = unitAt(b, x, y);
+      return n + (!u ? 0 : u.side === 'enemy' ? -1 : 1);
+    }, 0);
+  return Math.max(0, Math.min(b.goal.need, was + all)) - was;
+}
 export function wind(b: Battle) {
-  if (b.goal.kind === 'winch') b.wound = Math.max(0, Math.min(b.goal.need, (b.wound ?? 0) + winds(b)));
+  if (b.goal.kind === 'winch') b.wound = (b.wound ?? 0) + winds(b);
 }
 
 // ------------------------------------------------------------------ a household
 /** somebody who can send this one home by a word */
 export const canDismiss = (b: Battle, u: Unit, v: Unit) =>
   !!v.home && v.side === 'enemy' && v.hp > 0 && !v.carriedBy && !!BATTLES[b.id]?.house?.by.includes(u.id) && dist(u, v) === 1;
+/** what somebody of the household says who is sent home: it goes by what they do there and by who sends them */
+export function goodbye(b: Battle, u: Unit, v: Unit): string {
+  const say = BATTLES[b.id]!.house!.says[v.name]!,
+    n = b.units.filter((q) => q.home && q.name === v.name && q.carriedBy === OUT).length;
+  return say[n % say.length]!.replaceAll('{lord}', CAST[u.id]?.look?.female ? 'my lady' : 'my lord');
+}
 export const struckHome = (b: Battle) => b.units.filter((u) => u.home && u.hp <= 0).length;
 
 // ------------------------------------------------------------------ a purse

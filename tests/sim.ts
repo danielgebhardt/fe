@@ -76,25 +76,26 @@ const danger = (b: Battle) => {
 };
 const spot = (_u: Unit, w: string, x: number, y: number): [number, number] => (inRange(item(w), 1) ? [x, y + 1] : [x, y + 2]);
 
-export function enemyTurn(b: Battle, side: 'enemy' | 'ally' = 'enemy') {
+/** somebody who looks on: at the moment the player's turn is over, and at every blow of the others before it falls */
+export type Watch = { eve?: (b: Battle) => void; blow?: (b: Battle, u: Unit, v: Unit) => void };
+export function enemyTurn(b: Battle, side: 'enemy' | 'ally' = 'enemy', watch: Watch = {}) {
   for (const u of [...b.units]) {
     if (u.side !== side || u.hp <= 0 || u.done || u.carriedBy) continue;
     do {
-      other(b, u);
+      other(b, u, watch);
       if (verdict(b)) return;
     } while (again(u));
     u.done = true;
   }
 }
-function other(b: Battle, u: Unit) {
+function other(b: Battle, u: Unit, watch: Watch) {
   const o = think(b, u),
     [x, y] = o.path[o.path.length - 1]!;
   u.x = x;
   u.y = y;
   if (o.act.kind === 'attack') {
     const v = byId(b, o.act.target)!;
-    const was = v.hp;
-    void was;
+    watch.blow?.(b, u, v);
     if (process.env.TRACE) console.log('   foe', u.id, u.cls, `${u.x},${u.y}`, '->', v.id, v.hp);
     fight(b, u, u.items.find((c) => c === (o.act as { weapon: unknown }).weapon) ?? u.items[0]!, v);
   }
@@ -280,7 +281,7 @@ function wayTo(b: Battle, to: [number, number][], /** those who can't be moved o
 export const inTurn = (p: Unit, q: Unit) =>
   (staves(p).length ? 1 : 0) - (staves(q).length ? 1 : 0) ||
   (weapons(q)[0] ? item(weapons(q)[0]!).range![1] : 0) - (weapons(p)[0] ? item(weapons(p)[0]!).range![1] : 0);
-export function play(id: string, co: Company, seed = 1, max = 40): Result {
+export function play(id: string, co: Company, seed = 1, max = 40, watch: Watch = {}): Result {
   const d = BATTLES[id]!,
     b = start(id, co, null, seed),
     low = { v: 1 },
@@ -346,10 +347,11 @@ export function play(id: string, co: Company, seed = 1, max = 40): Result {
     if (b.turn > 16 && d.goal.kind === 'seize' && !b.units.some((v) => v.boss && v.hp > 0))
       return { won: true, turns: b.turn, fallen: b.gone.filter((g) => co.units.some((q) => q.id === g)), low: low.v, b, hits };
     endTurn(b);
+    watch.eve?.(b);
     b.phase = 'enemy';
     begin(b, 'enemy');
     arrivals(b, 'enemy');
-    enemyTurn(b);
+    enemyTurn(b, 'enemy', watch);
     if (!verdict(b) && b.units.some((u) => u.side === 'ally' && u.hp > 0)) {
       begin(b, 'ally');
       enemyTurn(b, 'ally');

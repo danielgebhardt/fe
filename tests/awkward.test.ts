@@ -5,8 +5,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { aside, erase, fresh, homecoming, keep, load, repair, reunited, settle, type Game } from '../src/game/save.ts';
 import { KEY } from '../src/name.ts';
-import { canUse, dist, fight, forecast, inRange, item, staves, toll, verdict, weapons } from '../src/rules/battle.ts';
+import { ground, threat } from '../src/rules/ai.ts';
+import { canUse, cls, dist, fight, forecast, inRange, item, key, staves, toll, verdict, weapons } from '../src/rules/battle.ts';
 import { ITEMS } from '../src/rules/data.ts';
+import { payday } from '../src/rules/feats.ts';
 import { equip, makesRoom, remedies, worries } from '../src/rules/ready.ts';
 import { arrivals, carried, expected, foe, hero, joined, start } from '../src/rules/setup.ts';
 import { full, ROOM } from '../src/rules/supplies.ts';
@@ -16,6 +18,7 @@ import { CAST } from '../src/story/cast.ts';
 import { WHOLE } from '../src/story/route.ts';
 import { FLOORS } from '../src/story/tower.ts';
 import { CASES, OF_THEIR_OWN, party, PARTIES } from './parties.ts';
+import { play } from './sim.ts';
 
 const ALL = [...WHOLE, ...FLOORS.map((f) => f.id)],
   KINDS = Object.keys(PARTIES),
@@ -390,4 +393,91 @@ describe('a kept game with something wrong in it', () => {
         }
       expect(n).toBeGreaterThan(100);
     });
+});
+
+describe('what the danger shows', () => {
+  it('nobody is ever struck on a tile that was not marked when the turn ended', () => {
+    let blows = 0,
+      paid = 0,
+      opened = 0;
+    for (const id of ALL)
+      for (const seed of [1, 2]) {
+        let marks = new Set<number>(),
+          stood = new Map<string, string>();
+        const place = (u: Unit) => (u.hp > 0 && !u.carriedBy ? `${u.x},${u.y}` : 'gone');
+        play(id, battleOf(id, seed % 2 ? 'plain' : 'half').g.co, seed, 25, {
+          eve(b) {
+            marks = new Set(b.units.filter((u) => u.side === 'enemy' && u.hp > 0).flatMap((u) => [...threat(b, u)]));
+            stood = new Map(b.units.map((u) => [u.id, place(u)]));
+          },
+          blow(b, u, v) {
+            if (u.side !== 'enemy' || v.side !== 'player') return;
+            blows++;
+            if (BATTLES[id]!.pays && !u.paid && stood.get(u.id) !== place(u)) paid++;
+            if (marks.has(key(b, v.x, v.y))) return;
+            // (only somebody of ours who has fallen or been moved on since can have opened a way)
+            expect(
+              b.units.some((q) => q.side !== 'enemy' && stood.has(q.id) && stood.get(q.id) !== place(q)),
+              `${id} seed ${seed} turn ${b.turn}: ${u.id} strikes ${v.id} at ${v.x},${v.y}`,
+            ).toBe(true);
+            opened++;
+          },
+        });
+      }
+    expect(blows).toBeGreaterThan(500);
+    expect(paid).toBeGreaterThan(3);
+    expect(opened).toBeLessThan(blows / 50);
+  });
+  it('somebody shut in on all sides still strikes from where they stand', () => {
+    const { b } = battleOf('p0', 'plain'),
+      f = b.units.find((u) => u.side === 'enemy' && u.ai !== 'hold')!,
+      t = b.units.find((u) => u.lead)!;
+    b.units = [f, t];
+    [t.x, t.y] = [f.x, f.y + 1];
+    for (const [i, [dx, dy]] of (
+      [
+        [1, 0],
+        [-1, 0],
+        [0, -1],
+      ] as const
+    ).entries())
+      b.units.push({ ...structuredClone(t), id: `wall${i}`, lead: undefined, x: f.x + dx, y: f.y + dy });
+    expect(threat(b, f).has(key(b, t.x, t.y))).toBe(true);
+  });
+  it('whoever only runs or walks is no danger, and one who has been paid is one for two goes', () => {
+    const run = battleOf('s9', 'plain').b,
+      r = run.units.find((u) => u.ai === 'flee')!;
+    expect(threat(run, r).size).toBe(0);
+    expect(ground(run, r).size).toBeGreaterThan(5);
+    const { b } = battleOf('c15', 'plain'),
+      f = b.units.find((u) => u.side === 'enemy' && u.ai !== 'hold' && !payday(b).has(u.id) && cls(u).type !== 'fly')!,
+      once = ground(b, f);
+    f.paid = true;
+    const twice = ground(b, f);
+    for (const k of once.keys()) expect(twice.has(k)).toBe(true);
+    expect(twice.size).toBeGreaterThan(once.size);
+  });
+});
+
+it('foes come exactly where the red corners are, also when somebody stands there', () => {
+  let taken = 0;
+  for (const id of ALL)
+    for (let turn = 1; turn < 14; turn++) {
+      const { b } = battleOf(id, 'plain');
+      b.turn = turn;
+      const plan = expected(b),
+        ours = b.units.filter((u) => u.side === 'player');
+      for (const [i, [x, y]] of plan.entries())
+        if (ours[i] && !b.units.some((u) => u.x === x && u.y === y)) {
+          [ours[i].x, ours[i].y] = [x, y];
+          taken++;
+        }
+      const shown = expected(b).map(String),
+        before = plain(b);
+      expected(b);
+      expect(plain(b), `${id} turn ${turn}: looking changes nothing`).toEqual(before);
+      const came = arrivals(b, 'enemy').flatMap((a) => (a.ways ? [] : a.units.filter((u) => u.side === 'enemy').map((u) => `${u.x},${u.y}`)));
+      expect(came, `${id} turn ${turn}`).toEqual(shown);
+    }
+  expect(taken).toBeGreaterThan(20);
 });

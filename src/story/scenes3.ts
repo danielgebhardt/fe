@@ -323,7 +323,7 @@ edda: Those aren't Sworn. And they're not looking at the banner.
 tamsin(shock): They're looking at the *lords*.
 `,
   c16b: `
-tamsin: They want the lords and not us. Get between them, and don't let up!
+tamsin: They want the lords, and they'll go through us to get there. Stand between them, and don't let up!
 tamsin: And *talk* to them! They have never listened to anybody in their lives, but I think that they're listening now.
 `,
   c16r: `

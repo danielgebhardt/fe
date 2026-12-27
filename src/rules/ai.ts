@@ -23,7 +23,7 @@ import {
 } from './battle.ts';
 import { ebb, floods, lasts, marked } from './ground.ts';
 import { asleep } from './column.ts';
-import { aloof } from './feats.ts';
+import { aloof, payday } from './feats.ts';
 import type { Battle, Carried, Unit } from './types.ts';
 
 export type Order = {
@@ -311,16 +311,35 @@ export function think(b: Battle, u: Unit): Order {
   void y;
   return { id: u.id, path: p, act: { kind: 'wait' } };
 }
+/** the tiles a unit could get to in its next turn: twice as far for somebody who has been paid, and also where one of its own stands who moves before it and may make room */
+export function ground(b: Battle, u: Unit): Reach {
+  if (u.ai === 'hold' || u.ai === 'none') return new Map([[key(b, u.x, u.y), { cost: 0, from: null }]]);
+  const leaves = b.units
+      .slice(
+        0,
+        Math.max(
+          0,
+          b.units.findIndex((v) => v.id === u.id),
+        ),
+      )
+      .filter((v) => v.hp > 0 && !v.carriedBy && v.side === u.side && v.ai !== 'hold' && v.ai !== 'none' && !asleep(v)),
+    room = new Set(leaves.map((v) => key(b, v.x, v.y))),
+    walk = (from?: Iterable<number>): Reach => {
+      const { stop, all } = reach(b, { ...u, spent: 0 }, { from });
+      for (const [k, v] of all) if (room.has(k)) stop.set(k, v);
+      return stop;
+    },
+    once = walk();
+  return u.paid || payday(b).has(u.id) ? walk(once.keys()) : once;
+}
+/** somebody who never strikes first, whoever is near: they only run, walk or stand there */
+export const meek = (u: Unit) => u.ai === 'none' || u.ai === 'flee' || u.ai === 'walk';
 /** the tiles a unit could hit next turn */
 export function threat(b: Battle, u: Unit): Set<number> {
-  if (u.carriedBy || asleep(u) || aloof(u) || (u.hunts && u.boss)) return new Set(); // (one who only strikes at the lords is no danger to the company)
+  if (u.carriedBy || meek(u) || asleep(u) || aloof(u) || (u.hunts && u.boss)) return new Set(); // (one who only strikes at the lords is no danger to the company)
   const out = new Set<number>(),
-    r = u.ai === 'hold' || u.ai === 'none' ? [key(b, u.x, u.y)] : [...reach(b, { ...u, spent: 0 }).stop.keys()],
+    r = [...ground(b, u).keys()],
     W = b.rows[0]!.length;
-  if (u.ai !== 'hold' && u.ai !== 'none') {
-    const full = reach(b, Object.assign(Object.create(null), u, { spent: 0 }));
-    void full;
-  }
   for (const w of weapons(u)) {
     const [lo, hi] = item(w).range!;
     for (const k of r) {
