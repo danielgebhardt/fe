@@ -379,6 +379,36 @@ export const BOSSES: Record<string, Look> = {
     broad: 1.3,
     tall: 0.98,
   }),
+  brannoc: own('marksman', TEAM.enemy!, {
+    skin: 'skintan',
+    hair: 'hairsilver',
+    style: 'tail',
+    beard: 'stubble',
+    hat: 'cap',
+    hatRamp: 'bark',
+    main: 'olive',
+    second: 'hide',
+    trim: 'bronze',
+    cape: 'hide',
+    capeLen: 0.8,
+    fur: 'hide',
+    tall: 1.08,
+    broad: 1.02,
+  }),
+  orrin: own('champion', TEAM.brigand!, {
+    skin: 'skin',
+    hair: 'hairred',
+    style: 'bun',
+    female: true,
+    hat: 'none',
+    main: 'violet',
+    second: 'linen',
+    trim: 'gold',
+    cape: 'violet',
+    capeLen: 0.4,
+    broad: 1.22,
+    tall: 1.02,
+  }),
   philippa: own(
     'champion',
     { main: 'teal', trim: 'gold', cape: 'teal' },
@@ -413,6 +443,23 @@ const cartLook = (n: number): Look =>
       cloth: 'linen',
       trim: 'leather',
       cart: pick(['blue', 'crimson', 'green'] as const, n),
+    },
+  }) as Look;
+/** a hunting dog, with nobody on it */
+const houndLook = (n: number): Look =>
+  ({
+    skin: 'skin',
+    hair: 'hairbrown',
+    style: 'short',
+    main: 'green',
+    second: 'linen',
+    trim: 'leather',
+    mount: {
+      kind: 'hound',
+      coat: pick(['horsebay', 'hairbrown', 'slate', 'horseblack'] as const, n >> 3),
+      mane: pick(['linen', 'white'] as const, n >> 5),
+      cloth: 'crimson',
+      trim: 'gold',
     },
   }) as Look;
 /** What a promotion puts on somebody, in their own colors. The portrait stays as it is, and no hat hides the face. */
@@ -495,6 +542,7 @@ export function lookOf(u: Pick<Unit, 'id' | 'cls' | 'side' | 'sworn'>, o: { tour
     };
   }
   if (u.cls === 'cart') return cartLook({ cart1: 0, cart2: 1, cart3: 2 }[u.id] ?? seedOf(u.id));
+  if (u.cls === 'hound') return houndLook(seedOf(u.id));
   if (BOSSES[u.id]) return BOSSES[u.id]!;
   const t = o.tourney
       ? 'tourney'
@@ -512,6 +560,7 @@ export function lookOf(u: Pick<Unit, 'id' | 'cls' | 'side' | 'sworn'>, o: { tour
 /** the thing in somebody's hand, as it is drawn */
 export function toolOf(id: string | undefined, cls: string): [Tool, ToolLook] {
   const i: Item | undefined = id ? ITEMS[id] : undefined;
+  if (cls === 'hound') return ['none', {}];
   if (cls === 'piper') return ['pipe', { blade: 'wood', trim: 'gold' }];
   if (!i) return cls === 'cleric' || cls === 'almoner' || cls === 'bishop' ? ['staff', { glow: 'light' }] : ['none', {}];
   const fine: ToolLook = i.id.startsWith('silver')

@@ -226,6 +226,28 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
       el('p', {}, "Don't turn it twice, or the gate comes down again."),
     ],
   },
+  scent: {
+    sign: 'danger',
+    title: 'The dogs have found a trail',
+    text: () => [
+      el('p', {}, 'The dogs follow blood. Every foe goes for whoever has lost the largest part of their health, as soon as a quarter of it is gone.'),
+      el('p', {}, 'That person wears a red mark. Heal them or carry them, and the mark goes to somebody else, or to nobody.'),
+      el('p', {}, 'It counts how things stand when your turn ends.'),
+    ],
+  },
+  paper: {
+    sign: 'wait',
+    title: 'Whoever holds the contract',
+    text: () => [
+      el('p', {}, 'Only the one with the bright page over their head has to be beaten. That wins one page of three, and the rest is thrown to somebody else.'),
+      el(
+        'p',
+        {},
+        'It always goes to whoever stands farthest from all of you, also at the start of each of your turns. A small, dark page shows who that would be right now.',
+      ),
+      el('p', {}, 'So move your people first, look where it would go, and be there.'),
+    ],
+  },
   pipe: {
     sign: 'play',
     title: 'One more time',

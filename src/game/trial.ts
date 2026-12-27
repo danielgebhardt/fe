@@ -1,9 +1,10 @@
 /** A game as it might look after some battles, for looking at any part of it: `?done=p0,c1&next=c2`. Never kept in one of the player's books. */
-import { fresh, part, type Game } from './save.ts';
+import { fresh, part, raise, type Game } from './save.ts';
 import { hero } from '../rules/setup.ts';
 import { gain } from '../rules/battle.ts';
 import type { Battle } from '../rules/types.ts';
 import { COMES as JOIN, PLACES, byBattle } from '../story/route.ts';
+import { BATTLES } from '../story/battles.ts';
 import { ITEMS } from '../rules/data.ts';
 import { BONDS } from '../story/cast.ts';
 export function trial(done: string[], next?: string): Game {
@@ -17,7 +18,9 @@ export function trial(done: string[], next?: string): Game {
     for (const u of g.co.units) for (let i = 0; i < 2; i++) gain(b, u, u.id === 'garrick' ? 15 : 70);
     const p = PLACES.find((q) => q.battle === d)!;
     if (p.leaves) g.co.units = g.co.units.filter((u) => !p.leaves!.includes(u.id));
+    if (BATTLES[d]?.returns) g.co.units.push(...g.away.splice(0));
     part(g, p);
+    raise(g, p);
     g.at = p.id;
   }
   for (const k of Object.keys(BONDS)) g.co.bonds[k] = 5 * done.length;

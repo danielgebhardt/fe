@@ -586,6 +586,37 @@ export const CAST: Record<string, Hero> = {
       broad: 0.92,
     },
   },
+  idris: {
+    id: 'idris',
+    name: 'Idris',
+    full: 'Idris Sool',
+    cls: 'mercenary',
+    level: 14,
+    stats: s(34, 13, 15, 14, 11, 10, 4, 10),
+    grow: s(80, 50, 50, 45, 45, 30, 20, 0),
+    wexp: { sword: 121 },
+    items: [it('steelsword', 30), it('keensword', 20), it('vulnerary', 3)],
+    text: 'Came two thousand miles to bring his sister home. Laughs with his shoulders.',
+    dies: 'Write it down... every coin... Tell her that the roof... is paid for...',
+    hurts: 'Ha! ...No, it does hurt. I will laugh about it tomorrow.',
+    look: {
+      skin: 'skindark',
+      hair: 'hairblack',
+      style: 'curly',
+      beard: 'goatee',
+      main: 'orange',
+      second: 'cloth',
+      trim: 'yellow',
+      armor: 1,
+      metal: 'leather',
+      skirt: 'coat',
+      sash: 'yellow',
+      boots: 'leather',
+      gloves: 'leather',
+      tall: 1.1,
+      broad: 1.08,
+    },
+  },
 };
 /** how fast two people grow close: C, B and A at these numbers */
 export const BONDS: Record<string, [number, number, number]> = {};
@@ -624,3 +655,6 @@ bond('tolly', 'finch');
 bond('jory', 'magnus');
 bond('jory', 'corbin');
 bond('jory', 'ysmay');
+bond('idris', 'nadira', [5, 22, 46]);
+bond('idris', 'wren');
+bond('idris', 'wystan');

@@ -643,6 +643,13 @@ const SFX: Record<Sound, () => unknown> = {
       tone('triangle', f * 1.02, f, k === 4 ? 0.34 : 0.12, 0.13, k * 0.11);
       hiss('bandpass', f * 2, f * 2, 0.05, 0.05, k * 0.11, 4);
     }),
+  // a throat full of gravel, and one bark at the end of it
+  growl: () => {
+    tone('sawtooth', 92, 74, 0.26, 0.12);
+    hiss('bandpass', 320, 240, 0.24, 0.12, 0, 3);
+    tone('sawtooth', 330, 150, 0.1, 0.16, 0.27);
+    hiss('bandpass', 900, 420, 0.09, 0.2, 0.27, 2);
+  },
   warn: () => (tone('triangle', 156, 140, 0.09, 0.2), tone('triangle', 147, 131, 0.13, 0.2, 0.09)),
   // a church bell from not far away: a hum an octave down, a minor third in it, and the high ones dying first
   bell: () => {

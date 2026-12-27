@@ -101,6 +101,7 @@ export type Def = {
   /** a thank-you if nothing at all was lost */ /** what the company finds afterwards, whatever happened */ prize?: { item: string; text: string };
   extra?: { text: string; item?: string; gold?: number };
   /** `by` reads out a name each turn, and every foe goes for that person; `first` on the first turn */ names?: { by: string; first?: string };
+  /** dogs: while this one stands, every foe goes for whoever of the company has lost most of their health, once it is a quarter or more */ scent?: string;
   /** one foe that comes on and can't be stopped: the tiles it reaches next turn always show */ hunter?: string;
 };
 const brig = (lv: number, o: Partial<Foe> = {}): Foe => ({ cls: 'brigand', lv, items: ['ironaxe'], ...o });
@@ -1725,4 +1726,4 @@ add({
 });
 for (const d of LATER) add(d);
 for (const d of FLOORS) add(d);
-export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'];
+export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13'];

@@ -106,7 +106,15 @@ export function foe(f: Foe, x: number, y: number, key: string): Unit {
     ...own(f),
   };
 }
-export type Company = { units: Unit[]; bonds: Record<string, number>; ranks: Record<string, number>; gold: number; convoy: Carried[]; casual: boolean };
+export type Company = {
+  units: Unit[];
+  bonds: Record<string, number>;
+  ranks: Record<string, number>;
+  gold: number;
+  convoy: Carried[];
+  casual: boolean;
+  /** those who come back in this battle */ back?: string[];
+};
 /** the places where people may stand at the start: the fixed ones and the free ones */
 export function places(d: Def): { fixed: Record<string, [number, number]>; free: [number, number][] } {
   const fixed: Record<string, [number, number]> = {},
@@ -189,6 +197,7 @@ export function start(
     });
   const b: Battle = {
     id,
+    ...(d.goal.kind === 'paper' && { paper: { by: d.goal.first, got: [] } }),
     rows: [...d.rows],
     levels: d.levels,
     turn: 1,
@@ -310,7 +319,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
     if (comes(b, w) !== b.turn || (w.side ?? 'enemy') !== side) continue;
     const units: Unit[] = [];
     for (const [k, x0, y0] of w.who) {
-      if (side === 'player' && d.returns && !co?.units.some((q) => q.id === k)) continue; // fallen, or never met
+      if (side === 'player' && d.returns && !co?.back?.includes(k)) continue; // stayed, fallen, or never met
       if (b.flags.awake && d.foes[k]?.sworn && !d.foes[k]!.iron) continue; // nobody is left to hold these
       const free = (x: number, y: number) =>
         y >= 0 &&

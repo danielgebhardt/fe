@@ -10,7 +10,7 @@ import { play } from '../audio/music.ts';
 import { BATTLES, type Def, type Gift } from '../story/battles.ts';
 import * as R from '../rules/battle.ts';
 import { think, threat, type Order } from '../rules/ai.ts';
-import { bars, call, carryBar, coming, flowName, lasts, marked, pull, shift, smash, turns } from '../rules/ground.ts';
+import { bars, call, carryBar, coming, flowName, heir, lasts, marked, pull, shift, smash, turns } from '../rules/ground.ts';
 import { asleep } from '../rules/column.ts';
 import { gloomed, lights, unseen } from '../rules/dark.ts';
 import { arrivals, carried, expected, hero, places, start, type Arrival, type Company } from '../rules/setup.ts';
@@ -167,7 +167,8 @@ export class Fight implements Scene {
     if (this.away) return;
     const s = this.app.stage,
       z = s.zoom,
-      T = Math.floor(s.time * 2.2) % 2;
+      T = Math.floor(s.time * 2.2) % 2,
+      next = heir(this.b)?.id;
     for (const p of this.view.pieces.values()) {
       const u = p.u;
       if (p.hidden || u.hp <= 0 || p.fade) continue;
@@ -208,6 +209,29 @@ export class Fight implements Scene {
       else if (u.side === 'enemy' && u.items.some((i) => i.drop)) badge('#2a1020', '#ffe08a', ['.....', '.###.', '..#..', '.....'], 8, 2);
       if (marked(this.b) === u.id)
         badge('#7a1430', '#fff2d8', ['.......', '.#####.', '.#...#.', '.#####.', '.#...#.', '.#####.', '.......', '  ...  '], 0, -10 - T);
+      // the paper everybody is after, and a pale one over whoever gets it next
+      if (this.b.paper?.by === u.id)
+        badge(
+          '#5a3a10',
+          '#fff6d8',
+          [
+            '...........',
+            '.########..',
+            '.#......##.',
+            '.#.####..#.',
+            '.#.......#.',
+            '.#.#####.#.',
+            '.#.......#.',
+            '.#.####..#.',
+            '.#.......#.',
+            '.#########.',
+            '...........',
+            '    ...    ',
+          ],
+          0,
+          (u.boss ? -24 : -14) - T,
+        );
+      else if (next === u.id) badge('#3a2412', '#a8906a', ['.....', '.###.', '.#.#.', '.###.', '.....'], 0, -9);
       // one flame for every turn alone
       if (u.rage)
         badge(
@@ -239,7 +263,7 @@ export class Fight implements Scene {
         R.tally(b) ? el('em', 'flow', R.tally(b)) : null,
         b.rule ? el('em', 'flow', RULES[b.rule].short) : null,
         this.def.flow ? this.flowing() : null,
-        marked(b) ? el('em', 'flow soon', `Named this turn: ${R.byId(b, marked(b)!)!.name}`) : null,
+        marked(b) ? el('em', 'flow soon', `${this.def.scent ? 'The dogs are after' : 'Named this turn:'} ${R.byId(b, marked(b)!)!.name}`) : null,
         expected(b).length && b.phase === 'player' && this.state !== 'place' ? el('em', 'flow soon', 'More foes arrive when this turn ends') : null,
       ),
       el(
@@ -568,6 +592,11 @@ export class Fight implements Scene {
         else await this.app.wait(0.7);
         continue;
       }
+      if (n.paper) {
+        sfx('open');
+        await notice(this.app, `The contract goes to ${u.name}.`);
+        continue;
+      }
       if (n.heal) (this.fx.heal(this.at(u)), sfx('heal'));
       this.fx.number(this.at(u), String(n.heal ?? n.hurt), n.heal ? 'heal' : 'hurt');
       await this.app.wait(0.55);
@@ -588,6 +617,8 @@ export class Fight implements Scene {
       if (b.turn === 1 && this.def.goal.kind === 'bring') await teach(this.app, 'bring');
       if (b.turn === 1 && R.views(b).size) await teach(this.app, 'views');
       if (b.turn === 1 && this.def.column) await teach(this.app, 'column');
+      if (b.turn === 1 && this.def.goal.kind === 'paper') await teach(this.app, 'paper');
+      if (this.def.scent && marked(b)) await teach(this.app, 'scent');
       if (b.turn === 1 && this.def.dark) await teach(this.app, this.def.dark.fog ? 'fog' : 'dark');
       if (b.turn === 1 && gloomed(b)) await teach(this.app, 'gloom');
       if (b.turn === 2 && this.def.works) await teach(this.app, this.def.split === undefined ? 'levers' : 'gates');
@@ -799,7 +830,8 @@ export class Fight implements Scene {
       pd = this.view.pieces.get(d.id)!;
     pa.turnTo(d.x, d.y);
     if (!pd.rides) pd.turnTo(a.x, a.y);
-    const f = R.fight(b, a, w, d);
+    const had = b.paper?.got.length,
+      f = R.fight(b, a, w, d);
     if (this.full) {
       this.away = true;
       this.bar.classList.add('gone');
@@ -814,6 +846,12 @@ export class Fight implements Scene {
     for (const id of f.dead) {
       const u = R.byId(b, id)!;
       await this.last(u);
+    }
+    if (b.paper && b.paper.got.length !== had && b.goal.kind === 'paper') {
+      const left = b.goal.pages - b.paper.got.length;
+      sfx('chest');
+      this.top();
+      if (left > 0) await notice(this.app, `That is one page! ${left > 1 ? `The other ${left} go` : 'The last one goes'} to ${R.byId(b, b.paper.by)!.name}.`);
     }
     if (woke.length) await this.woken(woke);
     if (f.roused?.length) {

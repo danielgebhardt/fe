@@ -44,10 +44,10 @@ import {
 } from '../src/rules/battle.ts';
 import { think, threat } from '../src/rules/ai.ts';
 import { asleep } from '../src/rules/column.ts';
-import { call, coming, pull, shift, smash } from '../src/rules/ground.ts';
+import { call, coming, heir, pull, shift, smash } from '../src/rules/ground.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { arrivals, carried, hero, hurt, joins, start, type Company } from '../src/rules/setup.ts';
-import { homecoming, fresh, part, reunited, type Game } from '../src/game/save.ts';
+import { homecoming, fresh, part, raise, reunited, type Game } from '../src/game/save.ts';
 import { PLACES, byBattle, WHOLE } from '../src/story/route.ts';
 import { BONDS, CAST } from '../src/story/cast.ts';
 import { ITEMS, CLASSES } from '../src/rules/data.ts';
@@ -304,7 +304,13 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
   let aimF: Float64Array | null = null,
     aim2: Float64Array | null = null;
   if (M.prey) aimF = M.far(u, 'prey', () => M.ahead);
-  else if (g.kind === 'free' && shut(b).length) aimF = M.far(u, 'pens', () => shut(b));
+  else if (g.kind === 'paper') {
+    // half of them after whoever has it, the others after whoever gets it next
+    const v = byId(b, b.paper!.by)!,
+      q = heir(b) ?? v,
+      mine = near.filter((n) => dist(n, v) < dist(u, v)).length < 4;
+    aimF = M.far(u, mine ? 'paper' : 'heir', () => [mine ? [v.x, v.y] : [q.x, q.y]]);
+  } else if (g.kind === 'free' && shut(b).length) aimF = M.far(u, 'pens', () => shut(b));
   else if (fetch && !out) {
     aimF = M.far(u, 'seat', () => [[fetch.x, fetch.y]]);
     if (!u.lead) {
@@ -415,6 +421,7 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
         const kill = o.a.dmg * o.a.times >= v.hp,
           p = o.a.hit / 100;
         const s =
+          (g.kind === 'paper' ? (b.paper?.by === v.id ? 60 : -18) : 0) +
           (carts.some((c) => dist(c, v) <= 6) ? 10 : 0) +
           Math.min(v.hp, o.a.dmg * o.a.times) * p * 1.7 +
           (o.a.crit / 100) * 5 +
@@ -1030,6 +1037,7 @@ export function after(g: Life, id: string, r: Rec) {
     }
   }
   part(g, p);
+  raise(g, p);
   if (!g.done.includes(id)) g.done.push(id);
   g.last = r.b.units.filter((u) => u.side === 'player').map((u) => u.id);
   g.known = [...new Set([...g.known, ...g.co.units.map((u) => u.id)])];

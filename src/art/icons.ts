@@ -57,6 +57,27 @@ const metal = (i: Item | null): Ramp =>
                 ? 'iron'
                 : 'steel';
 const DRAW: Record<string, Draw> = {
+  teeth: (b) => {
+    for (const [x, y, d] of [
+      [2, 3, 1],
+      [6, 4, 1],
+      [10, 3, 1],
+      [4, 13, -1],
+      [8, 12, -1],
+      [12, 13, -1],
+    ] as const)
+      b.poly(
+        [
+          [x - 1, y],
+          [x + 3, y],
+          [x + 1, y + 6 * d],
+        ],
+        'linen',
+        4,
+      );
+    b.line(1, 2, 14, 2, 2, 'crimson', 3);
+    b.line(2, 14, 15, 14, 2, 'crimson', 3);
+  },
   sword: (b, i) => {
     const m = metal(i),
       thin = i?.look === 'rapier' || i?.id === 'slimsword' || i?.id === 'armorsword';
@@ -397,31 +418,33 @@ const DRAW: Record<string, Draw> = {
   },
 };
 const kindOf = (i: Item): string =>
-  i.kind === 'anima' || i.kind === 'light' || i.kind === 'dark'
-    ? 'tome'
-    : i.kind !== 'use' && i.kind !== 'key'
-      ? i.kind
-      : i.use === 'heal' || i.use === 'cure'
-        ? 'potion'
-        : i.use === 'chest' || i.use === 'door' || i.use === 'key'
-          ? 'key'
-          : i.use === 'torch'
-            ? 'torch'
-            : i.use === 'promote'
-              ? 'crest'
-              : i.use === 'carry'
-                ? 'door'
-                : i.use === 'sell'
-                  ? 'gem'
-                  : i.stat === 'mov'
-                    ? 'boots'
-                    : i.stat === 'skl'
-                      ? 'book'
-                      : i.stat === 'def'
-                        ? 'scale'
-                        : i.stat === 'lck'
-                          ? 'coin'
-                          : 'ring';
+  i.look === 'teeth'
+    ? 'teeth'
+    : i.kind === 'anima' || i.kind === 'light' || i.kind === 'dark'
+      ? 'tome'
+      : i.kind !== 'use' && i.kind !== 'key'
+        ? i.kind
+        : i.use === 'heal' || i.use === 'cure'
+          ? 'potion'
+          : i.use === 'chest' || i.use === 'door' || i.use === 'key'
+            ? 'key'
+            : i.use === 'torch'
+              ? 'torch'
+              : i.use === 'promote'
+                ? 'crest'
+                : i.use === 'carry'
+                  ? 'door'
+                  : i.use === 'sell'
+                    ? 'gem'
+                    : i.stat === 'mov'
+                      ? 'boots'
+                      : i.stat === 'skl'
+                        ? 'book'
+                        : i.stat === 'def'
+                          ? 'scale'
+                          : i.stat === 'lck'
+                            ? 'coin'
+                            : 'ring';
 const kept = new Map<string, string>();
 function draw(key: string, f: (b: ReturnType<typeof brush>) => void): string {
   let u = kept.get(key);

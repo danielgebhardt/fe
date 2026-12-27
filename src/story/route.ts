@@ -22,7 +22,7 @@ export const LAND = [
   '~~~s|s~~~~~~~~|~~~~~~~~~~~~~|~~~~~~z~~',
   '~~~~|~~~~~~~~~|~~~~~~~~~~~~~|~~~~~~z~~',
   '.~~~|~~~~..f..:..ff..ff.....:..H::::H~',
-  '..s.:...f.hhh.:.....f.....H.::::...f.s',
+  '..s.:...f.hh:::.....f.....H.::::...f.s',
   '....:::::::::::.f...........:..:..LL..',
   '.f..:...f..hh......k.M......:..:::....',
   '.ff.:..ff......kk..kk::::::::..f.:...f',
@@ -54,6 +54,7 @@ export type Place = {
     first: string[];
     or: string;
   };
+  /** made a banneret in earnest afterwards, without a crest */ raises?: string;
   /** whose story it is: nobody else can go there without them */ who?: string;
   /** one of these has to be there */ any?: string[];
   /** a tower: small battles one above the other, which can be fought again */ floors?: string[];
@@ -294,6 +295,29 @@ export const PLACES: Place[] = [
     after: 'The road south crosses the Ash here. The ford is free, and somebody has begun to put the planks back.',
   },
   {
+    id: 'shepherds',
+    name: "Shepherds' Hill",
+    at: [12, 22],
+    battle: 'c13',
+    needs: ['c12'],
+    raises: 'tamsin',
+    text: 'A green hill with a hut on top. The shepherd up there minds his own business, and his sheep mind theirs.',
+    after: 'A green hill with a hut on top. The sheep have eaten everything the battle left behind.',
+  },
+  {
+    id: 'pennycross',
+    name: 'Penny Cross',
+    at: [9, 28],
+    battle: 's8',
+    needs: ['c13'],
+    side: true,
+    then: ['idris'],
+    special: 'twicesigned',
+    goods: ['steelsword', 'steellance', 'steelaxe', 'steelbow', 'horsesword', 'lancesword', 'hammer', 'halberd', 'elixir', 'mend'],
+    text: "A crossroads with a long house full of swords for hire. It says over the door that one should wipe one's boots.",
+    after: 'A crossroads with a long house full of swords for hire. Their contracts have only one page now.',
+  },
+  {
     id: 'hollow',
     name: 'Bee Hollow',
     at: [17, 28],
@@ -319,7 +343,7 @@ export const open = (p: Place, done: string[], lost: string[] = []) =>
 /** the story's next battle, if there is one */
 export const nextOf = (done: string[]) => PLACES.find((p) => p.battle && !p.side && !done.includes(p.battle) && open(p, done));
 /** everything there is to play, in the order somebody plays it who leaves nothing out */
-export const WHOLE = ['p0', 'c1', 's1', 'c2', 'c3', 's2', 'c4', 's3', 'c5', 'c6', 'c7', 's4', 'c8', 'c9', 's5', 'c10', 's6', 'c11', 's7', 'c12'];
+export const WHOLE = ['p0', 'c1', 's1', 'c2', 'c3', 's2', 'c4', 's3', 'c5', 'c6', 'c7', 's4', 'c8', 'c9', 's5', 'c10', 's6', 'c11', 's7', 'c12', 'c13', 's8'];
 /** who comes to the company in which battle */
 export const COMES: Record<string, string[]> = {
   p0: ['tamsin', 'garrick', 'edda'],
@@ -334,4 +358,5 @@ export const COMES: Record<string, string[]> = {
   s6: ['ysmay'],
   c11: ['tolly'],
   c12: ['jory'],
+  s8: ['idris'],
 };

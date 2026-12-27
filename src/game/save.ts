@@ -1,6 +1,6 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
-import { cls, gain, grow, pair, perfect, witnessed } from '../rules/battle.ts';
+import { cls, gain, grow, pair, perfect, promote, witnessed } from '../rules/battle.ts';
 import { carried, expected, hero, start, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
@@ -31,7 +31,7 @@ export type Game = {
   /** what has been said or shown once */ seen: string[];
   /** who came along the last time there was a choice, and who had been asked by then: a new face is always suggested once */ last: string[];
   known: string[];
-  /** what a battle earned and nobody has been told yet */ news?: { id: string; came?: string; gone?: string[] };
+  /** what a battle earned and nobody has been told yet */ news?: { id: string; came?: string; gone?: string[]; raised?: string };
   /** who fell for good */ lost: string[];
   /** who has gone their own way for a while, with everything they have */ away: Unit[];
 };
@@ -275,8 +275,16 @@ export function part(g: Game, p: Place): string[] {
   g.co.units = g.co.units.filter((u) => !gone.includes(u));
   return gone.map((u) => u.id);
 }
+/** made a banneret after a battle, without a crest; says who, if it is anything new */
+export function raise(g: Game, p: Place): string | undefined {
+  const u = g.co.units.find((v) => v.id === p.raises);
+  if (!u || CLASSES[u.cls]!.tier === 2) return;
+  promote(u, CLASSES[u.cls]!.to![0]!);
+  return u.id;
+}
 /** the company as a battle needs it in which those who went away come back */
-export const reunited = (g: Game, id: string): Company => (BATTLES[id]?.returns && g.away.length ? { ...g.co, units: [...g.co.units, ...g.away] } : g.co);
+export const reunited = (g: Game, id: string): Company =>
+  BATTLES[id]?.returns && g.away.length ? { ...g.co, units: [...g.co.units, ...g.away], back: g.away.map((u) => u.id) } : g.co;
 /** friends who come through the same battle get a little closer, wherever they stood */
 function together(b: Battle) {
   const p = b.units.filter((u) => u.side === 'player' && u.hp > 0 && CAST[u.id]);

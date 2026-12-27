@@ -202,7 +202,9 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
             : carts.length === 1
               ? // walks ahead of the one who is brought along, and deals with whoever is in the way
                 b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && dist(v, carts[0]!) <= 9).concat({ ...carts[0]!, y: Math.max(0, carts[0]!.y - 8) })
-              : b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy);
+              : d.goal.kind === 'paper'
+                ? b.units.filter((v) => v.id === b.paper?.by)
+                : b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy);
     if (way) {
       if (pass === 2) put(-fear(x, y) * 0.9 + f - (way.get(k) ?? 40) * 3, x, y, { k: 'wait' });
     } else if (pass === 2 || !goal.length)

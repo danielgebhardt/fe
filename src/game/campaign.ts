@@ -5,7 +5,7 @@ import { Fight, type Outcome } from './fight.ts';
 import { frame } from './duel.ts';
 import { MOODS } from './moods.ts';
 import { talk } from './talk.ts';
-import { aside, damaged, erase, fresh, homecoming, keep, load, mended, newest, part, raw, reunited, settle, SLOTS, type Game } from './save.ts';
+import { aside, damaged, erase, fresh, homecoming, keep, load, mended, newest, part, raise, raw, reunited, settle, SLOTS, type Game } from './save.ts';
 import { bringIn, sendOut, sendRaw } from '../ui/transfer.ts';
 import { recall } from './said.ts';
 import { recapPage } from '../ui/help.ts';
@@ -25,6 +25,7 @@ import { settingsList } from '../ui/settings.ts';
 import { itemIcon, sign } from '../art/icons.ts';
 import { face } from '../art/faces.ts';
 import { play } from '../audio/music.ts';
+import { sfx } from '../audio/sfx.ts';
 import { GAME_NAME } from '../name.ts';
 import { arena, LINE, MIDDLE } from '../world/arena.ts';
 import type { Field } from '../world/field.ts';
@@ -384,10 +385,11 @@ export class Campaign {
       }
     }
     const gone = part(g, p);
-    if (!g.done.includes(id)) g.done.push(id);
     g.next = undefined;
     if (p.at) g.at = p.id;
-    g.news = { id, came, ...(gone.length && { gone }) };
+    const raised = raise(g, p);
+    if (!g.done.includes(id)) g.done.push(id);
+    g.news = { id, came, ...(gone.length && { gone }), ...(raised && { raised }) };
     keep(g);
   }
   /** the game was closed for hours: the story so far comes first */
@@ -395,7 +397,7 @@ export class Campaign {
   /** the scene before this battle has been seen a moment ago, and the player only went back to bring other people */
   private heard: string | null = null;
   private async news(g: Game) {
-    const { id, came, gone: off } = g.news ?? {};
+    const { id, came, gone: off, raised } = g.news ?? {};
     if (!id) return;
     await this.app.wait(0.8);
     const d = BATTLES[id]!,
@@ -409,6 +411,13 @@ export class Campaign {
       await notice(
         this.app,
         `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)} have` : `${names[0]} has`} gone their own way, with everything they were carrying.`,
+      );
+    }
+    if (raised) {
+      sfx('level');
+      await notice(
+        this.app,
+        `${nameOf(raised)} is a Banneret now. She rides, she may carry a lance as well, and she starts again at level 1 with better numbers.`,
       );
     }
     const gone = (p.leaves ?? []).filter((h) => CAST[h]);

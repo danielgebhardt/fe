@@ -1,6 +1,7 @@
 /** Everyone's face (SPOILERS), and the pictures of them that have been painted already. */
 import type { Sitter, Mood } from './portrait/index.ts';
 import { portrait } from './portrait/index.ts';
+import { houndFace } from './portrait/hound.ts';
 import { CAST } from '../story/cast.ts';
 import { BOSSES, lookOf } from '../story/looks.ts';
 import { PEOPLE, villager } from '../story/people.ts';
@@ -307,6 +308,32 @@ export const SITTERS: Record<string, Sitter> = {
     jaw: 0.8,
     blush: 0.5,
   },
+  brannoc: {
+    skull: { top: 0, cheek: 0.4, low: 0.3, long: 0.6 },
+    beak: 'hook',
+    neck: 0.8,
+    iris: 'yellow',
+    age: 3,
+    lids: 0.6,
+    stern: 0.5,
+    gaunt: 0.6,
+    smile: -0.2,
+    jaw: 0.3,
+    scar: 'cheek',
+  },
+  orrin: {
+    skull: { top: 0.1, cheek: 0.8, low: 0.8, long: -0.1 },
+    beak: 'broad',
+    neck: 0.9,
+    iris: 'green',
+    age: 2,
+    stern: -0.2,
+    smile: 0.8,
+    lips: 0.6,
+    jaw: 0.5,
+    blush: 0.5,
+  },
+  idris: { skull: { top: 0.1, cheek: 0.2, low: 0.2, long: 0.2 }, beak: 'straight', iris: 'bark', eye: 0.3, smile: 0.9, brow: 0.3, stern: -0.6, neck: 0.5 },
   tranter: {
     skull: { top: -0.1, cheek: 1, low: 1.1, long: -0.3 },
     beak: 'broad',
@@ -460,7 +487,7 @@ export function picture(id: string, mood: Mood = 'plain', life: { blink?: number
   if (c) kept.delete(key);
   else {
     const [L, s] = who(id);
-    c = portrait(L, s, mood, life);
+    c = L.mount?.kind === 'hound' ? houndFace(L.mount.coat, L.mount.mane!, L.mount.cloth) : portrait(L, s, mood, life);
   }
   kept.set(key, c);
   if (kept.size > 90) kept.delete(kept.keys().next().value!);
