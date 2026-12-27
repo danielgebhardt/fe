@@ -89,5 +89,27 @@ const [times, hit, text] = card as [number, number, string];
 const ok = times === 2 && hit === 100 && !text.includes('×') && !text.includes('hits are left');
 if (!ok) bad++;
 console.log(ok ? 'ok' : 'NO', 'a first blow that is sure to be the last one', times, hit, text);
+// a blow that heals whoever strikes it, and a weapon that breaks with the next hit but not with a miss
+const rare = (await p.evaluate(`(async () => {
+  const [{ forecastCard }, R, S] = await Promise.all(['/src/ui/cards.ts', '/src/rules/battle.ts', '/src/rules/setup.ts'].map((q) => import(q)));
+  const card = (f0) => {
+    const b = S.start('c2', { units: [S.hero('tamsin')], convoy: [], gold: 0, bonds: {}, ranks: {}, casual: true }, null, 1),
+      a = R.byId(b, 'tamsin'), d = b.units.find((u) => u.side === 'enemy');
+    [d.x, d.y] = [a.x, a.y - 1]; a.stats.spd = 40; d.stats.spd = 0;
+    f0(a, d);
+    return forecastCard(b, a, d, R.forecast(b, a, a.items[0], d)).textContent;
+  };
+  return [
+    card((a, d) => { a.cls = 'hexer'; a.items = [{ id: 'leech', uses: 9 }]; a.wexp = { dark: 250 }; a.stats.skl = 200; a.stats.pow = 0; a.hp = 1; a.stats.hp = 50; d.stats.hp = d.hp = 60; d.stats.res = 0; d.stats.skl = 0; d.stats.pow = 0; }),
+    card((a, d) => { a.cls = 'duelist'; a.items = [{ id: 'steelsword', uses: 1 }]; a.wexp = { sword: 250 }; a.stats.skl = 0; a.stats.lck = 0; d.stats.lck = 40; d.stats.hp = d.hp = 60; }),
+  ];
+})()`)) as [string, string];
+for (const [what, there] of [
+  ['the forecast counts what a blow gives back', /1→([2-9]|[1-9]\d)/.test(rare[0])],
+  ['the forecast tells of a second blow after a miss', /up to 2 times/.test(rare[1]) && /next hit breaks/.test(rare[1])],
+] as const) {
+  if (!there) bad++;
+  console.log(there ? 'ok' : 'NO', what, there ? '' : rare);
+}
 await b.close();
 if (bad) process.exit(1);

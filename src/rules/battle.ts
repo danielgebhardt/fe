@@ -273,32 +273,48 @@ export function strikes(f: Forecast): ('a' | 'd')[] {
   }
   return order;
 }
-/** what a fight can cost both sides if every blow lands, one after the other: whoever is sure to have fallen by then doesn't strike any more */
-export function toll(
-  f: Forecast,
-  a: Unit,
-  d: Unit,
-): {
-  a: number;
+export type Toll = {
+  /** the health it takes from each of them if every blow lands; less than nothing = they come out of it better than they went in */ a: number;
   d: number;
-  /** the one attacked gets to strike at all */
-  back: boolean;
-  /** how often each of them strikes */
-  blows: { a: number; d: number };
-} {
-  const lost = { a: 0, d: 0, back: false, blows: { a: 0, d: 0 } },
-    sure = { a: 0, d: 0 },
+  /** the one attacked gets to strike at all */ back: boolean;
+  /** how often each of them can hit */ blows: { a: number; d: number };
+  /** how often each of them can strike: a blow that misses doesn't wear a weapon out, so there may be one more than it has hits left */ tries: {
+    a: number;
+    d: number;
+  };
+};
+/** what a fight comes to if every blow lands, one after the other as `fight` does it: whoever is sure to have fallen by then doesn't strike any more */
+export function toll(f: Forecast, a: Unit, d: Unit): Toll {
+  const out: Toll = { a: 0, d: 0, back: false, blows: { a: 0, d: 0 }, tries: { a: 0, d: 0 } },
+    // what is left if every blow lands, and the most that can be left however it goes
+    now = { a: a.hp, d: d.hp },
+    most = { a: a.hp, d: d.hp },
     left = { a: landing(f.a), d: landing(f.d) };
   for (const by of strikes(f)) {
     const [u, v, o, to] = by === 'a' ? ([a, d, f.a, 'd'] as const) : ([d, a, f.d, 'a'] as const);
-    if (!o.can || left[by]-- <= 0) continue;
-    lost[to] += o.dmg;
-    lost.blows[by]++;
-    if (by === 'd') lost.back = true;
-    if (o.hit >= 100) sure[to] = Math.min(sure[to] + o.dmg, u.mild && !v.lead ? v.hp - 1 : Infinity);
-    if (sure[to] >= v.hp) break;
+    if (!o.can) continue;
+    const i = item(o.weapon!),
+      sure = o.hit >= 100,
+      hits = left[by] > 0,
+      floor = u.mild && !v.lead ? 1 : 0;
+    if (!hits && (sure || i.magic)) continue; // it has broken by now, whatever happened
+    out.tries[by]++;
+    if (by === 'd') out.back = true;
+    if (hits) {
+      left[by]--;
+      out.blows[by]++;
+      const dealt = Math.max(0, Math.min(o.dmg, now[to] - floor));
+      if (i.drain && now[by] > 0) now[by] = Math.min(u.stats.hp, now[by] + dealt);
+      now[to] -= o.dmg;
+      if (floor) now[to] = Math.max(floor, now[to]);
+    }
+    if (i.drain && o.hit > 0) most[by] = Math.min(u.stats.hp, most[by] + Math.min(o.dmg * (o.crit > 0 ? 3 : 1), most[to]));
+    if (sure) most[to] = Math.max(floor, most[to] - o.dmg);
+    if (most[to] <= 0) break;
   }
-  return lost;
+  out.a = a.hp - now.a;
+  out.d = d.hp - now.d;
+  return out;
 }
 
 export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
@@ -822,6 +838,8 @@ export const witnessed = (b: Battle): string[] => [
   ...(b.units.some((u) => u.boss && u.side === 'enemy' && u.hp <= 0) ? ['boss'] : []),
   // those who had gone their own way are back
   ...(BATTLES[b.id]?.returns && b.units.some((u) => u.side === 'player' && u.back) ? ['back'] : []),
+  // who has talked to whom in it
+  ...(BATTLES[b.id]?.talks ?? []).filter((t) => b.flags[t.scene]).map((t) => `heard:${t.scene}`),
   // somebody who might have come along, and whom the company struck down
   ...b.units.filter((u) => u.side === 'enemy' && u.hp <= 0 && CAST[u.id]).map((u) => `fell:${u.id}`),
   ...((b.goal.kind === 'bring' || b.goal.kind === 'free') && !perfect(b) ? ['broken'] : []),

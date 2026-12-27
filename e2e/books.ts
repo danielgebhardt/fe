@@ -93,7 +93,7 @@ await click('#yes');
 await p.locator('#close').last().tap();
 await go(0.4);
 must(!(await p.locator('#continue').count()), 'an erased game is not behind Continue');
-await set('save2', JSON.stringify({ ...g, slot: 2, saved: Date.now() + 1e5 }));
+await set('save2', JSON.stringify({ ...g, slot: 2, saved: Date.now() }));
 await open();
 await p.evaluate(
   `(() => { const set = Storage.prototype.setItem; window.__room = () => (Storage.prototype.setItem = set); Storage.prototype.setItem = function (k, v) { if (k.includes('.before.')) throw new DOMException('full', 'QuotaExceededError'); set.call(this, k, v); }; })()`,

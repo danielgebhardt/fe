@@ -2,8 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { fight, byId, verdict, witnessed } from '../src/rules/battle.ts';
 import { threat } from '../src/rules/ai.ts';
-import { arrivals, hero, start, type Company } from '../src/rules/setup.ts';
-import { BATTLES } from '../src/story/battles.ts';
+import { arrivals, hero, joined, start, type Company } from '../src/rules/setup.ts';
+import { BATTLES, type Def } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
 import { SCENES } from '../src/story/scenes.ts';
 import { fresh, homecoming } from '../src/game/save.ts';
@@ -40,7 +40,7 @@ export function loose(text: string, sure: Set<string>): string[] {
     const [k, a] = l.split(' ') as [string, string?];
     if (k === 'if') {
       open.push({
-        ids: a === 'all' ? all : /^(won|saw|hurt):/.test(a!) ? [] : a!.split(/[|&]/).map((q) => q.replace('new:', '')),
+        ids: a === 'all' ? all : /^(won|saw|hurt):/.test(a!) ? [] : [...new Set(a!.split(/[|&]/).map((q) => q.replace(/^(new|saw:fell):/, '')))],
         any: a!.includes('|'),
         not: false,
       });
@@ -70,9 +70,71 @@ const safe = Object.values(CAST)
     .filter((h) => h.plot || h.lead)
     .map((h) => h.id),
   pair = (id: string) => (id.includes('+') ? id.split(':')[0]!.split('+') : []);
-/** whoever comes along because of a scene is there in it */
-const COMES: Record<string, string[]> = { c1a: ['hob'], s4a: ['signe'], s5c: ['wren'], s6c: ['ysmay'], c11c: ['tolly'], c12c: ['jory'], s8c: ['idris'] };
+/** whoever comes along because of a scene is there in it; about those who come along in the middle of a battle see `fallible` */
+const COMES: Record<string, string[]> = { c1a: ['hob'], s4a: ['signe'], s5c: ['wren'], s6c: ['ysmay'], c11c: ['tolly'], c12c: ['jory'] };
+/** who can come along in a battle, fall in it, and it is won all the same: then the scene after it has to do without them */
+const fallible = (d: Def): string[] =>
+  [
+    ...new Set([
+      ...(d.talks ?? []).filter((t) => t.join).map((t) => t.b),
+      ...[...Object.values(d.houses ?? {}), ...Object.values(d.villages ?? {})].flatMap((g) => g.join ?? []),
+    ]),
+  ].filter((id) => {
+    const b = start(d.id, co(all.filter((q) => q !== id)), null, 1);
+    let u = byId(b, id);
+    if (!u) b.units.push((u = { ...hero(id), x: 0, y: 0 }));
+    joined(u);
+    if (verdict(b) === 'won') return false; // nothing can happen to them any more
+    u.hp = 0;
+    return !CAST[id]!.plot && verdict(b) !== 'lost';
+  });
 describe('who speaks', () => {
+  it('nobody counts as there for certain who may have come along and fallen in the very battle before', () => {
+    let n = 0;
+    for (const d of Object.values(BATTLES))
+      for (const id of fallible(d)) {
+        n++;
+        expect(COMES[d.after ?? ''] ?? [], `${d.after}: ${id}`).not.toContain(id);
+      }
+    expect(n).toBeGreaterThan(1);
+  });
+  it('after chapter 13 only those tell about the inn who have been there, whoever has fallen since', () => {
+    const road = ['corbin', 'wystan', 'magnus', 'signe', 'wren', 'ysmay'],
+      rest = all.filter((q) => !road.includes(q) && q !== 'rhosyn');
+    for (const went of [road, ['wystan', 'wren', 'ysmay', 'rhosyn'], ['corbin', 'rhosyn'].slice(0, 1)])
+      for (let m = 0; m < 1 << went.length; m++) {
+        const back = went.filter((id, i) => id === 'rhosyn' || (m >> i) & 1),
+          home = [...rest, 'rhosyn'],
+          here = new Set([...home, ...back, 'saw:back', ...went.map((id) => `saw:c13:went:${id}`)]),
+          text = linesFor(SCENES.c13c!, { here, gone: new Set(all.filter((id) => !here.has(id))) }),
+          told = text.filter((l) => /that inn|tried it out|Give me that pole/.test(l)).map((l) => l.split(/[(:]/)[0]!);
+        expect(told.length, `${back}`).toBe(back.length ? 3 : 0);
+        for (const id of told) expect(back).toContain(id);
+        expect(
+          text.some((l) => l.includes('white')),
+          `${back}: the horse`,
+        ).toBe(true);
+      }
+  });
+  it('after side battle 8 it is remembered whether the two of them have talked, whoever fell afterwards', () => {
+    const b = start('s8', co(all), null, 1);
+    expect(witnessed(b).some((q) => q.startsWith('heard:'))).toBe(false);
+    b.flags.s8t = true;
+    expect(witnessed(b)).toContain('heard:s8t');
+    const text = (out: string[], ...saw: string[]) =>
+      linesFor(SCENES.s8c!, { here: new Set([...all.filter((q) => !out.includes(q)), ...saw]), gone: new Set(out) }).join('\n');
+    for (const out of [['nadira'], ['nadira', 'idris']]) {
+      expect(text(out)).toMatch(/Your sister's name|he never heard it/);
+      expect(text(out, 'saw:heard:s8t')).not.toMatch(/Your sister's name|he never heard it/);
+      expect(text(out, 'saw:heard:s8t')).toMatch(/egg/);
+    }
+    expect(text([], 'saw:heard:s8t')).toBe(text([]));
+  });
+  it('before a battle is over somebody on the hill always answers, or the beat is told without an answer', () => {
+    const only = (ids: string[]) => linesFor(SCENES.c13r!, { here: new Set(ids), gone: new Set(all.filter((id) => !ids.includes(id))) });
+    expect(only(['tamsin', 'corbin', 'emeric']).some((l) => l.startsWith('emeric') && l.includes('Tamsin'))).toBe(true);
+    expect(only(['tamsin', 'corbin', 'perpetua']).at(-1)).toMatch(/^tamsin/);
+  });
   for (const id of Object.keys(SCENES).filter((q) => !during.has(q)))
     it(`${id}: nobody speaks who may have fallen before`, () => expect(loose(SCENES[id]!, new Set([...safe, ...pair(id), ...(COMES[id] ?? [])]))).toEqual([]));
   for (const [id, sure] of during) it(`${id}: every line has somebody to say it`, () => expect(loose(SCENES[id]!, sure)).toEqual([]));

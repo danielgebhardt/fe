@@ -7,7 +7,7 @@ import { readKeys } from './help.ts';
 import { settingsList } from './settings.ts';
 import { unitCard, unitPage } from './cards.ts';
 import { sfx } from '../audio/sfx.ts';
-import type { Def } from '../story/battles.ts';
+import { howOf, type Def } from '../story/battles.ts';
 import type { Unit } from '../rules/types.ts';
 
 /** how it is lost: always said, also where another text explains how the battle works */
@@ -37,7 +37,7 @@ export function battleMenu(f: Fight, part: typeof last = 'goal') {
       'div',
       'goalbox',
       el('b', {}, (f.b.read !== undefined && d.thenText) || d.goalText),
-      d.how ? el('span', {}, d.how) : null,
+      d.how ? el('span', {}, howOf(d, b)) : null,
       el('span', 'losing', losing(d)),
     ),
     el(

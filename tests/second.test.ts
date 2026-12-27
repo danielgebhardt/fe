@@ -138,11 +138,11 @@ describe('the forecast goes blow by blow', () => {
     const f = forecast(b, a, a.items[0]!, d);
     f.a.hit = 99;
     f.a.times = f.d.times = 1;
-    expect(toll(f, a, d)).toEqual({ a: f.d.dmg, d: f.a.dmg, back: true, blows: { a: 1, d: 1 } });
+    expect(toll(f, a, d)).toEqual({ a: f.d.dmg, d: f.a.dmg, back: true, blows: { a: 1, d: 1 }, tries: { a: 1, d: 1 } });
     f.a.hit = 100;
     d.hp = f.a.dmg + 1;
     f.a.times = 2;
-    expect(toll(f, a, d)).toEqual({ a: f.d.dmg, d: f.a.dmg * 2, back: true, blows: { a: 2, d: 1 } });
+    expect(toll(f, a, d)).toEqual({ a: f.d.dmg, d: f.a.dmg * 2, back: true, blows: { a: 2, d: 1 }, tries: { a: 2, d: 1 } });
   });
 });
 describe('the last foes to arrive', () => {

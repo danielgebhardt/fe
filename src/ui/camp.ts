@@ -4,7 +4,7 @@ import type { Game } from '../game/save.ts';
 import { keep } from '../game/save.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import type { Def } from '../story/battles.ts';
-import { BATTLES } from '../story/battles.ts';
+import { BATTLES, howOf } from '../story/battles.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { SCENES } from '../story/scenes.ts';
 import { hurt, joins } from '../rules/setup.ts';
@@ -341,7 +341,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
           'goalbox',
           rule ? el('em', 'says', quotes(RULES[rule].sign)) : null,
           el('b', {}, d.goalText),
-          d.how ? el('span', {}, quotes(d.how)) : null,
+          d.how ? el('span', {}, quotes(howOf(d))) : null,
           d.split !== undefined ? el('span', {}, 'You choose who stands on which bank once you are there.') : null,
           ill ? el('span', {}, quotes(`${CAST[ill]!.name} can't come along this time. You'll see why before the battle begins.`)) : null,
           el('span', 'losing', quotes(losing(d))),

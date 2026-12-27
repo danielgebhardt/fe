@@ -37,11 +37,17 @@ Every chapter has a goal or a rule that the one before it didn't have. "New" = h
 | 19 | Harrow Field | Let twenty allies escape, then follow | A lost battle: a big allied line breaks, and one covers it; nobody has to be beaten | 24 x 28 | 13 / 34 / 8 |
 | 20 | Larkmoor in October | Protect the village: at most two houses may burn | The prologue's ground, grown up; foes with torches; Crane fights as an ally | 20 x 24 | 12 / 28 / 8 |
 | 21 | Up the Ash | Take the flagship | **New:** decks: boats are joined by planks that shift every other turn; whoever stands on a boat goes with it | 26 x 18, river | 11 / 24 / 8 |
-| 22 | The White Bridges | Bring 12 of 20 townspeople to their own | **New:** a townsperson beside the right Sworn sets them free; two of the twelve are fixed (Nia and Maud, Rhosyn and Mabyn); the pairs are shown by a thread; three bridges | 24 x 28, city | 13 / 30 / 9 |
+| 22 | The White Bridges | Bring 12 of 20 townspeople to their own | **New:** a townsperson beside the right Sworn sets them free; two of the twelve are fixed (Nia and Maud, Rhosyn and Mabyn; if Rhosyn can't fight, anybody beside Mabyn brings on the scene and it counts); the pairs are shown by a thread; three bridges | 24 x 28, city | 13 / 30 / 9 |
 | 23 | The King's Rooms | Bring the king to the hall | Dark, doors, guards with a view (from 11), and a boy of 10 who knows the secret passages | 20 x 22, palace | 9 / 22 / 8 |
 | 24 | The Regent | Reach the chair while the regent still breathes (8 turns) | A race through a hall in three parts. His breath is shown and goes down by the turn; the goal says what happens if it runs out | 18 x 22 | 12 / 22 / 7 |
-| 25 | Stay With Me | Call everyone back | **New:** each turn more of ours stand still; whoever is their friend frees them by standing beside them. Friendships of the whole game count (one turn). Osric can wake anybody, in two turns, so nobody needs a friend to be saved. Being woken lasts a moment, and they use it to untie their ribbon | 20 x 20, square | 13 / 16 / 6 |
+| 25 | Stay With Me | Call everyone back | **New:** all of ours who have a ribbon on the pole stand still from the start, and nobody is caught later. What grows with every turn is the snow: whoever stands in it too long is hurt by the cold, shown a turn ahead; whoever is their friend frees them by standing beside them. Friendships of the whole game count (one turn). Osric can wake anybody, in two turns, so nobody needs a friend to be saved. Being woken lasts a moment, and they use it to untie their ribbon | 20 x 20, square | 13 / 16 / 6 |
 | 26 | The First Banner | Unravel it | Four corners to be held at once, each with a memory that is a danger on the ground around it and binds nobody; anybody can hold any corner; then Tamsin at the pole; the **whole** company comes, 14 at first and the rest on turn 3 | 20 x 26, snow | 14 / 26 / 9 |
+
+Before a battle is built, four answers are written down for it, in both files alike (three of them were missing or different in 22, 24 and 25 when somebody outside looked on 2026-12-26):
+1. **How it begins**: who is bound, frozen, hurt or away in the first turn, and by what.
+2. **What gets worse by the turn**, one thing, and what stays as it is.
+3. **Whom the goal needs**, by name, and what counts instead if that person can't take the field, falls in it, or was never met.
+4. **What has to have happened before**, step by step, with the rule of the story it goes by. Then look for every other place in both files that tells of the same step.
 
 ### Bosses: each asks for something else, none has a big pool of health
 A hint before the battle, none during it, and a visible sign when something changes.
