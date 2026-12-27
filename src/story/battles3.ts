@@ -273,8 +273,6 @@ const c15: Def = {
     ['l', 14, 3],
     ['c', 3, 2],
     ['a', 2, 6],
-    ['m', 15, 12],
-    ['l', 2, 12],
     ['c', 15, 4],
   ],
   foes: {
@@ -357,7 +355,6 @@ const c15: Def = {
         ['w', 0, 8],
         ['w', 17, 11],
       ],
-      crowd: [['w', 0, 14]],
       note: 'Wyverns have been circling above the river. Now they come down!',
     },
     {

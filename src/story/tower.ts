@@ -472,11 +472,11 @@ export const FLOORS: Def[] = [
     foes: {
       g: f('general', 19, ['steellance'], { sight: 7 }),
       p: f('bishop', 19, ['mend', 'gleam'], { ai: 'heal' }),
-      m: f('champion', 19, ['steelsword'], { sight: 8 }),
-      h: f('halberdier', 19, ['steellance'], { sight: 8 }),
+      m: f('champion', 19, ['steelsword'], { sight: 6 }),
+      h: f('halberdier', 19, ['steellance'], { sight: 6 }),
       a: f('marksman', 19, ['steelbow'], { sight: 8 }),
       x: f('sage', 19, ['blaze'], { sight: 8 }),
-      w: f('warrior', 19, ['steelaxe'], { sight: 8 }),
+      w: f('warrior', 19, ['ironaxe'], { sight: 8 }),
       B: f('champion', 20, ['silversword', 'steelaxe'], {
         sight: 5,
         name: 'Sir Percival',

@@ -31,10 +31,10 @@ import {
   verdict,
 } from '../src/rules/battle.ts';
 import { CLASSES, ITEMS } from '../src/rules/data.ts';
-import { aboard, arrivals, carried, expected, foe, hero, joins, places, standing, start, type Company } from '../src/rules/setup.ts';
+import { aboard, arrivals, carried, expected, foe, hero, howAhead, joins, places, standing, start, type Company } from '../src/rules/setup.ts';
 import { drift } from '../src/rules/feats.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
-import { BATTLES } from '../src/story/battles.ts';
+import { BATTLES, howOf } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
 import { fresh, homecoming, repair } from '../src/game/save.ts';
 import { trial } from '../src/game/trial.ts';
@@ -402,6 +402,7 @@ describe('from battle to battle', () => {
     const foes = (b: Battle) => b.units.filter((u) => u.side === 'enemy' && !u.iron && !u.march),
       might = (l: Unit[]) => l.reduce((n, u) => n + u.level, 0) / l.length;
     let crowds = 0,
+      slower = 0,
       waves = 0;
     for (const d of Object.values(BATTLES).filter((q) => q.crowd)) {
       crowds++;
@@ -418,6 +419,15 @@ describe('from battle to battle', () => {
       expect(small.few, d.id).toBeGreaterThan(3);
       expect(foes(small).length, d.id).toBeLessThan(foes(all).length);
       expect(might(foes(small)), d.id).toBeLessThan(might(foes(all)) - 3);
+      // whoever has something for the winner is always there, and the page before the battle tells how it works as it then is
+      const extra = [d.crowd!, ...(d.waves ?? []).map((w) => w.crowd ?? [])].flat();
+      expect(
+        extra.filter(([c]) => d.foes[c]!.items.some((i) => i.startsWith('!'))),
+        d.id,
+      ).toEqual([]);
+      expect(howAhead(d, co.units, []), d.id).toBe(howOf(d, all));
+      expect(howAhead(d, kept, gone), d.id).toBe(howOf(d, small));
+      if (howOf(d, small) !== howOf(d, all)) slower++;
       for (const w of d.waves ?? []) {
         if (!w.crowd || w.side) continue;
         waves++;
@@ -436,6 +446,7 @@ describe('from battle to battle', () => {
     }
     expect(crowds).toBeGreaterThan(18);
     expect(waves).toBeGreaterThan(12);
+    expect(slower).toBeGreaterThan(0);
     // from chapter 5 on it is harder on purpose, so every battle of the story has to give way to a company that has lost many
     for (const id of WHOLE.slice(WHOLE.indexOf('c5')).filter((q) => q.startsWith('c'))) expect(BATTLES[id]!.crowd?.length, id).toBeGreaterThan(1);
   });

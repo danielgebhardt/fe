@@ -1,5 +1,5 @@
 /** From a battle as it is written down to a battle that can be played. */
-import { BATTLES, type Def, type Foe, type Wave } from '../story/battles.ts';
+import { BATTLES, howOf, type Def, type Foe, type Wave } from '../story/battles.ts';
 import { CAST, type Hero } from '../story/cast.ts';
 import { CLASSES, ITEMS, STATS, type Kind } from './data.ts';
 import { threat } from './ai.ts';
@@ -179,14 +179,17 @@ export function joined(u: Unit) {
 export const seats = (d: Def, lost: string[]): number => Math.max(0, (d.slots ?? 99) - Object.values(d.start).filter((h) => !lost.includes(h)).length);
 /** who was hurt in the scene before this battle and stays out of it */
 export const hurt = (d: Def, units: { id: string }[]): string | undefined => d.absent?.find((id) => units.some((u) => u.id === id));
-/** how many people this company is short of, at most seven: too few are left to fill the places of the battle. Only where there is a crowd, and whoever could come but stays at home doesn't count. */
+export const MOST_SHORT = 9;
+/** how many people this company is short of, at most `MOST_SHORT`: too few are left to fill the places of the battle. Only where there is a crowd, and whoever could come but stays at home doesn't count. */
 export function few(d: Def, units: { id: string }[], lost: string[]): number {
   if (!d.crowd) return 0;
   const there = new Set([...units.map((u) => u.id), ...Object.values(d.start)].filter((h) => !lost.includes(h))),
     out = hurt(d, units);
   if (out) there.delete(out);
-  return Math.min(7, Math.max(0, (d.slots ?? 0) - there.size));
+  return Math.min(MOST_SHORT, Math.max(0, (d.slots ?? 0) - there.size));
 }
+/** how a battle works, as the page before it says it: with the numbers it will begin with for this company */
+export const howAhead = (d: Def, units: { id: string }[], lost: string[]): string => howOf(d, { id: d.id, few: few(d, units, lost) });
 /** two of the crowd stay away for each person the company is short of */
 const crowd = (l: [string, number, number][] | undefined, short = 0) => (l ?? []).slice(0, Math.max(0, (l ?? []).length - 2 * short));
 /** and all the others are a level weaker for each */

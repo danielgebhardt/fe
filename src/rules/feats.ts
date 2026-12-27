@@ -58,7 +58,7 @@ export function moor(b: Battle, x: number, y: number) {
 }
 /** how many tiles the river takes them in a turn: fewer when there is hardly anybody left to be on both banks (`few` in `setup.ts`), or a Classic game could never get past them */
 export const paceOf = (b: { id: string; few?: number }): number =>
-  Math.max(1, (BATTLES[b.id]?.boats?.pace ?? 0) - ((b.few ?? 0) >= 4 ? 1 : 0) - ((b.few ?? 0) >= 6 ? 1 : 0));
+  Math.max(1, (BATTLES[b.id]?.boats?.pace ?? 0) - ((b.few ?? 0) >= 3 ? 1 : 0) - ((b.few ?? 0) >= 5 ? 1 : 0));
 /** how far each boat gets when the turn is over: until it runs up against one in front of it. `off`: it has nothing more in front of it and is gone. */
 function drifts(b: Battle): { i: number; to: number; off: boolean }[] {
   const pace = paceOf(b),

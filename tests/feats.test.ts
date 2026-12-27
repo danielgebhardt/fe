@@ -132,7 +132,7 @@ describe('barges', () => {
         expect(howOf(d, b)).toContain(['', 'drifts one tile further', 'drifts two tiles further', 'drifts three tiles further'][first.y! - 5]!);
         return [first.y! - 5, left];
       });
-    expect(far.map((q) => q[0])).toEqual([3, 3, 2, 2, 1, 1]);
+    expect(far.map((q) => q[0])).toEqual([3, 2, 2, 1, 1, 1]);
     expect(far[5]![1]).toBeGreaterThan(2 * far[0]![1]!);
   });
   it('lie still once somebody has the tiller, and only then', () => {

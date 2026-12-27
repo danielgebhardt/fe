@@ -1,7 +1,7 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
 import { cls, gain, grow, pair, perfect, promote, rested, verdict, whyLost, witnessed } from '../rules/battle.ts';
-import { carried, hero, joined, onTheWay, start, type Company } from '../rules/setup.ts';
+import { carried, hero, joined, MOST_SHORT, onTheWay, start, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
@@ -157,7 +157,7 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
     out = { ...base, ...b };
   sound(out, base);
   // (how short of people the company was is only known from the day it set out: some may be on their way, and more may have fallen since)
-  out.few = typeof b.few === 'number' && b.few > 0 ? Math.min(7, b.few) : undefined;
+  out.few = typeof b.few === 'number' && b.few > 0 ? Math.min(MOST_SHORT, b.few) : undefined;
   if (!['player', 'enemy', 'ally'].includes(out.phase)) out.phase = 'player';
   if (!out.goal.kind || out.goal.kind === base.goal.kind) out.goal = base.goal; // (a battle goes by its rules as they are now)
   if (out.rows.length !== base.rows.length || out.rows.some((r) => typeof r !== 'string' || r.length !== base.rows[0]!.length)) out.rows = base.rows;
