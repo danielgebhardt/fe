@@ -31,7 +31,7 @@ export type Game = {
   /** what has been said or shown once */ seen: string[];
   /** who came along the last time there was a choice, and who had been asked by then: a new face is always suggested once */ last: string[];
   known: string[];
-  /** what a battle earned and nobody has been told yet */ news?: { id: string; came?: string; gone?: string[]; raised?: string };
+  /** what a battle earned and nobody has been told yet */ news?: { id: string; came?: string; gone?: string[]; raised?: string; ring?: string };
   /** who fell for good */ lost: string[];
   /** who has gone their own way for a while, with everything they have */ away: Unit[];
 };

@@ -11,7 +11,8 @@ import { recall } from './said.ts';
 import { recapPage } from '../ui/help.ts';
 import { atHome } from '../story/script.ts';
 import { witnessed } from '../rules/battle.ts';
-import { hero, start } from '../rules/setup.ts';
+import { ITEMS } from '../rules/data.ts';
+import { carried, hero, start } from '../rules/setup.ts';
 import { BATTLES } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
 import type { Battle } from '../rules/types.ts';
@@ -387,9 +388,11 @@ export class Campaign {
     const gone = part(g, p);
     g.next = undefined;
     if (p.at) g.at = p.id;
-    const raised = raise(g, p);
+    const raised = raise(g, p),
+      ring = p.raises && !raised && g.co.units.some((u) => u.id === p.raises) ? 'powerring' : undefined;
+    if (ring) g.co.convoy.push(carried(ring)); // a crest did it before, and nothing may be lost by that
     if (!g.done.includes(id)) g.done.push(id);
-    g.news = { id, came, ...(gone.length && { gone }), ...(raised && { raised }) };
+    g.news = { id, came, ...(gone.length && { gone }), ...(raised && { raised }), ...(ring && { ring }) };
     keep(g);
   }
   /** the game was closed for hours: the story so far comes first */
@@ -397,7 +400,7 @@ export class Campaign {
   /** the scene before this battle has been seen a moment ago, and the player only went back to bring other people */
   private heard: string | null = null;
   private async news(g: Game) {
-    const { id, came, gone: off, raised } = g.news ?? {};
+    const { id, came, gone: off, raised, ring } = g.news ?? {};
     if (!id) return;
     await this.app.wait(0.8);
     const d = BATTLES[id]!,
@@ -420,6 +423,11 @@ export class Campaign {
         `${nameOf(raised)} is a Banneret now. She rides, she may carry a lance as well, and she starts again at level 1 with better numbers.`,
       );
     }
+    if (ring)
+      await notice(this.app, [
+        itemIcon(ring),
+        `${nameOf(p.raises!)} has been riding for a while already, so the company gives her a ${ITEMS[ring]!.name} instead. It's in the wagon now.`,
+      ]);
     const gone = (p.leaves ?? []).filter((h) => CAST[h]);
     for (const h of gone) await notice(this.app, `${nameOf(h)} is no longer with the company. The things they carried are in the wagon.`);
     if (p.goods && p.battle) await notice(this.app, `The shops of ${place(p.id).name} are open to you now.`);

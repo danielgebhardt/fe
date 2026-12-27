@@ -18,6 +18,8 @@ const CHECKS: Record<string, string[]> = {
   through: ['tools/through.ts', '/', '--to=c2', '--scenes'],
   column: ['tools/through.ts', '/?done=p0,c1,c2,c3,c4,c5,c6,c7,s4,c8,c9,s5,c10,s6&next=c11', '--to=c11'],
   tomb: ['tools/through.ts', '/?done=p0,c1,c2,c3,c4,c5,c6,c7,s4,c8,c9,s5&next=c10', '--to=c10'],
+  apart: ['tools/through.ts', '/?done=p0,c1,c2,c3,c4,c5,c6,c7,s4,c8,c9,s5,c10,s6,c11,s7&next=c12', '--to=c13', '--scenes'],
+  pages: ['tools/through.ts', '/?done=p0,c1,c2,c3,c4,c5,c6,c7,s4,c8,c9,s5,c10,s6,c11,s7,c12,c13&next=s8', '--to=s8'],
   late: ['tools/through.ts', '/?done=p0,c1,c2,c3,c4,c5,c6&next=c7', '--to=c8'],
 };
 const names = process.argv.slice(2),
