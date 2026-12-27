@@ -261,7 +261,8 @@ export class Atlas implements Scene {
           return this.app.wait(0.8);
         })
         .then(() => teach(this.app, 'wear'))
-        .then(() => (this.g.done.length > 1 ? teach(this.app, 'friends') : undefined));
+        .then(() => (this.g.done.length > 1 ? teach(this.app, 'friends') : undefined))
+        .then(() => (this.g.done.includes('c4') && !this.g.done.includes('c5') ? teach(this.app, 'steep') : undefined));
     else this.paint();
     return new Promise((r) => {
       this.done = r;

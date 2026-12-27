@@ -9,7 +9,7 @@ import { KIND, life, WHOLE } from './person.ts';
 
 /** the best eight before this battle: with the story alone, and with everything */
 const PLAN: Record<string, { story: [number, number]; all: [number, number] }> = {
-  c10: { story: [10.5, 13], all: [12.5, 15.5] },
+  c10: { story: [10.5, 13.5], all: [12.5, 15.5] },
   c14: { story: [11.5, 14], all: [13.5, 16.5] },
   c17: { story: [14, 17], all: [18, 21.5] },
 };

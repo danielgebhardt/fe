@@ -338,6 +338,19 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
       el('p', {}, 'Look at what he carries, and find something he has no answer to.'),
     ],
   },
+  steep: {
+    sign: 'fight',
+    title: 'It gets harder from here',
+    text: () => [
+      el(
+        'p',
+        {},
+        'The first four chapters were there to learn from. From chapter 5 on there are more foes, they carry better weapons, and they come at you together.',
+      ),
+      el('p', {}, 'Before you set out, see that everybody has a good weapon and a Tonic. In a battle, look at the danger tiles and let the foes come to you.'),
+      el('p', {}, "If a turn goes wrong, the battle's menu takes you back to its start."),
+    ],
+  },
   friends: {
     sign: 'talk',
     title: 'Friends',

@@ -291,6 +291,7 @@ export class Campaign {
         way('Classic', 'Whoever falls in battle is gone for the rest of the story.', false, 'classic'),
         way('Casual', 'Whoever falls sits out the battle and is back for the next one.', true, 'casual'),
         el('p', 'dim', "This can't be changed later. The battle is lost if Tamsin falls, either way."),
+        el('p', 'dim', 'The first four chapters are there to learn from. From chapter 5 on, the battles are clearly harder.'),
       ),
       () => {},
     );

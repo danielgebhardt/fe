@@ -259,4 +259,15 @@ must(!(await kept()).next, 'nobody has set out yet');
 await p.evaluate(`document.querySelector('#battle').click()`);
 await p.evaluate(`(async () => { for (let k = 0; k < 40; k++) await null; })()`);
 must((await kept()).next?.id === 'c6', 'the company has set out, and that is kept before the picture goes dark');
+// after chapter 4 the map says once that it gets harder from here, before anybody sets out
+const early: Game = { ...trial(['p0', 'c1', 'c2', 'c3', 'c4']), slot: 1, next: undefined, saved: Date.now() };
+await p.goto('http://localhost:5210/src/name.ts');
+await p.evaluate(([k, t]) => localStorage.setItem(k!, t!), [`${KEY}.save1.v1`, JSON.stringify(early)]);
+await p.goto('http://localhost:5210/');
+await open();
+must(await until(`!!document.querySelector('.lesson')`), 'a notice on the map after chapter 4');
+must((await text('.lesson')).includes('harder'), 'it says that it gets harder from here');
+await shot('harder');
+await tap('#got');
+must(!(await until(`!!document.querySelector('.lesson')`)), 'and only once');
 await b.close();
