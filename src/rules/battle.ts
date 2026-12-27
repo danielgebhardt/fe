@@ -1,6 +1,8 @@
 /** The rules of a battle: moving, fighting, helping. Changes the battle it is given and says what happened. */
 import { CLASSES, ITEMS, need, rankOf, STATS, TERRAIN, type Item, type Kind, type Stat, type Stats, type Terrain } from './data.ts';
 import type { Battle, Carried, Side, Unit } from './types.ts';
+import { gloomed } from './dark.ts';
+import { BATTLES } from '../story/battles.ts';
 
 export const cls = (u: Unit) => CLASSES[u.cls]!;
 export const item = (c: Carried | string): Item => {
@@ -516,7 +518,7 @@ export function heals(b: Battle, u: Unit, c: Carried, v: Unit): { n: number; exp
   const i = item(c),
     before = v.hp;
   if (i.staff === 'heal' || i.staff === 'mend' || i.staff === 'physic') v.hp = Math.min(v.stats.hp, v.hp + i.heal! + stat(u, 'pow'));
-  if (i.staff === 'cure') v.status = v.status?.filter((s) => s.kind === 'ward');
+  if (i.staff === 'cure') v.status = v.status?.filter((s) => s.kind === 'ward' || s.kind === 'torch');
   if (i.staff === 'barrier') v.status = [...(v.status ?? []).filter((s) => s.kind !== 'ward'), { kind: 'ward', turns: 7 }];
   const rank = train(u, 'staff', i.wexp ?? 2),
     broke = wear(b, u, c),
@@ -527,29 +529,32 @@ export function heals(b: Battle, u: Unit, c: Carried, v: Unit): { n: number; exp
 export const canHelp = (c: Carried, v: Unit) => {
   const i = item(c);
   return i.staff === 'cure'
-    ? !!v.status?.some((s) => s.kind !== 'ward')
+    ? !!v.status?.some((s) => s.kind !== 'ward' && s.kind !== 'torch')
     : i.staff === 'barrier'
       ? !v.status?.some((s) => s.kind === 'ward' && s.turns > 4)
       : v.hp < v.stats.hp;
 };
-export const canDrink = (u: Unit, i: Item) =>
+export const canDrink = (u: Unit, i: Item, b?: Battle | null) =>
   i.kind === 'use' &&
   canUse(u, i) &&
   (i.use === 'heal'
     ? u.hp < u.stats.hp
     : i.use === 'cure'
       ? !!u.status?.some((s) => s.kind === 'poison')
-      : i.use === 'boost'
-        ? true
-        : i.use === 'promote'
-          ? cls(u).tier === 1 && u.level >= 10 && !!cls(u).to?.length && !u.lead
-          : false);
+      : i.use === 'torch'
+        ? !!b && !!BATTLES[b.id]?.dark && !u.status?.some((s) => s.kind === 'torch' && s.turns > 1)
+        : i.use === 'boost'
+          ? true
+          : i.use === 'promote'
+            ? cls(u).tier === 1 && u.level >= 10 && !!cls(u).to?.length && !u.lead
+            : false);
 export function drink(b: Battle, u: Unit, c: Carried): { hp: number; stat?: string; n?: number } {
   const i = item(c),
     was = u.hp;
   let r: { hp: number; stat?: string; n?: number } = { hp: 0 };
   if (i.use === 'heal') u.hp = Math.min(u.stats.hp, u.hp + i.amount!);
   if (i.use === 'cure') u.status = u.status?.filter((s) => s.kind !== 'poison');
+  if (i.use === 'torch') u.status = [...(u.status ?? []).filter((s) => s.kind !== 'torch'), { kind: 'torch', turns: 5 }];
   if (i.use === 'boost') {
     if (i.stat === 'mov') u.mov = (u.mov ?? 0) + i.amount!;
     else {
@@ -587,23 +592,27 @@ export const canSteal = (u: Unit, v: Unit) =>
 
 // ------------------------------------------------------------------ turns
 export type Dawn = { id: string; heal?: number; hurt?: number }[];
+/** walls and houses stop a look */
+export const blind = (b: Battle, x: number, y: number) =>
+  'vVHM#DjA'.includes(b.rows[y]![x]!) || (terrain(b, x, y).cost.fly >= 99 && !'RUYy'.includes(b.rows[y]![x]!));
+/** nothing stands between two tiles that would stop a look */
+export function clear(b: Battle, x0: number, y0: number, x1: number, y1: number): boolean {
+  const k = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+  for (let i = 1; i < k; i++) if (blind(b, Math.round(x0 + ((x1 - x0) * i) / k), Math.round(y0 + ((y1 - y0) * i) / k))) return false;
+  return true;
+}
 /** the tiles the guards see from where they stand; walls and houses are in their way. Nobody is watched any more once the alarm is up. */
 export function views(b: Battle): Set<number> {
   const out = new Set<number>();
   if (b.flags.alarm) return out;
-  const blind = (x: number, y: number) => 'vVHM#DjA'.includes(b.rows[y]![x]!) || terrain(b, x, y).cost.fly >= 99;
   for (const u of b.units) {
     if (u.ai !== 'watch' || u.hp <= 0 || u.status?.some((s) => s.kind === 'sleep')) continue;
     const n = u.sight ?? 3;
     for (let dy = -n; dy <= n; dy++)
       for (let dx = -(n - Math.abs(dy)); dx <= n - Math.abs(dy); dx++) {
         const x = u.x + dx,
-          y = u.y + dy,
-          k = Math.max(Math.abs(dx), Math.abs(dy));
-        if (!inside(b, x, y) || blind(x, y)) continue;
-        let clear = true;
-        for (let i = 1; i < k && clear; i++) clear = !blind(Math.round(u.x + (dx * i) / k), Math.round(u.y + (dy * i) / k));
-        if (clear) out.add(key(b, x, y));
+          y = u.y + dy;
+        if (inside(b, x, y) && !blind(b, x, y) && clear(b, u.x, u.y, x, y)) out.add(key(b, x, y));
       }
   }
   return out;
@@ -620,6 +629,17 @@ export function begin(b: Battle, side: Side): Dawn {
       )
     )
       b.flags.alarm = true;
+  }
+  if (side === 'enemy') {
+    const g = BATTLES[b.id]?.gloom,
+      at = g && gloomed(b);
+    if (g && at)
+      for (const u of b.units)
+        if (u.side === 'player' && u.hp > 0 && !u.carriedBy && at.has(key(b, u.x, u.y))) {
+          const n = Math.min(g.hurt, u.hp - 1);
+          u.hp -= n;
+          if (n > 0) out.push({ id: u.id, hurt: n });
+        }
   }
   for (const u of b.units) {
     if (u.side !== side || u.hp <= 0) continue;

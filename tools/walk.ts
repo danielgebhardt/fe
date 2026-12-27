@@ -101,7 +101,18 @@ for (const c of script
         [who, x, y] as string[],
       );
     } else if (k === 'js') console.log(JSON.stringify(await p.evaluate(a)));
-    else if (k === 'until') {
+    else if (k === 'past') {
+      // taps through a scene, and closes whatever is explained after it
+      for (let i = 0; i < 60; i++) {
+        const more = await p.evaluate(() => {
+          const e = document.querySelector<HTMLElement>('#skip, .stage:not(.out), .veil:not(.out) .btn.main');
+          e?.click();
+          return !!e;
+        });
+        await adv(0.4, false);
+        if (!more) break;
+      }
+    } else if (k === 'until') {
       for (let i = 0; i < 400 && !(await p.evaluate(a)); i++) await adv(0.25, false);
     }
   } catch (e) {

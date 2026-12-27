@@ -1,5 +1,6 @@
 /** The panels that say something about a person, a weapon, a tile or a fight to come. */
-import { add, el, type Kid } from './dom.ts';
+import { BATTLES } from '../story/battles.ts';
+import { add, el, quotes, type Kid } from './dom.ts';
 import { chance } from './odds.ts';
 import { sfx } from '../audio/sfx.ts';
 import { itemIcon, kindIcon, sign } from '../art/icons.ts';
@@ -97,7 +98,9 @@ export function unitCard(u: Unit, o: { note?: Kid } = {}) {
             'div',
             'line gear',
             w ? [itemIcon(w.id), el('span', {}, item(w).name), u.side !== 'enemy' && el('small', {}, usesOf(w))] : el('span', {}, 'Unarmed'),
-            ...(u.status ?? []).map((s) => el('em', `st ${s.kind}`, { poison: 'Poisoned', sleep: 'Asleep', silence: 'Silenced', ward: 'Warded' }[s.kind])),
+            ...(u.status ?? []).map((s) =>
+              el('em', `st ${s.kind}`, { poison: 'Poisoned', sleep: 'Asleep', silence: 'Silenced', ward: 'Warded', torch: 'Carries a light' }[s.kind]),
+            ),
             u.carries && el('em', 'st', 'Carrying'),
             u.iron && el('em', 'st', "Can't be hurt"),
           ),
@@ -114,23 +117,30 @@ export function groundCard(b: Battle, x: number, y: number, far?: string | null)
     'div',
     'card ground',
     el('b', 'name', t.name),
+    BATTLES[b.id]?.works?.levers[`${x},${y}`] ? el('span', 'home', quotes(BATTLES[b.id]!.works!.levers[`${x},${y}`]!.text)) : null,
     door ? el('span', been ? 'been' : 'home', been ? 'Visited' : 'Not visited yet') : null,
     el(
       'span',
       'facts',
       'DX'.includes(b.rows[y]![x]!)
         ? locked(b, x, y)
-        : no
-          ? t.cost.fly < 99
-            ? 'Only fliers can cross'
-            : 'Nobody can cross'
-          : t.def || t.avo || t.heal
-            ? [
-                t.def ? el('span', {}, 'Defense ', el('b', {}, `+${t.def}`)) : null,
-                t.avo ? el('span', {}, 'Avoid ', el('b', {}, `+${t.avo}`)) : null,
-                t.heal ? el('span', {}, 'Heals ', el('b', {}, `${t.heal}%`)) : null,
-              ]
-            : 'No cover',
+        : 'Yy'.includes(b.rows[y]![x]!)
+          ? 'Whoever stands beside it can turn it.'
+          : 'RU'.includes(b.rows[y]![x]!)
+            ? b.rows[y]![x] === 'R'
+              ? 'Whoever stands beside it can light it.'
+              : 'It lights everything within three tiles.'
+            : no
+              ? t.cost.fly < 99
+                ? 'Only fliers can cross'
+                : 'Nobody can cross'
+              : t.def || t.avo || t.heal
+                ? [
+                    t.def ? el('span', {}, 'Defense ', el('b', {}, `+${t.def}`)) : null,
+                    t.avo ? el('span', {}, 'Avoid ', el('b', {}, `+${t.avo}`)) : null,
+                    t.heal ? el('span', {}, 'Heals ', el('b', {}, `${t.heal}%`)) : null,
+                  ]
+                : 'No cover',
     ),
     slow ? el('span', 'slow', slow) : null,
     far ? el('span', 'far', far) : null,

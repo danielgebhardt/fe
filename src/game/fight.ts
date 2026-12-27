@@ -10,7 +10,8 @@ import { play } from '../audio/music.ts';
 import { BATTLES, type Def, type Gift } from '../story/battles.ts';
 import * as R from '../rules/battle.ts';
 import { think, threat, type Order } from '../rules/ai.ts';
-import { bars, call, carryBar, coming, flowName, lasts, marked, shift, smash } from '../rules/ground.ts';
+import { bars, call, carryBar, coming, flowName, lasts, marked, pull, shift, smash, turns } from '../rules/ground.ts';
+import { gloomed, lights, unseen } from '../rules/dark.ts';
 import { arrivals, carried, expected, hero, places, start, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { CAST } from '../story/cast.ts';
@@ -75,6 +76,7 @@ export class Fight implements Scene {
     this.view = new MapView(app.stage, this.def, b.rows, undefined, R.seen(b));
     this.view.sync(b.units);
     this.fx = new Fx(app.stage);
+    this.cover();
     app.scene = this;
     app.ui.replaceChildren(this.bar, this.dock);
     this.resize();
@@ -88,6 +90,29 @@ export class Fight implements Scene {
     app.top.onpointerup = app.top.onpointercancel = press(false);
   }
 
+  // ------------------------------------------------------------------ in the dark
+  private seen: Set<number> | null = null;
+  private lost = new Set<string>();
+  /** looks around from where everybody stands now. While somebody is only trying out a walk nothing new comes to light. */
+  private cover() {
+    if (!this.def.dark) return;
+    this.seen = lights(this.b);
+    this.lost = unseen(this.b, this.seen);
+    this.view.veil(this.seen, this.lost);
+    this.app.wake();
+  }
+  /** nobody of the company knows that this one is there */
+  hides(u: Unit) {
+    return this.lost.has(u.id);
+  }
+  private who(x: number, y: number) {
+    const u = R.unitAt(this.b, x, y);
+    return u && !this.hides(u) ? u : undefined;
+  }
+  /** the battle as far as the company knows it */
+  private known(): Battle {
+    return this.lost.size ? { ...this.b, units: this.b.units.filter((u) => !this.hides(u)) } : this.b;
+  }
   /** whom the camera goes to when a turn begins: the lead, or whoever is still here once she has left */
   private first() {
     const here = this.b.units.filter((u) => u.side === 'player' && u.hp > 0 && !u.carriedBy);
@@ -183,7 +208,8 @@ export class Fight implements Scene {
       if (marked(this.b) === u.id)
         badge('#7a1430', '#fff2d8', ['.......', '.#####.', '.#...#.', '.#####.', '.#...#.', '.#####.', '.......', '  ...  '], 0, -10 - T);
       if (u.carries) badge('#14203a', '#9fe0ff', ['.......', '.#...#.', '.##.##.', '..###..', '...#...', '.......'], 9, 4);
-      if (u.status?.length) badge('#2b1440', '#d79bff', ['.....', '.#.#.', '..#..', '.#.#.', '.....'], -9, 4);
+      if (u.status?.some((s) => s.kind !== 'torch')) badge('#2b1440', '#d79bff', ['.....', '.#.#.', '..#..', '.#.#.', '.....'], -9, 4);
+      if (u.status?.some((s) => s.kind === 'torch')) badge('#3a1c10', '#ffc25e', ['.....', '..#..', '.###.', '.###.', '..#..', '.....'], -9, 10);
       if (this.talkTo.has(u.id)) badge('#fff6dc', '#3a2436', ['.........', '...#.#.#.', '.........', '  ..     '], 0, -6 - T);
     }
     this.fx.over(c, k);
@@ -198,7 +224,7 @@ export class Fight implements Scene {
         'button',
         { class: 'goal', type: 'button', id: 'goal', on: () => this.menu() },
         el('b', {}, t),
-        el('span', {}, this.def.goalText),
+        el('span', {}, (this.b.read !== undefined && this.def.thenText) || this.def.goalText),
         R.tally(b) ? el('em', 'flow', R.tally(b)) : null,
         b.rule ? el('em', 'flow', RULES[b.rule].short) : null,
         this.def.flow ? this.flowing() : null,
@@ -226,31 +252,35 @@ export class Fight implements Scene {
   private async turnGround() {
     const b = this.b,
       f = this.def.flow;
-    if (!f) return;
+    if (!f && !this.def.works) return;
     const { tiles, washed } = shift(b);
     if (!tiles.length) return;
-    const near = f.kind === 'gate' ? tiles[0]! : null;
+    const near = f?.kind === 'gate' ? tiles[0]! : null;
     if (near) await this.view.show(...near);
-    this.view.relay(b.rows, f.kind === 'tide');
-    this.view.field.change(b.rows);
-    sfx(f.kind === 'gate' ? 'door' : 'wash');
-    if (near) for (const [x, y] of tiles) this.fx.dust([x + 0.5, 0.1, y + 0.9], 1, 1);
+    await this.reshape(tiles, washed, f?.kind !== 'gate');
+  }
+  /** shows ground that has just changed, and whom the water has carried off */
+  private async reshape(tiles: [number, number][], washed: { id: string; hurt: number }[], wet: boolean) {
+    const b = this.b;
+    this.view.relay(b.rows, wet);
+    this.view.field.change(b.rows, R.seen(b));
+    sfx(wet ? 'wash' : 'door');
+    if (!wet) for (const [x, y] of tiles) this.fx.dust([x + 0.5, 0.1, y + 0.9], 1, 1);
     this.top();
     await this.app.wait(0.7 / settings.speed);
-    for (const w of washed) {
-      const u = R.byId(b, w.id)!;
-      this.view.sync(b.units);
+    const ours = washed.map((w) => ({ ...w, u: R.byId(b, w.id)! })).filter((w) => !this.hides(w.u));
+    this.view.sync(b.units);
+    for (const { u, hurt } of ours) {
       await this.view.show(u.x, u.y);
-      this.fx.number(this.at(u), String(w.hurt), 'hurt');
+      this.fx.number(this.at(u), String(hurt), 'hurt');
       sfx('miss');
       await this.app.wait(0.5);
     }
-    if (washed.length)
+    this.cover();
+    if (ours.length)
       await notice(
         this.app,
-        washed.length === 1
-          ? `${R.byId(b, washed[0]!.id)!.name} was carried ashore by the water.`
-          : `${washed.length} people were carried ashore by the water.`,
+        ours.length === 1 ? `${ours[0]!.u.name} was carried ashore by the water.` : `${ours.length} people were carried ashore by the water.`,
       );
   }
   private panel(...kids: (Kid | Kid[])[]) {
@@ -264,11 +294,14 @@ export class Fight implements Scene {
   // ------------------------------------------------------------------ light on the tiles
   private lit = new Map<number, Tint>();
   private foeLit = false;
+  /** the tiles that a lever beside somebody would change */
+  private levers: [number, number][] = [];
   private light(tiles: Map<number, Tint> = this.lit, foe = tiles === this.lit && this.foeLit) {
     this.lit = tiles;
     this.foeLit = foe;
     const soft = this.danger ? this.threats() : this.always();
-    this.view.hint(this.def.flow ? coming(this.b) : []);
+    this.view.hint([...coming(this.b), ...this.levers]);
+    if (this.b.goal.kind === 'fetch' && this.b.read !== undefined) this.view.aims(this.b.goal.tiles);
     this.view.expect(this.b.phase === 'player' && this.state !== 'place' ? expected(this.b) : []);
     if (this.def.goal.kind === 'free') this.view.aims(R.shut(this.b));
     // deep water says something only if somebody it concerns can be over it: ours for danger, the other side for a blow
@@ -287,12 +320,12 @@ export class Fight implements Scene {
   private always(): Set<number> | undefined {
     const h = this.def.hunter ? R.byId(this.b, this.def.hunter) : undefined,
       v = R.views(this.b),
-      s = new Set([...(h && h.hp > 0 ? threat(this.b, h) : []), ...v]);
+      s = new Set([...(h && h.hp > 0 ? threat(this.b, h) : []), ...v, ...(gloomed(this.b) ?? [])]);
     return s.size ? s : undefined;
   }
   private threats() {
     const s = new Set<number>();
-    for (const u of this.b.units) if (u.side === 'enemy' && u.hp > 0) for (const k of threat(this.b, u)) s.add(k);
+    for (const u of this.b.units) if (u.side === 'enemy' && u.hp > 0 && !this.hides(u)) for (const k of threat(this.b, u)) s.add(k);
     for (const k of this.always() ?? []) s.add(k);
     return s;
   }
@@ -325,7 +358,7 @@ export class Fight implements Scene {
       await this.app.wait(0.25);
       if (d.opening) await this.tell(d.opening);
       // where the foe is, once, before anybody has to decide
-      const boss = b.units.find((u) => u.boss && u.hp > 0);
+      const boss = b.units.find((u) => u.boss && u.hp > 0 && !this.hides(u));
       if (boss) {
         await this.view.show(boss.x, boss.y);
         await this.app.wait(0.7);
@@ -494,6 +527,7 @@ export class Fight implements Scene {
       named = side === 'player' ? call(b) : undefined,
       news = R.begin(b, side);
     this.view.sync(b.units);
+    this.cover();
     this.top();
     this.light(new Map());
     if (side === 'player') {
@@ -528,6 +562,10 @@ export class Fight implements Scene {
       if (b.turn === 1 && this.def.goal.kind === 'leave') await teach(this.app, 'leave');
       if (b.turn === 1 && this.def.goal.kind === 'bring') await teach(this.app, 'bring');
       if (b.turn === 1 && R.views(b).size) await teach(this.app, 'views');
+      if (b.turn === 1 && this.def.dark) await teach(this.app, this.def.dark.fog ? 'fog' : 'dark');
+      if (b.turn === 1 && gloomed(b)) await teach(this.app, 'gloom');
+      if (b.turn === 2 && this.def.works) await teach(this.app, 'levers');
+      if (b.read !== undefined) await teach(this.app, 'rising');
       if (b.turn === 1 && this.def.flow) await teach(this.app, this.def.flow.kind);
       if (this.def.hunter && R.byId(b, this.def.hunter)) await teach(this.app, 'hunter');
       if (b.turn === 2) await teach(this.app, 'danger');
@@ -550,6 +588,7 @@ export class Fight implements Scene {
     await this.view.show(u!.x, u!.y);
     if (a.note) await notice(this.app, a.note);
     this.view.sync(this.b.units);
+    this.cover();
     for (const v of a.units) {
       const p = this.view.pieces.get(v.id)!;
       p.fade = 0.5;
@@ -595,6 +634,16 @@ export class Fight implements Scene {
       end = o.path[o.path.length - 1]!,
       still = o.path.length < 2 && o.act.kind === 'wait';
     if (still) return;
+    // what happens in the dark isn't shown: they are simply somewhere else afterwards
+    if (this.hides(u) && o.act.kind === 'wait' && !o.path.some(([x, y]) => this.seen?.has(R.key(b, x, y)))) {
+      [u.x, u.y] = end;
+      p.place(u.x, u.y);
+      return;
+    }
+    if (this.hides(u)) {
+      this.lost.delete(u.id);
+      this.view.veil(this.seen, this.lost);
+    }
     await this.view.show(u.x, u.y, ...end);
     if (o.path.length > 1) {
       p.keen = true;
@@ -602,6 +651,7 @@ export class Fight implements Scene {
       await this.go(u, o.path);
       p.keen = false;
     }
+    if (o.act.kind !== 'attack') this.cover();
     const A = o.act;
     if (A.kind === 'attack') await this.strike(u, u.items.find((c) => c === A.weapon) ?? u.items[0]!, R.byId(b, A.target)!);
     else if (A.kind === 'staff') await this.mend(u, A.staff, R.byId(b, A.target)!);
@@ -720,6 +770,7 @@ export class Fight implements Scene {
     }
     if (woke.length) await this.woken(woke);
     this.view.sync(b.units);
+    if (b.phase !== 'player') this.cover();
     pa.rest();
     pd.rest();
     for (const e of f.exp) {
@@ -919,6 +970,7 @@ export class Fight implements Scene {
     this.plan = null;
     this.aim = null;
     this.watched = null;
+    this.levers = [];
     this.view.arrow.mesh.visible = false;
     this.view.unpoint();
     this.light(new Map());
@@ -1043,7 +1095,7 @@ export class Fight implements Scene {
     if (this.state === 'idle') return this.tapIdle(x, y);
     if (this.state === 'drop') return this.tapDrop(x, y);
     if (this.state === 'aim') {
-      const v = R.unitAt(this.b, x, y);
+      const v = this.who(x, y);
       if (v && this.aim!.list.includes(v)) {
         if (v === this.aim!.d) return;
         this.aim!.d = v;
@@ -1078,15 +1130,15 @@ export class Fight implements Scene {
   /** people are taller than their tile: a tap on somebody's head means them, unless something else is right there */
   private pickTile(sx: number, sy: number): [number, number] {
     const [x, y] = this.view.tile(sx, sy);
-    const u = R.inside(this.b, x, y) && R.unitAt(this.b, x, y);
+    const u = R.inside(this.b, x, y) && this.who(x, y);
     if (u || !R.inside(this.b, x, y + 1)) return [x, y];
-    const below = R.unitAt(this.b, x, y + 1),
+    const below = this.who(x, y + 1),
       [, fy] = this.app.stage.tileAt(sx, sy),
       into = fy - Math.floor(fy);
     return below && into > 0.45 && !this.lit.has(R.key(this.b, x, y)) ? [x, y + 1] : [x, y];
   }
   private tapIdle(x: number, y: number) {
-    const u = R.unitAt(this.b, x, y);
+    const u = this.who(x, y);
     this.view.point(x, y);
     this.watched = u?.id ?? null;
     this.app.wake();
@@ -1096,6 +1148,7 @@ export class Fight implements Scene {
       this.reachOf(u);
       this.quiet(unitCard(u));
     } else {
+      this.levers = 'Yy'.includes(R.letter(this.b, x, y)) ? turns(this.b, x, y) : [];
       this.light(new Map());
       this.quiet(groundCard(this.b, x, y));
     }
@@ -1104,6 +1157,7 @@ export class Fight implements Scene {
   private reachOf(u: Unit) {
     const m = new Map<number, Tint>();
     for (const k of threat(this.b, u)) m.set(k, 'hit');
+    this.levers = [];
     if (u.ai !== 'hold' && u.ai !== 'none') for (const k of R.reach(this.b, { ...u, spent: 0 } as Unit).stop.keys()) m.set(k, 'move');
     this.light(m, true);
   }
@@ -1112,7 +1166,7 @@ export class Fight implements Scene {
     this.state = 'picked';
     this.looked = u.id;
     if (!canto) void teach(this.app, 'move');
-    const { stop, all } = R.reach(this.b, u),
+    const { stop, all } = R.reach(this.known(), u),
       foes = new Set<string>(),
       friends = new Set<string>(),
       m = new Map<number, Tint>(),
@@ -1131,7 +1185,7 @@ export class Fight implements Scene {
           });
     }
     for (const v of this.b.units) {
-      if (v.hp <= 0 || v.carriedBy) continue;
+      if (v.hp <= 0 || v.carriedBy || this.hides(v)) continue;
       const at = (r: [number, number]) =>
         [...stop.keys()].some((k) => {
           const [x, y] = R.unkey(this.b, k),
@@ -1204,7 +1258,7 @@ export class Fight implements Scene {
     const P = this.plan!,
       u = P.u,
       k = R.key(this.b, x, y),
-      v = R.unitAt(this.b, x, y);
+      v = this.who(x, y);
     if (v === u && this.state === 'picked') {
       if (P.canto) return this.rest();
       return this.toMenu();
@@ -1249,7 +1303,17 @@ export class Fight implements Scene {
     this.panel();
     sfx('tap');
     const p = this.view.pieces.get(u.id)!,
-      way = R.path(this.b, P.reach, x, y);
+      way = R.path(this.b, P.reach, x, y),
+      // somebody stands in the dark on the way there
+      wall = way.findIndex(([i, j], n) => n > 0 && !!R.unitAt(this.b, i, j) && !this.who(i, j));
+    let met: Unit | undefined;
+    if (wall > 0) {
+      met = R.unitAt(this.b, ...way[wall]!);
+      let n = wall - 1;
+      while (n > 0 && R.unitAt(this.b, ...way[n]!) && R.unitAt(this.b, ...way[n]!) !== u) n--;
+      way.length = n + 1;
+      [x, y] = way[n]!;
+    }
     // a second choice starts again from where the turn began
     if (this.moved) {
       u.x = P.from[0];
@@ -1261,8 +1325,18 @@ export class Fight implements Scene {
     this.view.arrow.mesh.position.set(0, this.view.field.land.height(x + 0.5, y + 0.5), 0);
     p.keen = false;
     if (way.length > 1) await this.go(u, way);
-    u.spent = P.spent + (P.reach.get(k)?.cost ?? 0);
+    u.spent = P.spent + (P.reach.get(met ? R.key(this.b, x, y) : k)?.cost ?? 0);
     this.view.arrow.mesh.visible = false;
+    if (met) {
+      this.left = true;
+      this.cover();
+      sfx('warn');
+      await notice(this.app, `Somebody was standing in the ${this.def.dark?.fog ? 'mist' : 'dark'}!`);
+      this.view.point(x, y);
+      if (P.canto) return void this.rest();
+      p.keen = true;
+      return this.toMenu();
+    }
     if (P.canto) {
       this.rest();
       return;
@@ -1332,7 +1406,8 @@ export class Fight implements Scene {
     let best: { s: number; x: number; y: number; w: Carried } | null = null;
     const risk = new Map<number, number>();
     if (kind === 'staff')
-      for (const f of this.b.units) if (f.side === 'enemy' && f.hp > 0) for (const k of threat(this.b, f)) risk.set(k, (risk.get(k) ?? 0) + 1);
+      for (const f of this.b.units)
+        if (f.side === 'enemy' && f.hp > 0 && !this.hides(f)) for (const k of threat(this.b, f)) risk.set(k, (risk.get(k) ?? 0) + 1);
     list.forEach((w, i) => {
       for (const [k, r] of P.reach) {
         const [x, y] = R.unkey(this.b, k);
@@ -1361,7 +1436,7 @@ export class Fight implements Scene {
         const n = R.dist(u, v);
         return n >= r[0] && n <= r[1];
       },
-      all = this.b.units.filter((v) => v !== u && v.hp > 0 && !v.carriedBy);
+      all = this.b.units.filter((v) => v !== u && v.hp > 0 && !v.carriedBy && !this.hides(v));
     return {
       foes: all.filter((v) => R.foes(u, v) && R.weapons(u).some((w) => near(R.item(w).range!, v))),
       friends: all.filter((v) => !R.foes(u, v) && R.staves(u).some((s) => near(R.item(s).range!, v) && R.canHelp(s, v))),
@@ -1377,6 +1452,7 @@ export class Fight implements Scene {
       near = this.targets(u);
     this.state = 'menu';
     this.aim = null;
+    this.levers = this.turned(u.x, u.y);
     this.watched = u.id;
     this.view.point(u.x, u.y);
     const m = new Map<number, Tint>();
@@ -1413,6 +1489,17 @@ export class Fight implements Scene {
         'gold',
       );
     if (g.kind === 'leave' && g.tiles.some(([x, y]) => x === u.x && y === u.y)) push('escape', 'Leave', () => void this.depart(), 'gold');
+    if (g.kind === 'fetch' && u.lead && b.read === undefined && g.x === u.x && g.y === u.y) push('read', 'Read', () => void this.read(), 'gold');
+    if (g.kind === 'fetch' && u.lead && b.read !== undefined && g.tiles.some(([x, y]) => x === u.x && y === u.y))
+      push(
+        'escape',
+        'Leave',
+        () => {
+          b.flags.escaped = true;
+          void this.rest(true);
+        },
+        'gold',
+      );
     if (near.foes.length) push('attack', 'Attack', () => this.toAim(near.foes[0]!, 'attack', near.foes), 'red');
     if (near.friends.length)
       push('staff', 'Heal', () => this.toAim(near.friends.sort((x, y) => x.hp / x.stats.hp - y.hp / y.stats.hp)[0]!, 'staff', near.friends), 'green');
@@ -1425,16 +1512,19 @@ export class Fight implements Scene {
       free = u.cls === 'rogue';
     if (c === 'X' && (pick || free || u.items.some((i) => i.id === 'chestkey'))) push('chest', 'Open', () => void this.open(u.x, u.y, 'chestkey'), 'gold');
     else if (c === 'X') push('chest', 'Locked', () => void notice(this.app, 'The chest is locked. A chest key or a lockpick opens it.'), 'off');
-    const gate = (
-      [
-        [0, -1],
-        [1, 0],
-        [0, 1],
-        [-1, 0],
-      ] as const
-    )
-      .map(([dx, dy]) => [u.x + dx, u.y + dy] as const)
-      .find(([x, y]) => R.letter(b, x, y) === 'D');
+    const beside = (
+        [
+          [0, -1],
+          [1, 0],
+          [0, 1],
+          [-1, 0],
+        ] as const
+      ).map(([dx, dy]) => [u.x + dx, u.y + dy] as const),
+      gate = beside.find(([x, y]) => R.letter(b, x, y) === 'D'),
+      bowl = beside.find(([x, y]) => R.letter(b, x, y) === 'R'),
+      wheel = beside.find(([x, y]) => 'Yy'.includes(R.letter(b, x, y)) && d.works?.levers[`${x},${y}`]);
+    if (bowl) push('light', 'Light it', () => void this.kindle(...bowl), 'gold');
+    if (wheel) push('lever', 'Turn it', () => void this.lever(...wheel), 'gold');
     if (gate && (pick || free || u.items.some((i) => i.id === 'doorkey'))) push('door', 'Door', () => void this.open(...gate, 'doorkey'));
     else if (gate && R.weapons(u).length) push('door', 'Break', () => void this.batter(...gate));
     if (d.shops?.[here])
@@ -1820,6 +1910,63 @@ export class Fight implements Scene {
     await notice(this.app, left ? `The door holds. ${left === 1 ? 'One more blow' : 'Two more blows'} will break it.` : 'The door breaks open.');
     await this.after();
   }
+  /** the tiles that the levers beside this one would change */
+  private turned(x: number, y: number): [number, number][] {
+    if (!this.def.works) return [];
+    return [
+      [x, y],
+      [x + 1, y],
+      [x - 1, y],
+      [x, y + 1],
+      [x, y - 1],
+    ].flatMap(([i, j]) => ('Yy'.includes(R.letter(this.b, i!, j!)) ? turns(this.b, i!, j!) : []));
+  }
+  private async deed(x: number, y: number) {
+    const u = this.plan!.u,
+      p = this.view.pieces.get(u.id)!;
+    this.state = 'busy';
+    this.panel();
+    this.levers = [];
+    this.light(new Map());
+    p.turnTo(x, y);
+    await this.app.tween(0.16, (k) => p.nudge.set((x - u.x) * 0.2 * k, 0, (y - u.y) * 0.2 * k));
+    p.nudge.set(0, 0, 0);
+  }
+  private async kindle(x: number, y: number) {
+    await this.deed(x, y);
+    R.setLetter(this.b, x, y, 'U');
+    sfx('burn');
+    this.view.field.change(this.b.rows, R.seen(this.b));
+    this.cover();
+    await this.app.wait(0.5);
+    await this.after();
+  }
+  private async lever(x: number, y: number) {
+    await this.deed(x, y);
+    sfx('door');
+    await this.app.wait(0.25);
+    const { tiles, washed } = pull(this.b, x, y),
+      wet = Object.values(this.def.works!.parts).some((q) => q.includes('~'));
+    this.view.field.change(this.b.rows, R.seen(this.b));
+    const mid = tiles[Math.floor(tiles.length / 2)];
+    if (mid) {
+      await this.view.show(...mid);
+      await this.reshape(tiles, washed, wet);
+    }
+    await this.after();
+  }
+  /** what the company came for: from now on the lead only has to get out */
+  private async read() {
+    const b = this.b;
+    this.state = 'busy';
+    this.panel();
+    this.light(new Map());
+    if (this.def.reads) await this.tell(this.def.reads);
+    b.read = b.turn;
+    this.top();
+    this.light(new Map());
+    await this.after();
+  }
   private dropSpots(u: Unit) {
     const v = R.byId(this.b, u.carries!)!;
     return (
@@ -1915,6 +2062,7 @@ export class Fight implements Scene {
   private async after() {
     const u = this.plan!.u;
     this.talkTo.clear();
+    this.cover();
     if (await this.check()) return;
     if (u.hp > 0 && R.cls(u).canto && R.movement(u) - u.spent > 0 && !this.b.flags.seized && !u.carriedBy) {
       u.past = 'ride';
@@ -1943,6 +2091,7 @@ export class Fight implements Scene {
       }
     }
     this.view.sync(this.b.units);
+    this.cover();
     if (await this.check()) return;
     this.keep(this.b);
     this.idle();
@@ -2014,7 +2163,7 @@ export class Fight implements Scene {
   hold(sx: number, sy: number) {
     if (this.away || this.state === 'busy') return;
     const [x, y] = this.pickTile(sx, sy),
-      u = R.inside(this.b, x, y) && R.unitAt(this.b, x, y);
+      u = R.inside(this.b, x, y) && this.who(x, y);
     if (!u) return;
     sfx('open');
     this.page(unitPage(this.b, u));

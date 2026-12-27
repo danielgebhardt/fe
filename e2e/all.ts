@@ -16,6 +16,7 @@ const CHECKS: Record<string, string[]> = {
   battery: ['e2e/battery.ts'],
   speech: ['tools/speech.ts'],
   through: ['tools/through.ts', '/', '--to=c2', '--scenes'],
+  tomb: ['tools/through.ts', '/?done=p0,c1,c2,c3,c4,c5,c6,c7,s4,c8,c9,s5&next=c10', '--to=c10'],
   late: ['tools/through.ts', '/?done=p0,c1,c2,c3,c4,c5,c6&next=c7', '--to=c8'],
 };
 const names = process.argv.slice(2),

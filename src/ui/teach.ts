@@ -152,6 +152,47 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
       el('p', {}, 'If one of your people ends the turn on a pink tile, or a guard is hurt and still stands, all of them come.'),
     ],
   },
+  dark: {
+    sign: 'light',
+    title: 'In the dark',
+    text: () => [
+      el('p', {}, 'Your people see four tiles far, and thieves see six. Foes in the dark are there, but nobody can see them or aim at them.'),
+      el('p', {}, 'Whoever stands beside a brazier can light it. A torch from the bag helps, too.'),
+      el('p', {}, 'If somebody walks into a foe in the dark, the walk ends right there.'),
+    ],
+  },
+  fog: {
+    sign: 'light',
+    title: 'Mist',
+    text: () => [
+      el('p', {}, 'Your people only see a few tiles far, and thieves a little farther. Foes in the mist are there, but nobody can see them or aim at them.'),
+      el('p', {}, 'A torch from the bag helps for five turns. If somebody walks into a foe in the mist, the walk ends right there.'),
+    ],
+  },
+  gloom: {
+    sign: 'danger',
+    title: 'Whoever stands in the dark',
+    text: () => [
+      el('p', {}, 'Pink tiles show where the hexer strikes. Everybody who is still there when your turn ends loses 6 health, but never the last of it.'),
+      el('p', {}, 'She can only do that to people who stand in the dark. Tiles near a fire are safe.'),
+    ],
+  },
+  levers: {
+    sign: 'lever',
+    title: 'Wheels',
+    text: () => [
+      el('p', {}, 'Whoever stands beside a wheel can turn it, and a part of the ground changes. Tap a wheel to see which part: those tiles get blue corners.'),
+      el('p', {}, 'Turn it again, and everything is as it was before.'),
+    ],
+  },
+  rising: {
+    sign: 'escape',
+    title: 'The water rises',
+    text: () => [
+      el('p', {}, 'Tiles with blue corners will be under water when the next turn begins. Whoever stands there is washed onto dry ground and loses 5 health.'),
+      el('p', {}, 'Bring Tamsin to a tile with gold corners and choose Leave. Everybody else gets out with her.'),
+    ],
+  },
   friends: {
     sign: 'talk',
     title: 'Friends',

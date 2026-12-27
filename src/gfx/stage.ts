@@ -70,6 +70,7 @@ export type Scenery = {
   bounds: [number, number, number, number];
   water: { on: boolean; y: number };
   marks: THREE.DataTexture | null;
+  murk: { color: string; thick: number } | null;
   grid: number;
   splat: THREE.Texture | null;
   flow: THREE.Texture | null;
@@ -105,6 +106,7 @@ export class Stage {
   mapSize = new THREE.Vector2(16, 16);
   water = { on: false, y: -0.16 };
   marks: THREE.DataTexture | null = null;
+  /** what lies over tiles nobody can see: night or mist */ murk: { color: string; thick: number } | null = null;
   grid = 0;
   sky: Sky | null = null;
   /** which of the two kept shadows belongs to this place */
@@ -225,6 +227,7 @@ export class Stage {
       clouds: { value: 1 },
       bedY: { value: 0 },
       marksOn: { value: 0 },
+      murk: { value: new THREE.Vector4() },
       gridOn: { value: 0 },
       marksPulse: { value: 0 },
       lightPos: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) },
@@ -242,6 +245,7 @@ export class Stage {
       waterOn: { value: 0 },
       marks: { value: null },
       marksOn: { value: 0 },
+      murk: { value: new THREE.Vector4() },
       wDeep: c(),
       wMid: c(),
       wShallow: c(),
@@ -432,6 +436,7 @@ export class Stage {
       bounds: this.bounds,
       water: { ...this.water },
       marks: this.marks,
+      murk: this.murk,
       grid: this.grid,
       splat: this.u.splat.value,
       flow: this.u.flow.value,
@@ -460,6 +465,7 @@ export class Stage {
     this.over = new THREE.Scene();
     this.lamps = [];
     this.marks = null;
+    this.murk = null;
     this.grid = 0;
     this.sky = null;
     this.height = 0;
@@ -583,6 +589,8 @@ export class Stage {
     L.clouds!.value = m.clouds;
     L.marks!.value = this.marks;
     L.marksOn!.value = this.marks ? 1 : 0;
+    const D = this.murk ? lin(this.murk.color) : null;
+    for (const U of [L, this.mWater.uniforms]) (U.murk!.value as THREE.Vector4).set(D?.x ?? 0, D?.y ?? 0, D?.z ?? 0, this.murk?.thick ?? 0);
     L.bedY!.value = this.water.on ? this.water.y : -99;
     L.gridOn!.value = this.grid;
     L.dusk!.value = this.dusk;

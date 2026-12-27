@@ -1,5 +1,5 @@
 /** From a battle as it is written down to a battle that can be played. */
-import { BATTLES, type Def, type Foe } from '../story/battles.ts';
+import { BATTLES, type Def, type Foe, type Wave } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
 import { CLASSES, ITEMS, STATS, type Kind } from './data.ts';
 import { threat } from './ai.ts';
@@ -195,6 +195,10 @@ export function start(
     casual: co.casual,
     found: [],
   };
+  for (const [w, i] of d.gives ?? []) {
+    const u = units.find((q) => q.id === w);
+    if (u && u.items.length < 5 && !u.items.some((c) => c.id === i)) u.items.push(carried(i));
+  }
   for (const [x, y] of bars(d).first) b.rows[y] = `${b.rows[y]!.slice(0, x)}B${b.rows[y]!.slice(x + 1)}`;
   if (d.waves?.some((w) => w.side !== 'player')) b.flags.more = true;
   if (d.rule) checkIn(b, d.rule);
@@ -221,11 +225,13 @@ function shelter(b: Battle, who: Unit[]) {
       [u.x, u.y] = tiles[i]!.p;
     });
 }
+/** the turn on which a wave arrives */
+const comes = (b: Battle, w: Wave) => (w.read ? (b.read === undefined ? 99 : b.read + w.turn) : w.turn);
 /** where foes will arrive as soon as the player's turn is over */
 export function expected(b: Battle): [number, number][] {
   const d = BATTLES[b.id]!;
   return (d.waves ?? [])
-    .filter((w) => w.turn === b.turn && (w.side ?? 'enemy') === 'enemy')
+    .filter((w) => comes(b, w) === b.turn && (w.side ?? 'enemy') === 'enemy')
     .flatMap((w) =>
       w.who
         .filter(([k]) => (d.foes[k]?.side ?? 'enemy') === 'enemy' && !(b.flags.awake && d.foes[k]?.sworn && !d.foes[k]!.iron))
@@ -237,7 +243,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): { u
   const d = BATTLES[b.id]!,
     out: { units: Unit[]; note?: string; scene?: string }[] = [];
   for (const w of d.waves ?? []) {
-    if (w.turn !== b.turn || (w.side ?? 'enemy') !== side) continue;
+    if (comes(b, w) !== b.turn || (w.side ?? 'enemy') !== side) continue;
     const units: Unit[] = [];
     for (const [k, x0, y0] of w.who) {
       if (b.flags.awake && d.foes[k]?.sworn && !d.foes[k]!.iron) continue; // nobody is left to hold these
@@ -247,7 +253,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): { u
         x >= 0 &&
         x < b.rows[0]!.length &&
         !b.units.some((u) => u.hp > 0 && !u.carriedBy && u.x === x && u.y === y) &&
-        !'~^#KvcGBb'.includes(b.rows[y]![x]!);
+        !'~^#KvcGBbRUYy'.includes(b.rows[y]![x]!);
       let at: [number, number] | null = null;
       for (let r = 0; r < 4 && !at; r++)
         for (let dx = -r; dx <= r && !at; dx++)
@@ -263,6 +269,6 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): { u
     out.push({ units, note: w.note, scene: w.scene });
   }
   // the foes of this turn come after the player's part of it: until then more are on the way
-  if (!(d.waves ?? []).some((w) => (w.side ?? 'enemy') === 'enemy' && (side === 'enemy' ? w.turn > b.turn : w.turn >= b.turn))) b.flags.more = false;
+  if (!(d.waves ?? []).some((w) => (w.side ?? 'enemy') === 'enemy' && (side === 'enemy' ? comes(b, w) > b.turn : comes(b, w) >= b.turn))) b.flags.more = false;
   return out;
 }

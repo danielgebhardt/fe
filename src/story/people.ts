@@ -100,6 +100,11 @@ export const PEOPLE: Record<string, { name: string; look: Look; face: Sitter }> 
       smile: -0.4,
     },
   },
+  eddatin: {
+    name: 'Edda',
+    look: CAST.edda!.look,
+    face: { skull: { top: -0.3, cheek: -0.3, low: -0.4, long: 0.6 }, beak: 'straight', iris: 'ice', tin: true, slant: 0.6, freckles: true, smile: -0.4 },
+  },
   nia: {
     name: 'Nia',
     look: {

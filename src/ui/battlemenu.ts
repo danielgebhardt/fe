@@ -21,7 +21,7 @@ let last: (typeof PARTS)[number][0] = 'goal';
 export function battleMenu(f: Fight, part: typeof last = 'goal') {
   const b = f.b,
     d = f.def,
-    alive = (s: string) => b.units.filter((u) => u.side === s && u.hp > 0 && !(s === 'enemy' && u.carriedBy)),
+    alive = (s: string) => b.units.filter((u) => u.side === s && u.hp > 0 && !(s === 'enemy' && (u.carriedBy || f.hides(u)))),
     dawn = f.dawn(),
     eve = f.eve(),
     fresh = !!dawn && JSON.stringify(dawn) === JSON.stringify(b);
@@ -33,7 +33,13 @@ export function battleMenu(f: Fight, part: typeof last = 'goal') {
       }
     });
   const goal = () => [
-    el('div', 'goalbox', el('b', {}, d.goalText), d.how ? el('span', {}, d.how) : null, el('span', 'losing', losing(d))),
+    el(
+      'div',
+      'goalbox',
+      el('b', {}, (f.b.read !== undefined && d.thenText) || d.goalText),
+      d.how ? el('span', {}, d.how) : null,
+      el('span', 'losing', losing(d)),
+    ),
     el(
       'div',
       'tally',

@@ -3,7 +3,7 @@ import type { Kind, Stats } from './data.ts';
 import type { Rule } from './tower.ts';
 export type Side = 'player' | 'enemy' | 'ally';
 export type Carried = { id: string; uses: number; drop?: boolean };
-export type Status = { kind: 'poison' | 'sleep' | 'silence' | 'ward'; turns: number };
+export type Status = { kind: 'poison' | 'sleep' | 'silence' | 'ward' | 'torch'; turns: number };
 export type Ai =
   | 'charge'
   | 'wait'
@@ -67,6 +67,8 @@ export type Goal =
   | { kind: 'free'; need: number }
   /** no foe may stand on this tile until these turns are over */
   | { kind: 'guard'; x: number; y: number; turns: number }
+  /** the lead gets to this tile, reads what is there, and leaves by one of the others */
+  | { kind: 'fetch'; x: number; y: number; tiles: [number, number][] }
   /** somebody has to be talked to before they are gone */
   | { kind: 'catch'; id: string };
 export type Battle = {
@@ -91,6 +93,7 @@ export type Battle = {
   /** whom every foe is after this turn */ mark?: string;
   /** the sign on this floor of the tower, and everything people brought there */ rule?: Rule;
   aside?: Record<string, Carried[]>;
+  /** the turn on which the lead reached what the company came for: the water rises from then on */ read?: number;
   /** the others are finished, and the player's next turn has yet to begin (their report may still be on the screen) */ dawn?: boolean;
   /** what the others' turn brought, told in one go before the company's next one */ report?: News[];
 };

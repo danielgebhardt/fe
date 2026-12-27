@@ -61,6 +61,11 @@ export const TERRAIN: Record<string, Terrain> = {
   A: T('Chapel', 0, 0, X, X, X, X, X, { see: true }),
   n: T('Chapel steps', 1, 10, 1, 1, 2, 1, 1),
   j: T('House', 0, 0, X, X, X, X, X, { see: true }),
+  d: T('Seated dead', 1, 10, 1, 1, 2, 1, 1),
+  R: T('Cold brazier', 0, 0, X, X, X, X, X, { see: true }),
+  U: T('Burning brazier', 0, 0, X, X, X, X, X, { see: true }),
+  Y: T('Lever', 0, 0, X, X, X, X, X),
+  y: T('Lever', 0, 0, X, X, X, X, X),
   L: T("Lord's tent", 2, 10, 1, 1, 1, 1, 1, { heal: 10 }),
 };
 
@@ -170,6 +175,7 @@ W('gleam', 'Gleam', 'light', 'E', 4, 95, 5, 6, R12, 35, 630, 'A lance of light.'
 W('dawnray', 'Dawnray', 'light', 'C', 8, 90, 10, 8, R12, 25, 1500, 'The first light of morning, all at once.', { magic: true, look: 'light' });
 W('gloom', 'Gloom', 'dark', 'E', 7, 80, 0, 8, R12, 45, 900, 'Shadows with teeth.', { magic: true, look: 'dark' });
 W('leech', 'Leech', 'dark', 'C', 9, 75, 0, 10, R12, 20, 2000, 'The caster heals by the harm it does.', { magic: true, drain: true, look: 'dark' });
+W('nettle', 'Nettle Word', 'dark', 'D', 9, 90, 15, 5, R12, 35, 7000, 'A word that stings. It lands critical hits now and then.', { magic: true, look: 'dark' });
 // one of each: every town has a single one to sell (`special` in story/route.ts)
 W('oldfaithful', 'Old Faithful', 'lance', 'E', 8, 90, 5, 7, R1, 80, 1800, 'An old lance with a new shaft. It lasts almost twice as long as any other.');
 W('riverblade', 'River Blade', 'sword', 'D', 9, 90, 10, 6, R1, 45, 4000, 'Thin as reeds and hard to see coming. The smith made only one.');
@@ -208,6 +214,7 @@ const U = (id: string, name: string, uses: number, price: number, use: Item['use
 U('vulnerary', 'Tonic', 3, 300, 'heal', 'Restores 10 health.', { amount: 10 });
 U('elixir', 'Elixir', 3, 3000, 'heal', 'Restores all health.', { amount: 99 });
 U('antitoxin', 'Antitoxin', 3, 450, 'cure', 'Cures poison.');
+U('torch', 'Torch', 3, 500, 'torch', 'In the dark, whoever lights it sees three tiles farther for five turns.');
 U('chestkey', 'Chest Key', 1, 300, 'chest', 'Opens one chest.');
 U('doorkey', 'Door Key', 1, 50, 'door', 'Opens one door.');
 U('lockpick', 'Lockpick', 15, 1200, 'key', 'A thief opens chests and doors with it.', { only: 'thief' });

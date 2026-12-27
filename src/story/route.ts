@@ -12,10 +12,10 @@ export const LAND = [
   '^^f......fff^^^ff.^^^^^ff..:..f^^ff:s~',
   '^f...mm.....ff....^^^^ff...::..fff.:s~',
   '^f..mmmm.m....H...^^^ff....T::::::::Hs',
-  'f..mm~mmmm.......f^^^f......:....f.:s~',
-  'f...mm~mm...f.....^^ff..f...:...ff.:~~',
-  '......~mm...ff..f.^^f.......:..ccc.:~~',
-  '.f..~~~~~.....f...^ff..f....:..cCc.:s~',
+  'f..mm~mmmm.......f^^^f~~....:....f.:s~',
+  'f...mm~mm.:::::...^^f~~~f...:...ff.:~~',
+  '......~mm...ff:.f.^^f~~~:...:..ccc.:~~',
+  '.f..~~~~~.....:...^ff..f:...:..cCc.:s~',
   '..~~~~~~~~....:::::::::::::::::::..:s~',
   '~~scccs~~~....:.f.ff..ff....:......:s~',
   '~~scCcs~~::::::...f....f....:...f..:fs',
@@ -229,7 +229,7 @@ export const PLACES: Place[] = [
     needs: ['c8'],
     then: ['perpetua'],
     special: 'bell',
-    goods: ['heal', 'mend', 'physic', 'restore', 'gleam', 'dawnray', 'vulnerary', 'elixir', 'antitoxin', 'crest'],
+    goods: ['heal', 'mend', 'physic', 'restore', 'gleam', 'dawnray', 'vulnerary', 'elixir', 'antitoxin', 'torch', 'crest'],
     text: 'An abbey above the river mouth, with forty beds and a bell. Finch and Linnet grew up here.',
     after: 'An abbey above the river mouth, with forty beds and a bell. Most of the beds are taken now.',
   },
@@ -247,6 +247,27 @@ export const PLACES: Place[] = [
     after: 'A small harbor with a big tax house. Nobody has robbed it lately.',
   },
   {
+    id: 'stillwater',
+    name: 'Stillwater',
+    at: [24, 14],
+    battle: 'c10',
+    needs: ['c9'],
+    text: 'A lake without a village. The Royal College has built a dam in it, and a stair that leads down.',
+    after: 'The dam has broken, and the lake lies as flat as before. The tents of the college are empty.',
+  },
+  {
+    id: 'meres',
+    name: 'The Meres',
+    at: [10, 13],
+    battle: 's6',
+    needs: ['c10'],
+    side: true,
+    special: 'nettle',
+    goods: ['gloom', 'leech', 'blaze', 'bolt', 'torch', 'antitoxin', 'elixir', 'restore', 'physic'],
+    text: 'Marsh and mist. The school, the mill and the bakery are paying ten gold for a witch.',
+    after: "Marsh and mist. There is a shop now where the witch used to live. It sells her things, and says she'll be back.",
+  },
+  {
     id: 'tower',
     name: "Percival's Tower",
     at: [33, 27],
@@ -262,7 +283,7 @@ export const open = (p: Place, done: string[], lost: string[] = []) =>
 /** the story's next battle, if there is one */
 export const nextOf = (done: string[]) => PLACES.find((p) => p.battle && !p.side && !done.includes(p.battle) && open(p, done));
 /** everything there is to play, in the order somebody plays it who leaves nothing out */
-export const WHOLE = ['p0', 'c1', 's1', 'c2', 'c3', 's2', 'c4', 's3', 'c5', 'c6', 'c7', 's4', 'c8', 'c9', 's5'];
+export const WHOLE = ['p0', 'c1', 's1', 'c2', 'c3', 's2', 'c4', 's3', 'c5', 'c6', 'c7', 's4', 'c8', 'c9', 's5', 'c10', 's6'];
 /** who comes to the company in which battle */
 export const COMES: Record<string, string[]> = {
   p0: ['tamsin', 'garrick', 'edda'],
@@ -274,4 +295,5 @@ export const COMES: Record<string, string[]> = {
   c7: ['rhosyn'],
   c9: ['perpetua'],
   s5: ['wren'],
+  s6: ['ysmay'],
 };

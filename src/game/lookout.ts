@@ -3,6 +3,7 @@ import type { App, Scene } from './app.ts';
 import { MapView } from './mapview.ts';
 import { start, type Company } from '../rules/setup.ts';
 import { inside, unitAt } from '../rules/battle.ts';
+import { lights, unseen } from '../rules/dark.ts';
 import type { Battle } from '../rules/types.ts';
 import type { Def } from '../story/battles.ts';
 import { groundCard, unitCard, unitPage } from '../ui/cards.ts';
@@ -21,6 +22,12 @@ class Lookout implements Scene {
     end: () => void,
   ) {
     this.view = new MapView(app.stage, d, b.rows, undefined, undefined, 1);
+    if (d.dark) {
+      const seen = lights(b),
+        lost = unseen(b, seen);
+      this.b = b = { ...b, units: b.units.filter((u) => !lost.has(u.id)) };
+      this.view.veil(seen, lost);
+    }
     this.view.sync(b.units);
     box.append(el('div', 'bar', el('div', 'goal', el('b', {}, quotes(d.goalText)))), this.dock);
     this.dock.append(

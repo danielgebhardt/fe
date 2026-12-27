@@ -197,6 +197,12 @@ const DRAW: Record<string, Draw> = {
     b.ball(8, 10.5, 5.2, 4.8, r, 1, 5);
     b.dot(6, 9, 2, 'white', 4);
   },
+  torch: (b) => {
+    b.line(4, 14, 9, 8, 2, 'wood', 3);
+    b.line(8, 9, 11, 9, 2, 'iron', 4);
+    b.ball(10.5, 5, 3, 4, 'fire', 2, 5);
+    b.dot(10, 6, 2, 'yellow', 5);
+  },
   key: (b, i) => {
     const r: Ramp = i?.id === 'doorkey' ? 'iron' : i?.id === 'lockpick' ? 'steel' : 'gold';
     b.ball(5, 5, 3.6, 3.6, r, 2, 5);
@@ -372,19 +378,21 @@ const kindOf = (i: Item): string =>
         ? 'potion'
         : i.use === 'chest' || i.use === 'door' || i.use === 'key'
           ? 'key'
-          : i.use === 'promote'
-            ? 'crest'
-            : i.use === 'sell'
-              ? 'gem'
-              : i.stat === 'mov'
-                ? 'boots'
-                : i.stat === 'skl'
-                  ? 'book'
-                  : i.stat === 'def'
-                    ? 'scale'
-                    : i.stat === 'lck'
-                      ? 'coin'
-                      : 'ring';
+          : i.use === 'torch'
+            ? 'torch'
+            : i.use === 'promote'
+              ? 'crest'
+              : i.use === 'sell'
+                ? 'gem'
+                : i.stat === 'mov'
+                  ? 'boots'
+                  : i.stat === 'skl'
+                    ? 'book'
+                    : i.stat === 'def'
+                      ? 'scale'
+                      : i.stat === 'lck'
+                        ? 'coin'
+                        : 'ring';
 const kept = new Map<string, string>();
 function draw(key: string, f: (b: ReturnType<typeof brush>) => void): string {
   let u = kept.get(key);
@@ -467,6 +475,9 @@ const G: Record<string, string> = {
   save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
   people: 'M9 10a3 3 0 1 0 0-.01M3 20c0-4 2.500-6 6-6s6 2 6 6M16 11a2.500 2.500 0 1 0 0-.01M17 14c2.500.5 4 2.500 4 6',
   map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
+  light: 'M7 13h10l-2 4H9zM12 17v4M8 21h8M12 3c3 3 3 5 0 8c-3-3-3-5 0-8',
+  lever: 'M12 5a7 7 0 1 0 .01 0M12 2v20M2 12h20',
+  read: 'M4 5c3-1 6-1 8 1c2-2 5-2 8-1v14c-3-1-6-1-8 1c-2-2-5-2-8-1zM12 6v14',
   escape: 'M13 5h7v14h-7M3 12h12M11 8l4 4-4 4',
 };
 export function sign(name: string): SVGSVGElement {
