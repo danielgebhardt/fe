@@ -148,7 +148,7 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
     sign: 'danger',
     title: 'Guards who watch',
     text: () => [
-      el('p', {}, "Guards don't move as long as they see nobody. Pink tiles always show what they see. Walls and houses are in their way."),
+      el('p', {}, "Guards don't move as long as they see nobody. Pink tiles always show what they see. Walls, houses and thickets are in their way."),
       el('p', {}, 'If one of your people ends the turn on a pink tile, or a guard is hurt and still stands, all of them come.'),
     ],
   },
@@ -167,6 +167,23 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
     text: () => [
       el('p', {}, 'Your people only see a few tiles far, and thieves a little farther. Foes in the mist are there, but nobody can see them or aim at them.'),
       el('p', {}, 'A torch from the bag helps for five turns. If somebody walks into a foe in the mist, the walk ends right there.'),
+    ],
+  },
+  column: {
+    sign: 'danger',
+    title: 'The column',
+    text: () => [
+      el(
+        'p',
+        {},
+        "These soldiers walk in their sleep. They take two steps west on every enemy turn, and they can't lift an arm. They go around whoever stands in the way, or they stop.",
+      ),
+      el(
+        'p',
+        {},
+        'Nobody can walk through them, so look for the gaps. If you strike somebody right beside sleepers, the noise wakes them, and then they fight.',
+      ),
+      el('p', {}, 'How many were struck down stands under the goal. Somebody will want to know.'),
     ],
   },
   gloom: {

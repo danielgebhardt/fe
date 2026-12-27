@@ -33,6 +33,7 @@ import {
 } from '../src/rules/battle.ts';
 declare const process: { env: Record<string, string | undefined> };
 import { think, threat } from '../src/rules/ai.ts';
+import { asleep } from '../src/rules/column.ts';
 import { call, coming, shift, smash } from '../src/rules/ground.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { arrivals, carried, start, type Company } from '../src/rules/setup.ts';
@@ -164,7 +165,7 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
         k: 'leave',
       });
     for (const v of b.units) {
-      if (v.hp <= 0 || v.carriedBy || !foes(u, v) || v.id === 'nadira') continue;
+      if (v.hp <= 0 || v.carriedBy || !foes(u, v) || asleep(v) || v.id === 'nadira') continue;
       for (const w of weapons(u)) {
         const n = dist({ x, y }, v);
         if (!inRange(item(w), n)) continue;
@@ -198,7 +199,10 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
           ? []
           : d.goal.kind === 'free' && shut(b).length && pass === 2
             ? shut(b)
-            : b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy);
+            : carts.length === 1
+              ? // walks ahead of the one who is brought along, and deals with whoever is in the way
+                b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && dist(v, carts[0]!) <= 9).concat({ ...carts[0]!, y: Math.max(0, carts[0]!.y - 8) })
+              : b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy);
     if (way) {
       if (pass === 2) put(-fear(x, y) * 0.9 + f - (way.get(k) ?? 40) * 3, x, y, { k: 'wait' });
     } else if (pass === 2 || !goal.length)

@@ -2,7 +2,7 @@
 
 - A successor to the two GBA Fire Emblem games for a phone (upright first, sideways works), original in story, names, art and music. Working title in `src/name.ts`. It began as a folder of rpg-strategy-game and shares nothing with that game.
 - **The owner plays it without knowing the plot**: keep story out of replies, PR text, commit messages and pictures. The outline is `SPOILERS-story.md` (what happens and why, what has already been told), the framework `SPOILERS-plan.md` (every battle to come, side battles, tower, people, new rules, order of building). Read both before building a chapter.
-- Finished: the prologue, chapters 1 to 10, six side battles and tower floors 1 to 4. Planned: 26 chapters, 15 side battles and an optional tower, about 15 hours for the story and 22 with everything; no split path (Daniel's picks, 2026-12-26).
+- Finished: the prologue, chapters 1 to 11, seven side battles and tower floors 1 to 4. Planned: 26 chapters, 15 side battles and an optional tower, about 15 hours for the story and 22 with everything; no split path (Daniel's picks, 2026-12-26).
 - Dialogue: plain American English, full sentences, short enough for a phone, clear references, no British idioms. A hint about a boss before the battle at most, never during it.
 - TypeScript, Three.js, Vite, Vitest, Playwright; npm with exact versions. No image or audio files: everything is modeled, drawn or played by code.
 - Changes reach `main` through pull requests; a push to `main` tests, builds and deploys to https://danielgebhardt.github.io/fe/ (`.github/workflows/pages.yml`). The web origin is shared with the owner's other games: keys `banneret.*` and caches `banneret-*` only, also if the working title changes.
@@ -40,6 +40,8 @@
 - The dark (`Def.dark`, `rules/dark.ts`): `sight` tiles a person, more with a torch and for thieves; `lights` = what can be seen, `unseen` = who can't. An unseen foe can't be aimed at or read about anywhere (`Fight.hides`, `who`, `known`), and a walk into one ends there and can't be taken back. Foes see as always. `fog: true` is the same by day. Braziers are `R` (cold) and `U` (lit).
   `Def.gloom`: somebody strikes everyone in the dark near them (`gloomed`, pink tiles). `mapview.veil` puts the darkness into the picture (`stage.murk`).
 - Wheels (`Def.works`, `ground.ts`): a lever `Y`/`y` turns parts of the map over (`pull`), `rise` is water that comes for good so many turns after the lead has read what she came for (`Battle.read`, goal `fetch`, scene `reads`, `thenText`). Waves with `read: true` count from that turn. Nobody is ever shut in: whoever has no dry way out is washed to where there is one.
+- The column (`Def.column`, `rules/column.ts`): people who march in their sleep (`march` on a `Unit` for good, `asleep` while they sleep). `arrivals` moves all of them at once and brings new ones in; a blow of the company's beside them wakes them (`startle`); `struckDown` is counted under the goal and kept (`saw:c11:struck:<n>`). In lists of foes they come last, and striking one asks first.
+- `Wave.past`: comes once somebody who walks by themselves has got as far as this row. Thickets `F` stop a look, like walls. `thedoor` (kind of use `carry`): arrows do nothing to whoever carries it.
 - What the ground will do next turn is shown beforehand: blue corners on the tiles and a line under the goal.
 
 ## Rules to keep

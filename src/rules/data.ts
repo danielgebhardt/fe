@@ -108,7 +108,7 @@ export type Item = {
   wexp?: number;
   look?: string;
   plus?: Partial<Record<string, number>>;
-  use?: 'heal' | 'cure' | 'key' | 'chest' | 'door' | 'promote' | 'boost' | 'torch' | 'sell';
+  use?: 'heal' | 'cure' | 'key' | 'chest' | 'door' | 'promote' | 'boost' | 'torch' | 'carry' | 'sell';
   amount?: number;
   stat?: string;
   staff?: 'heal' | 'physic' | 'cure' | 'barrier' | 'rescue' | 'sleep' | 'silence' | 'mend';
@@ -230,6 +230,7 @@ for (const [id, name, stat, n, text] of [
   ['bodyband', 'Body Band', 'con', 2, 'Raises build by 2 for good.'],
 ] as const)
   U(id, name, 1, 8000, 'boost', text, { stat, amount: n });
+U('thedoor', 'The Door', 1, 4000, 'carry', 'The door of a candle shop. As long as somebody carries it, arrows do no harm to them.');
 U('crest', "Knight's Crest", 1, 10000, 'promote', 'Promotes any unit of level 10 or higher.');
 U('ruby', 'Ruby', 1, 5000, 'sell', 'Worth 2,500 gold in a shop.');
 U('bluegem', 'Sapphire', 1, 10000, 'sell', 'Worth 5,000 gold in a shop.');

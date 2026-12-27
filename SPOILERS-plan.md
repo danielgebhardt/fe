@@ -121,7 +121,7 @@ A living friend makes chapter 25 quicker for somebody, and is never needed: Osri
 
 ## The country
 The map of the world has its western half since chapter 9 (18 columns; saves keep the name of a place and not its position; `way` in `atlas.ts` has the pass at a fixed tile). Roads, river, fen and capital are drawn; the places come with their battles, at about:
-Drowned Tomb (24,14, live), the Meres (10,13, live), West Road (16,16), Two Banks (14,19), Shepherds' Hill (12,22), Fenwick with the bells (13,11), towpath (9,18), Kingsmoot (20,14), Harrow Field (17,9), the wide water of the Ash (8,19), Calloway on its island (4,18).
+Drowned Tomb (24,14, live), the Meres (10,13, live), West Road (16,16, live), Bee Hollow (17,28, live, side battle 7), Two Banks (14,19), Shepherds' Hill (12,22), Fenwick with the bells (13,11), towpath (9,18), Kingsmoot (20,14), Harrow Field (17,9), the wide water of the Ash (8,19), Calloway on its island (4,18).
 Old places are visited again: the Old Watch (17), Pomfret's Keep (18), Larkmoor (20). A place then needs more than one battle, which `PLACES` can't do yet.
 Shops stay open. The year goes on: June, July (9, 10), August (11 to 13), September (14 to 16), October (17 to 20), November (21 to 23), first snow (24).
 

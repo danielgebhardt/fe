@@ -1,4 +1,5 @@
 /** Every battle (SPOILERS): the ground, who stands where, and what is hidden there. Maps are pictures in letters (`TERRAIN` in rules/data.ts). */
+import type { Column } from '../rules/column.ts';
 import type { Goal } from '../rules/types.ts';
 import type { Ai } from '../rules/types.ts';
 import type { Flow, Works } from '../rules/ground.ts';
@@ -29,6 +30,7 @@ export type Foe = {
 };
 export type Wave = {
   turn: number;
+  /** comes once somebody who walks by themselves has got as far as this row, whatever turn it is */ past?: { id: string; y: number };
   /** counted from the turn on which the lead has read what she came for */ read?: boolean;
   who: [foe: string, x: number, y: number][];
   note?: string;
@@ -87,6 +89,7 @@ export type Def = {
     sight: number;
     fog?: boolean;
   };
+  /** people who march through the battle in their sleep */ column?: Column;
   /** at the start of the foes' turn this one strikes everybody near who stands in the dark */ gloom?: { by: string; range: number; hurt: number };
   /** the scene when the lead reads what the company came for */ reads?: string;
   /** what is said when it was lost some other way than by Tamsin's fall */ lose?: string;
@@ -1718,4 +1721,4 @@ add({
 });
 for (const d of LATER) add(d);
 for (const d of FLOORS) add(d);
-export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10'];
+export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11'];

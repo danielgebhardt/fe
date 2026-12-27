@@ -105,6 +105,38 @@ export const PEOPLE: Record<string, { name: string; look: Look; face: Sitter }> 
     look: CAST.edda!.look,
     face: { skull: { top: -0.3, cheek: -0.3, low: -0.4, long: 0.6 }, beak: 'straight', iris: 'ice', tin: true, slant: 0.6, freckles: true, smile: -0.4 },
   },
+  tollytin: {
+    name: 'Tolly',
+    look: CAST.tolly!.look,
+    face: { skull: { top: 0.2, cheek: 0.3, low: -0.3 }, beak: 'snub', neck: -0.4, iris: 'ice', tin: true, smile: -0.4, blush: 0.3 },
+  },
+  barnaby: {
+    name: 'Barnaby',
+    look: {
+      skin: 'skin',
+      hair: 'hairsilver',
+      style: 'bald',
+      beard: 'mustache',
+      main: 'navy',
+      second: 'cloth',
+      trim: 'yellow',
+      skirt: 'coat',
+      broad: 1.15,
+      tall: 0.96,
+    },
+    face: {
+      skull: { top: 0.2, cheek: 0.9, low: 1.2, long: 0 },
+      beak: 'broad',
+      nose: 0.6,
+      neck: 1.1,
+      iris: 'bark',
+      age: 3,
+      brow: 0.7,
+      stern: -0.5,
+      smile: 0.5,
+      blush: 0.5,
+    },
+  },
   nia: {
     name: 'Nia',
     look: {

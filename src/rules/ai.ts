@@ -22,6 +22,7 @@ import {
   type Reach,
 } from './battle.ts';
 import { ebb, floods, lasts, marked } from './ground.ts';
+import { asleep } from './column.ts';
 import type { Battle, Carried, Unit } from './types.ts';
 
 export type Order = {
@@ -147,6 +148,16 @@ function stroll(b: Battle, u: Unit, wait: Order): Order {
     const [x, y] = way[i]!;
     if (stop.has(key(b, x, y)) && dry(i) && (near(x, y) > 3 || near(x, y) > now)) return { id: u.id, path: path(b, stop, x, y), act: { kind: 'wait' } };
   }
+  // somebody stands on the road itself: around them, as long as that is a step forward
+  if (!sands.size) {
+    const home = reach(bare, { ...u, x: u.to[0], y: u.to[1] }, { steps: 98, ignore: true }).all,
+      left = (k: number) => home.get(k)?.cost ?? 99,
+      best = [...stop.keys()]
+        .map((k) => [left(k), k] as const)
+        .filter(([, k]) => near(...unkey(b, k)) > 3 || near(...unkey(b, k)) > now)
+        .sort((p, q) => p[0] - q[0])[0];
+    if (best && best[0] < left(key(b, u.x, u.y))) return { id: u.id, path: path(b, stop, ...unkey(b, best[1])), act: { kind: 'wait' } };
+  }
   return wait;
 }
 /** makes for a tile: walks on if there is a way, breaks a barricade that is in it, and hits whoever is beside the road */
@@ -197,7 +208,7 @@ export function think(b: Battle, u: Unit): Order {
   const ai = u.ai ?? 'charge',
     here: [number, number][] = [[u.x, u.y]],
     wait: Order = { id: u.id, path: here, act: { kind: 'wait' } };
-  if (ai === 'none') return wait;
+  if (ai === 'none' || asleep(u)) return wait;
   if (ai === 'walk') return stroll(b, u, wait);
   if (ai === 'flee') return flee(b, u, wait);
   if (ai === 'watch' && !b.flags.alarm) return wait;
@@ -288,7 +299,7 @@ export function think(b: Battle, u: Unit): Order {
 }
 /** the tiles a unit could hit next turn */
 export function threat(b: Battle, u: Unit): Set<number> {
-  if (u.carriedBy) return new Set();
+  if (u.carriedBy || asleep(u)) return new Set();
   const out = new Set<number>(),
     r = u.ai === 'hold' || u.ai === 'none' ? [key(b, u.x, u.y)] : [...reach(b, { ...u, spent: 0 }).stop.keys()],
     W = b.rows[0]!.length;

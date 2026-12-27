@@ -150,6 +150,7 @@ describe('the last foes to arrive', () => {
       const b = start(d.id, co(), null, 1);
       for (b.turn = 1; b.turn < 30; b.turn++) {
         if (b.goal.kind === 'fetch' && b.turn === 3) b.read = 3;
+        if (d.id === 's7' && b.turn % 3 === 0) b.units.find((u) => u.id === 'candles')!.y = Math.max(0, 24 - b.turn);
         arrivals(b, 'player', co());
         if (expected(b).length) {
           expect(b.flags.more, `turn ${b.turn}`).toBe(true);

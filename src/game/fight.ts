@@ -11,8 +11,9 @@ import { BATTLES, type Def, type Gift } from '../story/battles.ts';
 import * as R from '../rules/battle.ts';
 import { think, threat, type Order } from '../rules/ai.ts';
 import { bars, call, carryBar, coming, flowName, lasts, marked, pull, shift, smash, turns } from '../rules/ground.ts';
+import { asleep } from '../rules/column.ts';
 import { gloomed, lights, unseen } from '../rules/dark.ts';
-import { arrivals, carried, expected, hero, places, start, type Company } from '../rules/setup.ts';
+import { arrivals, carried, expected, hero, places, start, type Arrival, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { CAST } from '../story/cast.ts';
 import { keepSettings, settings } from './settings.ts';
@@ -174,7 +175,7 @@ export class Fight implements Scene {
         [x, y] = s.screenAt(p.x + 0.5, p.y + 0.7, g),
         X = Math.round((x * k) / z) * z,
         Y = Math.round((y * k) / z) * z;
-      const shown = u.hp < u.stats.hp || this.state === 'aim' || this.watched === u.id;
+      const shown = u.hp < u.stats.hp || (this.state === 'aim' && !asleep(u)) || this.watched === u.id;
       if (shown && !p.moving) {
         const w = 20 * z,
           h = 2 * z,
@@ -208,7 +209,8 @@ export class Fight implements Scene {
       if (marked(this.b) === u.id)
         badge('#7a1430', '#fff2d8', ['.......', '.#####.', '.#...#.', '.#####.', '.#...#.', '.#####.', '.......', '  ...  '], 0, -10 - T);
       if (u.carries) badge('#14203a', '#9fe0ff', ['.......', '.#...#.', '.##.##.', '..###..', '...#...', '.......'], 9, 4);
-      if (u.status?.some((s) => s.kind !== 'torch')) badge('#2b1440', '#d79bff', ['.....', '.#.#.', '..#..', '.#.#.', '.....'], -9, 4);
+      if (asleep(u)) badge('#1b2440', '#a9c4ff', ['.....', '.###.', '..#..', '.###.', '.....'], 7, 1);
+      else if (u.status?.some((s) => s.kind !== 'torch')) badge('#2b1440', '#d79bff', ['.....', '.#.#.', '..#..', '.#.#.', '.....'], -9, 4);
       if (u.status?.some((s) => s.kind === 'torch')) badge('#3a1c10', '#ffc25e', ['.....', '..#..', '.###.', '.###.', '..#..', '.....'], -9, 10);
       if (this.talkTo.has(u.id)) badge('#fff6dc', '#3a2436', ['.........', '...#.#.#.', '.........', '  ..     '], 0, -6 - T);
     }
@@ -562,6 +564,7 @@ export class Fight implements Scene {
       if (b.turn === 1 && this.def.goal.kind === 'leave') await teach(this.app, 'leave');
       if (b.turn === 1 && this.def.goal.kind === 'bring') await teach(this.app, 'bring');
       if (b.turn === 1 && R.views(b).size) await teach(this.app, 'views');
+      if (b.turn === 1 && this.def.column) await teach(this.app, 'column');
       if (b.turn === 1 && this.def.dark) await teach(this.app, this.def.dark.fog ? 'fog' : 'dark');
       if (b.turn === 1 && gloomed(b)) await teach(this.app, 'gloom');
       if (b.turn === 2 && this.def.works) await teach(this.app, 'levers');
@@ -582,7 +585,27 @@ export class Fight implements Scene {
       await this.others();
     }
   }
-  private async arrive(a: { units: Unit[]; note?: string; scene?: string }) {
+  /** the column walks on, all of it at once, and new people come in at the end of the road */
+  private async tramp(a: Arrival) {
+    const V = this.view,
+      ways = a.ways!.filter((w) => V.pieces.has(w.id));
+    if (ways.length) {
+      const mid = this.first();
+      await V.show(mid.x, this.def.column!.lanes[0]!);
+      sfx('march');
+      await Promise.all(
+        ways.map(async (w) => {
+          const p = V.pieces.get(w.id)!;
+          await p.walk(w.off ? [...w.way, [-1, w.way.at(-1)![1]]] : w.way);
+        }),
+      );
+    }
+    V.sync(this.b.units);
+    for (const u of a.units) V.pieces.get(u.id)!.fade = 0.01;
+    if (a.units.length) await this.app.tween(0.25, (k) => a.units.forEach((u) => (V.pieces.get(u.id)!.fade = 0.5 * (1 - k))));
+  }
+  private async arrive(a: Arrival) {
+    if (a.ways) return this.tramp(a);
     if (!a.units.length) return;
     const [u] = a.units;
     await this.view.show(u!.x, u!.y);
@@ -696,7 +719,7 @@ export class Fight implements Scene {
       R.depart(b, u);
       this.view.sync(b.units);
       this.top();
-      await notice(this.app, `${u.name} made it across.`);
+      await notice(this.app, this.def.flow ? `${u.name} made it across.` : `${u.name} got through.`);
     } else if (A.kind === 'leave') {
       await this.vanish(u);
       u.hp = 0;
@@ -769,6 +792,13 @@ export class Fight implements Scene {
       await this.last(u);
     }
     if (woke.length) await this.woken(woke);
+    if (f.roused?.length) {
+      this.view.sync(b.units);
+      for (const id of f.roused) this.fx.number(this.at(R.byId(b, id)!), '!', 'hurt');
+      sfx('warn');
+      await this.app.wait(0.5);
+      await notice(this.app, f.roused.length === 1 ? 'The noise has woken one of the sleepers.' : `The noise has woken ${f.roused.length} of the sleepers.`);
+    }
     this.view.sync(b.units);
     if (b.phase !== 'player') this.cover();
     pa.rest();
@@ -1438,7 +1468,8 @@ export class Fight implements Scene {
       },
       all = this.b.units.filter((v) => v !== u && v.hp > 0 && !v.carriedBy && !this.hides(v));
     return {
-      foes: all.filter((v) => R.foes(u, v) && R.weapons(u).some((w) => near(R.item(w).range!, v))),
+      // whoever is asleep comes last: nobody is offered a sleeper while somebody else is there to strike
+      foes: all.filter((v) => R.foes(u, v) && R.weapons(u).some((w) => near(R.item(w).range!, v))).sort((p, q) => Number(asleep(p)) - Number(asleep(q))),
       friends: all.filter((v) => !R.foes(u, v) && R.staves(u).some((s) => near(R.item(s).range!, v) && R.canHelp(s, v))),
       beside: all.filter((v) => R.dist(u, v) === 1),
     };
@@ -1500,7 +1531,7 @@ export class Fight implements Scene {
         },
         'gold',
       );
-    if (near.foes.length) push('attack', 'Attack', () => this.toAim(near.foes[0]!, 'attack', near.foes), 'red');
+    if (near.foes.length) push('attack', asleep(near.foes[0]!) ? 'Strike a sleeper' : 'Attack', () => this.toAim(near.foes[0]!, 'attack', near.foes), 'red');
     if (near.friends.length)
       push('staff', 'Heal', () => this.toAim(near.friends.sort((x, y) => x.hp / x.stats.hp - y.hp / y.stats.hp)[0]!, 'staff', near.friends), 'green');
     for (const t of d.talks ?? [])
@@ -1757,6 +1788,14 @@ export class Fight implements Scene {
     const A = this.aim!,
       u = this.plan!.u;
     if (this.state !== 'aim') return;
+    if (
+      A.kind === 'attack' &&
+      asleep(A.d) &&
+      !(await this.ask(`${A.d.name} is asleep, with open eyes, and can't lift an arm. Strike anyway?`, 'Strike', 'No'))
+    ) {
+      this.state = 'aim';
+      return this.showAim();
+    }
     this.state = 'busy';
     this.panel();
     this.left = true;

@@ -71,7 +71,7 @@ const safe = Object.values(CAST)
     .map((h) => h.id),
   pair = (id: string) => (id.includes('+') ? id.split(':')[0]!.split('+') : []);
 /** whoever comes along because of a scene is there in it */
-const COMES: Record<string, string[]> = { c1a: ['hob'], s4a: ['signe'], s5c: ['wren'], s6c: ['ysmay'] };
+const COMES: Record<string, string[]> = { c1a: ['hob'], s4a: ['signe'], s5c: ['wren'], s6c: ['ysmay'], c11c: ['tolly'] };
 describe('who speaks', () => {
   for (const id of Object.keys(SCENES).filter((q) => !during.has(q)))
     it(`${id}: nobody speaks who may have fallen before`, () => expect(loose(SCENES[id]!, new Set([...safe, ...pair(id), ...(COMES[id] ?? [])]))).toEqual([]));

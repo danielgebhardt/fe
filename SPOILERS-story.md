@@ -1,6 +1,6 @@
 # The story (SPOILERS: Daniel plays without knowing any of this)
 
-A prologue and 26 chapters. The prologue to chapter 9 are live, so what they say is fixed (see "Already told" below). What each battle is and in what order it is built stands in `SPOILERS-plan.md`.
+A prologue and 26 chapters. The prologue to chapter 11 are live, so what they say is fixed (see "Already told" below). What each battle is and in what order it is built stands in `SPOILERS-plan.md`.
 
 ## The idea
 In the Marches of Estmark a knight who leads others carries a banner, and whoever follows ties a ribbon to it. The ribbon is tied by choice and may be untied at any hour.
@@ -144,6 +144,8 @@ Whoever Tolly, Jory, Ottilie or Crane would talk to may be gone too: `if` ... `e
 - What the story may ask about earlier battles is kept in the save (`witnessed`): `saw:c8:boss` (Pask was beaten and carried below: in 21 he has a stiff arm and an entry about it; else his log remembers that they went past him), `saw:c8:broken`, `saw:s4:broken`, `saw:c7:awake`. Games from before 2026-12-26 don't have it, so the other version has to be true enough for everybody.
 - Tamsin keeps no secrets, says Signe in chapter 7 (if she was the one who talked to Rhosyn). In 12 she reminds her of that, or doesn't have to.
 - Perpetua keeps Rosamund's confession. She never breaks it, not in 10 and not in 19.
+
+- Chapter 11: the freed one is called back by Hob (or Edda) in the ditch south of the West Road, after the battle; he heard everything all the time. How many sleepers were struck down is kept as `saw:c11:struck:<n>`. Rhosyn has written down eleven names. Hob has not chosen a new wick. Tamsin has still told nobody but Edda. Side battle 7: Barnaby Tallow, Hob's father, drives the winter candles home and has taken the shop door off its hinges; if Hob has fallen he already knows.
 
 ## How it is told
 Short scenes. People want something in every scene. Jokes come from character. Nobody explains the theme. Enemies are people. No prophecy, no chosen one: Tamsin's blood means nothing, the cloth does.
