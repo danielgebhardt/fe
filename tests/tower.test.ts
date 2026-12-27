@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { homecoming, repair } from '../src/game/save.ts';
 import { trial } from '../src/game/trial.ts';
-import { byId, fight, forecast, item, witnessed } from '../src/rules/battle.ts';
+import { byId, cls, fight, forecast, item, key, reach, terrain, witnessed } from '../src/rules/battle.ts';
 import { coming, shift } from '../src/rules/ground.ts';
 import { lookOf } from '../src/story/looks.ts';
 import { hero, start } from '../src/rules/setup.ts';
@@ -122,6 +122,10 @@ describe('the tower', () => {
     }
     expect(was).toBeGreaterThan(50);
     expect(b.rows.join('').split(/[ip]/).length - 1).toBeGreaterThanOrEqual(24);
+    // what is left is one piece: nobody may stand safe on the stairs while the others wait in the middle
+    const u = b.units.find((v) => v.lead)!,
+      ground = b.rows.flatMap((r, y) => [...r].flatMap((_, x) => (terrain(b, x, y).cost[cls(u).type] < 90 ? [key(b, x, y)] : [])));
+    expect(ground.filter((k) => !reach(b, u, { steps: 98, ignore: true }).all.has(k))).toEqual([]);
   });
   it('has a double for everybody on the seventh, with the same weapons but nothing that belongs to one person alone', () => {
     const b = start('t7', game(7).co, null, 1),
