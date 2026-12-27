@@ -359,7 +359,7 @@ function beside(b: Battle, x0: number, y0: number): [number, number] | null {
     x >= 0 &&
     x < b.rows[0]!.length &&
     !b.units.some((u) => u.hp > 0 && !u.carriedBy && u.x === x && u.y === y) &&
-    !'~^#KvcGBbRUYytZE'.includes(b.rows[y]![x]!);
+    !'~^#KvcGBbRUYytZEI'.includes(b.rows[y]![x]!);
   for (let r = 0; r < 4; r++)
     for (let dx = -r; dx <= r; dx++) for (let dy = -(r - Math.abs(dx)); dy <= r - Math.abs(dx); dy++) if (free(x0 + dx, y0 + dy)) return [x0 + dx, y0 + dy];
   return null;

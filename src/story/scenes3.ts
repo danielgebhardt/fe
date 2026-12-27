@@ -436,7 +436,7 @@ left ambrose
 left ottilie
 right tamsin
 ottilie: You've told us what's right. I've heard that before, on another field. What does it *cost*, child?
-tamsin(sad): Men at twenty-two bells, all winter, and some of them will be attacked. Boats and flour, and you won't get either of them back. And if I'm wrong, it was all for nothing.
+tamsin(sad): Men at twenty-two bells, all winter, and some of them will be attacked. Boats and flour, and you won't get them back. And if I'm wrong, it was for nothing.
 > Dame Ottilie nods. She has waited for a long time for somebody to say a number.
 ottilie: That's too much. ...Good. Then it's the truth. I'll take the first six bells.
 if saw:lord:thora
@@ -450,7 +450,8 @@ left lucan
 right tamsin
 lucan: I have a vote as well. I had almost forgotten about it.
 > He takes his hands from behind his back.
-lucan: The people of Ferrers have sworn to my house for three hundred years. I hereby let them off. All of them. Nobody will swear anything to a lord of Ferrers again, and that includes my children.
+lucan: The people of Ferrers have sworn to my house for three hundred years. I hereby let them off, all of them.
+lucan: Nobody will ever swear anything to a lord of Ferrers again, and that includes my children.
 lucan: If they'd like to stay anyway, I'd be glad. That's all.
 > Nobody has anything to say to that. In the end Lord Osgood claps, because he thinks that it's over.
 black
@@ -583,5 +584,164 @@ garrick(glad): I will. One should always ask.
 left lucan
 lucan: Forty. That's all of them.
 garrick: Forty-one, my lord. The last one is full of hens.
+`,
+  // ================================================================ Side battle 9
+  s9a: `
+bg : green morning
+song home
+> The best horses in the south come from Fallow Farm. This morning all the stable doors are open, and it is very quiet.
+if corbin|wystan
+if corbin&wystan
+left corbin
+right wystan
+corbin: I've wanted to show you this all week! I've found you a good blanket!
+wystan(shock): For me? You have?
+corbin: She's four years old, she's brown, and she's got one white foot!
+wystan: ...
+wystan(shut): It's a horse.
+corbin: It's her *name*! She was born in a snowstorm, and old Mrs. Fallow took the blanket off her own bed for her! Good Blanket!
+else
+left corbin|wystan
+right tamsin
+corbin|wystan: There's a mare here that's called Good Blanket. She was born in a snowstorm, and old Mrs. Fallow took the blanket off her own bed for her.
+tamsin: Do you want to buy her?
+corbin|wystan(sad): No. The two of us always wanted to come here and have a look at her. So I'm having a look.
+fi
+fi
+left fallow
+fallow: You're too late for that, sir. They came at four in the morning. They've got every one of my horses.
+fallow(sad): I had two sons who would've stopped them. They've gone to Calloway to swear. It's only for a week, they said.
+right tamsin
+tamsin: Which way did they ride?
+fallow: Over the stream and to the gap in the north. There isn't another way out. And they won't get far in a hurry, my horses don't like strangers.
+`,
+  s9b: `
+rudd: Riders, boys! On the left! Don't stop to fight, just keep going!
+corbin|wystan|edda: That's her! The one with the white foot! He's *sitting* on her!
+`,
+  s9c: `
+bg H green gold
+song home
+> By the evening there are horses in the stable again. Good Blanket has come home by herself, and is eating the roses.
+left fallow
+right tamsin
+fallow: I can't pay you what that's worth. But I've got these.
+> She has brought two lances. One has a red band around it, and the other one has a blue one.
+fallow: They're my boys'. One rides on the near side, and the other one on the far side. Each of them is nothing special. But nobody's ever beaten the pair.
+tamsin: Don't you want to keep them until your sons come home?
+fallow(sad): Lances get stiff if nobody uses them. So do people. Take them, dear.
+if corbin&wystan
+left corbin
+right wystan
+corbin(glad): One for each of us! Which side do you want?
+wystan: The one where I can see what you're doing.
+corbin: And what do you say about Good Blanket?
+wystan: She's a very fine horse, Corbin. ...For a moment I really did think that it was a blanket.
+else
+if corbin|wystan
+left corbin|wystan
+corbin|wystan(sad): Nobody's ever beaten the pair. ...No. I don't suppose they have.
+fi
+> The mare with the white foot puts her head over the fence, and gets half an apple. After a while she gets the other half, too.
+fi
+`,
+  // ================================================================ Side battle 10
+  s10a: `
+bg ~ green morning
+song home
+> The Ash is as low as it gets in a year. By the old landing at the willows a bare pole sticks out of the water.
+left magnus
+right edda
+magnus: There! Do you see that?
+edda: It's a stick, Magnus.
+magnus: That's my *mast*! She's come down eleven miles all by herself, and then she's stopped right in front of a winch! She always was a polite boat.
+right tamsin
+tamsin: You want to pull her out.
+magnus(sad): She's been lying down there in the dark since June. ...I know that she's made of wood.
+> A man in a very good hat comes down to the landing. He has a paper in his hand, and a lot of people behind him.
+left crimp
+crimp: Crimp, of the Bridge Company. That wreck belongs to us. We sank it.
+right magnus
+magnus(angry): She had my wife's name on her!
+crimp: One ferry less, and four hundred more people a month have to pay at the bridge. If that thing comes up, I'll have to sink it again, and that costs money.
+right tamsin
+tamsin: Magnus. How many people does it take to turn that winch?
+magnus: Two, if they're stubborn.
+`,
+  s10b: `
+magnus: One on each handle! And then just go around, and don't listen to the noise it makes!
+crimp: Get them off my winch!
+`,
+  s10c: `
+bg barge green gold
+song home
+> She comes up very slowly, with a great deal of mud, and in the end all at once.
+> There is a hole in her side and an eel in her cabin. On the stern it still says MARIG.
+if magnus
+left magnus
+right edda
+edda: Where's the rest of it?
+magnus: There never was any more. My wife painted it, and then she had no paint left. She said that everybody knew how it went on.
+> He takes off his boots before he goes on board. The water runs out over his feet.
+magnus(sad): Hello, old girl.
+> Nobody says anything. The eel leaves.
+right finch
+finch: Can she still float?
+magnus: She needs some boards, and some tar, and two weeks. I know a man downriver who'd do it for a song.
+finch: Not for the one about the eel.
+magnus(glad): *Especially* for the one about the eel.
+else
+left edda
+right tamsin
+edda: His wife painted that. She had no paint left for the rest, and she said that everybody knew how it went on.
+tamsin(sad): When did he tell you?
+edda(sad): This morning. He told everybody.
+> They stand on the landing until the water has run out of her. Then somebody goes and gets a few boards.
+fi
+`,
+  // ================================================================ Side battle 11
+  s11a: `
+bg C green dusk
+song home
+> The whole market square of Ferrers smells of roast goose. There is a light in every window of the hall.
+left lucan
+right tamsin
+lucan: Somebody is using the good candles.
+tamsin: Did you invite anybody?
+lucan: That'll be my cousin Dorian. He came for my father's funeral, and he never left. He has written me a letter.
+lucan: "Since nobody wants to be the lord of Ferrers any more, I have very kindly moved in."
+right signe|edda
+signe|edda: Can he do that?
+lucan(shut): I said that nobody has to swear to us. I didn't say that he could have the goose.
+right tamsin
+lucan: He has hired some swords. But the others in there are our own people. The cook, and the footmen. He pays their wages now, so they'll do what he says.
+lucan(sad): Agnes taught me how to read, with a cookbook. I'd be very much obliged if nobody hit her.
+`,
+  s11b: `
+dorian(glad): Lucan! You might have knocked! We've only just carved the goose!
+lucan: Dorian. That's my father's chair.
+dorian: I know! It's *dreadful!* How did he ever sit in it?
+dorian: Throw them out, would you? But mind the carpet.
+`,
+  s11c: `
+bg feast keep hall
+song keep
+left dorian
+right lucan
+dorian(angry): You can't throw me out! You're not the lord of anything! You've said so yourself, in front of everybody!
+lucan: That's true.
+> He turns around. The whole household is standing at the kitchen door.
+lucan: So I can't decide it. You live here. Does he stay?
+left agnes
+agnes: He's never once said thank you for the soup, my lord.
+> Dorian leaves through the kitchen. He takes a leg of the goose with him, and nobody minds.
+out dorian
+song home
+> Then there is dinner, for forty people. Nobody sits down in the big chair. After a while a cat does.
+agnes: I hid something from him, behind the flour. He wanted to hang it over the fireplace.
+> It is a long, dark lance. The wood has gotten smooth where three hundred years of hands have held it.
+right lucan sad
+lucan: ...Thank you, Agnes.
+agnes: You see? It isn't that hard. ...Sit down, child, and eat. You've gotten thin.
 `,
 };

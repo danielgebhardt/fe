@@ -128,6 +128,13 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
     fetch = d.goal.kind === 'fetch' ? d.goal : null,
     out = b.read !== undefined,
     way = d.goal.kind === 'leave' ? wayTo(b, spots(d.goal)) : fetch ? wayTo(b, out ? fetch.tiles : [[fetch.x, fetch.y]]) : null,
+    // in a house with many rooms the straight line is no help
+    rooms = d.house
+      ? wayTo(
+          b,
+          b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy && !v.home).map((v) => [v.x, v.y]),
+        )
+      : null,
     exits = new Set(way && !fetch ? spots(d.goal).map(([x, y]) => key(b, x, y)) : []);
   const carts = d.goal.kind === 'bring' ? b.units.filter((v) => v.side === 'ally' && v.hp > 0 && !v.carriedBy) : [];
   const prey = d.goal.kind === 'catch' ? byId(b, d.goal.id) : undefined,
@@ -219,7 +226,8 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
                   : b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy);
     if (way) {
       if (pass === 2) put(-fear(x, y) * 0.9 + f - (way.get(k) ?? 40) * 3, x, y, { k: 'wait' });
-    } else if (pass === 2 || !goal.length)
+    } else if (rooms && pass === 2) put(-fear(x, y) * 0.9 + f - (rooms.get(k) ?? 40) * 2, x, y, { k: 'wait' });
+    else if (pass === 2 || !goal.length)
       put(-fear(x, y) * 1.1 + f - (goal.length ? Math.min(...goal.map((g) => dist(g, { x, y }))) * (b.turn > 12 ? 2.4 : 1.2) : 0), x, y, { k: 'wait' });
   }
   return best;

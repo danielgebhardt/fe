@@ -402,7 +402,7 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
   co.convoy = [
     ...b.convoy.map((c) => ({ ...c })),
     ...left,
-    ...(again ? [] : [extra?.item, BATTLES[b.id]!.prize?.item]).flatMap((i) => (i ? [carried(i)] : [])),
+    ...(again ? [] : [extra?.item, BATTLES[b.id]!.prize?.item, BATTLES[b.id]!.prize?.also]).flatMap((i) => (i ? [carried(i)] : [])),
   ];
   if (extra) g.seen.push(`all:${b.id}`);
   // `kept` = this version wrote down how it went; without it a later scene can't know (`if saw:c8:kept`)

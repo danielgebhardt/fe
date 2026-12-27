@@ -140,7 +140,7 @@ const D4 = [
   [-1, 0],
 ] as const;
 /** what one has come for may stand behind a locked door: then it is broken down, key or not */
-const besieged = (b: Battle) => b.goal.kind === 'seize' || (b.goal.kind === 'boss' && !!BATTLES[b.id]!.post);
+const besieged = (b: Battle) => b.goal.kind === 'seize' || (b.goal.kind === 'boss' && !!(BATTLES[b.id]!.post ?? BATTLES[b.id]!.house));
 const hasKey = (u: Unit, what: 'D' | 'X') =>
   u.cls === 'rogue' || u.items.some((i) => (i.id === 'lockpick' && canUse(u, item(i))) || i.id === (what === 'D' ? 'doorkey' : 'chestkey'));
 function field(b: Battle, type: string, goals: [number, number][], doors: boolean): Float64Array {

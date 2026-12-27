@@ -53,7 +53,7 @@ const SAND = 'sz';
 /** a ship lies in whatever is around it: on the sand while the water is out, in the water otherwise */
 const under = (rows: string[]) => {
   const dry = rows.some((r) => r.includes('z'));
-  return (c: string) => (c === 'P' ? (dry ? 'z' : '~') : 'EJ'.includes(c) ? '~' : c);
+  return (c: string) => (c === 'P' ? (dry ? 'z' : '~') : 'EJI'.includes(c) ? '~' : c);
 };
 
 /** a field that is 1 on tiles that count and falls off softly around them */

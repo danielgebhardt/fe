@@ -224,6 +224,7 @@ export class Groundwork {
           ] as const)
             wood(...put(dx + rnd() * 0.06, dy + rnd() * 0.06), s * (0.92 + rnd() * 0.16), rnd() > 0.5);
         } else if (c === '=' || c === '|') B.bridge(m, x, y, c === '=', g);
+        else if (c === 'I') W.wreck(m, x, y);
         else if (c === 'J') W.landing(m, x, y, !'~JE'.includes(g.at(x - 1, y)));
         if (!on && 'cC'.includes(c)) P.castle(m, g, x, y, up(x + 0.5, y + 0.5), S, false);
         if (on) {

@@ -178,6 +178,21 @@ export function winch(m: Mesh, x: number, y: number, z: number) {
     pole(m, [x + s * 0.42, y + 0.68, back + 0.17], [x + s * 0.56, y + 0.68, back + 0.17], 0.032, { ...wd, tone: 1 }, 6);
   }
 }
+/** what can be seen of a ferry that lies on the bottom: her mast, a corner of the stern, and the rope that goes down to her */
+export function wreck(m: Mesh, tx: number, ty: number) {
+  const id = newId(),
+    x = tx + 0.5,
+    z = (ty + 0.5) * D,
+    wd: Paint = { ramp: 'timber', tone: -0.6, id };
+  pole(m, [x, -0.3, z], [x + 0.26, 1.35, z - 0.05], 0.055, wd, 7);
+  pole(m, [x - 0.18, 0.86, z], [x + 0.56, 1.06, z - 0.06], 0.035, wd);
+  pole(m, [x - 0.16, 0.86, z], [x - 0.3, -0.1, z + 0.12], 0.012, { ramp: 'linen', tone: -0.4, id: id + 1 }, 4);
+  pole(m, [x + 0.54, 1.05, z], [x + 0.72, -0.1, z + 0.14], 0.012, { ramp: 'linen', tone: -0.4, id: id + 1 }, 4);
+  // the stern
+  for (const [i, h] of [0.2, 0.28, 0.24].entries())
+    pole(m, [x - 0.95 + i * 0.13, -0.2, z + 0.1 + i * 0.03], [x - 1.02 + i * 0.13, h, z + 0.08 + i * 0.03], 0.05, { ...wd, tone: -0.2, id: id + 2 });
+  pole(m, [x - 1.08, 0.17, z + 0.12], [x - 0.68, 0.24, z + 0.2], 0.035, { ...wd, tone: 0.3, id: id + 2 });
+}
 /** where a floor has fallen away: the dark below, broken boards around it */
 export function hole(m: Mesh, tx: number, ty: number, y: number, open: (dx: number, dy: number) => boolean) {
   const id = newId(),

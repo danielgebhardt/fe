@@ -328,7 +328,7 @@ export function backdrop(c: string, ground: string, seed: number): MapPicture {
     put(6, '=');
     some(1, 'f', 0.3);
     line(0.36);
-  } else if (c === '~' || c === 'w') {
+  } else if (c === '~' || c === 'w' || c === 'I') {
     for (let y = 2; y < 5; y++) put(y, '~');
     put(5, (x) => (x % 3 ? 's' : '~'));
     put(6, 's');
