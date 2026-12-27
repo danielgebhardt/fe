@@ -212,8 +212,9 @@ function told(): string[] {
   if (word) return [];
   if (visible('.report').length && !k.battle?.dawn && !k.battle?.over) return ['the report of their turn is on the screen, and that turn is not kept'];
   const e = top();
-  // in the player's own turn a word about what they have just done comes after it was kept (a turn that begins is kept already, and told again)
-  if (e?.matches('.clear, .dim') && f.b.phase === 'player' && !k.battle?.dawn && !(k.defeat && f.b.over === 'lost') && letters(k.battle) !== letters(f.b))
+  // in the player's own turn a word about what they have just done comes after it was kept (a turn that begins, also the first one, is told again)
+  if (e?.matches('.clear, .dim') && f.b.over === 'lost' && !k.defeat) return ['the battle is lost, and that is not kept'];
+  if (e?.matches('.clear, .dim') && k.battle && f.b.phase === 'player' && !k.battle.dawn && letters(k.battle) !== letters(f.b))
     return [`"${e.textContent!.trim().slice(0, 40)}" is on the screen, and that is not kept: ${differs(k.battle, f.b)}`];
   // a page about what they carry shows what is kept, also while a walk can still be taken back
   if (visible('.page .list, .page .supplies').length && f.state === 'menu') {
@@ -382,7 +383,7 @@ function battle(f: Fight): string {
     plan = null;
     if (taps > 45) return click(by('Wait'));
     if (w && wants !== 'any') {
-      const e = first ?? (wants === 'attack' ? by('Attack') : wants === 'staff' ? by('Heal') : by('Wait'));
+      const e = first ?? (wants === 'attack' ? by('Attack') : wants === 'staff' ? by('Heal') : (by('Door', 'Break') ?? by('Wait'))); // (the player on paper needs a key for a door, and may have thrown it away)
       if (wants === 'attack' && 'v' in w.act) target = w.act.v.id;
       if (w.act.k === 'drink' && !first) {
         sip = { at: f.plan!.u.items.indexOf(w.act.c), n: 0 };
@@ -491,7 +492,7 @@ export async function play(o: { until: 'kept' | string; seconds: number; giveUp?
       (nextOf(game.g.done) ? game.g.battle?.turn === 1 && game.g.battle.id !== o.until : game.atlas && taps > 20)
     )
       end = 'won';
-    else if (tries() > (o.giveUp ?? 8)) end = 'gave up';
+    else if (tries() > (o.giveUp ?? 14)) end = 'gave up';
     else if (performance.now() - t0 > o.seconds * 1000) end = 'out of time';
     if (end) break;
     const s = tap();
