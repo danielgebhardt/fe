@@ -604,7 +604,7 @@ export const canSteal = (u: Unit, v: Unit) =>
   !!cls(u).steal && foes(u, v) && stat(u, 'spd') >= stat(v, 'spd') && u.items.length < 5 && v.items.some((c) => !isWeapon(item(c)) && item(c).kind !== 'staff');
 
 // ------------------------------------------------------------------ turns
-export type Dawn = { id: string; heal?: number; hurt?: number }[];
+export type Dawn = { id: string; heal?: number; hurt?: number; /** turns that one of two friends has been alone */ rage?: number }[];
 /** walls, houses and thickets stop a look */
 export const blind = (b: Battle, x: number, y: number) =>
   'vVHM#DjAF'.includes(b.rows[y]![x]!) || (terrain(b, x, y).cost.fly >= 99 && !'RUYy'.includes(b.rows[y]![x]!));
@@ -631,6 +631,24 @@ export function views(b: Battle): Set<number> {
   return out;
 }
 /** a side's turn begins: forts heal, poison bites, sleepers wake, and guards notice who stands before them */
+/** what every turn alone gives to one of two who have never fought alone */
+export const RAGE = { pow: 2, skl: 2, spd: 1, most: 5 };
+/** the one who is left of the two */
+function widowed(b: Battle): Unit | undefined {
+  const [p, q] = (BATTLES[b.id]?.twins ?? []).map((id) => byId(b, id));
+  return !p || !q || p.hp > 0 === q.hp > 0 ? undefined : p.hp > 0 ? p : q;
+}
+/** a piper lets somebody beside them who has finished act once more */
+export const canPlay = (u: Unit, v: Unit) =>
+  !!cls(u).plays && v !== u && v.side === u.side && v.hp > 0 && v.done && !v.carriedBy && !cls(v).plays && !asleep(v) && dist(u, v) === 1;
+export function pipe(b: Battle, u: Unit, v: Unit): { exp: number; up?: LevelUp } {
+  v.done = false;
+  v.spent = 0;
+  v.past = undefined;
+  grow(b, u.id, v.id, 1);
+  return { exp: PIPE, up: gain(b, u, PIPE) };
+}
+const PIPE = 12;
 export function begin(b: Battle, side: Side): Dawn {
   const out: Dawn = [];
   b.phase = side;
@@ -653,6 +671,12 @@ export function begin(b: Battle, side: Side): Dawn {
           u.hp -= n;
           if (n > 0) out.push({ id: u.id, hurt: n });
         }
+  }
+  const alone = side === 'enemy' && widowed(b);
+  if (alone && (alone.rage ?? 0) < RAGE.most) {
+    alone.rage = (alone.rage ?? 0) + 1;
+    for (const k of ['pow', 'skl', 'spd'] as const) alone.stats[k] += RAGE[k];
+    out.push({ id: alone.id, rage: alone.rage });
   }
   for (const u of b.units) {
     if (u.side !== side || u.hp <= 0) continue;

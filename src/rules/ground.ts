@@ -18,6 +18,7 @@ export type Works = {
   /** the size of the map: which part each tile belongs to, blank for none */ map: string[];
   /** the letter of a part before and after */ parts: Record<string, [string, string]>;
   /** by "x,y": which parts a lever turns over, and what it is */ levers: Record<string, { parts: string; text: string }>;
+  /** on this turn the other side turns these parts over itself, if nobody has done it by then */ itself?: { turn: number; parts: string; note: string };
   /** the size of the map, a digit where water will stand: so many turns after the reading */ rise?: string[];
 };
 
@@ -52,7 +53,8 @@ function worked(b: Battle, d: Def, turn: number): [number, number, string][] {
       const n = w.rise?.[y]?.[x] ?? ' ',
         p = w.parts[w.map[y]?.[x] ?? ' '],
         under = n !== ' ' && b.read !== undefined && turn - b.read >= Number(n),
-        to = under ? '~' : p?.[b.flags[`part:${w.map[y]![x]}`] ? 1 : 0];
+        by = w.itself && turn >= w.itself.turn && w.itself.parts.includes(w.map[y]?.[x] ?? ' '),
+        to = under ? '~' : p?.[by || b.flags[`part:${w.map[y]![x]}`] ? 1 : 0];
       if (to && b.rows[y]![x] !== to) out.push([x, y, to]);
     }),
   );

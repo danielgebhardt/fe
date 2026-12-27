@@ -110,6 +110,7 @@ export type Tool =
   | 'bow'
   | 'tome'
   | 'staff'
+  | 'pipe'
   | 'dagger'
   | 'club'
   | 'banner'
@@ -293,6 +294,11 @@ export function tool(m: Mesh, kind: Tool, at: V3, k: number, L: ToolLook, thick 
         { seg: 6 },
       );
       rod(-0.03, 0.03, 0.015, grip);
+      break;
+    }
+    case 'pipe': {
+      rod(-0.05, 0.27, 0.017, { ramp: L.blade ?? 'wood', pat: 'none' }, 0.013);
+      for (const y of [0.0, 0.07, 0.14, 0.21]) rod(y, y + 0.012, 0.021, trim);
       break;
     }
     case 'staff': {

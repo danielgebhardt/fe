@@ -128,6 +128,8 @@ export const joins = (d: Def) =>
       ...Object.values(d.foes).map((f) => f.hero),
     ].filter((x): x is string => !!x),
   );
+/** who was hurt in the scene before this battle and stays out of it */
+export const hurt = (d: Def, units: { id: string }[]): string | undefined => d.absent?.find((id) => units.some((u) => u.id === id));
 export function start(
   id: string,
   co: Company,
@@ -155,11 +157,13 @@ export function start(
   };
   for (const [h, [x, y]] of Object.entries(fixed)) if (!lost.includes(h)) put(structuredClone(co.units.find((u) => u.id === h) ?? hero(h)), x, y);
   const later = joins(d),
+    out = hurt(d, co.units),
     rest = co.units
-      .filter((u) => !fixed[u.id] && !later.has(u.id) && (!picked || picked.includes(u.id)))
+      .filter((u) => u.id !== out && !fixed[u.id] && !later.has(u.id) && (!picked || picked.includes(u.id)))
       .sort((p, q) => (d.rule ? Number(useful(d.rule, q)) - Number(useful(d.rule, p)) : 0))
       .slice(0, Math.max(0, (d.slots ?? 99) - Object.keys(fixed).length));
   const open = [...free].filter((p) => !Object.values(spots ?? {}).some((q) => q[0] === p[0] && q[1] === p[1]));
+  if (d.split !== undefined) deal(d.split, rest, open, Object.values(fixed));
   const placed = new Set<string>();
   for (const u of rest) {
     const own = spots?.[u.id],
@@ -208,11 +212,33 @@ export function start(
   for (const [x, y] of bars(d).first) b.rows[y] = `${b.rows[y]!.slice(0, x)}B${b.rows[y]!.slice(x + 1)}`;
   if (d.waves?.some((w) => w.side !== 'player')) b.flags.more = true;
   if (d.rule) checkIn(b, d.rule);
-  shelter(
-    b,
-    units.filter((u) => placed.has(u.id)),
-  );
+  const own = units.filter((u) => placed.has(u.id));
+  if (d.split === undefined) shelter(b, own);
+  else
+    for (const north of [true, false])
+      shelter(
+        b,
+        own.filter((u) => u.y < d.split! === north),
+      );
   return b;
+}
+/** two banks: healers, those who are hard to hurt and all the others are dealt out one by one, so that neither side is helpless. The player can still change it. */
+function deal(row: number, who: Unit[], free: [number, number][], fixed: [number, number][]) {
+  const sort = (u: Unit) => (CLASSES[u.cls]!.kinds.staff ? 0 : CLASSES[u.cls]!.plays ? 3 : u.stats.def >= 11 ? 1 : 2),
+    banks = [free.filter((p) => p[1] < row), free.filter((p) => p[1] >= row)] as const,
+    n = [fixed.filter((p) => p[1] < row).length, fixed.filter((p) => p[1] >= row).length] as [number, number],
+    out: [number, number][] = [];
+  who.sort((p, q) => sort(p) - sort(q));
+  for (let i = 0, last = 1; i < who.length; i++) {
+    let k: 0 | 1 = n[0] === n[1] ? ((1 - last) as 0 | 1) : n[0] < n[1] ? 0 : 1;
+    if (!banks[k].length) k = (1 - k) as 0 | 1;
+    const p = banks[k].shift();
+    if (!p) break;
+    n[k]++;
+    last = k;
+    out.push(p);
+  }
+  free.splice(0, free.length, ...out);
 }
 /** whoever is hurt easily doesn't stand where the foes can get at them first: the same tiles, the toughest on the most dangerous ones */
 function shelter(b: Battle, who: Unit[]) {
@@ -284,6 +310,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
     if (comes(b, w) !== b.turn || (w.side ?? 'enemy') !== side) continue;
     const units: Unit[] = [];
     for (const [k, x0, y0] of w.who) {
+      if (side === 'player' && d.returns && !co?.units.some((q) => q.id === k)) continue; // fallen, or never met
       if (b.flags.awake && d.foes[k]?.sworn && !d.foes[k]!.iron) continue; // nobody is left to hold these
       const free = (x: number, y: number) =>
         y >= 0 &&

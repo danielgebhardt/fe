@@ -266,6 +266,7 @@ export type Class = {
   crit?: number;
   power: number;
   canto?: boolean;
+  /** lets somebody beside them act once more */ plays?: boolean;
   steal?: boolean;
   lock?: boolean;
   magic?: boolean;
@@ -609,6 +610,9 @@ C('cleric', 'Cleric', 1, 5, 'mage', { staff: 1 }, [16, 2, 2, 3, 0, 0, 6, 4], [50
   to: ['bishop', 'almoner'],
   magic: true,
   power: 2,
+});
+C('piper', 'Piper', 1, 5, 'foot', {}, [15, 1, 3, 8, 0, 1, 2, 5], [60, 10, 40, 65, 60, 20, 35, 0], "Doesn't fight. Whoever hears the pipe can act once more.", {
+  plays: true,
 });
 C(
   'almoner',

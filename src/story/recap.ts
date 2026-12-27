@@ -15,6 +15,7 @@ export const RECAP: Record<string, string> = {
   c9: "Saint Avis is safe, and Mother Perpetua is coming along. Tamsin's mother was there twelve years ago and asked how a person gets rid of a banner. The answer may be written on a wall in the first king's tomb, under a lake four days away.",
   c10: "In the first king's tomb Tamsin read what is on the wall: when somebody dies to whom people have sworn, all of them die. And the regent is ill; his doctor has given him until about the first snow. On the way out Tamsin shouted at Edda to stop, and Edda had to. Only the two of them know.",
   c11: "The company went through the middle of a column of sleeping Sworn on the West Road. One of them was Tolly from Larkmoor, and he is free now: somebody who knows a person can call them back with a ribbon from the banner, but it takes the giver's own ribbon, and it works for one person only. Edda is still waiting for Tamsin to tell the others what happened in the tomb.",
+  c12: 'At the river Tamsin was so afraid of what her words might do that she said nothing at all, and somebody was badly hurt. That night Edda told the others what had happened in the tomb. Half of the company untied their ribbons and left. Tamsin held the pole for them. Jory, a piper with a forbidden song, sat down with those who stayed.',
 };
 const ORDER = Object.keys(RECAP);
 export const recap = (g: Game): string | null => RECAP[[...ORDER].reverse().find((id) => g.done.includes(id)) ?? ''] ?? null;

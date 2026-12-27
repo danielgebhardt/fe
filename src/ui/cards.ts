@@ -16,6 +16,7 @@ import {
   key,
   landing,
   movement,
+  RAGE,
   reach,
   speed,
   stat,
@@ -97,10 +98,13 @@ export function unitCard(u: Unit, o: { note?: Kid } = {}) {
         : el(
             'div',
             'line gear',
-            w ? [itemIcon(w.id), el('span', {}, item(w).name), u.side !== 'enemy' && el('small', {}, usesOf(w))] : el('span', {}, 'Unarmed'),
+            w
+              ? [itemIcon(w.id), el('span', {}, item(w).name), u.side !== 'enemy' && el('small', {}, usesOf(w))]
+              : el('span', {}, cls(u).plays ? 'A pipe' : 'Unarmed'),
             ...(u.status ?? []).map((s) =>
               el('em', `st ${s.kind}`, { poison: 'Poisoned', sleep: 'Asleep', silence: 'Silenced', ward: 'Warded', torch: 'Carries a light' }[s.kind]),
             ),
+            u.rage && el('em', 'st poison', `Alone for ${u.rage} turn${u.rage > 1 ? 's' : ''}: Strength +${u.rage * RAGE.pow}, Speed +${u.rage * RAGE.spd}`),
             u.carries && el('em', 'st', 'Carrying'),
             u.iron && el('em', 'st', "Can't be hurt"),
           ),

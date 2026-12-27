@@ -27,6 +27,7 @@ import {
   movement,
   path,
   pens,
+  pipe,
   promote,
   reach,
   setLetter,
@@ -43,10 +44,10 @@ import {
 } from '../src/rules/battle.ts';
 import { think, threat } from '../src/rules/ai.ts';
 import { asleep } from '../src/rules/column.ts';
-import { call, coming, shift, smash } from '../src/rules/ground.ts';
+import { call, coming, pull, shift, smash } from '../src/rules/ground.ts';
 import { BATTLES } from '../src/story/battles.ts';
-import { arrivals, carried, hero, joins, start, type Company } from '../src/rules/setup.ts';
-import { homecoming, fresh, type Game } from '../src/game/save.ts';
+import { arrivals, carried, hero, hurt, joins, start, type Company } from '../src/rules/setup.ts';
+import { homecoming, fresh, part, reunited, type Game } from '../src/game/save.ts';
 import { PLACES, byBattle, WHOLE } from '../src/story/route.ts';
 import { BONDS, CAST } from '../src/story/cast.ts';
 import { ITEMS, CLASSES } from '../src/rules/data.ts';
@@ -178,6 +179,12 @@ function field(b: Battle, type: string, goals: [number, number][], doors: boolea
   }
   return d;
 }
+/** the levers that would still open a gate */
+export const closed = (b: Battle): [number, number][] =>
+  Object.entries(BATTLES[b.id]!.works?.levers ?? {}).flatMap(([k, l]): [number, number][] => {
+    const shut = BATTLES[b.id]!.works!.map.some((r, y) => [...r].some((c, x) => c !== ' ' && l.parts.includes(c) && letter(b, x, y) === 'G'));
+    return shut ? [k.split(',').map(Number) as [number, number]] : [];
+  });
 /** how many sleepers a blow would wake, as something to be afraid of */
 const noise = (b: Battle, x: number, y: number, v: Unit) =>
   b.units.filter((u) => u.hp > 0 && asleep(u) && (dist(u, v) <= 1 || dist(u, { x, y }) <= 1)).length * 30;
@@ -350,6 +357,16 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
     const others = near.filter((v) => M.far(v, 'gifts', () => things)[key(b, v.x, v.y)]! < f[me]!).length;
     if (others < 1 && f[me]! < 14) gifts = f;
   }
+  // a lever that opens a gate: whoever is nearest goes there
+  const levers = d.works && !fetch && !canto ? closed(b) : [];
+  if (levers.length && !gifts) {
+    const f = M.far(u, 'lever', () =>
+        levers.flatMap(([x, y]) => D4.map(([i, j]): [number, number] => [x + i, y + j]).filter(([i, j]) => terrain(b, i, j).cost.foot < 90)),
+      ),
+      me = f[key(b, u.x, u.y)]!;
+    if (me < 25 && !near.some((v) => M.far(v, 'lever', () => [])[key(b, v.x, v.y)]! < me)) gifts = f;
+  }
+  const plays = !!cls(u).plays && !canto;
   for (const k of r.stop.keys()) {
     if (M.wet.has(k) && d.flow?.kind === 'tide') continue;
     const [x, y] = unkey(b, k),
@@ -378,6 +395,11 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
         y,
         { k: 'leave' },
       );
+    for (const [i, j] of levers) if (dist({ x, y }, { x: i, y: j }) === 1) put(55 - fear(x, y) * 0.8, x, y, { k: 'lever', at: [i, j] });
+    if (plays)
+      for (const v of near)
+        if (v.done && !cls(v).plays && dist({ x, y }, v) === 1 && (weapons(v).length || staves(v).length))
+          put(12 + Math.min(20, power(v) * 0.35) + (foesHere.some((q) => dist(q, v) <= movement(v) + 1) ? 25 : 0) - fear(x, y) * 1.2, x, y, { k: 'play', v });
     if ('HVQ'.includes(letter(b, x, y)) && things.some((t) => t[0] === x && t[1] === y))
       put((g.kind === 'free' ? 70 : 38 * w.greed) - fear(x, y) * 0.8, x, y, { k: 'visit' });
     if (keyX && letter(b, x, y) === 'X') put(45 * w.greed - fear(x, y) * 0.8, x, y, { k: 'chest' });
@@ -430,6 +452,7 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
   return best.v;
 }
 const inTurn = (p: Unit, q: Unit) =>
+  Number(!!cls(p).plays) - Number(!!cls(q).plays) ||
   (staves(p).length && !weapons(p).length ? 1 : 0) - (staves(q).length && !weapons(q).length ? 1 : 0) ||
   (weapons(q)[0] ? item(weapons(q)[0]!).range![1] : 0) - (weapons(p)[0] ? item(weapons(p)[0]!).range![1] : 0);
 type Ctx = { rec?: Rec; co: Company; hpAt?: Map<string, number>; hitBy?: Map<string, number> };
@@ -538,6 +561,11 @@ function doAct(b: Battle, u: Unit, p: Pl, c: Ctx, w: W) {
   else if (A.k === 'visit') {
     visit(b, u, c.co);
     if (R) R.seenAll++;
+  } else if (A.k === 'lever') pull(b, ...A.at!);
+  else if (A.k === 'play') {
+    u.done = true;
+    pipe(b, u, A.v!);
+    return;
   } else if (A.k === 'talk') {
     const t = d.talks!.find((q) => q.a === u.id && q.b === A.v!.id)!;
     b.flags[t.scene] = true;
@@ -577,7 +605,8 @@ function doAct(b: Battle, u: Unit, p: Pl, c: Ctx, w: W) {
 }
 const team = (b: Battle) => b.units.filter((u) => u.side === 'player' && u.hp > 0 && !u.carriedBy);
 function ours(b: Battle, w: W, c: Ctx) {
-  for (let pass = 0; pass < 3; pass++)
+  // once more at the end, for whoever has heard the pipe
+  for (const pass of [0, 1, 2, 2])
     for (const u of [...team(b)].sort(inTurn)) {
       if (u.done || u.hp <= 0 || u.carriedBy) continue;
       const p = decide(new Mind(b, w), u, pass);
@@ -964,7 +993,8 @@ export function camp(g: Life, w: W, next: string) {
 export function choose(g: Life, w: W, id: string): string[] | null {
   const d = BATTLES[id]!,
     later = joins(d),
-    all = g.co.units.filter((u) => !later.has(u.id)),
+    ill = hurt(d, g.co.units),
+    all = g.co.units.filter((u) => !later.has(u.id) && u.id !== ill),
     fixed = Object.values(d.start),
     mine = new Set(all.map((u) => u.id)),
     must = fixed.filter((q) => mine.has(q)),
@@ -999,6 +1029,7 @@ export function after(g: Life, id: string, r: Rec) {
       g.co.units.splice(i, 1);
     }
   }
+  part(g, p);
   if (!g.done.includes(id)) g.done.push(id);
   g.last = r.b.units.filter((u) => u.side === 'player').map((u) => u.id);
   g.known = [...new Set([...g.known, ...g.co.units.map((u) => u.id)])];
@@ -1030,7 +1061,10 @@ export function life(
       best: Rec | null = null;
     const T = o.reset ? 12 : 8;
     while (n < T) {
-      r = battle(id, g.co, w, (o.seed * 7919 + n * 104729 + id.charCodeAt(0) * 31 + id.charCodeAt(1) * 1013) >>> 0, { picked: choose(g, w, id), lost: g.lost });
+      r = battle(id, reunited(g, id), w, (o.seed * 7919 + n * 104729 + id.charCodeAt(0) * 31 + id.charCodeAt(1) * 1013) >>> 0, {
+        picked: choose(g, w, id),
+        lost: g.lost,
+      });
       n++;
       if (r.won) {
         if (!o.reset || !r.fallen.length) {
@@ -1043,7 +1077,7 @@ export function life(
     const forced = !best;
     if (!best)
       for (let k = 0; k < 30 && !best; k++) {
-        const q = battle(id, g.co, { ...KIND.careful!, name: 'forced' }, (o.seed * 53 + k * 7907) >>> 0, {
+        const q = battle(id, reunited(g, id), { ...KIND.careful!, name: 'forced' }, (o.seed * 53 + k * 7907) >>> 0, {
           picked: choose(g, KIND.careful!, id),
           lost: g.lost,
         });

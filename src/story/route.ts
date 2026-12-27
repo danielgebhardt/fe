@@ -49,6 +49,11 @@ export type Place = {
   /** come along from here on */ joins?: string[];
   /** come along afterwards, if they aren't there already */ then?: string[];
   /** no longer along afterwards */ leaves?: string[];
+  /** go their own way for a while afterwards, with everything they have, until a battle brings them back (`returns`); `or` as well if nobody of `first` is left */ parts?: {
+    who: string[];
+    first: string[];
+    or: string;
+  };
   /** whose story it is: nobody else can go there without them */ who?: string;
   /** one of these has to be there */ any?: string[];
   /** a tower: small battles one above the other, which can be fought again */ floors?: string[];
@@ -278,6 +283,17 @@ export const PLACES: Place[] = [
     after: 'The long road to Calloway. The dust still shows where they all put down their feet at the same time.',
   },
   {
+    id: 'riverroad',
+    name: 'The River Road',
+    at: [14, 19],
+    battle: 'c12',
+    needs: ['c11'],
+    then: ['jory'],
+    parts: { who: ['corbin', 'wystan', 'magnus', 'signe', 'wren', 'ysmay'], first: ['corbin', 'magnus', 'signe'], or: 'rhosyn' },
+    text: 'The road south crosses the Ash here. Somebody has taken the bridge apart, and there is only a ford.',
+    after: 'The road south crosses the Ash here. The ford is free, and somebody has begun to put the planks back.',
+  },
+  {
     id: 'hollow',
     name: 'Bee Hollow',
     at: [17, 28],
@@ -303,7 +319,7 @@ export const open = (p: Place, done: string[], lost: string[] = []) =>
 /** the story's next battle, if there is one */
 export const nextOf = (done: string[]) => PLACES.find((p) => p.battle && !p.side && !done.includes(p.battle) && open(p, done));
 /** everything there is to play, in the order somebody plays it who leaves nothing out */
-export const WHOLE = ['p0', 'c1', 's1', 'c2', 'c3', 's2', 'c4', 's3', 'c5', 'c6', 'c7', 's4', 'c8', 'c9', 's5', 'c10', 's6', 'c11', 's7'];
+export const WHOLE = ['p0', 'c1', 's1', 'c2', 'c3', 's2', 'c4', 's3', 'c5', 'c6', 'c7', 's4', 'c8', 'c9', 's5', 'c10', 's6', 'c11', 's7', 'c12'];
 /** who comes to the company in which battle */
 export const COMES: Record<string, string[]> = {
   p0: ['tamsin', 'garrick', 'edda'],
@@ -317,4 +333,5 @@ export const COMES: Record<string, string[]> = {
   s5: ['wren'],
   s6: ['ysmay'],
   c11: ['tolly'],
+  c12: ['jory'],
 };

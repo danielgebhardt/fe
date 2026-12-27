@@ -18,6 +18,7 @@ export const worry = (u: Unit, rule?: Rule): string | null => worries(u, rule)[0
 function worries(u: Unit, rule?: Rule): string[] {
   const own = u.items.filter((c) => tool(c) && canUse(u, item(c))),
     l = rule ? brings(rule, u).filter(tool) : own;
+  if (!l.length && cls(u).plays) return [];
   if (!l.length)
     return [
       own.length

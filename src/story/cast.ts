@@ -554,6 +554,38 @@ export const CAST: Record<string, Hero> = {
       broad: 0.94,
     },
   },
+  jory: {
+    id: 'jory',
+    name: 'Jory',
+    full: 'Jory Larke',
+    cls: 'piper',
+    level: 8,
+    stats: s(22, 3, 8, 13, 12, 4, 6, 6),
+    grow: s(65, 10, 45, 70, 75, 25, 40, 0),
+    wexp: {},
+    items: [it('vulnerary', 3)],
+    text: 'A piper with a forbidden song. Whoever hears him play can do one more thing that day.',
+    dies: "It isn't finished... Somebody hum the rest... it goes up at the end...",
+    hurts: "Not the hands! ...No. The hands are all right. I'll sit over there.",
+    look: {
+      skin: 'skintan',
+      hair: 'hairblack',
+      style: 'long',
+      beard: 'stubble',
+      main: 'teal',
+      second: 'crimson',
+      trim: 'gold',
+      skirt: 'coat',
+      hat: 'cap',
+      hatRamp: 'crimson',
+      sash: 'gold',
+      boots: 'leather',
+      cape: 'teal',
+      capeLen: 0.55,
+      tall: 1.02,
+      broad: 0.92,
+    },
+  },
 };
 /** how fast two people grow close: C, B and A at these numbers */
 export const BONDS: Record<string, [number, number, number]> = {};
@@ -589,3 +621,6 @@ bond('ysmay', 'nadira');
 bond('tolly', 'hob', [5, 22, 46]);
 bond('tolly', 'edda');
 bond('tolly', 'finch');
+bond('jory', 'magnus');
+bond('jory', 'corbin');
+bond('jory', 'ysmay');

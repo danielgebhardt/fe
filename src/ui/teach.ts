@@ -202,6 +202,38 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
       el('p', {}, 'Turn it again, and everything is as it was before.'),
     ],
   },
+  banks: {
+    sign: 'wait',
+    title: 'Two banks',
+    text: () => [
+      el('p', {}, 'The river is between you, and nobody on foot gets across before the ford in the east.'),
+      el(
+        'p',
+        {},
+        'You decide who stands on which bank. Each side should be able to look after itself for a while: somebody sturdy, and somebody who can heal.',
+      ),
+    ],
+  },
+  gates: {
+    sign: 'lever',
+    title: 'Gates and levers',
+    text: () => [
+      el(
+        'p',
+        {},
+        'Each lever opens a gate on the other bank. Whoever stands beside one can turn it. Tap a lever to see which gate it moves: that tile gets blue corners.',
+      ),
+      el('p', {}, "Don't turn it twice, or the gate comes down again."),
+    ],
+  },
+  pipe: {
+    sign: 'play',
+    title: 'One more time',
+    text: () => [
+      el('p', {}, "A piper doesn't fight. Walk up beside somebody who has already finished and choose Play, and they can walk and act once more this turn."),
+      el('p', {}, 'Keep the piper behind the others. A pipe stops nothing.'),
+    ],
+  },
   rising: {
     sign: 'escape',
     title: 'The water rises',

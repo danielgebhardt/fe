@@ -61,6 +61,10 @@ export type Def = {
   /** heroes with a place of their own; the rest are picked before the battle and stand on `+` */
   start: Record<string, string>;
   slots?: number;
+  /** the first of these who is with the company was hurt in the scene before and stays out of this battle */ absent?: string[];
+  /** a river runs along this row: whoever is placed above it is on one bank, below it on the other */ split?: number;
+  /** those who went their own way before come back in this battle, by a wave of the player's */ returns?: boolean;
+  /** two who have never fought alone: once one of them has fallen, the other gets stronger every turn */ twins?: [string, string];
   /** what somebody finds in their bag at the start, if there is room */ gives?: [who: string, item: string][];
   waves?: Wave[];
   houses?: Record<string, Gift>;
@@ -1721,4 +1725,4 @@ add({
 });
 for (const d of LATER) add(d);
 for (const d of FLOORS) add(d);
-export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11'];
+export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'];

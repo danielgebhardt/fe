@@ -478,6 +478,7 @@ export const kindIcon = (k: string) =>
 const G: Record<string, string> = {
   attack: 'M4 20l3-3M3.5 15.5l5 5M7 17L20 4v3L9 18',
   staff: 'M5 21L15 9M17 7a3.2 3.2 0 1 0 0-.01M12.5 6.5l5 5',
+  play: 'M4 18L18 6M18 6l2-2M8 14.500v.01M11 12v.01M14 9.500v.01M17 17a1.800 1.800 0 1 0 .01 0M18.800 18.500V12l2 1',
   talk: 'M4 5h16v11H10l-4 4v-4H4z',
   visit: 'M3 11l9-7 9 7M6 10v10h12V10M10 20v-6h4v6',
   seize: 'M6 21V3M6 4h12l-3 4 3 4H6',
