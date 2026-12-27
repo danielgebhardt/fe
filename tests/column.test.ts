@@ -56,13 +56,16 @@ describe('a column that marches in its sleep', () => {
       f = forecast(b, hob, w, z);
     expect(f.a.hit).toBe(100);
     expect(f.d.can).toBe(false);
-    expect(tally(b)).toBe('No sleepers struck down');
+    expect(tally(b)).toMatch(/^\d+ still to cross, no sleepers struck down$/);
+    const skill = { ...hob.wexp };
     const near = b.units.filter((u) => u !== z && asleep(u) && Math.abs(u.x - z.x) + Math.abs(u.y - z.y) <= 1),
       r = fight(b, hob, w, z);
     expect(r.exp).toEqual([]);
+    expect(hob.wexp).toEqual(skill);
     expect(r.roused ?? []).toEqual(expect.arrayContaining(near.map((u) => u.id)));
     for (const u of near) expect(asleep(u)).toBe(false);
     expect(struckDown(b)).toBe(1);
+    for (const u of b.units) if (u.side === 'player') u.y = 14;
     expect(tally(b)).toBe('1 sleeper struck down');
     expect(witnessed(b)).toContain('struck:1');
   });
@@ -93,8 +96,7 @@ describe('the wagon with the candles', () => {
     expect(expected(b)).toEqual([]);
     for (const [y, n] of [
       [20, 3],
-      [16, 3],
-      [12, 4],
+      [13, 4],
       [8, 3],
       [5, 3],
     ] as const) {

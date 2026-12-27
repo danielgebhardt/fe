@@ -37,11 +37,11 @@ Every chapter has a goal or a rule that the one before it didn't have. "New" = h
 | 19 | Harrow Field | Let twenty allies escape, then follow | A lost battle: a big allied line breaks, and one covers it; nobody has to be beaten | 24 x 28 | 13 / 34 / 8 |
 | 20 | Larkmoor in October | Protect the village: at most two houses may burn | The prologue's ground, grown up; foes with torches; Crane fights as an ally | 20 x 24 | 12 / 28 / 8 |
 | 21 | Up the Ash | Take the flagship | **New:** decks: boats are joined by planks that shift every other turn; whoever stands on a boat goes with it | 26 x 18, river | 11 / 24 / 8 |
-| 22 | The White Bridges | Bring 12 of 20 townspeople to their own | **New:** a townsperson beside the right Sworn sets them free; the pairs are shown by a thread; three bridges | 24 x 28, city | 13 / 30 / 9 |
+| 22 | The White Bridges | Bring 12 of 20 townspeople to their own | **New:** a townsperson beside the right Sworn sets them free; two of the twelve are fixed (Nia and Maud, Rhosyn and Mabyn); the pairs are shown by a thread; three bridges | 24 x 28, city | 13 / 30 / 9 |
 | 23 | The King's Rooms | Bring the king to the hall | Dark, doors, guards with a view (from 11), and a boy of 10 who knows the secret passages | 20 x 22, palace | 9 / 22 / 8 |
 | 24 | The Regent | Reach the chair while the regent still breathes (8 turns) | A race through a hall in three parts. His breath is shown and goes down by the turn; the goal says what happens if it runs out | 18 x 22 | 12 / 22 / 7 |
-| 25 | Stay With Me | Call everyone back | **New:** each turn more of ours stand still; whoever is their friend frees them by standing beside them. Friendships of the whole game count (one turn). Osric can wake anybody, in two turns, so nobody needs a friend to be saved | 20 x 20, square | 13 / 16 / 6 |
-| 26 | The First Banner | Unravel it | Four corners to be held at once, each with a word that changes the rules around it; then Tamsin at the pole; the **whole** company comes, 14 at first and the rest on turn 3 | 20 x 26, snow | 14 / 26 / 9 |
+| 25 | Stay With Me | Call everyone back | **New:** each turn more of ours stand still; whoever is their friend frees them by standing beside them. Friendships of the whole game count (one turn). Osric can wake anybody, in two turns, so nobody needs a friend to be saved. Being woken lasts a moment, and they use it to untie their ribbon | 20 x 20, square | 13 / 16 / 6 |
+| 26 | The First Banner | Unravel it | Four corners to be held at once, each with a memory that is a danger on the ground around it and binds nobody; anybody can hold any corner; then Tamsin at the pole; the **whole** company comes, 14 at first and the rest on turn 3 | 20 x 26, snow | 14 / 26 / 9 |
 
 ### Bosses: each asks for something else, none has a big pool of health
 A hint before the battle, none during it, and a visible sign when something changes.
@@ -66,7 +66,7 @@ A hint before the battle, none during it, and a visible sign when something chan
 | 23 | Chamberlain Thrale, hexer | Puts out lamps; is where the light went out last |
 | 24 | Sir Anselm Roake | Takes the blows meant for the regent's guard; strongest while he stands next to one. Goes for Tamsin's banner and nobody else. Beaten, he still gets up in the scene afterwards |
 | 25 | nobody | |
-| 26 | The First Banner, a captain of cloth at each corner | Each corner has a word: "Stand!" (whoever begins the turn there can't leave that turn), "Stop!" (whoever comes near has one step left), "Swear." (whoever ends a turn there alone turns their back on the others: no help from friends), "Stay with me" (hits nobody, heals the other three). Someone with an answer (Garrick or Perpetua, Edda, anybody set free, Osric) isn't touched by theirs. A captain comes back unless all four corners are held; then the pole has three turns bare |
+| 26 | The First Banner, a captain of cloth at each corner | Each corner plays back a word, as a danger on the ground that binds nobody: "Stand!" (whoever begins the turn there can't leave that turn), "Stop!" (whoever comes near has one step left), "Swear." (whoever ends a turn there alone turns their back on the others: no help from friends), "Stay with me" (hits nobody, heals the other three). Someone with an answer isn't touched by theirs (each corner has a list, see the table of the fallen in the story; the last on it is always there), and anybody else can hold it all the same. A captain comes back unless all four corners are held; then the pole has three turns bare |
 
 ## Side battles (8 live, 7 new)
 Each belongs to one of the company, tells something about them, and gives a person or a weapon. Open until chapter 24, and never needed. If the person it belongs to has fallen, it stays closed (6, 8 and 13 can always be played).
@@ -76,7 +76,7 @@ They are played in any order, long after they opened: their scenes name no next 
 | s4 | 7 | Butter's Cliff | Signe | Open four pens before the poachers haul the gryphons off | Cliff Lance: light, strong against fliers |
 | s5 | 9 | The Bird Who Flew | Finch, Linnet | Night: catch a thief before she is out of the town | **Wren**, rogue |
 | s6 | 10 | The Witch of the Meres | Emeric | Marsh in fog: find her before the villagers do | **Ysmay**, hexer |
-| s7 | 11 | Candles for Larkmoor | Hob | Escort a slow wagon past five ambushes | The Door: a shield worn as an item, turns arrows |
+| s7 | 11 | Candles for Larkmoor | Hob | Escort a slow wagon past four ambushes | The Door: a shield worn as an item, turns arrows |
 | s8 | 13 | The Last Page | Nadira | A hall of hired blades: take three pages of a contract that they throw to each other | **Idris**, mercenary |
 | s9 | 14 | The Good Blanket | Corbin, Wystan | Horse thieves: a race over open country, 7 turns | Two halves of one weapon, stronger side by side |
 | s10 | 15 | The Marigold | Magnus | Keep the winch going for 8 turns until the ferry is up | Boat Hook: an axe that reaches two tiles |

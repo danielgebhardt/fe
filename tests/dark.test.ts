@@ -99,7 +99,7 @@ describe('reading the wall', () => {
       expect(now).toBeLessThanOrEqual(dry);
       dry = now;
       for (const u of b.units.filter((q) => q.hp > 0 && q.side === 'player'))
-        expect(reach({ ...b, units: [u] }, u, { steps: 98 }).all.has(key(b, 18, 7)), `${u.id} on turn ${b.turn} at ${u.x},${u.y}`).toBe(true);
+        expect(reach({ ...b, units: [u] }, u, { steps: 98 }).all.has(key(b, 16, 7)), `${u.id} on turn ${b.turn} at ${u.x},${u.y}`).toBe(true);
     }
     b.flags.escaped = true;
     expect(verdict(b)).toBe('won');

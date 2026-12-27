@@ -9,7 +9,7 @@ import { TERRAIN } from '../src/rules/data.ts';
 import { arrivals, hero, start } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
-import { PLACES, WHOLE } from '../src/story/route.ts';
+import { open as isOpen, PLACES, WHOLE } from '../src/story/route.ts';
 
 const upTo = (id: string) => trial(WHOLE.slice(0, WHOLE.indexOf(id))),
   open = (g: Game, id: string) => start(id, reunited(g, id), null, 7),
@@ -241,4 +241,39 @@ describe('a paper that passes from hand to hand', () => {
     expect(verdict(b)).toBe('won');
     expect(perfect(b)).toBe(true);
   });
+});
+
+describe('nothing of an old turn is left', () => {
+  const tired = (u: Unit) => Object.assign(u, { done: true, spent: 3, past: 'ride' as const });
+  it('when somebody comes home from a battle, or from their own way', () => {
+    const g = upTo('c12'),
+      b = open(g, 'c12');
+    ours(b).forEach(tired);
+    homecoming(g, b);
+    part(g, place('c12'));
+    expect(g.away.length).toBeGreaterThan(0);
+    for (const u of [...g.co.units, ...g.away]) expect([u.done, u.spent, u.past], u.id).toEqual([false, 0, undefined]);
+  });
+  it('also in a game that an older version kept', () => {
+    const g = upTo('c13');
+    g.away.forEach(tired);
+    const old = repair(structuredClone(g), 0)!;
+    for (const u of old.away) expect([u.done, u.spent, u.past], u.id).toEqual([false, 0, undefined]);
+    g.away.forEach(tired);
+    const b = open(g, 'c13');
+    b.turn = 5;
+    const back = arrivals(b, 'player', reunited(g, 'c13')).flatMap((a) => a.units);
+    expect(back.length).toBeGreaterThan(0);
+    for (const u of back) expect([u.done, u.spent, u.past], u.id).toEqual([false, 0, undefined]);
+  });
+});
+it('a side battle about somebody waits while they have gone their own way', () => {
+  const g = upTo('c13'),
+    p = place('s4'),
+    missing = () => [...g.lost, ...g.away.map((u) => u.id)];
+  g.done = g.done.filter((id) => id !== 's4');
+  expect(g.away.some((u) => u.id === p.who)).toBe(true);
+  expect(isOpen(p, g.done, missing())).toBe(false);
+  g.away = [];
+  expect(isOpen(p, g.done, missing())).toBe(true);
 });

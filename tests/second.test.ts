@@ -128,7 +128,8 @@ describe('the forecast goes blow by blow', () => {
     const f = forecast(b, a, a.items[0]!, d);
     expect(f.a.hit).toBe(100);
     expect(f.d.can).toBe(true);
-    expect(toll(f, a, d)).toMatchObject({ a: 0, back: false });
+    f.a.times = 2;
+    expect(toll(f, a, d)).toMatchObject({ a: 0, back: false, blows: { a: 1, d: 0 } });
     expect(fight(b, a, a.items[0]!, d).blows.length).toBe(1);
   });
   it('and whoever may still stand does', () => {
@@ -137,11 +138,11 @@ describe('the forecast goes blow by blow', () => {
     const f = forecast(b, a, a.items[0]!, d);
     f.a.hit = 99;
     f.a.times = f.d.times = 1;
-    expect(toll(f, a, d)).toEqual({ a: f.d.dmg, d: f.a.dmg, back: true });
+    expect(toll(f, a, d)).toEqual({ a: f.d.dmg, d: f.a.dmg, back: true, blows: { a: 1, d: 1 } });
     f.a.hit = 100;
     d.hp = f.a.dmg + 1;
     f.a.times = 2;
-    expect(toll(f, a, d)).toEqual({ a: f.d.dmg, d: f.a.dmg * 2, back: true });
+    expect(toll(f, a, d)).toEqual({ a: f.d.dmg, d: f.a.dmg * 2, back: true, blows: { a: 2, d: 1 } });
   });
 });
 describe('the last foes to arrive', () => {

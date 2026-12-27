@@ -13,7 +13,7 @@ const TOMB = [
   '#iiiiiRiiiiiRid#####',
   '#~~###iiiiiii#######',
   '#~~#X####i#####iiii#',
-  '#~~#i##iiiii##iiiiu#',
+  '#~~#i##iiiii##iiui##',
   '#~~#iiiiiiiiiiiiiii#',
   '#~~#idpiiiiipdi#iii#',
   '#~~#idiiiUiiidiY#ii#',
@@ -112,7 +112,7 @@ const c10: Def = {
   },
   dark: { sight: 4 },
   gloom: { by: 'kerr', range: 6, hurt: 6 },
-  goal: { kind: 'fetch', x: 9, y: 1, tiles: [[18, 7]] },
+  goal: { kind: 'fetch', x: 9, y: 1, tiles: [[16, 7]] },
   goalText: "Read the wall behind the king's chair, then get out",
   thenText: "Get Tamsin out by the mourners' stair in the east",
   how: "Tamsin has to stand at the king's chair and choose Read. After that the water rises, and she has to leave by the mourners' stair in the east. The two galleries are never dry at the same time: a wheel turns the water from one into the other.",
@@ -368,9 +368,10 @@ const c11: Def = {
       [6, 23],
       [14, 23],
     ],
+    wall: 12,
   },
-  goalText: 'Get everybody across the road and out by the south',
-  how: "Everybody has to leave by one of the two lanes in the south. The guards don't know that you are here. Whoever ends a turn on a pink tile is seen, and then all of them come. The captain doesn't have to be beaten.",
+  goalText: 'Get everybody across the road, and Tamsin out by the south',
+  how: "Tamsin has to leave by one of the two lanes in the south. For everybody else it is enough to be across the road by then. The guards don't know that you are here. Whoever ends a turn on a pink tile is seen, and then all of them come. The captain doesn't have to be beaten.",
   prize: {
     item: 'physic',
     text: 'One of the baggage carts lost a wheel, and nobody stopped for it. There is a Physic staff in it, and it is in the wagon now.',
@@ -512,17 +513,7 @@ const s7: Def = {
     },
     {
       turn: 0,
-      past: { id: 'candles', y: 16 },
-      who: [
-        ['x', 10, 12],
-        ['z', 9, 16],
-        ['b', 2, 12],
-      ],
-      note: 'More of them, on both sides of the river!',
-    },
-    {
-      turn: 0,
-      past: { id: 'candles', y: 12 },
+      past: { id: 'candles', y: 13 },
       who: [
         ['c', 9, 7],
         ['c', 2, 8],
@@ -545,7 +536,7 @@ const s7: Def = {
       turn: 0,
       past: { id: 'candles', y: 5 },
       who: [
-        ['b', 2, 5],
+        ['z', 2, 5],
         ['x', 8, 6],
         ['b', 9, 8],
       ],

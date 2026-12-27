@@ -120,7 +120,7 @@ describe('who speaks', () => {
     expect(witnessed(b)).toEqual(['boss', 'broken']);
     const g = fresh(1, true);
     homecoming(g, b);
-    expect(g.seen).toEqual(['saw:c8:boss', 'saw:c8:broken']);
+    expect(g.seen).toEqual(['saw:c8:kept', 'saw:c8:boss', 'saw:c8:broken']);
   });
   it("somebody who isn't with the company yet may speak", () => {
     atHome([], []);

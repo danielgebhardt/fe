@@ -33,7 +33,10 @@ tamsin: "Sixth of June. By order of his lordship, everybody of fifteen and over 
 emeric: One week later.
 tamsin: Why would somebody who's dying need more soldiers?
 > Between the pages lies a letter. Emeric picks it up, and then he doesn't read it. He only looks at it.
-tamsin: What is it?
+> Under it is a loose sheet, written in a hurry. It is a copy of something, and it stops in the middle of a line.
+emeric(shock): That's from a wall! She found writing down there, and she never told anybody. This sheet I *am* keeping.
+> He folds it into his coat, and puts the account book under his arm.
+tamsin: And the letter? What is it?
 emeric(sad): It's the letter that threw me out. They always have a student write them. It's very neat. Look at the tails on the letters.
 tamsin: You know who wrote it.
 emeric(sad): ...Ambrose. He copied out all my lectures. I used to tell him that he could be a little less careful.
@@ -65,7 +68,7 @@ song tomb
 > The last of the company climbs into the grey light. Behind them the water comes up the gallery, without any hurry.
 left emeric
 right edda
-emeric(shock): Her book! It's still on the ledge down there, with both the dates in it! Nobody will believe us without it!
+emeric(shock): The account book! I put it down on the ledge, to hold the torch! It's got both the dates in it, and nobody will believe us without them!
 edda: I see it. It's twenty steps.
 left tamsin
 tamsin: Edda, no.
@@ -99,6 +102,7 @@ left lucan
 lucan(shock): There are forty thousand of them.
 tamsin(sad): When he dies, all of them die.
 lucan: And that's why he needs your strip. He thinks he can save them with it.
+> Emeric writes down every word. When she gets to the nine days, his pencil stops for a moment.
 tamsin: There was more. The strip is the place where it can be undone. She didn't say how. And something about a groom, but it was broken off.
 left emeric
 emeric: Was that everything?
@@ -175,6 +179,7 @@ tamsin: There's one here, too! And there's a lever! I can't see what it's for!
 edda: ...Pull it, and I'll tell you!
 tamsin: Rhosyn says that the two at the ford have never been apart in twenty years!
 edda: Then somebody ought to see to both of them at once! It would be the *polite* thing to do!
+tamsin: But not too fast! If both sides run ahead, nobody can help anybody! One side goes, and the other one holds!
 `,
   c12c: `
 bg ~ green dusk
@@ -205,7 +210,7 @@ lucan(shock): Because of the ribbon.
 edda: It was *warm*. It's the same cloth. It has always been the same cloth. It only needed enough of us on it.
 if signe
 left signe
-signe(angry): You tell me everything, you said. On the Salt Road. "I don't keep secrets, Signe." How long?
+signe(angry): I tell *everybody* that you can't keep a secret. I say it's why we like you. How long?
 right tamsin
 tamsin: Since the tomb.
 signe: That's *weeks*.
@@ -305,9 +310,9 @@ else
 left edda
 right tamsin
 > Edda gets up. She unties her own hair ribbon from the pole, and Tamsin stops breathing.
-edda: Don't look like that. It was too low. I tied it there when I was ten, and I couldn't reach any higher.
+edda: Don't look like that. It was too low. I tied it on in a hurry.
 > She ties it on again, a little farther up.
-edda: Last time I did it because you asked me to. This time nobody asked me anything. I want you to know the difference.
+edda: The first time, I only wanted somewhere to stand. Now I know what it does, and here it is. I want you to know the difference.
 tamsin(sad): I do.
 fi
 sfx growl
@@ -345,6 +350,14 @@ corbin|magnus|signe|rhosyn: They've all got their backs to us! We can get at the
 > Tamsin has the word ready. Everybody on the hill can see her have it. She holds on to the pole with both hands.
 tamsin(shut): ...
 tamsin(sad): I hate it! It's a good idea! Go on!
+if edda|finch|linnet|lucan
+edda|finch|linnet|lucan: Then I'm going down to the edge, so that they aren't alone down there.
+tamsin(shock): No! *You* stay up here with...
+> One ribbon lifts on the pole, and there is no wind. On the hill somebody has stopped in the middle of a step.
+edda|finch|linnet|lucan(shock): Tamsin. I said I'm going.
+> It is very quiet. Tamsin is more afraid than she was a moment ago. She breathes out, and the ribbon hangs down again.
+tamsin(sad): ...You said so. I heard you. Go.
+fi
 `,
   c13c: `
 bg , green gold
@@ -355,7 +368,7 @@ right tamsin
 edda: You turned quite white up there.
 tamsin: They were on the *road*, Edda. With nothing behind them. I'd have given anything to have them up here.
 edda: And you didn't.
-tamsin: No. It was the worst thing I ever didn't do.
+tamsin: No. I had the word ready, and I didn't say it. I've never done anything so awful that was right.
 black
 bg , green dusk
 song home
@@ -500,6 +513,20 @@ nadira: I can go after any breakfast. ...I find that I want to see tomorrow's.
 idris: Hm.
 idris(glad): Then I will wait until you have finished your breakfast. How long can that take?
 else
+if new:nadira
+black
+bg i keep hall
+left idris
+right tamsin
+idris: You know my sister's name. I saw it in your face.
+tamsin: I met her in the spring. She was guarding a cellar for a man who didn't deserve her. We were on different sides of the door.
+idris(shock): Is she well?
+tamsin(sad): I don't know. Nobody saw her go. I've got her contract. She'd left the last page of it lying on the floor.
+idris: ...Then she has read it. That is good. That is very like her.
+idris: I have a book here. I wrote down every coin that she sent us. I want to show her that the roof is paid for.
+tamsin: Then come with us. We get around a lot, and we ask everybody for their name. You can leave whenever you like.
+idris(glad): That is a good contract. She would say so, too.
+else
 black
 bg i keep hall
 song grief
@@ -514,6 +541,7 @@ tamsin: Do you want me to take you to her?
 idris: Yes. And then I would like to stay for a while with somebody who knew her name. Is that possible?
 tamsin: For as long as you like. And not one day longer.
 idris: That is a good contract. ...She would have liked it.
+fi
 fi
 black
 `,
@@ -586,7 +614,7 @@ ysmay: People come to me because they want to hurt somebody. I take four coins, 
 ysmay: Nobody gets hurt. That's a very good curse, if you ask me.
 emeric: But could you?
 ysmay(sad): I've got one that does what it says. I've used it once in my life.
-ysmay: He got better. We don't write to each other.
+ysmay: He got exactly what he'd asked for. We don't write to each other.
 right tamsin
 left ysmay
 tamsin: Why would you come with us?
@@ -634,8 +662,8 @@ ysmay: You've got that look again. As if somebody had set your books on fire, an
 emeric(sad): I did bring the match. I showed the regent where to dig. I was proud of it.
 ysmay: I know. You tell everybody in the first ten minutes. It's like a bell on a cat.
 emeric: I think people should know who they're talking to.
-ysmay: Hm. The one time I did a real one, I was twenty-six, and he had it coming. He couldn't say his own name for a week.
-ysmay: And I sat outside his window the whole time, because I was afraid he'd choke on his soup.
+ysmay: Hm. The one time I did a real one, I was twenty-six. He'd begged me for it. There was somebody he wanted to forget, and it worked.
+ysmay: I sat outside his window for a week after that. He was quite cheerful. I've never seen anything so awful.
 emeric: What did you do afterwards?
 ysmay: I made up my mind to be bad at it. I've worked very hard at that.
 emeric(glad): You're the best bad witch I've ever read about.

@@ -548,7 +548,7 @@ edda: There. On the far hill. They must have come while we were burying people.
 > Torches, in perfectly straight rows, as far as anyone can see. In front of them stands a woman in black armor.
 right crane
 crane: Lady Hale. I am General Crane. I command the Sworn.
-crane: I'm told you sat with my men on Crow Pass when they woke up, and I thank you for that.
+crane: I'm told that nobody on Crow Pass was left lying in the snow, neither yours nor mine. I thank you for that.
 crane: I am not sworn myself. Somebody has to be able to say no. So believe me when I say I have asked for this carefully.
 crane: Give me the banner. In return this town keeps its walls, its lord, and its sleep.
 tamsin: And if I don't?
@@ -803,9 +803,17 @@ bg sea green day
 song home
 if saw:broken
 > By noon the sea is back, and the road is gone. One cart lies out there on its side.
+if hurt:rhosyn
+> Its children ran back to the beach. A fisherman from this side has rowed out for them, twice, and then once more for a cat.
+else
 > Its children ran back to the beach, and Thimble has fetched every one of them, two at a time. The last flight was for a cat.
+fi
+else
+if hurt:rhosyn
+> By noon the sea is back, and the road is gone. A fisherman from this side has rowed out for everybody who missed a cart, and for one boot and a cat.
 else
 > By noon the sea is back, and the road is gone. Thimble has flown across four more times, for everybody who missed a cart, and for one boot and a cat.
+fi
 fi
 if hob
 left hob

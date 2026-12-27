@@ -338,8 +338,8 @@ export const PLACES: Place[] = [
 ];
 export const place = (id: string) => PLACES.find((p) => p.id === id)!;
 export const byBattle = (id: string) => PLACES.find((p) => p.battle === id || p.floors?.includes(id))!;
-export const open = (p: Place, done: string[], lost: string[] = []) =>
-  p.needs.every((n) => done.includes(n)) && !((p.who ? lost.includes(p.who) : p.any?.every((id) => lost.includes(id))) && !done.includes(p.battle!));
+export const open = (p: Place, done: string[], /** fallen for good, or gone their own way for now */ missing: string[] = []) =>
+  p.needs.every((n) => done.includes(n)) && !((p.who ? missing.includes(p.who) : p.any?.every((id) => missing.includes(id))) && !done.includes(p.battle!));
 /** the story's next battle, if there is one */
 export const nextOf = (done: string[]) => PLACES.find((p) => p.battle && !p.side && !done.includes(p.battle) && open(p, done));
 /** everything there is to play, in the order somebody plays it who leaves nothing out */
