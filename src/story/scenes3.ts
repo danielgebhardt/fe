@@ -37,7 +37,8 @@ left finch
 finch: That's wrong. It isn't anything o'clock.
 left emeric
 emeric: I've been writing them down. Every second hour, day and night, and always from the south to the north.
-emeric: Do you remember the pass? Their captain fell, and the Sworn woke up. An hour or two later they were asleep again, because another captain had them.
+emeric: Do you remember the pass? Their captain fell, and the Sworn woke up.
+emeric: An hour or two later they were asleep again, because another captain had them.
 tamsin: From a day's ride away. You told us. He doesn't even have to see them.
 emeric: What I never understood is how he *knows* that he has to. No rider is that fast.
 right linnet
@@ -124,7 +125,8 @@ left lucan
 lucan: It isn't going to last. In a week there'll be a new captain in that tower, and we'll be fifty miles away.
 lucan: Somebody would have to stand beside every bell from here to the sea. I've counted them with Emeric. There are twenty-two.
 tamsin: All these people...
-lucan: ...have a ladder and a cheese. Only the lords of the Marches have enough men, and they haven't agreed on anything since my grandmother's wedding.
+lucan: ...have a ladder and a cheese.
+lucan: Only the lords of the Marches have enough men, and they haven't agreed on anything since my grandmother's wedding.
 lucan(sad): There's an old law. Any one of them can call a moot, and then all the others have to come. My father could have done it.
 tamsin: Who's the lord of Ferrers now, Lucan?
 lucan: I've been trying very hard not to think about that.
@@ -170,7 +172,8 @@ left lucan
 lucan: Where is the next landing?
 bargeman: There isn't one. After the bend it's straight down to Calloway.
 bargeman: But you don't have to sink her. There's a tiller at the back. Put it over as far as it goes, and she runs into the mud and stays there.
-bargeman: And talk to the clerk, if you can. He's on the last boat with Grool. A lad with tin eyes. He never says a word, and he's got the neatest writing I ever saw.
+bargeman: And talk to the clerk, if you can. He's on the last boat with Grool. A lad with tin eyes.
+bargeman: He never says a word, and he's got the neatest writing I ever saw.
 left emeric
 emeric(shock): ...What do the tails look like? On the letters. Do they go down in a curl, like this?
 bargeman: That's it. Like a pig's.
@@ -193,7 +196,8 @@ bargeman: There she is! That's my flowerpot!
 tamsin: And two more are coming behind it. Go along both banks, and get on board from the landings. Whoever gets a hand on the tiller stops her.
 `,
   c15g: `
-> The third barge comes around the bend. At the tiller stands a stout man in violet, who is counting something. Beside him sits somebody with a book on his knees.
+> The third barge comes around the bend. At the tiller stands a stout man in violet, who is counting something.
+> Beside him sits somebody with a book on his knees.
 if emeric
 emeric(shock): ...He's got so thin.
 fi
@@ -272,11 +276,13 @@ lucan(shock): There are nine of them. I counted on five. ...What do I do with my
 tamsin: What did your father do with his?
 lucan: He put them behind his back. I always thought that it looked calm.
 > He puts his hands behind his back and walks into the middle of the ring. From behind one can see that he is holding on to himself.
-lucan: I'm Lucan of Ferrers. My father is dead, and I've called this moot. Somebody is taking your people away, my lords, and we know who, and how, and how many.
+lucan: I'm Lucan of Ferrers. My father is dead, and I've called this moot.
+lucan: Somebody is taking your people away, my lords, and we know who, and how, and how many.
 > It takes him a quarter of an hour. He leaves nothing out, not even the parts where he ran.
 left maule
 right lucan
-maule: Good. Then we agree for once. One sick old man sits in Calloway, and he needs to be dead. I have four hundred riders. The rest of you may follow me.
+maule: Good. Then we agree for once.
+maule: One sick old man sits in Calloway, and he needs to be dead. I have four hundred riders. The rest of you may follow me.
 left tamsin
 right maule
 tamsin: You can't kill him.
@@ -428,15 +434,18 @@ song keep
 > The fighting has stopped, and everybody is looking at her, and she can't remember how she wanted to begin.
 right tamsin
 tamsin: I'm not going to tell you that we'll win.
-tamsin: I can't tell you how to save them, either. I don't know it yet. I only know that one person can call back one other person, because we've done it. Twice.
-tamsin: Lord Maule can do sums. I can't argue with his numbers. But he'll never have to look at them, and Ambrose has them in a book, and they've got names.
+tamsin: I can't tell you how to save them, either. I don't know it yet.
+tamsin: I only know that one person can call back one other person, because we've done it. Twice.
+tamsin: Lord Maule can do sums. I can't argue with his numbers.
+tamsin: But he'll never have to look at them, and Ambrose has them in a book, and they've got names.
 left ambrose
 > So Ambrose reads. He reads for an hour. It gets dark, and somebody holds a lantern for him.
 > Now and then one of the lords says "yes", quietly, as if it were their own name.
 left ottilie
 right tamsin
 ottilie: You've told us what's right. I've heard that before, on another field. What does it *cost*, child?
-tamsin(sad): Men at twenty-two bells, all winter, and some of them will be attacked. Boats and flour, and you won't get them back. And if I'm wrong, it was for nothing.
+tamsin(sad): Men at twenty-two bells, all winter, and some of them will be attacked.
+tamsin(sad): Boats and flour, and you won't get them back. And if I'm wrong, it was for nothing.
 > Dame Ottilie nods. She has waited for a long time for somebody to say a number.
 ottilie: That's too much. ...Good. Then it's the truth. I'll take the first six bells.
 if saw:lord:thora
@@ -485,7 +494,8 @@ right tamsin
 finch: I was up there all night. The regent has twenty men inside. They aren't Sworn, they're only paid. They play cards.
 finch(sad): He doesn't play cards.
 tamsin: What does he do?
-finch: He's put up barricades, in the very spots where we had ours. There are new locks on the side doors. In the evening he walks around and tries all of them.
+finch: He's put up barricades, in the very spots where we had ours.
+finch: There are new locks on the side doors. In the evening he walks around and tries all of them.
 finch: If I had to rob that place, I'd rob a different one.
 if hurt:garrick
 finch(sad): He doesn't limp. That's what I didn't like. The leg bends the wrong way when he walks, and he doesn't limp.
@@ -508,7 +518,8 @@ tamsin(sad): I know. I've known it since the day Hob did it.
 garricktin: This road is closed, my lady.
 tamsin: Garrick! It's me!
 garricktin(sad): I know who it is. I have been told: "Hold the gate, and let nobody through." She was more careful with her words... this time.
-garricktin: She didn't say that I have to be quiet about it. So. A troop comes up the western road on the third turn of the glass. The one from the east comes... later.
+garricktin: She didn't say that I have to be quiet about it.
+garricktin: So. A troop comes up the western road on the third turn of the glass. The one from the east comes... later.
 garricktin(shut): And the wood of the side doors is old. I have put it in my report. Nobody reads my reports.
 edda(sad): He's *helping*.
 garricktin(sad): Please don't come at me one at a time. I have taught most of you. I know what you are going to do.
@@ -542,7 +553,8 @@ song grief
 left edda
 > Edda has untied something from the top of the pole. It's only a hair ribbon, and it isn't even a good one any more.
 edda: Give me your arm. No, the one with the sword in it, you stubborn man.
-> He can't. So she takes it. She winds the ribbon around his wrist twice and makes a bow, because that is the only knot she can do with her hands shaking.
+> He can't. So she takes it.
+> She winds the ribbon around his wrist twice and makes a bow, because that is the only knot she can do with her hands shaking.
 edda: When I was six, I fell into the mill pond. You came in after me in your armor. And then you told my mother that you had slipped.
 edda(sad): Garrick Thorne. Come home.
 > For a moment nothing happens. The hand lets go of the sword, one finger after the other.
@@ -663,7 +675,8 @@ left crimp
 crimp: Crimp, of the Bridge Company. That wreck belongs to us. We sank it.
 right magnus
 magnus(angry): She had my wife's name on her!
-crimp: One ferry less, and four hundred more people a month have to pay at the bridge. If that thing comes up, I'll have to sink it again, and that costs money.
+crimp: One ferry less, and four hundred more people a month have to pay at the bridge.
+crimp: If that thing comes up, I'll have to sink it again, and that costs money.
 right tamsin
 tamsin: Magnus. How many people does it take to turn that winch?
 magnus: Two, if they're stubborn.
@@ -714,7 +727,8 @@ right signe|edda
 signe|edda: Can he do that?
 lucan(shut): I said that nobody has to swear to us. I didn't say that he could have the goose.
 right tamsin
-lucan: He has hired some swords. But the others in there are our own people. The cook, and the footmen. He pays their wages now, so they'll do what he says.
+lucan: He has hired some swords. But the others in there are our own people.
+lucan: The cook, and the footmen. He pays their wages now, so they'll do what he says.
 lucan(sad): Agnes taught me how to read, with a cookbook. I'd be very much obliged if nobody hit her.
 `,
   s11b: `
@@ -984,7 +998,8 @@ ottilie: One doesn't. One asks who is going to pay for it, and then one goes and
 lucan: At their faces?
 ottilie: At their shoes. A face will tell you that it's fine.
 lucan: And if I'm the one who pays?
-ottilie: Then you're allowed to be brave. But find out first whether you really are the only one. We never are, boy. Somebody always has to do our washing afterwards.
+ottilie: Then you're allowed to be brave. But find out first whether you really are the only one.
+ottilie: We never are, boy. Somebody always has to do our washing afterwards.
 `,
   'lucan+ottilie:3': `
 bg L green dusk
@@ -1024,7 +1039,7 @@ garrick: He gave me half of his bread. It had onions in it.
 ottilie(sad): Nicol hated onions.
 garrick: I thought as much. He was very generous with them. ...He was out of step, too, the whole way up the hill.
 ottilie(glad): He was! He always was! He walked like a duck!
-ottilie(sad): Twelve years, and everybody only tells me how brave he was. As if I hadn't known that. Tell me the rest. Tell me about the bread.
+ottilie(sad): Twelve years, and nearly everybody only tells me how brave he was. As if I hadn't known that. Tell me the rest. Tell me about the bread.
 `,
   'garrick+ottilie:3': `
 bg L green dusk

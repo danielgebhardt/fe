@@ -703,7 +703,7 @@ const c17: Def = {
     '1,20': {
       text: [
         "He came to my door on his first evening. He wanted to know if his men had paid for the eggs. They hadn't. He stood there until they did.",
-        "Lance or sword, he always has the right one in his hand. Axes and lances don't scare him. Magic, though... he doesn't like that. Nobody in armor does.",
+        "Lance or sword, he always has the right one in his hand. But magic... he doesn't like that. Nobody in armor does.",
       ],
       as: 'f3',
       item: 'elixir',
