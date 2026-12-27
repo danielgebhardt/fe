@@ -107,12 +107,12 @@ export type Def = {
   /** the scene when the lead reads what the company came for */ reads?: string;
   /** what is said when it was lost some other way than by Tamsin's fall */ lose?: string;
   lostText?: string;
-  /** a thank-you if nothing at all was lost */ /** what the company finds afterwards, whatever happened */ prize?: {
+  /** what the company finds afterwards, whatever happened */ prize?: {
     item: string;
     /** its other half */ also?: string;
     text: string;
   };
-  extra?: { text: string; item?: string; gold?: number };
+  /** a thank-you if nothing at all was lost */ extra?: { text: string; item?: string; gold?: number };
   /** `by` reads out a name each turn, and every foe goes for that person; `first` on the first turn */ names?: { by: string; first?: string };
   /** dogs: while this one stands, every foe goes for whoever of the company has lost most of their health, once it is a quarter or more */ scent?: string;
   /** who comes when a bell of the goal is rung (`every` so many turns, from `first` on), by its tile: one group after the other, as long as it isn't silent */ bells?: {

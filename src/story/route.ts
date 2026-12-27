@@ -402,6 +402,7 @@ export const PLACES: Place[] = [
     over: 'ferrers',
     battle: 's11',
     needs: ['c16'],
+    who: 'lucan',
     side: true,
     text: 'There is a light in every window of the hall, and the whole market smells of roast goose. Lucan has not invited anybody.',
     after: "Lucan's home. The hall is open to everybody now, and the big chair belongs to a cat.",

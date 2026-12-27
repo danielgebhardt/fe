@@ -1,6 +1,6 @@
 # The story (SPOILERS: Daniel plays without knowing any of this)
 
-A prologue and 26 chapters. The prologue to chapter 13 are live, so what they say is fixed (see "Already told" below). What each battle is and in what order it is built stands in `SPOILERS-plan.md`.
+A prologue and 26 chapters. The prologue to chapter 17 are live, so what they say is fixed (see "Already told" below). What each battle is and in what order it is built stands in `SPOILERS-plan.md`.
 
 ## The idea
 In the Marches of Estmark a knight who leads others carries a banner, and whoever follows ties a ribbon to it. The ribbon is tied by choice and may be untied at any hour.
@@ -127,6 +127,7 @@ Never gone for good (`plot`): Tamsin, Garrick, Edda, Linnet, Finch, Lucan, Emeri
 | 12, is badly hurt before the battle | Wystan | Hob, then Lucan (always there) |
 | 12, unties first and comes back first | Corbin | Magnus, then Signe, then Rhosyn |
 | 13, the ribbon of the morning after | Nadira | Edda ties hers again, a little higher |
+| 16, Thora's boats | Magnus, one word | any two people; if Thora wasn't won over, Hugo's wagons bring the flour, and boats come from the barge people of 15 |
 | 21, steers the first boat | a bargeman from 15 | always there. Magnus and the *Marigold* only if side battle 10 was won; if he fell after that, the bargeman steers it and says whose boat it was |
 | 25, unties first | Nadira | Tamsin reads out the page of the contract, Lucan is first |
 | 25, wakes whoever has no friend left | Osric | always there, takes two turns |
@@ -150,6 +151,13 @@ Whoever Tolly, Jory, Ottilie or Crane would talk to may be gone too: `if` ... `e
 
 - Chapter 11: the freed one is called back by Hob (or Edda) in the ditch south of the West Road, after the battle; he heard everything all the time. How many sleepers were struck down is kept as `saw:c11:struck:<n>`. Rhosyn has written down eleven names. Hob has not chosen a new wick. Tamsin has still told nobody but Edda. Side battle 7: Barnaby Tallow, Hob's father, drives the winter candles home and has taken the shop door off its hinges; if Hob has fallen he already knows.
 - Chapters 12 and 13: Wystan was the one at the rope (Hob or Lucan if he had fallen), and lives. Six went away with Corbin (those of Corbin, Wystan, Magnus, Signe, Wren and Ysmay who were there; Rhosyn too if none of Corbin, Magnus and Signe was left) and came back by the south road. Everybody knows what the tomb said, and Tamsin was made a banneret on the hill by those who stood there. One of the hunters' dogs stayed. Side battle 8 can be played any time later, so nothing may count on Idris.
+- Chapter 14: Fenwick's three bells are called Bread, Ferry and Fire, and Ruth Applegate rang them for forty-one years. There are twenty-two bells between Calloway and the sea. The north was awake for a night, and people came to the company for the first time.
+- Chapter 15: Eben Tull, bargeman, has his barge back, with the flowerpot. Ambrose was called back by Emeric with the torn bookmark, which Ambrose himself had once cut out of his own sleeve. He has given Emeric a new strip from the other sleeve, and that one is on the banner now. The rolls name every person from every land.
+- Chapter 16: nine lords came, four rode off with Maule ("I'm only the one who says it aloud"; he has a son nobody has spoken of yet), five stayed: Ottilie Brandt, Osgood, Cecily of Dale, Thora, Hugo Belmont. How many were won over is kept (`saw:lord:<id>`). The bells are watched over the winter, there are boats and flour. Lucan has let the people of Ferrers off, for good. Hollis Trent has introduced himself as somebody who serves under Crane, and left. Ottilie knows from Perpetua that her younger son talked for three days before he died, if Perpetua spoke to her.
+- Chapter 17: Garrick is free, by Edda's hair ribbon. **Edda is off the banner** and hasn't said whether she will tie another one ("Ask me tomorrow"): 18 or 19 has to come back to it, since hers is the last one in 25. Garrick has the blue ribbon in his pocket and hasn't decided either. It was Crane who gave him his order, in fewer and less careful words than usual. He was awake all the time and heard everything he said. If he is too badly hurt (`hurt:garrick`) his leg hurts again, and he is glad of it.
+- Side battle 9: Mrs. Fallow's two sons have gone to swear in Calloway (22 may find them). 10: the Marigold is up, and somebody downriver makes her fit in two weeks; if Magnus fell, others look after her. 11: cousin Dorian is gone, the big chair stays empty, Agnes the cook is there.
+- The tower: Dame Honora Pym taught manners at court, Tobias Mott is a carpenter who was asked for a house for ten thousand people without beds, and Colette Tulle sewed gray sashes, all of the same length. Percival came down when he couldn't bear to be ill any longer, Dobbs looks after the tower. Tower and side battles can be played at any time, so nothing may count on them.
+- Friends' talks: Ottilie's younger son was called Nicol, hated onions and was out of step on the road to Harrow Field. Garrick shared his bread there.
 
 ## How it is told
 Short scenes. People want something in every scene. Jokes come from character. Nobody explains the theme. Enemies are people. No prophecy, no chosen one: Tamsin's blood means nothing, the cloth does.

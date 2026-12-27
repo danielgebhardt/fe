@@ -1,7 +1,7 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
 import { cls, gain, grow, pair, perfect, promote, rested, witnessed } from '../rules/battle.ts';
-import { carried, expected, hero, joined, start, type Company } from '../rules/setup.ts';
+import { carried, hero, joined, onTheWay, start, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
@@ -162,7 +162,7 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
   }
   out.convoy = things(out.convoy);
   if (out.aside) for (const k of Object.keys(out.aside)) out.aside[k] = things(out.aside[k]);
-  if (out.phase === 'player' && expected(out).length) out.flags.more = true;
+  if (out.phase === 'player' && onTheWay(out)) out.flags.more = true;
   heirloom(out.units, out.convoy, Object.values(out.aside ?? {}).flat());
   return out;
 }

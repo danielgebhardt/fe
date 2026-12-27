@@ -133,6 +133,7 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
       ? wayTo(
           b,
           b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy && !v.home).map((v) => [v.x, v.y]),
+          b.units.filter((v) => v.home && v.hp > 0 && !v.carriedBy),
         )
       : null,
     exits = new Set(way && !fetch ? spots(d.goal).map(([x, y]) => key(b, x, y)) : []);
@@ -226,7 +227,8 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
                   : b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy);
     if (way) {
       if (pass === 2) put(-fear(x, y) * 0.9 + f - (way.get(k) ?? 40) * 3, x, y, { k: 'wait' });
-    } else if (rooms && pass === 2) put(-fear(x, y) * 0.9 + f - (rooms.get(k) ?? 40) * 2, x, y, { k: 'wait' });
+    } else if (rooms && pass === 2)
+      put(-fear(x, y) * (b.turn > 9 ? 0.4 : 0.9) + f - (rooms.get(k) ?? 40) * (b.turn > 9 ? 4 : 2), x, y, { k: 'wait' }); // (nobody waits forever before a door)
     else if (pass === 2 || !goal.length)
       put(-fear(x, y) * 1.1 + f - (goal.length ? Math.min(...goal.map((g) => dist(g, { x, y }))) * (b.turn > 12 ? 2.4 : 1.2) : 0), x, y, { k: 'wait' });
   }
@@ -243,8 +245,8 @@ function runs(b: Battle, u: Unit) {
 }
 /** the pens nobody has opened yet */
 const shut = (b: Battle) => b.rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === 'Q' && !b.flags[`seen:${x},${y}`] ? [{ x, y }] : [])));
-/** how far it is on foot to one of these tiles, whoever stands about, with every gate open */
-function wayTo(b: Battle, to: [number, number][]): Map<number, number> {
+/** how far it is on foot to one of these tiles, whoever stands about (but for `stuck`), with every gate open */
+function wayTo(b: Battle, to: [number, number][], /** those who can't be moved out of the way */ stuck: Unit[] = []): Map<number, number> {
   const m = new Map<number, number>(),
     open: [number, number, number][] = to.map(([x, y]) => [0, x, y]);
   while (open.length) {
@@ -263,7 +265,7 @@ function wayTo(b: Battle, to: [number, number][]): Map<number, number> {
         Y = y + j,
         l = b.rows[Y]?.[X];
       if (l === undefined) continue;
-      const n = l === 'G' ? 1 : terrain(b, X, Y).cost.foot;
+      const n = (l === 'G' ? 1 : l === 'D' ? 4 : terrain(b, X, Y).cost.foot) + (stuck.some((v) => v.x === X && v.y === Y) ? 12 : 0);
       if (n < 90 && !m.has(key(b, X, Y))) open.push([c + n, X, Y]);
     }
   }

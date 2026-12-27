@@ -8,7 +8,7 @@ import { doze, inStep, march } from './column.ts';
 import { bars } from './ground.ts';
 import { called, drift, relief } from './feats.ts';
 import { checkIn, useful } from './tower.ts';
-import type { Battle, Carried, Unit } from './types.ts';
+import type { Battle, Carried, Side, Unit } from './types.ts';
 
 export const carried = (id: string): Carried => {
   const drop = id.startsWith('!'),
@@ -353,6 +353,9 @@ export function expected(b: Battle): [number, number][] {
     )
     .concat(more);
 }
+/** whether more foes are on the way: in the player's part of a turn those of the same turn still are (who comes to a bell or takes a place at a gate comes on and on, and doesn't count) */
+export const onTheWay = (b: Battle, side: Side = b.phase): boolean =>
+  (BATTLES[b.id]!.waves ?? []).some((w) => (w.side ?? 'enemy') === 'enemy' && (side === 'enemy' ? comes(b, w) > b.turn : comes(b, w) >= b.turn));
 /** this tile, or the nearest free one within three steps */
 function beside(b: Battle, x0: number, y0: number): [number, number] | null {
   const free = (x: number, y: number) =>
@@ -438,6 +441,6 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
     out.push({ units, note: w.note, scene: w.scene });
   }
   // the foes of this turn come after the player's part of it: until then more are on the way
-  if (!(d.waves ?? []).some((w) => (w.side ?? 'enemy') === 'enemy' && (side === 'enemy' ? comes(b, w) > b.turn : comes(b, w) >= b.turn))) b.flags.more = false;
+  if (!onTheWay(b, side)) b.flags.more = false;
   return out;
 }
