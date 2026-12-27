@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        checks: [turns turns-small, round, books pace top, between between-small, supplies battery speech, marks, through late, tomb column, apart pages]
+        checks: [turns turns-small, round, books pace top, between between-small, supplies battery speech, marks, through late, tomb column, apart pages, closing1, closing2, closing3, closing4, closing5]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

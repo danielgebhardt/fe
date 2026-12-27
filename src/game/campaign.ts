@@ -346,12 +346,14 @@ export class Campaign {
           await this.news(g);
           return r;
         })();
+      if (way !== 'title') {
+        g.next = { id: way.go, part: 'before', picked: way.picked };
+        keep(g);
+      }
       await this.app.fade(1, 0.45);
       a.close();
       this.atlas = null;
       if (way === 'title') return;
-      g.next = { id: way.go, part: 'before', picked: way.picked };
-      keep(g);
     }
   }
   /** the end of a chapter: who leaves, what was earned */

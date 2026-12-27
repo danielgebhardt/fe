@@ -309,6 +309,7 @@ export type Arrival = {
 export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arrival[] {
   const d = BATTLES[b.id]!,
     out: Arrival[] = [];
+  n = b.units.length; // the same names, whether the game was closed in between or not
   if (d.column && side === 'enemy') {
     const c = d.column,
       W = b.rows[0]!.length,
