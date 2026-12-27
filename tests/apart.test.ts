@@ -346,3 +346,13 @@ it('whoever left the night before says nothing until they are back on the field'
   homecoming(g, b);
   expect(g.co.units.every((u) => !u.back)).toBe(true);
 });
+it('comes home clean from the battle in which they were won over, also if they still had it all when it ended', () => {
+  const g = upTo('s5'),
+    b = start('s5', g.co, null, 3),
+    w = byId(b, 'wren')!;
+  w.side = 'player';
+  expect([w.iron, w.mov]).toEqual([true, -1]);
+  homecoming(g, b);
+  const u = g.co.units.find((q) => q.id === 'wren')!;
+  expect([u.iron, u.to, u.mov, u.ai]).toEqual([undefined, undefined, undefined, undefined]);
+});

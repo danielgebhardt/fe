@@ -488,7 +488,7 @@ const s7: Def = {
       name: "Barnaby's Wagon",
       face: 'barnaby',
       mov: -1,
-      plus: { hp: 26, def: 7 },
+      plus: { hp: 34, def: 8 },
     },
     b: { cls: 'brigand', lv: 19, items: ['steelaxe'], ai: 'wait', sight: 5 },
     m: { cls: 'mercenary', lv: 19, items: ['steelsword'], ai: 'wait', sight: 5 },
