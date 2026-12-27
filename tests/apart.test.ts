@@ -9,7 +9,7 @@ import { call, heir, marked, pull, scent, shift, snatch } from '../src/rules/gro
 import { TERRAIN } from '../src/rules/data.ts';
 import { arrivals, foe, hero, joined, start } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
-import { BATTLES } from '../src/story/battles.ts';
+import { BATTLES, howOf } from '../src/story/battles.ts';
 import { PLACES, WHOLE } from '../src/story/route.ts';
 
 const upTo = (id: string) => trial(WHOLE.slice(0, WHOLE.indexOf(id))),
@@ -323,6 +323,33 @@ it('a game kept after side battle 5 by the version of 2026-12-26 heals the one w
     const w = units.find((u) => u.id === 'wren')!;
     expect([w.iron, w.to, w.mov]).toEqual([undefined, undefined, undefined]);
   }
+});
+it('a battle kept after they came back, by a version that did not write that down, still knows it', () => {
+  const g = upTo('c13'),
+    b = open(g, 'c13');
+  b.turn = 5;
+  arrivals(b, 'player', reunited(g, 'c13'));
+  expect(witnessed(b)).toContain('back');
+  g.battle = structuredClone(b);
+  for (const u of g.battle.units) delete u.back;
+  expect(witnessed(g.battle)).not.toContain('back');
+  expect(witnessed(repair(structuredClone(g), 0)!.battle!).sort()).toEqual(witnessed(b).sort());
+  // and nobody is back who hasn't come yet
+  g.battle = open(g, 'c13');
+  expect(witnessed(repair(structuredClone(g), 0)!.battle!)).not.toContain('back');
+});
+it('what a battle says about how fast somebody goes is so in a battle that an older version kept, too', () => {
+  for (const d of Object.values(BATTLES))
+    for (const [, id] of (d.how ?? '').matchAll(/\{steps:(\w+)\}/g)) {
+      const b = open(upTo(d.id), d.id),
+        u = byId(b, id!)!;
+      expect(howOf(d, b)).toBe(howOf(d));
+      expect(howOf(d)).not.toContain('{');
+      u.mov = (u.mov ?? 0) - 1;
+      expect(howOf(d, b)).not.toBe(howOf(d));
+    }
+  // a pace that is written out would be wrong as soon as it changes
+  for (const d of Object.values(BATTLES)) expect(d.how ?? '', d.id).not.toMatch(/(two|three|four|five|six|seven|\d) tiles (at a time|a turn|each turn)/);
 });
 it('a battle kept before the stair of the tomb was moved has it where the goal is', () => {
   const g = upTo('c10');

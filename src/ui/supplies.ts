@@ -85,8 +85,8 @@ export type Supplies = {
   /** during a battle only this one can give and take */ only?: Unit;
   /** using things and throwing them away, with what the rules need for it */ battle?: Battle;
   /** the page about one person */ about?: (u: Unit, back: () => void) => void;
-  /** after every step, to keep it */ changed?: () => void;
-  back: (did: boolean) => void;
+  /** after every step, to keep it */ changed?: (did: boolean) => void;
+  back: () => void;
 };
 export function suppliesPage(app: App, o: Supplies) {
   let held: { c: Carried; at: Bag } | null = null,
@@ -121,14 +121,14 @@ export function suppliesPage(app: App, o: Supplies) {
       undo = null;
       fresh = null;
       sfx('back');
-      o.changed?.();
+      o.changed?.(did > 0);
       paint();
     };
     held = null;
     swap = null;
     fresh = n;
     sfx('pick');
-    o.changed?.();
+    o.changed?.(did > 0);
     paint();
     fresh = null;
   };
@@ -427,7 +427,7 @@ export function suppliesPage(app: App, o: Supplies) {
       said = t;
       did++;
       sfx('join');
-      o.changed?.();
+      o.changed?.(did > 0);
       paint();
     };
     if (i.use === 'promote') {
@@ -442,17 +442,18 @@ export function suppliesPage(app: App, o: Supplies) {
     const r = drink(b, u, c);
     done(r.stat ? `${u.name}'s ${BOOST[r.stat]} went up by ${r.n}.` : `${u.name} feels better.`);
   };
-  sheet(app, o.title, body, () => o.back(did > 0), { class: 'tall' });
+  sheet(app, o.title, body, o.back, { class: 'tall' });
   paint();
 }
 
 /** two or more people who stand side by side in a battle: the one whose turn it is gives and takes */
-export const tradePage = (app: App, u: Unit, mates: Unit[], back: (did: boolean) => void) =>
+export const tradePage = (app: App, u: Unit, mates: Unit[], back: () => void, changed: (did: boolean) => void) =>
   suppliesPage(app, {
     title: 'Trade',
     units: [u, ...mates],
     only: u,
     back,
+    changed,
     note: u.past !== 'busy' ? `After a trade ${u.name} can still act, but not walk any more this turn.` : undefined,
   });
 /** a counter: tap what to buy, then who gets it. During a battle `people` is whoever stands there, and the wagon's things aren't for sale */
@@ -461,8 +462,8 @@ export function shopPage(
   purse: Purse,
   who: Unit | Unit[],
   wares: string[],
-  back: (did: boolean) => void,
-  changed?: () => void,
+  back: () => void,
+  /** something was bought or sold, or taken back (then maybe nothing is left of it): counts at once */ changed?: (did: boolean) => void,
   /** the one thing of its kind, until it is sold */ special?: { id: string; sold: () => boolean; mark: (sold: boolean) => void },
 ) {
   const goods = () => (special && !special.sold() ? [special.id, ...wares] : wares);
@@ -493,11 +494,11 @@ export function shopPage(
       last = null;
       sold = null;
       sfx('back');
-      changed?.();
+      changed?.(did > 0);
       paint();
     };
     sfx('gold');
-    changed?.();
+    changed?.(did > 0);
     paint();
     last = null;
   };
@@ -761,6 +762,6 @@ export function shopPage(
     inSight(list);
     edge(list);
   };
-  sheet(app, wares.some((g) => isWeapon(item(g))) ? 'Armory' : 'Shop', body, () => back(did > 0), { class: 'tall' });
+  sheet(app, wares.some((g) => isWeapon(item(g))) ? 'Armory' : 'Shop', body, back, { class: 'tall' });
   paint();
 }

@@ -157,6 +157,8 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
       base.units.find((v) => v.id === u.id),
     );
     if (u.side === 'player') joined(u);
+    // (kept before 2026-12-27, a battle didn't say who in it had come back)
+    if (u.side === 'player' && BATTLES[b.id]!.returns && g.away.some((v) => v.id === u.id)) u.back = true;
   }
   out.convoy = things(out.convoy);
   if (out.aside) for (const k of Object.keys(out.aside)) out.aside[k] = things(out.aside[k]);
@@ -211,8 +213,18 @@ export const onTrouble = (f: () => void) => {
 export const onClash = (f: (g: Game) => void) => {
   clash = f;
 };
+/** when this slot was last written or erased. The time stands in the game itself as well: the two are written one after the other, and the second one may fail. */
+function written(slot: number): number {
+  let own = 0;
+  try {
+    own = Number((JSON.parse(read(key(slot)) ?? 'null') as Partial<Game> | null)?.saved) || 0;
+  } catch {
+    // it can't be read, so it can't say when
+  }
+  return Math.max(own, Number(read(stamp(slot))) || 0);
+}
 export function keep(g: Game, /** whatever is there now */ over = false): boolean {
-  const last = Number(read(stamp(g.slot)) ?? 0);
+  const last = written(g.slot);
   if (!over && g.slot && last > g.saved) {
     if (stopped !== g) {
       stopped = g;
@@ -222,7 +234,8 @@ export function keep(g: Game, /** whatever is there now */ over = false): boolea
   }
   stopped = null;
   g.saved = Math.max(Date.now(), last + 1);
-  if (write(key(g.slot), JSON.stringify(g)) && write(stamp(g.slot), String(g.saved))) {
+  if (write(key(g.slot), JSON.stringify(g))) {
+    write(stamp(g.slot), String(g.saved)); // (the game is kept, whether there is room for this or not)
     trouble = false;
     return true;
   }
@@ -231,8 +244,9 @@ export function keep(g: Game, /** whatever is there now */ over = false): boolea
   return false;
 }
 export function erase(slot: number) {
+  const when = written(slot);
   write(key(slot), null);
-  write(stamp(slot), String(Math.max(Date.now(), Number(read(stamp(slot)) ?? 0) + 1)));
+  write(stamp(slot), String(Math.max(Date.now(), when + 1)));
 }
 
 // one game that a new one took the place of can be brought back
@@ -371,6 +385,7 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     if (!before.has(u.id)) came.push(u.id);
   }
   const home = new Set(b.units.filter((u) => u.side === 'player').map((u) => u.id));
+  if (BATTLES[b.id]!.returns) g.seen.push(...g.away.map((u) => `saw:${b.id}:went:${u.id}`)); // a scene afterwards asks who has been where
   // whoever was away is home again, also if the battle was over before they got there
   if (BATTLES[b.id]!.returns) {
     co.units.push(...g.away.filter((u) => !home.has(u.id)));

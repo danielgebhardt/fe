@@ -43,7 +43,16 @@ export const BOOST: Record<string, string> = {
   mov: 'movement',
   con: 'build',
 };
-export function itemsPage(app: App, b: Battle, u: Unit, on: { used: (say: { hp?: number; text?: string }) => void; back: () => void }) {
+export function itemsPage(
+  app: App,
+  b: Battle,
+  u: Unit,
+  on: {
+    used: (say: { hp?: number; text?: string }) => void;
+    /** another weapon in hand, or something thrown away: counts at once */ changed: () => void;
+    back: () => void;
+  },
+) {
   const list = el('div', 'list'),
     info = el('div', 'info');
   let picked: Carried | null = null;
@@ -77,6 +86,7 @@ export function itemsPage(app: App, b: Battle, u: Unit, on: { used: (say: { hp?:
             () => {
               u.items.splice(u.items.indexOf(c), 1);
               u.items.unshift(c);
+              on.changed();
               picked = null;
               paint();
             },
@@ -123,6 +133,7 @@ export function itemsPage(app: App, b: Battle, u: Unit, on: { used: (say: { hp?:
             void ask(app, `Throw the ${i.name} away for good?`, 'Throw away', 'Keep it').then((ok) => {
               if (ok) {
                 u.items.splice(u.items.indexOf(c), 1);
+                on.changed();
                 picked = null;
                 paint();
               }

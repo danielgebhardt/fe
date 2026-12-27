@@ -160,7 +160,8 @@ function onward(a: Game | null, g: Game): string[] {
     if (gone.length) out.push(`no longer ${what}: ${gone.join()}`);
   }
   const b = a.battle;
-  if (b && g.battle) out.push(...again(b, g.battle));
+  // (a trade that is undone leaves everything as it was before)
+  if (b && g.battle && !been.has(hash(plain(JSON.stringify(g))))) out.push(...again(b, g.battle));
   if (b?.over === 'won' && !(g.next?.part === 'after' && g.next.id === b.id) && !(g.battle?.over === 'won')) out.push(`${b.id} was won, and that is forgotten`);
   if (a.next?.part === 'after' && !g.next && !g.done.includes(a.next.id)) out.push(`${a.next.id} was won, and that is forgotten`);
   if (b?.over === 'won' && g.next?.part === 'after') {
@@ -210,7 +211,16 @@ function told(): string[] {
   if (word?.classList.contains('won') && k.battle?.over !== 'won') return ['the word Victory is on the screen, and it is not kept'];
   if (word) return [];
   if (visible('.report').length && !k.battle?.dawn && !k.battle?.over) return ['the report of their turn is on the screen, and that turn is not kept'];
-  if (f.busy || top()) return [];
+  const e = top();
+  // in the player's own turn a word about what they have just done comes after it was kept (a turn that begins is kept already, and told again)
+  if (e?.matches('.clear, .dim') && f.b.phase === 'player' && !k.battle?.dawn && !(k.defeat && f.b.over === 'lost') && letters(k.battle) !== letters(f.b))
+    return [`"${e.textContent!.trim().slice(0, 40)}" is on the screen, and that is not kept: ${differs(k.battle, f.b)}`];
+  // a page about what they carry shows what is kept, also while a walk can still be taken back
+  if (visible('.page .list, .page .supplies').length && f.state === 'menu') {
+    const bags = (b?: Battle) => b && [b.gold, b.convoy, b.units.map((u) => [u.id, u.cls, u.items])];
+    if (letters(bags(k.battle)) !== letters(bags(f.b))) return [`the bags on the page are not what is kept: ${differs(bags(k.battle), bags(f.b))}`];
+  }
+  if (f.busy || e) return [];
   const free = f.state === 'idle' || (f.state === 'picked' && f.plan!.canto) || (f.state === 'menu' && f.left);
   if (free && letters(k.battle) !== letters(f.b)) return [`what stands on the field is not what is kept (${f.state}): ${differs(k.battle, f.b)}`];
   return [];
@@ -238,11 +248,10 @@ function page(e: HTMLElement): string {
     if (use || !c || ++sip.n > 3) sip = null;
     return click(use ?? c ?? visible('#close', e)[0]);
   }
-  paged = true;
-  const map = !hook().game.fight,
-    shut = visible('#close', e)[0];
+  const shut = visible('#close', e)[0];
   // after something was kept the way starts again from the first page, as it does for whoever opens the game anew
-  if (map && !taps && shut) return click(shut);
+  if (!taps && shut) return click(shut);
+  paged = true;
   if (visible('#battle', e).length) {
     const r = luck();
     if (r < 0.45 || taps > 25) return click(visible('#battle', e)[0]);
@@ -349,6 +358,8 @@ function battle(f: Fight): string {
     tile(u.x, u.y);
     return `${u.id} to ${plan.x},${plan.y} for ${wants}`;
   }
+  // a bag was put in order, and that was kept: whoever opens the game anew has nobody in hand
+  if (!taps && ((f.state === 'menu' && !f.left) || (f.state === 'picked' && !f.plan!.canto))) return click(visible('#back')[0]);
   if (f.state === 'picked') {
     const u = f.plan!.u;
     if (f.plan!.canto) {

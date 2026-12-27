@@ -1,7 +1,8 @@
 /** Every battle (SPOILERS): the ground, who stands where, and what is hidden there. Maps are pictures in letters (`TERRAIN` in rules/data.ts). */
 import type { Column } from '../rules/column.ts';
 import type { Goal } from '../rules/types.ts';
-import type { Ai } from '../rules/types.ts';
+import type { Ai, Battle } from '../rules/types.ts';
+import { CLASSES } from '../rules/data.ts';
 import type { Flow, Works } from '../rules/ground.ts';
 import type { Rule } from '../rules/tower.ts';
 import { LATER } from './battles2.ts';
@@ -57,7 +58,7 @@ export type Def = {
   goal: Goal;
   goalText: string;
   /** the goal once the lead has read what she came for */ thenText?: string;
-  how?: string;
+  /** `{steps:id}` = how many tiles this one goes in a turn, as a word (`howOf`) */ how?: string;
   /** heroes with a place of their own; the rest are picked before the battle and stand on `+` */
   start: Record<string, string>;
   slots?: number;
@@ -1730,3 +1731,11 @@ add({
 for (const d of LATER) add(d);
 for (const d of FLOORS) add(d);
 export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13'];
+
+const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+/** how a battle works, with numbers as they are in this very battle: one that was kept by an older version may have others */
+export const howOf = (d: Def, b?: Battle): string =>
+  (d.how ?? '').replace(/\{steps:(\w+)\}/g, (_, id: string) => {
+    const u = b?.units.find((q) => q.id === id) ?? Object.values(d.foes).find((f) => f.id === id)!;
+    return COUNT[CLASSES[u.cls]!.move + (u.mov ?? 0)]!;
+  });

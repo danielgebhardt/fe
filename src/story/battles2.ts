@@ -544,7 +544,7 @@ const s7: Def = {
   ],
   goal: { kind: 'bring', need: 1, tiles: [[5, 0]] },
   goalText: 'Bring the wagon to the north end of the hollow',
-  how: 'The wagon rolls on by itself after the enemy turn, four tiles at a time, and it stops when a foe is within three tiles of its way. Somebody is waiting behind nearly every bend.',
+  how: 'The wagon rolls on by itself after the enemy turn, {steps:candles} tiles at a time, and it stops when a foe is within three tiles of its way. Somebody is waiting behind nearly every bend.',
   lose: 'Lost if the wagon is broken, or if Tamsin falls.',
   lostText: 'There are candles all over the road, and the robbers are looking into the empty boxes for the gold. There never was any gold.',
   prize: { item: 'thedoor', text: 'The Door is in the wagon now. It is a real one. Arrows do nothing to whoever carries it.' },

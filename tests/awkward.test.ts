@@ -128,15 +128,23 @@ it('every battle is closed and opened again on every pull request', () => {
 });
 describe('what the forecast says is what happens', () => {
   it('with any weapon, worn or not, against anybody', () => {
-    const d = dice(11);
-    let sure = 0;
-    for (let i = 0; i < 6000; i++) {
+    const d = dice(11),
+      // how often each kind of fight came up: luck that never brings one of them up would say nothing about it
+      came = { sure: 0, drain: 0, saved: 0, again: 0, broke: 0 };
+    for (let i = 0; i < 12000; i++) {
       const { b } = CACHE(d.one(ALL), d.one(['plain', 'high', 'full'])),
         c = structuredClone(b),
         us = c.units.filter((u) => u.side === 'player' && u.hp > 0),
         them = c.units.filter((u) => u.side === 'enemy' && u.hp > 0 && !u.iron),
         [a, v] = d.roll() < 0.7 ? [d.one(us), d.one(them)] : [d.one(them), d.one(us)];
       if (!a || !v) continue;
+      // now and then something rare: a weapon that heals whoever strikes, somebody who strikes twice
+      if (d.roll() < 0.25) {
+        const u = d.roll() < 0.7 ? a : v;
+        Object.assign(u, { cls: 'hexer', wexp: { dark: 251 } });
+        u.items.unshift(carried('leech'));
+      }
+      if (d.roll() < 0.3) d.one([a, v]).stats.spd = 40;
       const w = d.one(weapons(a));
       if (!w) continue;
       for (const q of [...a.items, ...v.items]) if (d.roll() < 0.4) q.uses = Math.min(q.uses, 1 + Math.floor(d.roll() * 3));
@@ -151,6 +159,11 @@ describe('what the forecast says is what happens', () => {
           u.stats.skl = 90;
           u.stats.lck = 90;
         }
+      // or somebody who misses a good deal with something that is nearly worn out
+      else if (d.roll() < 0.4) {
+        a.stats.skl = a.stats.lck = 0;
+        w.uses = 1;
+      }
       if (!inRange(item(w), dist(a, v))) continue;
       const f = forecast(c, a, w, v),
         t = toll(f, a, v),
@@ -159,18 +172,25 @@ describe('what the forecast says is what happens', () => {
         one = (o: typeof f.a) => !o.can || (o.hit >= 100 && o.crit === 0),
         r = fight(c, a, w, v),
         n = { a: r.blows.filter((x) => x.by === 'a').length, d: r.blows.filter((x) => x.by === 'd').length };
-      if (r.blows.some((x) => x.heal)) continue;
-      expect(n.a, `${name}: more blows than announced`).toBeLessThanOrEqual(t.blows.a);
-      expect(n.d, `${name}: more blows back than announced`).toBeLessThanOrEqual(t.blows.d);
+      expect(n.a, `${name}: more blows than announced`).toBeLessThanOrEqual(t.tries.a);
+      expect(n.d, `${name}: more blows back than announced`).toBeLessThanOrEqual(t.tries.d);
+      for (const k of ['a', 'd'] as const) {
+        const mine = r.blows.filter((x) => x.by === k);
+        expect(mine.filter((x) => x.hit).length, `${name}: more hits than announced`).toBeLessThanOrEqual(t.blows[k]);
+        if (mine.length > t.blows[k]) came.again++;
+      }
+      if (r.blows.some((x) => x.heal)) came.drain++;
+      if (r.blows.some((x) => x.broke)) came.broke++;
       if (!t.back) expect(n.d, `${name}: a counter that wasn't announced`).toBe(0);
       if (!one(f.a) || !one(f.d)) continue;
-      sure++;
+      came.sure++;
+      if (r.blows.some((x) => x.heal) && t.a < 0) came.saved++;
       expect(n, `${name}: the blows`).toEqual(t.blows);
       const mild = (u: Unit, x: Unit) => u.mild && !x.lead;
       if (!mild(a, v)) expect(r.blows.at(-1)!.hpD, `${name}: what is left of the one attacked`).toBe(Math.max(0, hp[1]! - t.d));
       if (!mild(v, a)) expect(r.blows.at(-1)!.hpA, `${name}: what is left of the attacker`).toBe(Math.max(0, hp[0]! - t.a));
     }
-    expect(sure).toBeGreaterThan(300);
+    for (const [k, times] of Object.entries(came)) expect(times, `fights of the kind: ${k}`).toBeGreaterThan(30);
   });
 });
 const seen = new Map<string, { b: Battle }>();
@@ -268,6 +288,28 @@ describe('when the storage refuses', () => {
         }
       }
     });
+  it('an older copy in another window never takes the place of a newer game, whichever write failed', () => {
+    for (let n = 1; n <= 3; n++) {
+      box.clear();
+      keep(mine());
+      const old = load(1)!,
+        now = load(1)!;
+      now.turns = 77;
+      count = 0;
+      fails = (k) => k === n;
+      const ok = keep(now);
+      fails = () => false;
+      const newer = load(1)!.turns === 77;
+      expect(ok, `write ${n} fails: it says whether the game is kept`).toBe(newer);
+      expect(keep(old), `write ${n} fails: the older window ${newer ? 'stops' : 'goes on'}`).toBe(!newer);
+      expect(load(1)!.turns === 77).toBe(newer);
+    }
+    // one that was erased stays erased, too
+    const g = mine();
+    keep(g);
+    erase(1);
+    expect(keep(g)).toBe(false);
+  });
   it('an erased game leaves the others alone', () => {
     keep(mine());
     keep({ ...mine(), slot: 2, born: 8 });

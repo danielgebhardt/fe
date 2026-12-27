@@ -199,8 +199,15 @@ const truly = (d: Unit, D: Forecast['a'], a: Unit, A: Forecast['a']) =>
 export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
   void b;
   // a weapon that breaks doesn't strike again, whatever the speed
-  const { a: lossA, d: lossD, back, blows } = toll(f, a, d),
+  const { a: lossA, d: lossD, back, blows, tries } = toll(f, a, d),
     breaks = f.a.can && !item(f.a.weapon!).lasting && f.a.weapon!.uses <= blows.a,
+    // a miss wears nothing out: then one more blow may follow than the weapon has hits left
+    again = (
+      [
+        ['a', a, f.a],
+        ['d', d, f.d],
+      ] as const
+    ).filter(([k]) => tries[k] > blows[k]),
     most = (o: Forecast['a']) => (o === f.a ? blows.a : blows.d),
     foe = { ...f.d, can: f.d.can && back }; // whoever is sure to fall first has no blow to tell about
   const side = (u: Unit, o: Forecast['a'], loss: number, right: boolean) => {
@@ -214,9 +221,7 @@ export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
         'div',
         'health',
         el('b', {}, u.hp),
-        loss > 0
-          ? [el('span', 'to', '→'), el('b', { class: u.hp - loss <= 0 ? 'zero' : '' }, Math.max((u === a ? d : a).mild && !u.lead ? 1 : 0, u.hp - loss))]
-          : null,
+        loss ? [el('span', 'to', '→'), el('b', { class: u.hp - loss <= 0 ? 'zero' : loss < 0 ? 'upp' : '' }, Math.max(0, u.hp - loss))] : null,
       ),
       hpBar(u.hp, u.stats.hp, { after: u.hp - loss }),
     );
@@ -236,6 +241,7 @@ export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
           f.a.weapon!.uses === 1 ? `${item(f.a.weapon!).name}: the next hit breaks it.` : `${item(f.a.weapon!).name}: only ${f.a.weapon!.uses} hits are left.`,
         )
       : null,
+    ...again.map(([k, u, o]) => el('p', 'warn', `${u.name} can strike up to ${tries[k]} times: a miss doesn't wear the ${item(o.weapon!).name} out.`)),
     el('div', 'sides', side(d, foe, lossD, false), side(a, f.a, lossA, true)),
     ((g) => asks(g, [[g.children[1] as HTMLElement, truly(d, foe, a, f.a)]]))(el('div', 'nums', r('Damage', 'dmg'), r('Hit %', 'hit'), r('Crit %', 'crit'))),
   );

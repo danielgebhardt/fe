@@ -1,4 +1,10 @@
 /** Scenes from chapter 10 on and the side battles that open there (SPOILERS), in the language of script.ts. */
+/** After chapter 13: something only those can say who had left and came back. Rhosyn goes with them only if nobody of the first three is there to lead them (`parts` in `route.ts`), and any of them may have fallen since. */
+const home13 = (back: string, none = '') => {
+  const say = (who: string) => back.trim().replaceAll('WHO', who),
+    six = 'corbin|magnus|signe|wystan|wren|ysmay';
+  return `if saw:c13:went:rhosyn\n${say('wystan|wren|ysmay|rhosyn')}\nelse\nif ${six}\n${say(six)}\nelse\n${none.trim()}\nfi\nfi`;
+};
 export const LATER_SCENES: Record<string, string> = {
   c10a: `
 bg : green morning
@@ -351,13 +357,16 @@ corbin|magnus|signe|rhosyn|wystan|wren|ysmay: They've all got their backs to us!
 > Tamsin has the word ready. Everybody on the hill can see her have it. She holds on to the pole with both hands.
 tamsin(shut): ...
 tamsin(sad): I hate it! It's a good idea! Go on!
-if edda|finch|linnet|lucan
-edda|finch|linnet|lucan: Then I'm going down to the edge, so that they aren't alone down there.
+if edda|finch|linnet|lucan|emeric
+edda|finch|linnet|lucan|emeric: Then I'm going down to the edge, so that they aren't alone down there.
 tamsin(shock): No! *You* stay up here with...
 > One ribbon lifts on the pole, and there is no wind. On the hill somebody has stopped in the middle of a step.
-edda|finch|linnet|lucan(shock): Tamsin. I said I'm going.
+edda|finch|linnet|lucan|emeric(shock): Tamsin. I said I'm going.
 > It is very quiet. Tamsin is more afraid than she was a moment ago. She breathes out, and the ribbon hangs down again.
 tamsin(sad): ...You said so. I heard you. Go.
+else
+> The ribbons that are left on the pole lift a little, and there is no wind. Tamsin sees it. She breathes out, and they hang down again.
+tamsin(sad): ...No. Nobody gets called up here. Not by me.
 fi
 fi
 `,
@@ -389,10 +398,12 @@ perpetua|linnet: Thank you. That can't have been a nice thing to carry around.
 left lucan
 lucan: Until the first snow. ...That's not even three months.
 tamsin: I don't know yet how we can stop it. I only know that we can't do it with an order.
-left corbin|magnus|signe|rhosyn|wystan|wren|ysmay
-corbin|magnus|signe|rhosyn|wystan|wren|ysmay: All right. Give me that pole for a moment.
+${home13(`
+left WHO
+WHO: All right. Give me that pole for a moment.
 > Tamsin tips it forward again. This time the ribbon goes back on.
-corbin|magnus|signe|rhosyn|wystan|wren|ysmay: It's a bow, see? No knot. One pull and it's off. I'd like everybody's to be like that.
+WHO: It's a bow, see? No knot. One pull and it's off. I'd like everybody's to be like that.
+`)}
 left finch
 finch: Mine's a knot, and I'm *keeping* it a knot. I can cut it. I've got a knife.
 black
@@ -416,14 +427,33 @@ right tamsin
 edda: There. Now you're one, and it was us. No court, and nobody's sword.
 tamsin(sad): I can't promise you that I'll never be afraid again. I'm afraid of something every morning before I've got my boots on.
 tamsin: But I can promise you this. Anybody can say no to me. In the middle of a battle, or at breakfast. And I'll live with it.
-left corbin|magnus|signe|rhosyn|wystan|wren|ysmay
-corbin|magnus|signe|rhosyn|wystan|wren|ysmay(glad): We know. We've just tried it out!
+${home13(
+  `
+left WHO
+WHO(glad): We know. We've just tried it out!
+`,
+  `
+left finch
+finch(glad): I do that *all* the time.
+`,
+)}
 > Everybody laughs, and Tamsin laughs longest. Then she has to go and look at the sheep for a while.
-left corbin|magnus|signe|rhosyn|wystan|wren|ysmay
+${home13(
+  `
+left WHO
 right tamsin
-corbin|magnus|signe|rhosyn|wystan|wren|ysmay: Oh, and there's a horse. He was standing behind that inn. He bites, and nobody could ride him, so they gave him to us. He's white.
+WHO: Oh, and there's a horse. He was standing behind that inn. He bites, and nobody could ride him, so they gave him to us. He's white.
 tamsin(shock): For me?
-corbin|magnus|signe|rhosyn|wystan|wren|ysmay: Well, a banneret *rides*. You don't have to take him.
+WHO: Well, a banneret *rides*. You don't have to take him.
+`,
+  `
+left finch
+right tamsin
+finch: There's a white horse down on the road, all by himself. He's got a rope from some inn around his neck, and he bites.
+tamsin(shock): Whose is he?
+finch: Nobody's, now. A banneret *rides*, you know. You don't have to take him.
+`,
+)}
 tamsin(glad): No. I don't, do I?
 > She takes him. He bites her twice, and after that they get along.
 black
@@ -503,6 +533,7 @@ tamsin: Would you take that last page out? Of all of them?
 orrin: Out of the contracts?
 tamsin: You'd only keep the ones who want to be here.
 orrin: ...I'd have to buy better boots. Hm. I'll think about it. Eat your soup.
+if idris|new:idris|saw:fell:idris
 if nadira
 black
 bg i keep hall
@@ -548,6 +579,31 @@ tamsin: Do you want me to take you to her?
 idris: Yes. And then I would like to stay for a while with somebody who knew her name. Is that possible?
 tamsin: For as long as you like. And not one day longer.
 idris: That is a good contract. ...She would have liked it.
+fi
+fi
+else
+black
+bg i keep hall
+song grief
+> Nobody eats the soup. Idris Sool had a book in his coat. He has written down every coin that his sister ever sent home.
+if nadira
+left nadira
+right tamsin
+nadira(sad): He came two thousand miles to tell me that the roof is paid for.
+tamsin(sad): I'm so sorry.
+nadira: He was not very good at contracts. He was good at everything else. ...I will write to our mother. I will use words this time.
+else
+left orrin
+right tamsin
+if new:nadira
+tamsin(sad): He was looking for his sister. If I ever meet her again, this book is hers.
+orrin: And until then?
+tamsin: Until then I'll carry it. Somebody ought to know that the roof is paid for.
+else
+tamsin(sad): He was looking for his sister. I knew her. I was going to tell him afterwards.
+orrin: Then he never heard it?
+tamsin(sad): No. I'd like to put the two names side by side somewhere. They should be together at least there.
+fi
 fi
 fi
 black
