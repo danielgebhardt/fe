@@ -289,6 +289,7 @@ function doubles(b: Battle, d: Def) {
     v.wexp.sword = v.wexp.sword && Math.max(v.wexp.sword, 31);
     // (they have only been practicing for two weeks)
     v.hp = v.stats.hp = Math.round(v.stats.hp * 0.75);
+    v.stats.pow = Math.round(v.stats.pow * 0.9);
     b.units.push(v);
   }
 }
