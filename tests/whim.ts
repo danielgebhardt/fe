@@ -9,11 +9,12 @@ import { expected } from '../src/rules/setup.ts';
 import { ROOM } from '../src/rules/supplies.ts';
 import { ITEMS } from '../src/rules/data.ts';
 import { BATTLES } from '../src/story/battles.ts';
-import { nextOf } from '../src/story/route.ts';
+import { nextOf, place } from '../src/story/route.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { repair, ways, type Game } from '../src/game/save.ts';
 import { KEY } from '../src/name.ts';
 import { OF_THEIR_OWN } from './parties.ts';
+import { spot, type View } from './robot.ts';
 import { differs, letters, plain } from '../e2e/same.ts';
 
 /** the parts of a battle on the screen that a player on paper has to know about */
@@ -23,7 +24,7 @@ type Fight = {
   busy: boolean;
   plan: { u: Unit; reach: Map<number, unknown>; canto: boolean } | null;
   left: boolean;
-  view: { look: (x: number, y: number, at: boolean) => void; field: { land: { height: (x: number, y: number) => number } } };
+  view: View & { look: (x: number, y: number, at: boolean) => void };
   tap: (x: number, y: number) => void;
   dropSpots: (u: Unit) => [number, number][];
 };
@@ -210,6 +211,7 @@ const click = (e: HTMLElement | undefined, what?: string) => {
   return t;
 };
 let plan: Plan | null = null,
+  /** has had enough of this battle and wants to begin it again */ anew = false,
   /** what somebody is about to drink, by its place in their bag */ sip: { at: number; n: number } | null = null,
   rest = 0;
 /** a page over the map or the battle: anything on it, and before long the way out */
@@ -246,6 +248,12 @@ function lost(e: HTMLElement): string {
 function over(e: HTMLElement): string {
   if (visible('#retry', e).length) return lost(e);
   const yes = visible('#yes', e)[0];
+  if (anew) {
+    if (!yes) return click(visible('#again', e)[0]);
+    anew = false;
+    write.call(localStorage, TRIES, String(tries() + 1));
+    return click(yes, 'begins again');
+  }
   if (yes) return click(luck() < 0.8 ? yes : visible('#no', e)[0], 'answer');
   if (e.querySelector('.page')) return page(e);
   if (e.querySelector('.unitpage, .upage')) return click(visible('#close', e)[0]);
@@ -260,7 +268,7 @@ function tile(x: number, y: number) {
     F = (game.fight ?? game.atlas)!;
   way.push(`tile ${x},${y}`);
   F.view.look(x, y, true);
-  F.tap(...app.stage.screenAt(x + 0.5, y + 0.6, F.view.field.land.height(x + 0.5, y + 0.6)));
+  F.tap(...spot(app.stage, F.view, x, y));
 }
 const label = (e: HTMLElement) => e.textContent!.trim();
 function battle(f: Fight): string {
@@ -284,6 +292,11 @@ function battle(f: Fight): string {
       plan = null;
       tile(on.x, on.y);
       return `goes on: ${on.id}`;
+    }
+    // whoever gets nowhere begins the battle again
+    if (b.turn > 30) {
+      anew = true;
+      return click(visible('#menu')[0]);
     }
     const left = b.units.filter((u) => u.side === 'player' && u.hp > 0 && !u.done && !u.carriedBy).sort(inTurn);
     if (!left.length) return click(visible('#end')[0]);
@@ -385,8 +398,8 @@ function map(a: Atlas, g: Game): string {
   // what comes by itself (the way to the next place, news) comes first
   if (++rest < 60) return '-';
   // looking at a place isn't kept, so the choice always begins at the next one
-  const next = nextOf(g.done);
-  if (!taps && next && a.sel !== next) {
+  const next = nextOf(g.done) ?? place(g.at);
+  if (!taps && a.sel !== next) {
     tile(...next.at);
     return 'looks at the next place';
   }
