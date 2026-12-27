@@ -1,0 +1,351 @@
+/**
+ * What has to be true for any company, any bag and any trouble with the storage, tried with many of them instead of one that was thought of.
+ * A bug that was reported once belongs here as the rule it broke, not only as the one case that showed it.
+ */
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { aside, erase, fresh, homecoming, keep, load, repair, reunited, settle, type Game } from '../src/game/save.ts';
+import { KEY } from '../src/name.ts';
+import { canUse, dist, fight, forecast, inRange, item, staves, toll, verdict, weapons } from '../src/rules/battle.ts';
+import { ITEMS } from '../src/rules/data.ts';
+import { equip, makesRoom, remedies, worry } from '../src/rules/ready.ts';
+import { arrivals, carried, expected, foe, hero, joined, start } from '../src/rules/setup.ts';
+import { full, ROOM } from '../src/rules/supplies.ts';
+import type { Battle, Carried, Unit } from '../src/rules/types.ts';
+import { BATTLES } from '../src/story/battles.ts';
+import { CAST } from '../src/story/cast.ts';
+import { WHOLE } from '../src/story/route.ts';
+import { FLOORS } from '../src/story/tower.ts';
+import { CASES, OF_THEIR_OWN, party, PARTIES } from './parties.ts';
+
+const ALL = [...WHOLE, ...FLOORS.map((f) => f.id)],
+  KINDS = Object.keys(PARTIES),
+  plain = <T>(x: T) => JSON.parse(JSON.stringify(x)) as T;
+/** luck that is the same every time */
+function dice(seed: number) {
+  let s = seed >>> 0;
+  const roll = () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return { roll, one: <T>(l: T[]): T => l[Math.floor(roll() * l.length)]! };
+}
+vi.setConfig({ testTimeout: 60_000 }); // thousands of cases, on a machine that may be busy
+const battleOf = (id: string, kind: string, seed = 3): { g: Game; b: Battle } => {
+  const g = repair(plain(party(id, kind)), 1)!;
+  return { g, b: start(id, reunited(g, id), null, seed, undefined, g.lost) };
+};
+
+describe('every company in every battle', () => {
+  for (const kind of KINDS)
+    it(`${kind}: it can begin, it comes back after closing the game, and everybody comes home as themselves`, () => {
+      for (const id of ALL) {
+        const { g, b } = battleOf(id, kind),
+          at = `${id} ${kind}`,
+          ours = b.units.filter((u) => u.side === 'player');
+        expect(ours.filter((u) => u.lead).length, at).toBe(1);
+        for (const u of ours) expect(g.lost, `${at} ${u.id}`).not.toContain(u.id);
+        const spots = b.units.filter((u) => !u.carriedBy).map((u) => `${u.x},${u.y}`);
+        expect(new Set(spots).size, `${at}: one to a tile`).toBe(spots.length);
+        // closed and opened again
+        g.next = undefined;
+        g.battle = b;
+        const h = repair(plain(g), 1)!;
+        expect(plain(h.battle), at).toEqual(plain(b));
+        // whatever a battle can do to somebody, only what they learned and what they carry comes home
+        for (const u of ours)
+          Object.assign(u, {
+            done: true,
+            spent: 4,
+            past: 'ride',
+            status: [{ kind: 'poison', turns: 3 }],
+            bonus: [{ stat: 'pow', n: 2 }],
+            ai: 'hold',
+            sight: 3,
+            hp: 1,
+          } satisfies Partial<Unit>);
+        const people = [...g.co.units, ...g.away].map((u) => u.id);
+        g.battle = undefined;
+        homecoming(g, b);
+        for (const u of [...g.co.units, ...g.away]) {
+          const over = Object.entries(u).filter(([k, v]) => v !== undefined && !OF_THEIR_OWN.has(k));
+          expect(over, `${at}: ${u.id} brings home what belongs to one battle`).toEqual([]);
+          expect([u.done, u.spent, u.hp, u.side], `${at} ${u.id}`).toEqual([false, 0, u.stats.hp, 'player']);
+          expect(u.items.length, `${at} ${u.id}`).toBeLessThanOrEqual(ROOM);
+        }
+        for (const id2 of people) expect([...g.co.units, ...g.away].filter((u) => u.id === id2).length, `${at}: ${id2} is home once`).toBe(1);
+      }
+    });
+  it('whoever is talked into coming along is like everybody else from then on, also in a game that was kept before that was so', () => {
+    let n = 0;
+    for (const d of Object.values(BATTLES))
+      for (const id of new Set((d.talks ?? []).filter((t) => t.join).map((t) => t.b))) {
+        const { g, b } = battleOf(d.id, 'plain');
+        if (!b.units.some((u) => u.id === id)) {
+          const f = Object.values(d.foes).find((q) => q.hero === id)!;
+          b.units.push(foe(f, 0, 0, id));
+        }
+        const u = b.units.find((v) => v.id === id)!,
+          old = structuredClone(g);
+        old.next = old.battle = undefined;
+        old.co.units = [...old.co.units.filter((v) => v.id !== id), { ...structuredClone(u), side: 'player', ai: undefined, hp: u.stats.hp }];
+        joined(u);
+        g.battle = undefined;
+        homecoming(g, b);
+        for (const [when, h] of [
+          ['now', g],
+          ['kept before', repair(plain(old), 1)!],
+        ] as const) {
+          const v = h.co.units.find((q) => q.id === id)!;
+          expect(
+            Object.entries(v).filter(([k, x]) => x !== undefined && (k === 'mov' || !OF_THEIR_OWN.has(k))),
+            `${d.id}: ${id} ${when}`,
+          ).toEqual([]);
+          n++;
+        }
+      }
+    expect(n).toBeGreaterThan(8);
+  });
+  it('no battle is won while more foes are announced', () => {
+    for (const id of ALL) {
+      const last = Math.max(0, ...(BATTLES[id]!.waves ?? []).filter((w) => (w.side ?? 'enemy') === 'enemy').map((w) => w.turn ?? 0));
+      if (!['rout', 'hold', 'guard', 'bring'].includes(BATTLES[id]!.goal.kind)) continue;
+      const { g, b } = battleOf(id, 'plain');
+      for (b.turn = 1; b.turn <= last; b.turn++) {
+        arrivals(b, 'player', reunited(g, id));
+        for (const u of b.units) if (u.side === 'enemy') u.hp = 0;
+        if (expected(b).length) expect(verdict(b), `${id} on turn ${b.turn}`).not.toBe('won');
+        arrivals(b, 'enemy');
+      }
+    }
+  });
+});
+
+it('every battle is closed and opened again on every pull request', () => {
+  expect([...new Set(CASES.map((c) => c.split(':')[0]))].sort()).toEqual([...ALL].sort());
+  for (const c of CASES) expect([...Object.keys(PARTIES), 'kept']).toContain(c.split(':')[1]);
+});
+describe('what the forecast says is what happens', () => {
+  it('with any weapon, worn or not, against anybody', () => {
+    const d = dice(11);
+    let sure = 0;
+    for (let i = 0; i < 6000; i++) {
+      const { b } = CACHE(d.one(ALL), d.one(['plain', 'high', 'full'])),
+        c = structuredClone(b),
+        us = c.units.filter((u) => u.side === 'player' && u.hp > 0),
+        them = c.units.filter((u) => u.side === 'enemy' && u.hp > 0 && !u.iron),
+        [a, v] = d.roll() < 0.7 ? [d.one(us), d.one(them)] : [d.one(them), d.one(us)];
+      if (!a || !v) continue;
+      const w = d.one(weapons(a));
+      if (!w) continue;
+      for (const q of [...a.items, ...v.items]) if (d.roll() < 0.4) q.uses = Math.min(q.uses, 1 + Math.floor(d.roll() * 3));
+      for (const u of [a, v]) u.hp = 1 + Math.floor(d.roll() * u.stats.hp);
+      // side by side, or as far apart as the weapon goes
+      const far = d.one(item(w).range!);
+      [a.x, a.y, v.x, v.y] = [2, 2, 2 + far, 2];
+      for (const u of c.units) if (u !== a && u !== v) u.hp = 0;
+      // half of the time everything hits, so that there is only one way it can go
+      if (d.roll() < 0.5)
+        for (const u of [a, v]) {
+          u.stats.skl = 90;
+          u.stats.lck = 90;
+        }
+      if (!inRange(item(w), dist(a, v))) continue;
+      const f = forecast(c, a, w, v),
+        t = toll(f, a, v),
+        hp = [a.hp, v.hp],
+        name = `${i}: ${a.id} with ${w.id} (${w.uses}) against ${v.id}, ${JSON.stringify([f.a.hit, f.a.dmg, f.a.times, f.d.hit, f.d.dmg, f.d.times, hp])}`,
+        one = (o: typeof f.a) => !o.can || (o.hit >= 100 && o.crit === 0),
+        r = fight(c, a, w, v),
+        n = { a: r.blows.filter((x) => x.by === 'a').length, d: r.blows.filter((x) => x.by === 'd').length };
+      if (r.blows.some((x) => x.heal)) continue;
+      expect(n.a, `${name}: more blows than announced`).toBeLessThanOrEqual(t.blows.a);
+      expect(n.d, `${name}: more blows back than announced`).toBeLessThanOrEqual(t.blows.d);
+      if (!t.back) expect(n.d, `${name}: a counter that wasn't announced`).toBe(0);
+      if (!one(f.a) || !one(f.d)) continue;
+      sure++;
+      expect(n, `${name}: the blows`).toEqual(t.blows);
+      const mild = (u: Unit, x: Unit) => u.mild && !x.lead;
+      if (!mild(a, v)) expect(r.blows.at(-1)!.hpD, `${name}: what is left of the one attacked`).toBe(Math.max(0, hp[1]! - t.d));
+      if (!mild(v, a)) expect(r.blows.at(-1)!.hpA, `${name}: what is left of the attacker`).toBe(Math.max(0, hp[0]! - t.a));
+    }
+    expect(sure).toBeGreaterThan(300);
+  });
+});
+const seen = new Map<string, { b: Battle }>();
+function CACHE(id: string, kind: string) {
+  const k = `${id}:${kind}`;
+  if (!seen.has(k)) seen.set(k, battleOf(id, kind));
+  return seen.get(k)!;
+}
+
+describe('getting ready', () => {
+  it('a thing out of the wagon always helps, and takes nothing away that was needed', () => {
+    const d = dice(5),
+      things = Object.values(ITEMS)
+        .filter((i) => !i.only)
+        .map((i) => i.id);
+    let helped = 0;
+    for (let i = 0; i < 6000; i++) {
+      const u = hero(d.one(Object.keys(CAST))),
+        some = (n: number): Carried[] =>
+          Array.from({ length: n }, () => {
+            const mine = things.filter((id) => canUse(u, ITEMS[id]!)),
+              c = carried(d.roll() < 0.7 && mine.length ? d.one(mine) : d.one(things));
+            c.uses = d.roll() < 0.6 ? 1 : c.uses;
+            return c;
+          });
+      u.items = some(d.roll() < 0.7 ? ROOM : Math.floor(d.roll() * ROOM));
+      const wagon = some(1 + Math.floor(d.roll() * 6)),
+        all = () => [...u.items, ...wagon].map((c) => `${c.id}:${c.uses}`).sort();
+      for (let step = 0; step < 4; step++) {
+        const c = remedies(u, wagon)[0],
+          was = { arms: weapons(u).length > 0, staff: staves(u).length > 0, worry: worry(u), all: all() },
+          at = `${i}.${step} ${u.id} ${JSON.stringify(u.items)} takes ${JSON.stringify(c)}`;
+        if (!c) break;
+        const out = makesRoom(u, c);
+        expect(!full(u) || !!out, at).toBe(true);
+        equip(u, wagon, c);
+        helped++;
+        expect(u.items.length, at).toBeLessThanOrEqual(ROOM);
+        expect(all(), `${at}: nothing is lost`).toEqual(was.all);
+        if (was.arms) expect(weapons(u).length, `${at}: still armed`).toBeGreaterThan(0);
+        if (was.staff) expect(staves(u).length, `${at}: still heals`).toBeGreaterThan(0);
+        expect(worry(u), at).not.toBe(was.worry);
+      }
+    }
+    expect(helped).toBeGreaterThan(500);
+  });
+});
+
+// ------------------------------------------------------------------ the storage
+const box = new Map<string, string>();
+/** the writes that fail, counted from one */ let fails: (n: number) => boolean = () => false;
+let count = 0;
+Object.assign(globalThis, {
+  localStorage: {
+    getItem: (k: string) => box.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      if (fails(++count)) throw new Error('QuotaExceededError');
+      box.set(k, v);
+    },
+    removeItem: (k: string) => void box.delete(k),
+  },
+});
+beforeEach(() => {
+  box.clear();
+  fails = () => false;
+  count = 0;
+});
+describe('when the storage refuses', () => {
+  const mine = () => ({ ...party('c2', 'plain'), slot: 1, born: 7, next: undefined });
+  const there = () => [load(1), aside()].some((g) => g?.born === 7);
+  for (const [how, f] of [
+    ['one write', (n: number) => (k: number) => k === n],
+    ['every write from then on', (n: number) => (k: number) => k >= n],
+  ] as const)
+    it(`${how}: the old game is still there, whichever write it is`, () => {
+      for (let n = 1; n <= 8; n++) {
+        for (const old of [null, party('p0', 'plain')]) {
+          box.clear();
+          fails = () => false;
+          if (old) keep({ ...old, slot: 1, born: 3 });
+          if (old) settle(mine(), 1);
+          else keep(mine());
+          expect(there()).toBe(true);
+          count = 0;
+          fails = f(n);
+          const was = new Map(box),
+            ok = settle({ ...fresh(1, false), born: 9 }, 1);
+          fails = () => false;
+          expect(there(), `write ${n} fails: the old game is in its slot or set aside`).toBe(true);
+          if (ok) expect(load(1)?.born, `write ${n} fails, and it says the new game is kept`).toBe(9);
+          else expect(box.get(`${KEY}.save1.v1`), `write ${n} fails, and it says nothing was replaced`).toBe(was.get(`${KEY}.save1.v1`));
+          // and going on with the game that is there works as soon as there is room again
+          const g = load(1)!;
+          expect(keep(g), `write ${n}`).toBe(true);
+        }
+      }
+    });
+  it('an erased game leaves the others alone', () => {
+    keep(mine());
+    keep({ ...mine(), slot: 2, born: 8 });
+    erase(1);
+    expect([load(1), load(2)?.born]).toEqual([null, 8]);
+  });
+});
+
+describe('a kept game with something wrong in it', () => {
+  it('a sound one stays exactly as it is, every battle of it', () => {
+    for (const d of Object.values(BATTLES)) {
+      const { g, b } = battleOf(d.id, 'plain');
+      // foes who came later aren't in the battle as it begins, and one who woke up has no `ai` any more
+      const late = { ...structuredClone(b.units.find((u) => u.side === 'enemy')!), id: 'late', ai: undefined };
+      const was = plain({ ...g, next: undefined, battle: { ...b, units: [...b.units, late] } } as Game);
+      expect(plain(repair(plain(was), 1)!).battle?.units, d.id).toEqual(was.battle!.units);
+    }
+  });
+  const wrongs = [undefined, null, 'x', -1, 3.5, {}, []];
+  /** every place in it, a few steps deep */
+  const places = (o: unknown, deep: number, at: string[] = []): string[][] =>
+    !o || typeof o !== 'object' || !deep
+      ? []
+      : Object.keys(o)
+          .slice(0, 40)
+          .flatMap((k) => [[...at, k], ...places((o as Record<string, unknown>)[k], deep - 1, [...at, k])]);
+  for (const [what, g] of [
+    ['on the map', { ...party('c5', 'half'), next: undefined }],
+    [
+      'in a battle',
+      (() => {
+        const { g, b } = battleOf('c5', 'half');
+        return { ...g, next: undefined, battle: b, round: structuredClone(b) };
+      })(),
+    ],
+  ] as [string, Game][])
+    it(`${what}: it is read all the same, with everybody and everything that was won`, () => {
+      const old = plain(g),
+        // without these there is no game to go on with: it is set aside as unreadable and never written over
+        needs = (p: string[]) =>
+          p[0] === 'v' ||
+          (p[0] === 'co' && (p.length === 1 || (p[1] === 'units' && (p.length < 4 || (p.length === 4 && ['cls', 'lead', 'id'].includes(p[3]!))))));
+      let n = 0;
+      const inside = [
+        ['co', 'units', '1'],
+        ['co', 'units', '1', 'items', '0'],
+        ['co', 'units', '1', 'stats'],
+        ['co', 'convoy', '0'],
+        ['battle', 'units', '1'],
+        ['battle', 'units', '1', 'stats'],
+      ].flatMap((at) => {
+        const o = at.reduce<unknown>((q, k) => (q as Record<string, unknown> | undefined)?.[k], old);
+        return places(o, 1, at);
+      });
+      for (const p of [...places(old, 2), ...inside])
+        for (const w of wrongs) {
+          const q = plain(old) as unknown as Record<string, unknown>;
+          let o = q;
+          for (const k of p.slice(0, -1)) o = o[k] as Record<string, unknown>;
+          o[p.at(-1)!] = w;
+          const at = `${p.join('.')} = ${JSON.stringify(w)}`;
+          let h: Game | null = null;
+          expect(() => (h = repair(plain(q), 1)), `${at}: it may not throw`).not.toThrow();
+          if (needs(p)) continue;
+          expect(h, `${at}: the game is still there`).not.toBeNull();
+          n++;
+          h = h as unknown as Game;
+          if (p[0] !== 'done') expect(h.done, at).toEqual(old.done);
+          expect(
+            h.co.units.map((u) => u.id),
+            at,
+          ).toEqual(old.co.units.map((u) => u.id));
+          expect(() => start('c5', h!.co, null, 1, undefined, h!.lost), `${at}: and a battle can begin`).not.toThrow();
+          for (const u of [...h.co.units, ...(h.battle?.units ?? [])]) {
+            expect(Object.values(u.stats).length > 5 && Object.values(u.stats).every((q) => Number.isFinite(q)), `${at}: ${u.id} has numbers`).toBe(true);
+            expect(Number.isFinite(u.hp) && Number.isFinite(u.exp) && Number.isFinite(u.level), `${at}: ${u.id} has numbers`).toBe(true);
+          }
+        }
+      expect(n).toBeGreaterThan(100);
+    });
+});

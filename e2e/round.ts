@@ -7,6 +7,7 @@ import type { Game } from '../src/game/save.ts';
 import { trial } from '../src/game/trial.ts';
 import { start } from '../src/rules/setup.ts';
 import { KEY } from '../src/name.ts';
+import { before } from '../tests/parties.ts';
 const b = await launch();
 const [w, h] = (process.argv[2] ?? '412x892').split('x').map(Number) as [number, number],
   dir = process.argv[3];
@@ -221,4 +222,48 @@ await go(1);
 await click('#continue');
 must(await until(`__bn.game.g?.done.includes('c2') || __bn.game.g?.next?.part === 'after'`), 'counts, also when the game was closed on that screen');
 must(!(await kept()).defeat, 'and no defeat stands beside it');
+// somebody rides into a foe nobody sees, after a deed and before one, and the game is closed while that is told: what is done is done
+const misty = 's6',
+  m: Game = { ...trial(before(misty), misty), slot: 1 };
+m.battle = start(misty, m.co, null, 5);
+m.battle.phase = 'player';
+for (const past of ['ride', undefined] as const) {
+  // the page that is left keeps its own game once more, and that must not be written over this one
+  await p.evaluate(
+    ([k, t]) => {
+      (window as never as { __bn: { game: { g: unknown } } }).__bn.game.g = null;
+      for (const q of Object.keys(localStorage)) if (/save|stamp/.test(q)) localStorage.removeItem(q);
+      localStorage.setItem(k!, t!);
+    },
+    [`${KEY}.save1.v1`, JSON.stringify(m)],
+  );
+  await p.reload();
+  await cont();
+  // a foe is put where a rider can get to and nobody can see
+  const id = (await p.evaluate(
+    `(() => { const f = ${F}, b = f.b;
+      for (const u of b.units.filter((q) => q.side === 'player' && q.hp > 0 && !q.carriedBy)) {
+        f.pick(u, true); const canto = !!u.cls && f.plan.reach.size > 12;
+        const free = [...f.plan.reach.keys()].map((k) => [k % b.rows[0].length, Math.floor(k / b.rows[0].length), k]).filter(([x, y, k]) => !f.seen.has(k) && !b.units.some((q) => q.x === x && q.y === y));
+        f.idle();
+        if (!canto || !free.length) continue;
+        const [x, y] = free[0], d = b.units.find((q) => q.side === 'enemy' && q.hp > 0 && !q.boss && f.hides(q));
+        d.x = x; d.y = y; f.view.pieces.get(d.id).place(x, y); f.cover();
+        u.past = ${past ? `'${past}'` : 'undefined'};
+        f.pick(u);
+        void f.walk(x, y);
+        return u.id;
+      }
+      return ''; })()`,
+  )) as string;
+  must(id && (await until(`!!document.querySelector('.veil, .notice')`)), `${past ? 'after a deed' : 'before one'}: somebody rides into a foe nobody sees`);
+  const u = (await kept()).battle!.units.find((q) => q.id === id)!;
+  must(past ? u.done : u.past === 'busy' && !u.done, past ? 'their turn is over, and that is kept' : 'they may still act, but not walk, and that is kept');
+  await p.reload();
+  await cont();
+  must(
+    await p.evaluate(past ? `${F}.b.units.find((q) => q.id === '${id}').done` : `${F}.b.units.find((q) => q.id === '${id}').past === 'busy'`),
+    'also after opening the game again',
+  );
+}
 await b.close();

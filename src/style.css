@@ -668,6 +668,14 @@ b.max {
   color: var(--red);
 }
 
+/* over everything while the picture goes dark: no tap gets through */
+.dusk {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: auto;
+}
+
 /* veils and pages */
 .veil {
   position: absolute;

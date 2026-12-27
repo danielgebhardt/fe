@@ -67,7 +67,7 @@ export function repair(q: unknown, slot: number): Game | null {
   out.co.units = out.co.units.filter((u) => u && CLASSES[u.cls]);
   out.away = out.away.filter((u) => u && CLASSES[u.cls] && !out.co.units.some((v) => v.id === u.id));
   for (const u of [...out.co.units, ...out.away]) {
-    u.items = things(u.items);
+    person(u);
     joined(u); // Wren once kept what she only had while she ran away
     rested(u); // older versions kept what was left of somebody's last turn
   }
@@ -103,6 +103,13 @@ function sound<T extends object>(o: T, base: T) {
     if (k === 'next' || k === 'units') continue;
     if (typeof o[k] !== typeof base[k] || o[k] === null || Array.isArray(o[k]) !== Array.isArray(base[k])) o[k] = base[k];
   }
+}
+/** somebody with everything a person needs: what can't be read is as it was when they came */
+function person(u: Unit, was: Unit = CAST[u.id] ? hero(u.id) : hero('tamsin')) {
+  const { name, level, exp, stats, hp, wexp, side, x, y, done, spent } = was; // the rest may be missing on purpose
+  u.items = things(u.items);
+  sound<object>(u, { name, level, exp, stats: { ...stats }, hp, wexp: { ...wexp }, side, x, y, done, spent });
+  sound(u.stats, stats);
 }
 /** the battles that must have been won, going by where the company is */
 function wonBy(g: Game): string[] {
@@ -145,7 +152,10 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
   // the stair of the tomb was two tiles farther east until 2026-12-26
   if (out.id === 'c10' && out.rows[7]![18] === 'u') out.rows = out.rows.map((r, y) => (y === 7 ? r.slice(0, 16) + 'uii' + r.slice(19) : r));
   for (const u of out.units) {
-    u.items = things(u.items);
+    person(
+      u,
+      base.units.find((v) => v.id === u.id),
+    );
     if (u.side === 'player') joined(u);
   }
   out.convoy = things(out.convoy);
@@ -237,7 +247,8 @@ export function settle(g: Game, slot: number): boolean {
   if (old && !(write(ASIDE, old) && read(ASIDE) === old)) return false;
   g.slot = slot;
   if (keep(g, true) || !text) return true;
-  write(key(slot), text);
+  // not even the old one can be put back: then it stays set aside, and the new one has its place
+  if (read(key(slot)) !== text && !write(key(slot), text)) return true;
   if (old) write(ASIDE, was);
   return false;
 }

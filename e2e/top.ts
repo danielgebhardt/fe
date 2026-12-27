@@ -1,6 +1,6 @@
 /**
  * What the goal at the top of a battle covers: on every map the first row can be pulled out from under it, however many lines it has,
- * and the forecast tells only of blows that will be struck (`npx tsx e2e/top.ts [c1,c2,…]`, needs `npm run dev`).
+ * every tile has enough of it in sight for a finger, and the forecast tells only of blows that will be struck (`npx tsx e2e/top.ts [c1,c2,…]`, needs `npm run dev`).
  */
 import { availableParallelism } from 'node:os';
 import { launch } from './browser.ts';
@@ -29,6 +29,27 @@ const worker = async () => {
       for (let i = 0; i < 40; i++) V.drag(0, 100);
       return [a.stage.screenAt(V.w / 2, .5, 0)[1], document.querySelector('.goal').getBoundingClientRect().bottom];
     })()`);
+    // every tile has enough of it in sight to be tapped: a finger on that part means this tile and no other
+    const thin =
+      q.w === 412
+        ? await p.evaluate<string[]>(`(() => {
+      const V = __bn.fight.view, S = __bn.app.stage, out = [];
+      for (let y = 0; y < V.h; y++) for (let x = 0; x < V.w; x++) {
+        V.look(x, y, true);
+        let n = 0;
+        for (let i = 0; i < 10; i++) {
+          const f = (i + .5) / 10, [a, c] = V.tile(...S.screenAt(x + .5, y + f, V.field.land.height(x + .5, y + f)));
+          if (a === x && c === y) n++;
+        }
+        if (n < 5) out.push(x + ',' + y);
+      }
+      return out;
+    })()`)
+        : [];
+    if (thin.length) {
+      bad++;
+      console.log('NO', q.id, `hard to tap: ${thin.join(' ')}`);
+    }
     const ok = y > foot;
     if (!ok) bad++;
     console.log(ok ? 'ok' : 'NO', q.id, `${q.w}x${q.h}`, `row at ${y.toFixed(0)}, goal down to ${foot.toFixed(0)}`);

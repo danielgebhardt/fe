@@ -6,6 +6,16 @@ const shown = (q: string) => [...document.querySelectorAll<HTMLElement>(q)].filt
 let stuck = 0,
   waited = 0,
   last = '';
+export type View = { tile: (sx: number, sy: number) => [number, number]; field: { land: { height: (x: number, y: number) => number } } };
+/** where on the screen a finger meets this tile: a little below the middle, or higher where the bank in front covers that (deep water) */
+export function spot(stage: { screenAt: (x: number, y: number, h: number) => [number, number] }, view: View, x: number, y: number): [number, number] {
+  const at = (f: number) => stage.screenAt(x + 0.5, y + f, view.field.land.height(x + 0.5, y + f)),
+    f = [0.6, 0.45, 0.3, 0.15].find((q) => {
+      const [i, j] = view.tile(...at(q));
+      return i === x && j === y;
+    });
+  return at(f ?? 0.6);
+}
 /** the next tap; says what it did */
 export function step(bn: { app: import('../src/game/app.ts').App; game: import('../src/game/campaign.ts').Campaign }): string {
   const veil = shown('.veil'),
@@ -67,8 +77,7 @@ export function step(bn: { app: import('../src/game/app.ts').App; game: import('
     S = bn.app.stage;
   const tile = (x: number, y: number) => {
     F.view.look(x, y, true);
-    const [sx, sy] = S.screenAt(x + 0.5, y + 0.6, F.view.field.land.height(x + 0.5, y + 0.6));
-    F.tap(sx, sy);
+    F.tap(...spot(S, F.view, x, y));
   };
   if (F.state === 'place') {
     shown('.dock .btn.main')!.click();

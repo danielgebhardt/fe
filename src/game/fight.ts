@@ -52,7 +52,8 @@ export class Fight implements Scene {
     return this.plan?.u.past === 'busy';
   }
   private set left(on: boolean) {
-    if (this.plan) this.plan.u.past = on ? 'busy' : undefined;
+    // (whoever has acted and only rides on may not act again)
+    if (this.plan && !this.plan.canto) this.plan.u.past = on ? 'busy' : undefined;
   }
   /** fights are seen from the side: all, or those of the company's own turn */
   private get full() {
@@ -63,6 +64,8 @@ export class Fight implements Scene {
     return settings.scenes !== true && this.b.phase !== 'player';
   }
   private hurry = false;
+  /** somebody has another thing in hand or threw one away: kept once they stand where they really are */
+  private sorted = false;
   private quoted = new Set<string>();
   constructor(
     public app: App,
@@ -1065,6 +1068,8 @@ export class Fight implements Scene {
   private idle() {
     this.state = 'idle';
     this.plan = null;
+    if (this.sorted) this.keep(this.b);
+    this.sorted = false;
     this.aim = null;
     this.watched = null;
     this.levers = [];
@@ -1425,8 +1430,11 @@ export class Fight implements Scene {
     u.spent = P.spent + (P.reach.get(met ? R.key(this.b, x, y) : k)?.cost ?? 0);
     this.view.arrow.mesh.visible = false;
     if (met) {
-      this.left = true;
+      // what is kept now must not give anything back: the ride after a deed ends here, before a walk one may still act
+      if (P.canto) u.done = true;
+      else this.left = true;
       this.cover();
+      this.keep(this.b);
       sfx('warn');
       await notice(this.app, `Somebody was standing in the ${this.def.dark?.fog ? 'mist' : 'dark'}!`);
       this.view.point(x, y);
@@ -1659,6 +1667,7 @@ export class Fight implements Scene {
     }
     if (u.items.length)
       push('item', 'Items', () => {
+        const had = JSON.stringify(u.items);
         itemsPage(this.app, b, u, {
           used: (say) => {
             this.left = true;
@@ -1666,6 +1675,10 @@ export class Fight implements Scene {
             void this.drank(u, say);
           },
           back: () => {
+            if (JSON.stringify(u.items) !== had) {
+              if (this.left) this.keep(b);
+              else this.sorted = true;
+            }
             this.view.pieces.get(u.id)!.arm();
             this.toMenu();
           },

@@ -430,6 +430,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
                 }
                 sfx('tap');
                 note();
+                keep(g);
                 paint();
               },
             );

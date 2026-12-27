@@ -146,9 +146,13 @@ export class App {
   async fade(to: number, s = 0.3) {
     const a = this.stage.fade;
     if (a === to) return;
+    // what goes dark is being left: a tap that still finds a button there would begin two things at once
+    const dusk = to === 1 ? Object.assign(document.createElement('div'), { className: 'dusk' }) : null;
+    if (dusk) this.ui.append(dusk);
     await this.tween(s, (k) => {
       this.stage.fade = a + (to - a) * k;
     });
+    dusk?.remove();
   }
 
   // ---- fingers: a tap, a long press, a drag, two fingers apart
