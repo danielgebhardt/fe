@@ -87,7 +87,7 @@ export function step(bn: { app: import('../src/game/app.ts').App; game: import('
   const act = (t: string) => [...document.querySelectorAll<HTMLElement>('.acts button')].find((e) => e.textContent!.trim() === t);
   if (F.state === 'menu') {
     const w = want!;
-    for (const t of ['Seize', 'Escape', 'Leave', 'Talk', 'Visit', 'Open']) {
+    for (const t of ['Read', 'Seize', 'Escape', 'Leave', 'Talk', 'Visit', 'Open']) {
       const e = act(t);
       if (e) {
         e.click();

@@ -88,7 +88,7 @@ export function itemsPage(app: App, b: Battle, u: Unit, on: { used: (say: { hp?:
         button(
           'Use',
           () => {
-            if (!canDrink(u, i)) {
+            if (!canDrink(u, i, b)) {
               info.querySelector('.why')?.remove();
               info.append(el('p', 'why', why(u, c)));
               return;
@@ -104,9 +104,15 @@ export function itemsPage(app: App, b: Battle, u: Unit, on: { used: (say: { hp?:
             }
             const r = drink(b, u, c);
             page.close();
-            on.used(r.hp ? { hp: r.hp } : r.stat ? { text: `${u.name}'s ${BOOST[r.stat]} went up by ${r.n}.` } : { text: `${u.name} feels better.` });
+            on.used(
+              r.hp
+                ? { hp: r.hp }
+                : r.stat
+                  ? { text: `${u.name}'s ${BOOST[r.stat]} went up by ${r.n}.` }
+                  : { text: i.use === 'torch' ? `${u.name} lights a torch.` : `${u.name} feels better.` },
+            );
           },
-          { off: !canDrink(u, i), class: 'main', id: 'use' },
+          { off: !canDrink(u, i, b), class: 'main', id: 'use' },
         ),
       );
     if (!precious(i))

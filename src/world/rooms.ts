@@ -4,7 +4,7 @@ import { DZ, type Lamp } from '../gfx/stage.ts';
 import { Mesh, newId, type Paint, type V3 } from '../gfx/mesh.ts';
 import type { Ramp } from '../gfx/palette.ts';
 import { gable, home as dwelling } from './houses.ts';
-import { banner, type Style } from './places.ts';
+import { banner, type Style, seated } from './places.ts';
 
 const X0 = -5,
   X1 = 24;
@@ -891,4 +891,31 @@ export function crossing(m: Mesh, x: number, y: number, z0: number, z1: number) 
       }
     }
   }
+}
+/** the hall of the first king's army: rows of people who sat down and never got up, in the light of one torch */
+export function crypt(m: Mesh, z: number, wall: Ramp, lamps: Lamp[], seed: number) {
+  const id = newId(),
+    W = X1 - X0,
+    cx = (X0 + X1) / 2;
+  m.box(cx, -0.1, z - 0.3, W, 6, 0.6, { ramp: wall, pat: 'masonry', tone: -1.6, id });
+  m.box(cx, 0, z + 0.05, W, 0.3, 0.2, { ramp: wall, tone: -0.6, id });
+  for (let k = -2; k <= 5; k++) {
+    const x = 9.5 + (k - 1.5) * 3.7,
+      p = newId();
+    m.box(x, 0, z + 0.3, 0.8, 0.3, 0.6, { ramp: 'stone', tone: -0.4, id: p });
+    m.box(x, 0.3, z + 0.26, 0.58, 3.4, 0.42, { ramp: 'stone', pat: 'masonry', tone: -0.9, id: p });
+    m.box(x, 3.7, z + 0.3, 0.9, 0.3, 0.6, { ramp: 'stone', tone: -0.7, id: p });
+    // green where the water has stood
+    m.box(x, 0.3, z + 0.27, 0.6, 0.5, 0.43, { ramp: 'olive', tone: -1, id: p });
+  }
+  for (const [row, dz, off] of [
+    [0, 0.75, 0],
+    [1, 1.7, 0.55],
+  ] as const)
+    for (let i = 0; i < 22; i++) {
+      const x = X0 + 0.8 + i * 1.08 + off;
+      if (Math.abs(x - 9.5) < 0.9) continue;
+      seated(m, x, 0, z + dz, 1.02 + row * 0.1, seed + i * 7 + row * 31);
+    }
+  for (const x of [5.4, 13.6]) sconce(m, x, 1.75, z + 0.52, lamps);
 }

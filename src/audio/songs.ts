@@ -159,6 +159,19 @@ const GC1 = 'Gm Dm/F Eb Bb/D Cm Gm/Bb D D',
   GC2 = 'Gm F Eb Bb/D Cm D Gm Gm';
 const GRIEF = all('Gm Eb Cm D', GC1, GC2);
 
+/** the first king's last words, sung by nobody: three notes down, over and over, under the lake */
+const TOMB_1 = 'b4:6 a4:2 | g4:8 | b4:4 c5:2 a4:2 | f#4:8 | e4:4 g4:4 | b4:6 a4:2 | c5:3 b4:1 a4:2 g4:2 | f#4:8';
+const TOMB_B = 'e5:6 d5:2 | b4:8 | c5:4 e5:2 c5:2 | b4:8 | a4:4 c5:4 | b4:3 a4:1 g4:4 | f#4:2 a4:2 c5:3 a4:1 | b4:8';
+const TOC1 = 'Em Em/G C B Em G Am B',
+  TOCB = 'C G/B Am Em F Em/G D B';
+const TOMB = all('Em C Em B', TOC1, TOC1, TOCB, TOC1);
+
+const MIST_1 = 'd5:3 e5:1 f5:2 d5:2 | c5:2 a4:2 g4:4 | a4:3 b4:1 c5:2 a4:2 | b4:6 .:2 | d5:3 e5:1 f5:2 a5:2 | g5:3 e5:1 c5:4 | b4:2 d5:2 c5:2 a4:2 | d4:6 .:2';
+const MIST_B = 'f5:3 g5:1 a5:4 | g5:2 e5:2 c5:4 | f5:2 e5:2 d5:2 b4:2 | a4:6 .:2 | b4:3 d5:1 g5:4 | f5:2 e5:2 d5:4 | e5:2 c5:2 a4:2 c5:2 | c#5:4 e5:4';
+const MC1 = 'Dm Am F G Dm C G Dm',
+  MCB = 'F C G Am G Dm Am A';
+const MIST = all('Dm G Dm G', MC1, MC1, MCB, MC1);
+
 const MARCH = 'k:2 s:1 s:1 k:1 k:1 s:2 | k:2 s:1 s:1 k:1 s:1 s:1 s:1';
 const BEAT = 'k+h:1 h:1 s+h:1 h:1 k+h:1 k+h:1 s+h:1 h:1';
 const CREEP = 'k:3 h:1 t:2 h:1 h:1 | k:3 h:1 t:1 t:1 h:2';
@@ -300,6 +313,33 @@ export const SONGS: Record<string, Song> = {
       { inst: 'choir', vol: 0.45, notes: all(rest(32), rest(128), chords(NCB, 'a3', WHOLE), chords(NC1, 'a3', WHOLE)) },
       { inst: 'bass', vol: 0.85, notes: chords(NIGHT, 'a2', 'b:3 b:3 b:2') },
       { inst: 'drum', vol: 0.8, notes: times(18, 'k:3 k:3 t:2 | k:3 k:2 t:1 t:1 t:1') },
+    ],
+  },
+  tomb: {
+    bpm: 84,
+    keep: true,
+    vol: 1.25,
+    parts: [
+      { inst: 'choir', vol: 0.75, notes: all(rest(32), rest(64), TOMB_1, TOMB_B, rest(64)) },
+      { inst: 'viol', vol: 0.8, notes: all(rest(32), TOMB_1, rest(64), rest(64), TOMB_1) },
+      { inst: 'bell', vol: 0.45, notes: chords(TOMB, 'e5', '0:8') },
+      { inst: 'harp', vol: 0.6, notes: chords(TOMB, 'e3', 'b:3 1:3 2:2') },
+      { inst: 'strings', vol: 0.65, notes: chords(TOMB, 'e3', WHOLE) },
+      { inst: 'bass', vol: 0.85, notes: chords(TOMB, 'e2', 'b:6 f:2') },
+      { inst: 'drum', vol: 0.5, notes: times(18, 'k:8 | k:5 t:1 t:2') },
+    ],
+  },
+  mist: {
+    bpm: 108,
+    keep: true,
+    vol: 1.15,
+    parts: [
+      { inst: 'reed', vol: 0.85, notes: all(rest(32), MIST_1, rest(64), MIST_B, MIST_1) },
+      { inst: 'flute', vol: 0.8, notes: all(rest(32), rest(64), MIST_1, rest(64), rest(64)) },
+      { inst: 'harp', vol: 0.7, notes: chords(MIST, 'd4', 'b:1 1:1 2:1 3:1 .:1 2:1 1:2') },
+      { inst: 'strings', vol: 0.55, notes: chords(MIST, 'd3', WHOLE) },
+      { inst: 'bass', vol: 0.85, notes: chords(MIST, 'd2', 'b:3 b:3 f:2') },
+      { inst: 'drum', vol: 0.5, notes: times(18, 'k:3 h:1 t:2 h:2 | k:3 h:1 t:1 t:1 h:2') },
     ],
   },
   pass: {

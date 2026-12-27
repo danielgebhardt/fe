@@ -1,8 +1,9 @@
 /** Every battle (SPOILERS): the ground, who stands where, and what is hidden there. Maps are pictures in letters (`TERRAIN` in rules/data.ts). */
 import type { Goal } from '../rules/types.ts';
 import type { Ai } from '../rules/types.ts';
-import type { Flow } from '../rules/ground.ts';
+import type { Flow, Works } from '../rules/ground.ts';
 import type { Rule } from '../rules/tower.ts';
+import { LATER } from './battles2.ts';
 import { FLOORS } from './tower.ts';
 
 /** a foe: class, level, what it carries (`!` in front = falls to whoever beats it) */
@@ -26,7 +27,14 @@ export type Foe = {
   mild?: boolean;
   mov?: number;
 };
-export type Wave = { turn: number; who: [foe: string, x: number, y: number][]; note?: string; scene?: string; side?: 'enemy' | 'player' };
+export type Wave = {
+  turn: number;
+  /** counted from the turn on which the lead has read what she came for */ read?: boolean;
+  who: [foe: string, x: number, y: number][];
+  note?: string;
+  scene?: string;
+  side?: 'enemy' | 'player';
+};
 export type Gift = {
   text: string[];
   /** who says it, where the words tell: f or m, and 0 (a child) to 3 (old) */ as?: string;
@@ -46,10 +54,12 @@ export type Def = {
   foes: Record<string, Foe>;
   goal: Goal;
   goalText: string;
+  /** the goal once the lead has read what she came for */ thenText?: string;
   how?: string;
   /** heroes with a place of their own; the rest are picked before the battle and stand on `+` */
   start: Record<string, string>;
   slots?: number;
+  /** what somebody finds in their bag at the start, if there is room */ gives?: [who: string, item: string][];
   waves?: Wave[];
   houses?: Record<string, Gift>;
   villages?: Record<string, Gift>;
@@ -72,6 +82,13 @@ export type Def = {
   events?: { turn: number; scene: string }[];
   /** a floor of the tower: what its sign says */ rule?: Rule;
   /** ground that changes from turn to turn */ flow?: Flow;
+  /** levers, and water that rises */ works?: Works;
+  /** nobody sees farther than this: foes in the dark are neither shown nor can they be aimed at. `fog`: it is mist and not night */ dark?: {
+    sight: number;
+    fog?: boolean;
+  };
+  /** at the start of the foes' turn this one strikes everybody near who stands in the dark */ gloom?: { by: string; range: number; hurt: number };
+  /** the scene when the lead reads what the company came for */ reads?: string;
   /** what is said when it was lost some other way than by Tamsin's fall */ lose?: string;
   lostText?: string;
   /** a thank-you if nothing at all was lost */ /** what the company finds afterwards, whatever happened */ prize?: { item: string; text: string };
@@ -1699,5 +1716,6 @@ add({
   ],
   quotes: {},
 });
+for (const d of LATER) add(d);
 for (const d of FLOORS) add(d);
-export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'];
+export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10'];

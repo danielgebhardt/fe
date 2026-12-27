@@ -4,7 +4,9 @@
  * `if magnus` ... `else` ... `fi` holds what only makes sense when they are along; `hob|edda: text` is said by the first of them who is there.
  * Whoever may be missing speaks and is spoken to only inside such an `if` (`tests/cast.test.ts`).
  */
+import { LATER_SCENES } from './scenes2.ts';
 export const SCENES: Record<string, string> = {
+  ...LATER_SCENES,
   // ================================================================ Prologue
   p0a: `
 bg H green morning

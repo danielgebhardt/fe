@@ -494,6 +494,37 @@ export const CAST: Record<string, Hero> = {
       broad: 0.92,
     },
   },
+  ysmay: {
+    id: 'ysmay',
+    name: 'Ysmay',
+    full: 'Ysmay Thrupp',
+    cls: 'hexer',
+    level: 13,
+    stats: s(28, 15, 12, 9, 8, 7, 13, 6),
+    grow: s(55, 55, 40, 30, 30, 15, 45, 0),
+    wexp: { dark: 71 },
+    items: [it('gloom', 30), it('vulnerary', 3)],
+    text: "Sells curses that don't work, and has one that does.",
+    dies: 'Well... that one worked... Somebody feed the cat...',
+    hurts: "That's enough for me. Two coins says it'll rain by morning, too.",
+    look: {
+      skin: 'skintan',
+      hair: 'hairblack',
+      style: 'messy',
+      female: true,
+      main: 'olive',
+      second: 'brick',
+      trim: 'bronze',
+      skirt: 'robe',
+      cape: 'hide',
+      capeLen: 0.55,
+      scarf: 'brick',
+      sash: 'bronze',
+      boots: 'leather',
+      tall: 0.97,
+      broad: 1.02,
+    },
+  },
 };
 /** how fast two people grow close: C, B and A at these numbers */
 export const BONDS: Record<string, [number, number, number]> = {};
@@ -524,3 +555,5 @@ bond('perpetua', 'linnet', [5, 22, 46]);
 bond('perpetua', 'magnus');
 bond('wren', 'finch', [5, 22, 46]);
 bond('wren', 'linnet');
+bond('ysmay', 'emeric');
+bond('ysmay', 'nadira');

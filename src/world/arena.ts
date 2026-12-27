@@ -4,7 +4,7 @@ import { DZ } from '../gfx/stage.ts';
 import { Field, type MapPicture } from './field.ts';
 import { noise2, rng } from '../gfx/noise.ts';
 import { bush, pine, tree } from './plants.ts';
-import { camp, cave, cellar, crags, crossing, feast, goods, hall, hay, home, pavilion, rampart, ruin } from './rooms.ts';
+import { camp, cave, cellar, crags, crossing, crypt, feast, goods, hall, hay, home, pavilion, rampart, ruin } from './rooms.ts';
 import { chapel, mill, pen, sails } from './places.ts';
 
 const W = 19,
@@ -16,7 +16,7 @@ type Deco = NonNullable<MapPicture['decor']>;
 /** how things shrink towards the horizon: the rows behind the fighters stand for ground that is much farther away */
 const far = (y: number) => (y < 0.9 ? 0.4 : y < 1.9 ? 0.55 : y < 2.9 ? 0.75 : 1);
 /** pictures for talks only, by name: none of them is a letter of the map */
-export const VIEWS = ['sea', 'sands', 'cliff', 'pens', 'bridge', 'mill', 'fort', 'ruin', 'feast', 'cellar'];
+export const VIEWS = ['sea', 'sands', 'cliff', 'pens', 'bridge', 'mill', 'fort', 'ruin', 'feast', 'cellar', 'mere'];
 /** what lies behind and before the two who fight, by the ground they stand on */
 export function backdrop(c: string, ground: string, seed: number): MapPicture {
   const m = Array.from({ length: H }, () => Array(W).fill('.') as string[]),
@@ -41,6 +41,12 @@ export function backdrop(c: string, ground: string, seed: number): MapPicture {
     else if (c === 'X' || c === 'x') m[3]![12] = c;
     deco.push((q, a) => hall(q, 1.4 * DZ, a.style, a.lamps));
     if (c === 'feast') deco.push((q, a) => feast(q, 3.1 * DZ, a.lamps));
+    return done();
+  }
+  if (ground === 'tomb') {
+    for (let y = 0; y < H; y++) put(y, 'i');
+    if ('~w'.includes(c)) for (let y = 3; y < 5; y++) put(y, '~');
+    deco.push((q, a) => crypt(q, 1.2 * DZ, a.style.wall, a.lamps, seed));
     return done();
   }
   if (ground === 'cave') {
@@ -157,6 +163,18 @@ export function backdrop(c: string, ground: string, seed: number): MapPicture {
     return done();
   }
   near();
+  if (c === 'mere' || c === 'm') {
+    // water between tufts of reed, and dead trees that lean
+    line(0.55);
+    for (let y = 1; y < 9; y++) put(y, 'm');
+    for (const y of [2, 3, 4, 8]) m[y] = m[y]!.map((_, x) => (noise2(x * 0.42, y * 0.6 + seed, 5) > 0.5 ? '~' : 'm'));
+    if (c === 'mere')
+      deco.push((q, a) => {
+        const n = rng(seed);
+        home(q, 11.6, up(a, 11.6, 2.2), 2.2 * DZ, 0.9, 'thatch', false, n, a.lamps, seed);
+      });
+    return done();
+  }
   if (c === 'sea' || c === 'cliff' || c === 'pens') {
     // open water to the horizon, and the edge of the land in front of it
     const high = c !== 'sea';
@@ -401,6 +419,8 @@ export const SKIES: Record<string, Sky> = {
   snowdusk: { top: '#3d4a86', mid: '#7f86b8', low: '#d9b6c4', cloud: '#c3b4cf', clouds: 1.1, hills: ['#5a6698', '#8a90b8'], rise: 0.1 },
   snow: { top: '#8fa6cc', mid: '#bccbe2', low: '#eef3f8', cloud: '#f4f7fb', clouds: 1.2, hills: ['#8298b8', '#b6c6dc'], rise: 0.1 },
   hall: { top: '#0a0812', mid: '#0a0812', low: '#0a0812', cloud: '#0a0812', clouds: 0 },
+  tomb: { top: '#05070e', mid: '#05070e', low: '#05070e', cloud: '#05070e', clouds: 0 },
+  mist: { top: '#a9b8bd', mid: '#c0cbca', low: '#d5dbd4', cloud: '#dfe4de', clouds: 1.4, hills: ['#a3b2b0', '#b7c3c0'], rise: 0.1 },
   cave: { top: '#070a14', mid: '#070a14', low: '#070a14', cloud: '#070a14', clouds: 0 },
 };
 /** the light over the open sea, where no hills stand in front of the brightest part of the sky */

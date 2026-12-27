@@ -1,6 +1,6 @@
 /** Ground that changes from turn to turn: a tide that comes and goes, a gate that opens and shuts. What comes next is always known a turn ahead. */
 import { BATTLES, type Def } from '../story/battles.ts';
-import { byId, cls, dist, inside, roll, setLetter, terrain, unitAt } from './battle.ts';
+import { byId, cls, dist, inside, key, reach, roll, setLetter, terrain, unitAt } from './battle.ts';
 import type { Battle, Unit } from './types.ts';
 
 /** `rows` is the map in its other state, which begins on turn `first`, lasts `stay[1]` turns, and then the first state comes back for `stay[0]` */
@@ -13,6 +13,13 @@ export type Flow = {
   /** once this one has fallen it stays in its other state */ until?: string;
 };
 export const HURT = 5;
+/** Ground that people change themselves: a lever turns one part of the map into its other state and back. And water that rises for good once the lead has read what she came for. */
+export type Works = {
+  /** the size of the map: which part each tile belongs to, blank for none */ map: string[];
+  /** the letter of a part before and after */ parts: Record<string, [string, string]>;
+  /** by "x,y": which parts a lever turns over, and what it is */ levers: Record<string, { parts: string; text: string }>;
+  /** the size of the map, a digit where water will stand: so many turns after the reading */ rise?: string[];
+};
 
 /** which state the ground is in on a turn */
 export function stateOn(f: Flow, turn: number): 0 | 1 {
@@ -35,9 +42,46 @@ function changes(b: Battle, d: Def, turn: number): [number, number, string][] {
   );
   return out;
 }
+/** what the levers and the rising water make of the map on that turn */
+function worked(b: Battle, d: Def, turn: number): [number, number, string][] {
+  const w = d.works,
+    out: [number, number, string][] = [];
+  if (!w) return out;
+  d.rows.forEach((r, y) =>
+    [...r].forEach((_, x) => {
+      const n = w.rise?.[y]?.[x] ?? ' ',
+        p = w.parts[w.map[y]?.[x] ?? ' '],
+        under = n !== ' ' && b.read !== undefined && turn - b.read >= Number(n),
+        to = under ? '~' : p?.[b.flags[`part:${w.map[y]![x]}`] ? 1 : 0];
+      if (to && b.rows[y]![x] !== to) out.push([x, y, to]);
+    }),
+  );
+  return out;
+}
 /** what will be different when the next turn begins */
-export const coming = (b: Battle): [number, number][] => (BATTLES[b.id]?.flow ? changes(b, BATTLES[b.id]!, b.turn + 1).map(([x, y]) => [x, y]) : []);
-/** the tiles one can't stay on for long: dry now, and under water as soon as the tide turns */
+export const coming = (b: Battle): [number, number][] => {
+  const d = BATTLES[b.id];
+  return d?.flow || d?.works ? [...changes(b, d, b.turn + 1), ...worked(b, d, b.turn + 1)].map(([x, y]) => [x, y]) : [];
+};
+/** what a lever would change, by the way it stands now */
+export function turns(b: Battle, x: number, y: number): [number, number][] {
+  const w = BATTLES[b.id]?.works,
+    l = w?.levers[`${x},${y}`],
+    out: [number, number][] = [];
+  if (l) w!.map.forEach((r, j) => [...r].forEach((c, i) => void (c !== ' ' && l.parts.includes(c) && out.push([i, j]))));
+  return out;
+}
+/** somebody beside a lever turns it over; the ground follows at once */
+export function pull(b: Battle, x: number, y: number): Washed {
+  const d = BATTLES[b.id]!;
+  for (const p of d.works!.levers[`${x},${y}`]!.parts) b.flags[`part:${p}`] = !b.flags[`part:${p}`];
+  setLetter(b, x, y, b.rows[y]![x] === 'Y' ? 'y' : 'Y');
+  return become(b, worked(b, d, b.turn));
+}
+type Washed = {
+  tiles: [number, number][];
+  washed: { id: string; hurt: number }[];
+}; /** the tiles one can't stay on for long: dry now, and under water as soon as the tide turns */
 export function floods(b: Battle): Set<string> {
   const d = BATTLES[b.id],
     f = d?.flow,
@@ -71,19 +115,33 @@ export const flowName = (b: Battle): string => {
 };
 
 /** the ground as it has to be on this turn. Water carries whoever it catches to the nearest dry tile and bruises them; a gate waits for whoever stands in it. */
-export function shift(b: Battle): { tiles: [number, number][]; washed: { id: string; hurt: number }[] } {
-  const d = BATTLES[b.id],
-    tiles: [number, number][] = [],
-    washed: { id: string; hurt: number }[] = [];
-  if (!d?.flow) return { tiles, washed };
-  for (const [x, y, c] of changes(b, d, b.turn)) {
-    if (d.flow.kind === 'gate' && unitAt(b, x, y)) continue;
+export function shift(b: Battle): Washed {
+  const d = BATTLES[b.id];
+  if (!d?.flow && !d?.works) return { tiles: [], washed: [] };
+  return become(
+    b,
+    [...changes(b, d, b.turn), ...worked(b, d, b.turn)].filter(([x, y]) => d.flow?.kind !== 'gate' || !unitAt(b, x, y)),
+  );
+}
+/** the tiles from which somebody can still walk to the way out, where a battle has one behind it */
+const out = (b: Battle, u: Unit) =>
+  b.goal.kind === 'fetch' ? reach(b, { ...u, x: b.goal.tiles[0]![0], y: b.goal.tiles[0]![1] }, { steps: 98, ignore: true }).all : null;
+function become(b: Battle, list: [number, number, string][]): Washed {
+  const tiles: [number, number][] = [],
+    washed: Washed['washed'] = [];
+  for (const [x, y, c] of list) {
+    if (c === 'G' && unitAt(b, x, y)) continue; // it waits for whoever stands in it
     setLetter(b, x, y, c);
     tiles.push([x, y]);
   }
   if (tiles.length)
     for (const u of [...b.units]) {
-      if (u.hp <= 0 || u.carriedBy || terrain(b, u.x, u.y).cost[cls(u).type] < 90) continue;
+      if (
+        u.hp <= 0 ||
+        u.carriedBy ||
+        (terrain(b, u.x, u.y).cost[cls(u).type] < 90 && !(b.read !== undefined && u.side === 'player' && !out(b, u)?.has(key(b, u.x, u.y))))
+      )
+        continue;
       const at = dry(b, u);
       if (!at) continue;
       const n = Math.min(HURT, u.hp - 1);
@@ -97,18 +155,20 @@ export function shift(b: Battle): { tiles: [number, number][]; washed: { id: str
     }
   return { tiles, washed };
 }
+/** the nearest free dry tile; where there is a way out to get to, one that still leads there */
 function dry(b: Battle, u: Unit): [number, number] | null {
-  let best: [number, number] | null = null,
-    n = Infinity;
+  const list: [number, number][] = [],
+    type = cls(u).type;
   for (let y = 0; y < b.rows.length; y++)
-    for (let x = 0; x < b.rows[0]!.length; x++) {
-      const q = dist(u, { x, y });
-      if (q < n && inside(b, x, y) && !unitAt(b, x, y) && terrain(b, x, y).cost[cls(u).type] < 90) {
-        n = q;
-        best = [x, y];
-      }
-    }
-  return best;
+    for (let x = 0; x < b.rows[0]!.length; x++) if (inside(b, x, y) && !unitAt(b, x, y) && terrain(b, x, y).cost[type] < 90) list.push([x, y]);
+  const far = ([x, y]: [number, number]) => dist(u, { x, y });
+  list.sort((p, q) => far(p) - far(q));
+  if (b.goal.kind === 'fetch') {
+    const ways = out(b, u)!,
+      at = list.find(([i, j]) => ways.has(key(b, i, j)));
+    if (at) return at;
+  }
+  return list[0] ?? null;
 }
 /** Somebody who doesn't fight reads out a name at the start of each of the company's turns, and every foe goes for that person. Never the same one twice in a row; nobody any more once the reader has fallen. */
 export function call(b: Battle): Unit | undefined {

@@ -21,7 +21,20 @@ export type MapPicture = {
   decor?: (m: Mesh, at: { land: Land; lamps: Lamp[]; style: P.Style; leaf: Ramp[]; pine: Ramp; snow: boolean; roof: Ramp }) => void;
 };
 /** what a kind of country is made of */
-export const GROUNDS: Record<string, { g: Ground; leaf: Ramp[]; pine: Ramp; rock: Ramp; snow?: boolean; style: P.Style; bare?: boolean; roof: Ramp }> = {
+export const GROUNDS: Record<
+  string,
+  {
+    g: Ground;
+    leaf: Ramp[];
+    pine: Ramp;
+    rock: Ramp;
+    snow?: boolean;
+    style: P.Style;
+    bare?: boolean;
+    /** no torches on the walls */ unlit?: boolean;
+    roof: Ramp;
+  }
+> = {
   green: {
     g: { ground: 'grass', road: 'dirt', sand: 'sand', bank: 'mud', cliff: 'rockwarm', floor: 'mud' },
     leaf: ['leaf', 'leaf', 'leafblue'],
@@ -56,6 +69,24 @@ export const GROUNDS: Record<string, { g: Ground; leaf: Ramp[]; pine: Ramp; rock
     bare: true,
     roof: 'slate',
     style: { wall: 'stone', top: 'black', floor: 'floor', inside: true, cave: false, banner: 'orange' },
+  },
+  marsh: {
+    g: { ground: 'grassdry', road: 'mud', sand: 'mud', bank: 'mud', cliff: 'rockwarm', floor: 'mud' },
+    leaf: ['olive', 'leaf', 'olive'],
+    pine: 'pine',
+    rock: 'rock',
+    roof: 'thatch',
+    style: { wall: 'stone', top: 'stone', floor: 'floor', inside: false, cave: false, banner: 'slate' },
+  },
+  tomb: {
+    g: { ground: 'floor', road: 'floor', sand: 'sand', bank: 'stone', cliff: 'stone', floor: 'floor' },
+    leaf: ['leaf'],
+    pine: 'pine',
+    rock: 'rock',
+    bare: true,
+    roof: 'slate',
+    unlit: true,
+    style: { wall: 'stone', top: 'black', floor: 'floor', inside: true, cave: false, banner: 'slate' },
   },
   cave: {
     g: { ground: 'mud', road: 'rockwarm', sand: 'sand', bank: 'rock', cliff: 'rock', floor: 'mud' },
@@ -228,6 +259,9 @@ export class Groundwork {
           else if (c === 'e') P.fence(m, g, x, y, up(x + 0.5, y + 0.5));
           else if (c === 'k') P.crops(m, rnd, up, x, y, g);
           else if (c === 'g') P.graves(m, rnd, ...put(0.5, 0.5));
+          else if (c === 'd') for (let i = 0; i < 4; i++) P.seated(m, ...put(0.27 + (i % 2) * 0.48, 0.24 + (i >> 1) * 0.46), 0.86, x * 13 + y * 29 + i);
+          else if (c === 'R' || c === 'U') P.brazier(m, ...put(0.5, 0.5), c === 'U', this.lamps);
+          else if (c === 'Y' || c === 'y') P.lever(m, ...put(0.5, 0.5), c === 'y');
           else if (c === 'L') P.tent(m, ...put(0.5, 0.45), 'crimson');
           else if (c === 'M') {
             const [a, b, z] = put(0.5, 0.45);
@@ -235,7 +269,7 @@ export class Groundwork {
             this.sails.push([a, b + 1.14, z + 0.54]);
           }
           // paved ground, and a carpet that runs from the throne to the door
-          if ('iXxDpuSL'.includes(c) && !S.cave) {
+          if (('iXxDpuSL'.includes(c) || (inside && 'RUYyd'.includes(c))) && !S.cave) {
             P.floor(m, x, y, up(x + 0.5, y + 0.5) + 0.012, S);
             if (inside && 'iu'.includes(c)) {
               let q = y - 1;
@@ -243,11 +277,11 @@ export class Groundwork {
               if (g.at(x, q) === 'S') P.carpet(m, x, y, up(x + 0.5, y + 0.5) + 0.03);
             }
           }
-          if (inside && !S.cave && !map.far && 'iX'.includes(c) && g.at(x, y - 1) === '#' && (((x * 5 + (y - 1) * 3) % 4) + 4) % 4 !== 1) {
+          if (inside && !k.unlit && !S.cave && !map.far && 'iX'.includes(c) && g.at(x, y - 1) === '#' && (((x * 5 + (y - 1) * 3) % 4) + 4) % 4 !== 1) {
             const q = Math.floor(hash2(x, y, 23) * 6.5);
             if (q < 4 && !(c === 'X' && q !== 2)) P.dressing(m, x, y, up(x + 0.5, y + 0.5), q, S, rnd);
           }
-          if (inside && !map.far && c === '#' && 'iXxS'.includes(g.at(x, y + 1)) && y + 1 < g.h && (x * 5 + y * 3) % 4 === 1)
+          if (inside && !k.unlit && !map.far && c === '#' && 'iXxS'.includes(g.at(x, y + 1)) && y + 1 < g.h && (x * 5 + y * 3) % 4 === 1)
             P.torch(m, x + 0.5, up(x + 0.5, y + 0.5) + 0.42, (y + 1) * DZ + 0.02, this.lamps, S.cave ? '#ffa25a' : '#ff9a4a');
         }
         if ('.:fhkg'.includes(c) && !k.bare) {
@@ -275,6 +309,23 @@ export class Groundwork {
               w = land.wet(px, py);
             if (w > 0.4 && w < 0.56 && noise2(px * 1.3, py * 1.3, 31) > 0.5) reeds(m, px, up(px, py), py * DZ, 0.8 + rnd() * 0.4);
           }
+        if (c === 'm' && !map.far) {
+          // black pools between tufts, a different size on every tile, and reeds standing in them
+          for (let q = 0; q < 3; q++) {
+            const px = x + 0.24 + (q === 1 ? 0.5 : 0.06 + q * 0.12) + (rnd() - 0.5) * 0.22,
+              py = y + 0.22 + q * 0.29 + (rnd() - 0.5) * 0.1,
+              r = 0.17 + rnd() * 0.13,
+              h = up(px, py);
+            if (land.wet(px, py) > 0.33) continue;
+            m.ball(px, h - 0.012, py * DZ, r + 0.07, 0.022, (r + 0.05) * 0.72, { ramp: 'mud', tone: 0.6, id: 230 }, 11, 4);
+            m.ball(px, h - 0.004, py * DZ, r, 0.022, r * 0.68, { ramp: 'teal', tone: -0.6, id: 231 }, 11, 4);
+            m.ball(px - r * 0.3, h + 0.012, (py - 0.03) * DZ, r * 0.4, 0.008, r * 0.12, { ramp: 'teal', tone: 1.8, id: 231 }, 8, 3);
+            for (let i = 0; i < 3; i++) {
+              const a = rnd() * 6.283;
+              reeds(m, px + Math.cos(a) * r, h, (py + Math.sin(a) * r * 0.7) * DZ, 0.6 + rnd() * 0.45);
+            }
+          }
+        }
         if (c === 'w')
           for (let q = 0; q < 4; q++) {
             const px = x + 0.3 + (q % 2) * 0.32 + (rnd() - 0.5) * 0.14,

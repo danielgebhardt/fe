@@ -488,6 +488,7 @@ export class MapView {
   }
   /** what is still to be done stands in gold corners, and loses them once it is done */
   aims(tiles: [number, number][]) {
+    if (this.def.goal.kind === 'fetch' && this.goals[0]) this.goals[0].mesh.visible = true;
     const k = tiles.join(';');
     if (k === this.aimed) return;
     this.aimed = k;
@@ -610,7 +611,7 @@ export class MapView {
         this.pieces.set(u.id, p);
       }
       if (!p.moving) p.place(u.x, u.y);
-      p.hidden = !!u.carriedBy;
+      p.hidden = !!u.carriedBy || this.unseen.has(u.id);
       p.fig.tired = u.done && u.side === 'player' && !u.carriedBy;
       p.arm();
     }
@@ -626,7 +627,7 @@ export class MapView {
       for (let x = 0; x < this.w; x++) {
         const v = Math.round((this.field.land.height(x + 0.5, y + 0.5) + 4) * 8192),
           n = Math.max(0, Math.min(65535, v));
-        this.md.set([n >> 8, n & 255, 0, 0], (this.w * this.h + y * this.w + x) * 4);
+        this.md.set([n >> 8, n & 255], (this.w * this.h + y * this.w + x) * 4);
       }
   }
   /** lights tiles: a map from tile number to its colour, and those that are only a hint */
@@ -637,6 +638,16 @@ export class MapView {
     for (const [k, t] of tiles) this.md.set([...TINTS[t], both && t !== 'hit' && soft?.has(k) ? 230 : 255], k * 4);
     this.marks.needsUpdate = true;
   }
+  /** what can't be seen lies in the dark, and whoever stands there isn't shown */
+  veil(seen: Set<number> | null, unseen: Set<string>) {
+    this.unseen = unseen;
+    for (const p of this.pieces.values()) p.hidden = !!p.u.carriedBy || unseen.has(p.u.id);
+    const fog = this.def.dark?.fog;
+    this.stage.murk = seen ? { color: fog ? '#c9d2d8' : '#1d2038', thick: fog ? 0.86 : 0.84 } : null;
+    for (let k = 0; k < this.w * this.h; k++) this.md[(this.w * this.h + k) * 4 + 2] = !seen || seen.has(k) ? 0 : 255;
+    this.marks.needsUpdate = true;
+  }
+  private unseen = new Set<string>();
   dark() {
     this.light(new Map());
   }

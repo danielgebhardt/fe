@@ -42,6 +42,7 @@ export type Deed =
   | { k: 'talk'; v: Unit }
   | { k: 'seize' }
   | { k: 'leave' }
+  | { k: 'read' }
   | { k: 'free' }
   | { k: 'attack'; w: Carried; v: Unit }
   | { k: 'staff'; c: Carried; v: Unit }
@@ -116,8 +117,10 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
         .filter(([x, y]) => terrain(b, x, y).cost.foot < 90)
         .map(([x, y]) => key(b, x, y)),
     ),
-    way = d.goal.kind === 'leave' ? wayOut(b) : null,
-    exits = new Set(way ? spots(d.goal).map(([x, y]) => key(b, x, y)) : []);
+    fetch = d.goal.kind === 'fetch' ? d.goal : null,
+    out = b.read !== undefined,
+    way = d.goal.kind === 'leave' ? wayTo(b, spots(d.goal)) : fetch ? wayTo(b, out ? fetch.tiles : [[fetch.x, fetch.y]]) : null,
+    exits = new Set(way && !fetch ? spots(d.goal).map(([x, y]) => key(b, x, y)) : []);
   const carts = d.goal.kind === 'bring' ? b.units.filter((v) => v.side === 'ally' && v.hp > 0 && !v.carriedBy) : [];
   const prey = d.goal.kind === 'catch' ? byId(b, d.goal.id) : undefined,
     seen = d.goal.kind === 'catch' ? views(b) : new Set<number>(),
@@ -138,11 +141,11 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
       c = near.length ? Math.min(...near.map((v) => dist(v, { x, y }))) : 0;
     return t.avo * 0.05 + t.def * 0.6 - Math.max(0, c - 3) * 2 - (carts.length ? Math.min(...carts.map((v) => dist(v, { x, y }))) * 0.5 : 0);
   };
-  const seize = 'x' in d.goal && d.goal.kind !== 'guard' ? d.goal : null,
+  const seize = 'x' in d.goal && d.goal.kind !== 'guard' && !fetch ? d.goal : null,
     bossDead = !b.units.some((v) => v.boss && v.hp > 0);
   for (const k of r.stop.keys()) {
     if (wet.has(k) && u.hp < 99) {
-      if (d.flow!.kind === 'tide') continue;
+      if (d.flow?.kind === 'tide') continue;
     }
     const [x, y] = unkey(b, k),
       f =
@@ -152,6 +155,8 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
         (way ? (way.get(k) ?? 40) * 0.8 : 0) -
         (seize && !u.lead && bossDead && x === seize.x && y === seize.y ? 500 : 0);
     if (seize && u.lead && bossDead && x === seize.x && y === seize.y) put(1000, x, y, { k: 'seize' });
+    if (fetch && !u.lead && [[fetch.x, fetch.y], ...fetch.tiles].some(([i, j]) => x === i && y === j)) continue;
+    if (fetch && u.lead && way!.get(k) === 0) put(1000, x, y, { k: out ? 'seize' : 'read' });
     if (d.goal.kind === 'free' && letter(b, x, y) === 'Q' && !b.flags[`seen:${x},${y}`]) put(70 - fear(x, y) * 0.6, x, y, { k: 'free' });
     if (prey && dist(prey, { x, y }) === 1 && (d.talks ?? []).some((t) => t.a === u.id && t.b === prey.id)) put(900, x, y, { k: 'talk', v: prey });
     if (exits.has(k))
@@ -212,11 +217,10 @@ function runs(b: Battle, u: Unit) {
 }
 /** the pens nobody has opened yet */
 const shut = (b: Battle) => b.rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === 'Q' && !b.flags[`seen:${x},${y}`] ? [{ x, y }] : [])));
-/** how far it is on foot to the way out, whoever stands about, with every gate open */
-function wayOut(b: Battle): Map<number, number> {
-  const d = BATTLES[b.id]!,
-    m = new Map<number, number>(),
-    open: [number, number, number][] = spots(d.goal).map(([x, y]) => [0, x, y]);
+/** how far it is on foot to one of these tiles, whoever stands about, with every gate open */
+function wayTo(b: Battle, to: [number, number][]): Map<number, number> {
+  const m = new Map<number, number>(),
+    open: [number, number, number][] = to.map(([x, y]) => [0, x, y]);
   while (open.length) {
     open.sort((p, q) => p[0] - q[0]);
     const [c, x, y] = open.shift()!,
@@ -294,6 +298,7 @@ export function play(id: string, co: Company, seed = 1, max = 40): Result {
           A.v.side = 'player';
           A.v.ai = undefined;
         } else if (A.k === 'seize') b.flags.seized = true;
+        else if (A.k === 'read') b.read = b.turn;
         else if (A.k === 'leave') depart(b, u);
         else if (A.k === 'free') b.flags[`seen:${u.x},${u.y}`] = true;
         else if (A.k === 'attack') {
@@ -306,7 +311,7 @@ export function play(id: string, co: Company, seed = 1, max = 40): Result {
         if (v) return { won: v === 'won', turns: b.turn, fallen: b.gone.filter((g) => co.units.some((q) => q.id === g)), low: low.v, b, hits };
       }
     // the player on paper gets lost in side rooms; a real one would walk to the throne
-    if (b.turn > 16 && 'x' in d.goal && !b.units.some((v) => v.boss && v.hp > 0))
+    if (b.turn > 16 && 'x' in d.goal && d.goal.kind !== 'fetch' && !b.units.some((v) => v.boss && v.hp > 0))
       return { won: true, turns: b.turn, fallen: b.gone.filter((g) => co.units.some((q) => q.id === g)), low: low.v, b, hits };
     endTurn(b);
     b.phase = 'enemy';

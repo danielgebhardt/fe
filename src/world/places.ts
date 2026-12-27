@@ -565,6 +565,159 @@ export function torch(m: Mesh, x: number, y: number, z: number, lamps: Lamp[], w
     m.card([x, y + 0.28 + k, z + 0.08 + k * 0.4], [0, 0, 1], r * 2, r * 2.7, { ramp: 'fire', pat: 'glow', tone: t - 1.2, id, sway: 0.5 });
   lamps.push({ x, y: y + 0.3, z: z + 0.35, r: 3.4, color: warm, flicker: 0.05 });
 }
+/** a bowl of iron on three legs: cold, or with a fire in it */
+export function brazier(m: Mesh, x: number, y: number, z: number, lit: boolean, lamps: Lamp[]) {
+  const id = newId(),
+    p: Paint = { ramp: 'iron', id };
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * 6.283 + 0.5;
+    m.tube(
+      [
+        [x + Math.sin(a) * 0.24, y, z + Math.cos(a) * 0.2],
+        [x + Math.sin(a) * 0.1, y + 0.42, z + Math.cos(a) * 0.08],
+      ],
+      [0.028, 0.024],
+      p,
+      { seg: 5 },
+    );
+  }
+  m.lathe(
+    x,
+    y + 0.38,
+    z,
+    [
+      [0.06, 0],
+      [0.2, 0.08],
+      [0.27, 0.2],
+      [0.24, 0.21],
+    ],
+    { ...p, tone: 0.5 },
+    { seg: 10 },
+  );
+  for (let i = 0; i < 5; i++)
+    m.ball(x + Math.sin(i * 2.4) * 0.11, y + 0.57, z + Math.cos(i * 2.4) * 0.1, 0.08, 0.05, 0.07, { ramp: 'black', id, tone: 0.5 }, 6, 4);
+  if (!lit) return;
+  // three tongues, one inside the other
+  for (const [r, h, t] of [
+    [0.2, 0.52, -1],
+    [0.14, 0.38, 0.4],
+    [0.08, 0.24, 1.6],
+  ] as const)
+    m.lathe(
+      x,
+      y + 0.56,
+      z + 0.02 + (0.2 - r) * 0.8,
+      [
+        [r * 0.7, 0],
+        [r, h * 0.22],
+        [r * 0.72, h * 0.5],
+        [r * 0.3, h * 0.8],
+        [0.004, h],
+      ],
+      { ramp: 'fire', tone: t, id, sway: 0.7 },
+      { seg: 8 },
+    );
+  lamps.push({ x, y: y + 0.9, z: z + 0.3, r: 4.2, color: '#ffa050', flicker: 0.05 });
+}
+/** a wheel on a post: its spokes stand differently once it has been turned */
+export function lever(m: Mesh, x: number, y: number, z: number, turned: boolean) {
+  const id = newId(),
+    wd: Paint = { ramp: 'wood', id };
+  m.box(x, y, z, 0.5, 0.1, 0.4, { ramp: 'stone', id, tone: -0.3 });
+  for (const s of [-1, 1]) m.box(x + s * 0.19, y + 0.1, z, 0.09, 0.62, 0.12, { ...wd, tone: -0.4 });
+  const a0 = turned ? 0.39 : 0,
+    cy = y + 0.66,
+    ring: V3[] = Array.from({ length: 13 }, (_, i) => [x + Math.cos((i / 12) * 6.283) * 0.27, cy + Math.sin((i / 12) * 6.283) * 0.27, z + 0.12]);
+  m.tube(ring, Array(13).fill(0.034), { ramp: turned ? 'gold' : 'iron', id, tone: 0.6 }, { seg: 5 });
+  for (let i = 0; i < 4; i++) {
+    const a = a0 + (i / 4) * 3.1416,
+      c = Math.cos(a),
+      s = Math.sin(a);
+    m.tube(
+      [
+        [x - c * 0.36, cy - s * 0.36, z + 0.12],
+        [x + c * 0.36, cy + s * 0.36, z + 0.12],
+      ],
+      [0.024, 0.024],
+      { ...wd, tone: 0.5 },
+      { seg: 4 },
+    );
+  }
+  m.ball(x, cy, z + 0.14, 0.07, 0.07, 0.05, { ramp: 'iron', id, tone: 0.8 }, 7, 5);
+}
+/** somebody in old mail who sat down nine hundred years ago, hands on the knees, and is still waiting */
+export function seated(m: Mesh, x: number, y: number, z: number, k: number, n: number) {
+  const id = newId(),
+    r = (i: number) => hash2(n, i, 41) - 0.5,
+    mail: Paint = { ramp: 'iron', pat: 'mail', tone: -0.7 + r(1) * 0.8, id },
+    cloth: Paint = { ramp: r(2) > 0 ? 'slate' : 'olive', tone: -0.9, id },
+    bone: Paint = { ramp: 'linen', tone: -1.1, id },
+    lean = r(3) * 0.12,
+    nod = r(4) * 0.05;
+  m.at(x + r(5) * 0.08, y, z + r(6) * 0.06, r(7) * 0.25, k, () => {
+    m.lathe(
+      0,
+      0,
+      -0.02,
+      [
+        [0.23, 0],
+        [0.2, 0.12],
+        [0.15, 0.3],
+        [0.2, 0.46],
+        [0.08, 0.52],
+      ],
+      mail,
+      { seg: 9, sz: 0.72 },
+    );
+    for (const s of [-1, 1]) {
+      m.tube(
+        [
+          [s * 0.09, 0.08, 0.04],
+          [s * 0.17, 0.2, 0.24],
+          [s * 0.14, 0.01, 0.36],
+        ],
+        [0.075, 0.066, 0.05],
+        cloth,
+        { seg: 6 },
+      );
+      m.tube(
+        [
+          [s * 0.19, 0.43, -0.02],
+          [s * 0.25, 0.27, 0.08],
+          [s * 0.16, 0.24, 0.23],
+        ],
+        [0.055, 0.045, 0.034],
+        mail,
+        { seg: 6 },
+      );
+    }
+    m.ball(lean, 0.6 + nod, 0.03, 0.09, 0.1, 0.09, bone, 8, 6);
+    m.lathe(
+      lean,
+      0.61 + nod,
+      0.015,
+      [
+        [0.115, 0],
+        [0.11, 0.06],
+        [0.06, 0.125],
+        [0.012, 0.16],
+      ],
+      { ramp: 'bronze', tone: -0.8 + r(8), id },
+      { seg: 9 },
+    );
+    if (r(9) > 0.1)
+      m.tube(
+        [
+          [0.29, 0, 0.12],
+          [0.31, 0.95, 0.06],
+        ],
+        [0.018, 0.016],
+        { ramp: 'timber', id },
+        { seg: 5 },
+      );
+    if (r(10) > 0.05) m.ball(-0.16, 0.47, 0.02, 0.09, 0.03, 0.07, { ramp: 'olive', id, tone: 0.2 }, 6, 4);
+  });
+}
 export function pillar(m: Mesh, x: number, y: number, z: number, s: Style) {
   const id = newId(),
     p: Paint = { ramp: s.cave ? s.wall : 'marble', pat: s.cave ? 'rock' : 'none', id };

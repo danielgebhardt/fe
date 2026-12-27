@@ -252,7 +252,9 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
   };
   const guard = g.kind === 'guard' ? g : null,
     hold = g.kind === 'hold' || guard,
-    leave = g.kind === 'leave',
+    fetch = g.kind === 'fetch' ? g : null,
+    out = !!fetch && b.read !== undefined,
+    leave = g.kind === 'leave' || out,
     seize = g.kind === 'seize' ? g : null,
     bossDead = !b.units.some((v) => v.boss && v.hp > 0),
     carts = g.kind === 'bring' ? b.units.filter((v) => v.side === 'ally' && v.hp > 0 && !v.carriedBy) : [];
@@ -282,7 +284,7 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
       ((t.heal ?? 0) && u.hp < u.stats.hp * 0.7 ? 6 : 0)
     );
   };
-  const exits = leave ? M.far(u, 'exit', () => spots(g)) : null;
+  const exits = leave ? M.far(u, 'exit', () => (fetch ? fetch.tiles : spots(g))) : null;
   const foesHere = b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy && !v.iron);
   const tag = seize && u.lead && bossDead ? 'seat' : 'foe';
   const talkT = (d.talks ?? []).find((t) => t.a === u.id && !b.flags[t.scene] && byId(b, t.b) && byId(b, t.b)!.side !== 'player' && byId(b, t.b)!.hp > 0),
@@ -292,7 +294,13 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
     aim2: Float64Array | null = null;
   if (M.prey) aimF = M.far(u, 'prey', () => M.ahead);
   else if (g.kind === 'free' && shut(b).length) aimF = M.far(u, 'pens', () => shut(b));
-  else if (tag === 'seat') aimF = M.far(u, 'seat', () => [[seize!.x, seize!.y]]);
+  else if (fetch && !out) {
+    aimF = M.far(u, 'seat', () => [[fetch.x, fetch.y]]);
+    if (!u.lead) {
+      aim2 = aimF;
+      aimF = M.far(u, 'foe', () => foesHere.map((v) => [v.x, v.y]));
+    }
+  } else if (tag === 'seat') aimF = M.far(u, 'seat', () => [[seize!.x, seize!.y]]);
   else if (!hold && !leave) {
     const awake = foesHere.filter((v) => !CAST[v.id]);
     aimF = M.far(u, 'foe', () => awake.map((v) => [v.x, v.y]));
@@ -347,12 +355,15 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
       if (u.lead) put(1000, x, y, { k: 'seize' });
       else continue;
     }
+    if (fetch && !u.lead && [[fetch.x, fetch.y], ...fetch.tiles].some(([i, j]) => x === i && y === j)) continue;
+    if (fetch && !out && u.lead && x === fetch.x && y === fetch.y) put(1000, x, y, { k: 'read' });
     if (canto) {
       put(-fear(x, y) * 1.1 + f0 - (exits ? exits[k]! * 2 : 0) - r.stop.get(k)!.cost * 0.01, x, y, { k: 'wait' });
       continue;
     }
     if (tv && dist(tv, { x, y }) === 1) put(tv === M.prey ? 900 : 80 - fear(x, y) * 0.5, x, y, { k: 'talk', v: tv });
-    if (exits && exits[k] === 0)
+    if (out && u.lead && exits![k] === 0) put(1000, x, y, { k: 'seize' });
+    else if (exits && !fetch && exits[k] === 0)
       put(
         u.lead
           ? 90 - near.filter((v) => !(g.kind === 'leave' && g.wall !== undefined && v.y > g.wall)).length * 30
@@ -516,6 +527,7 @@ function doAct(b: Battle, u: Unit, p: Pl, c: Ctx, w: W) {
     drink(b, u, A.w!);
     if (R) R.pots++;
   } else if (A.k === 'seize') b.flags.seized = true;
+  else if (A.k === 'read') b.read = b.turn;
   else if (A.k === 'leave') depart(b, u);
   else if (A.k === 'visit') {
     visit(b, u, c.co);
@@ -645,6 +657,11 @@ const judge = (b: Battle, fell0: number) => {
   if (b.goal.kind === 'free') {
     const p = pens(b);
     s += p.open * 60 - p.lost * 80;
+  }
+  if (b.goal.kind === 'fetch') {
+    const l = P.find((u) => u.lead),
+      [x, y] = b.read === undefined ? [b.goal.x, b.goal.y] : b.goal.tiles[0]!;
+    if (l) s -= Math.min(60, dist(l, { x, y }) * 2) - (b.read === undefined ? 0 : 60);
   }
   if (b.goal.kind === 'leave') {
     for (const u of P) if (u.hp > 0) s -= u.y < 24 ? (28 - u.y) * 1.2 : 0;

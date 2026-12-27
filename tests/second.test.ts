@@ -149,6 +149,7 @@ describe('the last foes to arrive', () => {
     it(`${d.id} is not won over their heads while they are announced`, () => {
       const b = start(d.id, co(), null, 1);
       for (b.turn = 1; b.turn < 30; b.turn++) {
+        if (b.goal.kind === 'fetch' && b.turn === 3) b.read = 3;
         arrivals(b, 'player', co());
         if (expected(b).length) {
           expect(b.flags.more, `turn ${b.turn}`).toBe(true);

@@ -223,6 +223,12 @@ void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.
 
 /** where units can go, laid over the color of a tile: on the ground by the light, on water by the water itself */
 const TINT = /* glsl */ `
+uniform vec4 murk; // the color of what can't be seen, and how thick it is; the third number of a tile's height says where
+float hid(sampler2D marks, vec2 q, vec2 size){
+  vec2 s = floor(q * 16.) / 16. - .5, f = fract(s); ivec2 a = ivec2(floor(s)), m = ivec2(size) - 1; float v = 0.;
+  for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) { ivec2 t = clamp(a + ivec2(i, j), ivec2(0), m); v += texelFetch(marks, ivec2(t.x, t.y + int(size.y)), 0).b * (i == 0 ? 1. - f.x : f.x) * (j == 0 ? 1. - f.y : f.y); }
+  return floor(v * 5. + .5) / 5.;
+}
 vec3 tint(vec3 col, vec2 q, vec4 m, float time){
   if (m.a <= 0.) return col;
   vec2 f = fract(q); vec2 e = min(f, 1. - f); float edge = min(e.x, e.y) * 32.;
@@ -324,6 +330,7 @@ void main(){
   }
   if (kind != 3. && dusk > 0.) { vec3 lit2 = col * min(glow, vec3(1.1)) * .85; col = dim(col) + lit2 * dusk; }
   if (kind != 4.) col += col * min(glow, vec3(1.1)) * .85 + glow * .035 * step(.12, max(col.r, max(col.g, col.b)));
+  if (murk.a > 0. && marksOn > 0. && kind != 4.) { float k = hid(marks, vec2(p.x, p.z / DZ), mapSize) * murk.a; col = mix(col, murk.rgb * (.55 + dot(col, vec3(.3, .55, .15))), k); }
   // where units can go, drawn into the ground itself
   if (marksOn > 0. && p.y >= bedY && (kind <= 1. || (id == 251. && n.y > .6))) { // 251: the planks of a bridge
     vec2 q = vec2(p.x, p.z / DZ), tile = floor(q); if (tile.x >= 0. && tile.y >= 0. && tile.x < mapSize.x && tile.y < mapSize.y) col = tint(col, q, texelFetch(marks, ivec2(tile), 0), time);
@@ -402,6 +409,7 @@ void main(){
     if (touch > 0.) { if (i == 1 ? torn > .46 : torn > .6 && swell > .5) r = mix(r, wFoam, i == 1 ? .8 : .45); else if (i == 1) r = mix(r, wShallow, .5); break; }
   }
   r *= mix(vec3(1.), sunTint, .6) * (1. - dusk * .7);
+  if (murk.a > 0. && marksOn > 0.) r = mix(r, murk.rgb * (.55 + dot(r, vec3(.3, .55, .15))), hid(marks, q, mapSize) * murk.a);
   vec2 tile = floor(q); if (marksOn > 0. && tile.x >= 0. && tile.y >= 0. && tile.x < mapSize.x && tile.y < mapSize.y) r = tint(r, q, texelFetch(marks, ivec2(tile), 0), time);
   o = vec4(r, 1.);
 }`;
