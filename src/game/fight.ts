@@ -878,7 +878,7 @@ export class Fight implements Scene {
     for (const e of f.exp) {
       const u = R.byId(b, e.id)!;
       const up = f.ups.find((x) => x.id === e.id);
-      await this.learned(u, e.n, up);
+      await this.learned(u, { exp: e.n, from: e.from, up });
       if (up) await this.grown(u, up);
     }
     for (const r of f.ranks)
@@ -900,8 +900,8 @@ export class Fight implements Scene {
     }
   }
   /** without battle scenes a number over the head has to do */
-  private async learned(u: Unit, n: number, up?: R.LevelUp) {
-    if (this.full) return gained(this.app, u, n, up);
+  private async learned(u: Unit, { exp: n, from, up }: R.Earned) {
+    if (this.full) return gained(this.app, u, n, from);
     if (n > 0 && u.hp > 0) {
       this.fx.number(this.at(u), `+${n} EXP`, 'exp');
       if (up) await this.app.wait(0.5);
@@ -1055,7 +1055,7 @@ export class Fight implements Scene {
     p.keen = false;
     p.rest();
     if (r.exp) {
-      await this.learned(u, r.exp, r.up);
+      await this.learned(u, r);
       if (r.up) await this.grown(u, r.up);
     }
     if (r.broke) await this.news(u.id, `${u.name}'s ${r.broke} is used up.`);
@@ -1922,12 +1922,12 @@ export class Fight implements Scene {
     this.panel();
     d.items.splice(d.items.indexOf(c), 1);
     u.items.push({ id: c.id, uses: c.uses });
-    const up = R.gain(this.b, u, 10);
+    const e = R.earn(this.b, u, 10);
     this.seal();
     sfx('gold');
     await notice(this.app, [itemIcon(c.id), `${u.name} took ${an(R.item(c).name)}.`]);
-    await this.learned(u, 10, up);
-    if (up) await levelUp(this.app, u, up);
+    await this.learned(u, e);
+    if (e.up) await levelUp(this.app, u, e.up);
     await this.after();
   }
   private async chat(t: NonNullable<Def['talks']>[number]) {
@@ -2188,7 +2188,7 @@ export class Fight implements Scene {
     await this.app.wait(0.45);
     p.keen = false;
     p.rest();
-    await this.learned(u, r.exp, r.up);
+    await this.learned(u, r);
     if (r.up) await this.grown(u, r.up);
     await this.after();
   }

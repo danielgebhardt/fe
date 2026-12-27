@@ -218,7 +218,7 @@ export type Fight = {
   a: string;
   d: string;
   blows: Blow[];
-  exp: { id: string; n: number }[];
+  /** `from` = what they had before */ exp: { id: string; n: number; from: number }[];
   ups: LevelUp[];
   dead: string[];
   far: boolean;
@@ -391,11 +391,9 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
     if (v.hp <= 0) u.wins = (u.wins ?? 0) + 1;
     if (u.side !== 'player') continue;
     const n = x && !slept ? expFor(u, v, dealt > 0, v.hp <= 0) : 0; // nobody learns anything from striking a sleeper
-    if (n) {
-      out.exp.push({ id: u.id, n });
-      const up = gain(b, u, n);
-      if (up) out.ups.push(up);
-    }
+    const e = earn(b, u, n);
+    if (e.exp) out.exp.push({ id: u.id, n: e.exp, from: e.from });
+    if (e.up) out.ups.push(e.up);
   }
   for (const u of [a, d])
     if (u.hp <= 0) {
@@ -524,6 +522,14 @@ export function gain(b: Battle, u: Unit, n: number): LevelUp | undefined {
     }
   return g;
 }
+/** what somebody really learned, and from where the bar starts: nothing at all once they are as far as they can get, and no more than the last level takes */
+export type Earned = { exp: number; from: number; up?: LevelUp };
+export function earn(b: Battle, u: Unit, n: number): Earned {
+  const from = u.exp;
+  if (u.level >= 20 || n <= 0) return { exp: 0, from };
+  const up = gain(b, u, n);
+  return { exp: u.level >= 20 ? Math.min(n, 100 - from) : n, from, up };
+}
 export function promote(u: Unit, to: string): Partial<Stats> {
   const c = CLASSES[to]!,
     g = c.gain!,
@@ -558,7 +564,7 @@ export const grow = (b: Battle, a: string, c: string, n: number) => {
 };
 
 // ------------------------------------------------------------------ helping and other deeds
-export function heals(b: Battle, u: Unit, c: Carried, v: Unit): { n: number; exp: number; up?: LevelUp; rank?: string; broke?: string } {
+export function heals(b: Battle, u: Unit, c: Carried, v: Unit): { n: number; rank?: string; broke?: string } & Earned {
   const i = item(c),
     before = v.hp;
   if (i.staff === 'heal' || i.staff === 'mend' || i.staff === 'physic') v.hp = Math.min(v.stats.hp, v.hp + i.heal! + stat(u, 'pow'));
@@ -568,7 +574,7 @@ export function heals(b: Battle, u: Unit, c: Carried, v: Unit): { n: number; exp
     broke = wear(b, u, c),
     exp = u.side === 'player' ? Math.min(100, 25 + Math.floor(i.price / i.uses / 20) + (cls(u).tier === 1 ? 1 : 0)) : 0;
   grow(b, u.id, v.id, 2);
-  return { n: v.hp - before, exp, up: exp ? gain(b, u, exp) : undefined, rank, broke };
+  return { n: v.hp - before, ...earn(b, u, exp), rank, broke };
 }
 export const canHelp = (c: Carried, v: Unit) => {
   const i = item(c);
@@ -683,10 +689,10 @@ function widowed(b: Battle): Unit | undefined {
 /** a piper lets somebody beside them who has finished act once more */
 export const canPlay = (u: Unit, v: Unit) =>
   !!cls(u).plays && v !== u && v.side === u.side && v.hp > 0 && v.done && !v.carriedBy && !cls(v).plays && !asleep(v) && dist(u, v) === 1;
-export function pipe(b: Battle, u: Unit, v: Unit): { exp: number; up?: LevelUp } {
+export function pipe(b: Battle, u: Unit, v: Unit): Earned {
   rested(v);
   grow(b, u.id, v.id, 1);
-  return { exp: PIPE, up: gain(b, u, PIPE) };
+  return earn(b, u, PIPE);
 }
 const PIPE = 12;
 /** a side's turn begins: forts heal, poison bites, sleepers wake, and guards notice who stands before them */

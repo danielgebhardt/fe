@@ -34,10 +34,9 @@ export async function notice(app: App, what: Kid | Kid[]) {
   hide(veil);
   await app.wait(0.12);
 }
-export async function gained(app: App, u: Unit, n: number, up?: LevelUp) {
+export async function gained(app: App, u: Unit, n: number, /** what they had before */ before: number) {
   if (n <= 0 || u.hp <= 0) return;
-  const before = up ? (u.level >= 20 ? 100 - n : u.exp + 100 - n) : u.exp - n,
-    bar = el('i', { style: `width:${before}%` }),
+  const bar = el('i', { style: `width:${before}%` }),
     num = el('b', {}, before),
     veil = show(app.ui, el('div', 'veil clear')),
     box = show(veil, el('div', 'expbox', el('span', {}, 'EXP'), el('div', 'xpbar', bar), num));
@@ -49,7 +48,7 @@ export async function gained(app: App, u: Unit, n: number, up?: LevelUp) {
     if (v !== last && v % 3 === 0) sfx('exp');
     last = v;
     bar.style.width = `${v > 100 ? v - 100 : v}%`;
-    num.textContent = String(v >= 100 && up ? v - 100 : v);
+    num.textContent = String(v >= 100 ? v - 100 : v);
   });
   await until(app, veil, 0.4);
   hide(box);

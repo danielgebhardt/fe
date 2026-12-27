@@ -8,14 +8,17 @@ import {
   canSteal,
   doorLeft,
   drop,
+  earn,
   expFor,
   fell,
   fight,
   forecast,
   gain,
+  heals,
   item,
   landing,
   path,
+  pipe,
   promote,
   reach,
   rescue,
@@ -240,6 +243,36 @@ describe('people', () => {
       expect(u.exp).toBe(20);
       expect(Object.keys(up.gains).length).toBeGreaterThan(0);
     }
+  });
+  it('are told only what they really learned: nothing at level 20, and never from below zero', () => {
+    for (const cls of ['soldier', 'general'])
+      for (const [level, exp] of [
+        [20, 0],
+        [19, 99],
+        [19, 5],
+        [5, 40],
+      ] as const) {
+        const u = Object.assign(at(hero('hob'), 0, 0), { level, exp }),
+          v = at(hero('edda'), 0, 1),
+          foe = bad(cls, ['ironlance'], 1, 0, 12),
+          b = field([u, v, foe]),
+          staff = { id: 'heal', uses: 9 };
+        foe.hp = 1;
+        const told = [
+          () => fight(b, u, u.items[0]!, foe).exp.map((e) => ({ exp: e.n, from: e.from })),
+          () => [heals(b, u, staff, v)],
+          () => [pipe(b, u, v)],
+          () => [earn(b, u, 10)],
+        ];
+        for (const f of told) {
+          Object.assign(u, { level, exp });
+          for (const e of f()) {
+            expect(e.from).toBe(level === 20 ? 0 : exp);
+            if (level === 20) expect(e.exp).toBe(0);
+            else expect((e.from + e.exp) % 100).toBe(u.exp);
+          }
+        }
+      }
   });
   it('learn less from weak foes, more from kills and from bosses', () => {
     const u = hero('edda'),
