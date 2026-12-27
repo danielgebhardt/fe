@@ -428,7 +428,7 @@ song keep
 > The fighting has stopped, and everybody is looking at her, and she can't remember how she wanted to begin.
 right tamsin
 tamsin: I'm not going to tell you that we'll win.
-tamsin: I can't tell you how to save them, either. I don't know it yet. I only know that somebody can be called back by a person who knows them, because we've done it. Twice.
+tamsin: I can't tell you how to save them, either. I don't know it yet. I only know that one person can call back one other person, because we've done it. Twice.
 tamsin: Lord Maule can do sums. I can't argue with his numbers. But he'll never have to look at them, and Ambrose has them in a book, and they've got names.
 left ambrose
 > So Ambrose reads. He reads for an hour. It gets dark, and somebody holds a lantern for him.
@@ -473,5 +473,115 @@ lucan: The regent has put a garrison in. A small one. One old knight holds the g
 > Tamsin has stopped eating.
 tamsin: ...What does he do when nobody comes?
 lucan(sad): They say that he walks along the wall in the evening, and counts the barricades.
+`,
+  // ================================================================ Chapter 17
+  c17a: `
+bg h green morning
+song pass
+> October. There is frost on the grass. Forty wagons of flour stand in a row behind the last hill before the Old Watch.
+left finch
+right tamsin
+finch: I was up there all night. The regent has twenty men inside. They aren't Sworn, they're only paid. They play cards.
+finch(sad): He doesn't play cards.
+tamsin: What does he do?
+finch: He's put up barricades, in the very spots where we had ours. There are new locks on the side doors. In the evening he walks around and tries all of them.
+finch: If I had to rob that place, I'd rob a different one.
+if hurt:garrick
+finch(sad): He doesn't limp. That's what I didn't like. The leg bends the wrong way when he walks, and he doesn't limp.
+fi
+left lucan
+lucan: There isn't another road for a wagon. If the flour stays here, there will be nothing to eat at twenty-two bells this winter.
+right edda
+edda(angry): Flour. You want to talk about *flour* now?
+lucan(sad): I was trying not to talk about the other thing.
+left tamsin
+tamsin: Then I will. It's Garrick. He's the best knight I know, and he won't go easy on us, because he isn't allowed to. Nobody goes near him alone.
+left emeric
+right tamsin
+emeric: And once he is down, you can't be the one who calls him back. I'm sorry. I've looked at it from every side.
+emeric: It takes somebody who gives up a place on the banner. You have none. You only hold the pole.
+tamsin(sad): I know. I've known it since the day Hob did it.
+> Nobody says anything. Edda looks at the pole, all the way up, and then at the fort.
+`,
+  c17b: `
+garricktin: This road is closed, my lady.
+tamsin: Garrick! It's me!
+garricktin(sad): I know who it is. I have been told: "Hold the gate, and let nobody through." She was more careful with her words... this time.
+garricktin: She didn't say that I have to be quiet about it. So. A troop comes up the western road on the third turn of the glass. The one from the east comes... later.
+garricktin(shut): And the wood of the side doors is old. I have put it in my report. Nobody reads my reports.
+edda(sad): He's *helping*.
+garricktin(sad): Please don't come at me one at a time. I have taught most of you. I know what you are going to do.
+`,
+  c17t: `
+left tamsin
+right garricktin
+tamsin: It's cold up here. Haven't they given you a blanket?
+garricktin: One has to ask for it. I can't... ask for things.
+tamsin(sad): Are you in there? The whole time?
+garricktin(shut): ...
+garricktin: You are dropping your shoulder, my lady.
+tamsin(sad): I know.
+garricktin(sad): Then from the left. Quickly. Please.
+`,
+  c17c: `
+bg fort green gold
+song none
+> He sits against the gatepost. His sword has fallen on the stones, and his hand is still reaching for it.
+> He looks at the hand as if it belonged to somebody with bad manners.
+left tamsin
+right garricktin
+garricktin: You should stand farther back, my lady. I have been told to hold it. I am still... holding it.
+tamsin: Look up. Do you remember this one?
+> She tips the pole until a faded blue ribbon hangs in front of his face.
+garricktin(sad): Twenty years. ...I moved it up a little. So that you'd know that I still could.
+tamsin: Can you now?
+garricktin(sad): No.
+> His fingers have found the sword.
+song grief
+left edda
+> Edda has untied something from the top of the pole. It's only a hair ribbon, and it isn't even a good one any more.
+edda: Give me your arm. No, the one with the sword in it, you stubborn man.
+> He can't. So she takes it. She winds the ribbon around his wrist twice and makes a bow, because that is the only knot she can do with her hands shaking.
+edda: When I was six, I fell into the mill pond. You came in after me in your armor. And then you told my mother that you had slipped.
+edda(sad): Garrick Thorne. Come home.
+> For a moment nothing happens. The hand lets go of the sword, one finger after the other.
+> The tin goes out of his eyes slowly, like frost off a window.
+out garricktin
+right garrick sad
+garrick: ...I *did* slip.
+edda(glad): You did not!
+garrick(sad): I was awake, you know. All the time. I heard every word I said.
+garrick: I'd like to sit here for a moment, if nobody needs the gate.
+if hurt:garrick
+> He tries to stretch out his bad leg, and goes white in the face. Then he begins to laugh.
+garrick(glad): It hurts! Do you know that nobody has asked that leg how it feels since the summer?
+garrick: It won't carry me into another battle, my lady. I believe it's allowed to say so now.
+fi
+left tamsin
+tamsin: Your collar is crooked.
+garrick(shock): Is it?
+> She straightens it. It takes her rather a long time.
+song home
+> Then she unties the blue ribbon and puts it into his hand.
+tamsin: That one's yours. You don't have to do anything with it.
+garrick: May I hold on to it for a few days? I haven't decided anything since June. I'd like to go about it slowly.
+black
+bg : green dusk
+> In the evening the wagons go through the gate, one behind the other.
+if hurt:garrick
+> Garrick has been given a barrel to sit on, and a blanket. He had to ask for it. He counts the wagons.
+else
+> Garrick stands beside it with a blanket around his shoulders. He had to ask for it. He counts the wagons.
+fi
+left edda
+right garrick
+garrick: There is a gap at the top of that pole. That was the first one that anybody tied to it.
+edda: I know. I keep looking at it. It's a strange feeling, like walking around without shoes. I could simply go home.
+garrick: Are you going to?
+edda: I've got a drawer full of ribbons at home. I'd have to go there to get one, wouldn't I? ...I don't know yet. Ask me tomorrow.
+garrick(glad): I will. One should always ask.
+left lucan
+lucan: Forty. That's all of them.
+garrick: Forty-one, my lord. The last one is full of hens.
 `,
 };

@@ -139,6 +139,8 @@ const D4 = [
   [1, 0],
   [-1, 0],
 ] as const;
+/** what one has come for may stand behind a locked door: then it is broken down, key or not */
+const besieged = (b: Battle) => b.goal.kind === 'seize' || (b.goal.kind === 'boss' && !!BATTLES[b.id]!.post);
 const hasKey = (u: Unit, what: 'D' | 'X') =>
   u.cls === 'rogue' || u.items.some((i) => (i.id === 'lockpick' && canUse(u, item(i))) || i.id === (what === 'D' ? 'doorkey' : 'chestkey'));
 function field(b: Battle, type: string, goals: [number, number][], doors: boolean): Float64Array {
@@ -216,7 +218,7 @@ class Mind {
         .map(([x, y]) => key(b, x, y)),
     );
     this.seen = views(b);
-    this.doors = b.goal.kind === 'seize' || b.units.some((u) => u.side === 'player' && u.hp > 0 && hasKey(u, 'D'));
+    this.doors = besieged(b) || b.units.some((u) => u.side === 'player' && u.hp > 0 && hasKey(u, 'D'));
     this.keys = b.units.some((u) => u.side === 'player' && u.hp > 0 && hasKey(u, 'D'));
     if (this.d.goal.kind === 'catch') {
       this.prey = byId(b, this.d.goal.id);
@@ -320,7 +322,7 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
     aimF = M.far(u, `calls${wants.map(([x, y]) => `${x},${y}`).join(' ')}`, () => wants);
     if (g.kind !== 'winch' && !(g.kind === 'moot' && u.lead)) {
       aim2 = aimF;
-      aimF = M.far(u, 'foe', () => foesHere.filter((v) => !CAST[v.id]).map((v) => [v.x, v.y]));
+      aimF = M.far(u, 'foe', () => foesHere.filter((v) => strikes(v)).map((v) => [v.x, v.y]));
     }
   } else if (herd.length) aimF = M.far(u, 'herd', () => herd.map((v) => [v.x, v.y]));
   else if (g.kind === 'free' && shut(b).length) aimF = M.far(u, 'pens', () => shut(b));
@@ -332,7 +334,7 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
     }
   } else if (tag === 'seat') aimF = M.far(u, 'seat', () => [[seize!.x, seize!.y]]);
   else if (!hold && !leave) {
-    const awake = foesHere.filter((v) => !CAST[v.id]);
+    const awake = foesHere.filter((v) => strikes(v));
     aimF = M.far(u, 'foe', () => awake.map((v) => [v.x, v.y]));
     const boss = foesHere.find((v) => v.boss);
     if (boss && (seize || g.kind === 'boss')) aim2 = M.far(u, 'boss', () => [[boss.x, boss.y]]);
@@ -346,11 +348,11 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
         if ('HVQ'.includes(letter(b, x, y))) things.push([x, y]);
       }
   }
-  const force = !M.keys && g.kind === 'seize' && weapons(u).length > 0,
+  const force = (!M.keys || g.kind === 'boss') && besieged(b) && weapons(u).length > 0,
     keyD = hasKey(u, 'D') || force,
     keyX = hasKey(u, 'X');
   let gate: Float64Array | null = null;
-  if (keyD && w.greed && b.rows.some((r) => r.includes('D'))) {
+  if (keyD && (w.greed || force) && b.rows.some((r) => r.includes('D'))) {
     const ds: [number, number][] = [];
     b.rows.forEach((r, y) =>
       [...r].forEach((c, x) => {
@@ -433,7 +435,7 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
     if (keyX && letter(b, x, y) === 'X') put(45 * w.greed - fear(x, y) * 0.8, x, y, { k: 'chest' });
     if (keyD) for (const [i, j] of D4) if (letter(b, x + i, y + j) === 'D') put(24 - fear(x, y) + f, x, y, { k: 'door', at: [x + i, y + j] });
     for (const v of foesHere) {
-      if (!foes(u, v) || CAST[v.id]) continue;
+      if (!foes(u, v) || !strikes(v)) continue;
       const n = dist({ x, y }, v);
       if (n > 3) continue;
       for (const q of weapons(u)) {
@@ -481,6 +483,8 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
   }
   return best.v;
 }
+/** a foe one means to strike: not somebody who can still be talked to, unless they are what the battle is about */
+const strikes = (v: Unit) => !CAST[v.id] || !!v.boss;
 const inTurn = (p: Unit, q: Unit) =>
   Number(!!cls(p).plays) - Number(!!cls(q).plays) ||
   (staves(p).length && !weapons(p).length ? 1 : 0) - (staves(q).length && !weapons(q).length ? 1 : 0) ||

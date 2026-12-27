@@ -363,6 +363,17 @@ export const PLACES: Place[] = [
     after: 'A ring of old stones on a hill. A few traders have stayed, because wherever lords have been, somebody forgets a purse.',
   },
   {
+    id: 'watch2',
+    name: 'The Old Watch',
+    at: [28, 11],
+    over: 'watch',
+    battle: 'c17',
+    needs: ['c16'],
+    then: ['garrick'],
+    text: 'The old fort on the north road. One knight holds the gate for the regent, and not even a hen has got past him.',
+    after: 'The gate of the old fort stands open, and wagons go through it all day. Somebody has oiled the hinges.',
+  },
+  {
     id: 'tower',
     name: "Percival's Tower",
     at: [33, 27],
@@ -411,6 +422,7 @@ export const WHOLE = [
   'c14',
   'c15',
   'c16',
+  'c17',
 ];
 /** who comes to the company in which battle */
 export const COMES: Record<string, string[]> = {
@@ -429,4 +441,5 @@ export const COMES: Record<string, string[]> = {
   s8: ['idris'],
   c15: ['ambrose'],
   c16: ['ottilie'],
+  c17: ['garrick'],
 };
