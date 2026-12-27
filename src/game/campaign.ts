@@ -10,6 +10,7 @@ import { bringIn, sendOut, sendRaw } from '../ui/transfer.ts';
 import { recall } from './said.ts';
 import { recapPage } from '../ui/help.ts';
 import { atHome } from '../story/script.ts';
+import { witnessed } from '../rules/battle.ts';
 import { hero, start } from '../rules/setup.ts';
 import { BATTLES } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
@@ -305,6 +306,8 @@ export class Campaign {
           .map((id) => `new:${id}`),
         ...g.done.map((id) => `won:${id}`),
         ...(g.next?.saw ?? []).map((q) => `saw:${q}`),
+        ...g.seen.filter((q) => q.startsWith('saw:')),
+        ...g.lost.filter((id) => CAST[id]?.plot).map((id) => `hurt:${id}`),
       ],
       g.lost.filter((id) => !CAST[id]?.plot),
     );
@@ -430,7 +433,7 @@ export class Campaign {
         }
         g.round = g.before = g.defeat = undefined;
         const { came } = homecoming(g, o.b);
-        g.next = { id, part: 'after', picked: null, saw: SAW.filter((q) => o.b.flags[q]) };
+        g.next = { id, part: 'after', picked: null, saw: witnessed(o.b) };
         keep(g);
         void came;
         done('on');
@@ -539,8 +542,6 @@ export class Campaign {
 }
 /** after this long the story so far is told on Continue */
 const AWAY = 3 * 3600e3;
-/** what the scene after a battle may ask about */
-const SAW = ['awake'];
 const where = (g: Game) => {
   const id = g.battle?.id ?? g.defeat?.id ?? g.next?.id ?? nextOf(g.done)?.battle;
   return id ? `${BATTLES[id]!.no}: ${BATTLES[id]!.name}` : 'The road so far';

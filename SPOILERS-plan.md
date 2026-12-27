@@ -1,6 +1,6 @@
 # The plan for chapters 7 to 26 (SPOILERS: Daniel plays without knowing any of this)
 
-> Part A is live (2026-12-26): chapters 7 to 9, side battles 4 and 5, tower floors 1 to 4, the western half of the map, friends' talks up to the third for everybody but Garrick. Next is part B, after the review Daniel asked for.
+> Part A is live (2026-12-26): chapters 7 to 9, side battles 4 and 5, tower floors 1 to 4, the western half of the map, friends' talks up to the third for everybody but Garrick. Next is part B. The story from 10 on was gone over on 2026-12-26 (STORY-1 to 24, all settled): the rules of the banners and who knows what when stand in `SPOILERS-story.md`, and they come first.
 
 What happens and why stands in `SPOILERS-story.md`. This is the framework: battles, people, rewards, new rules, order of building.
 Asked for by Daniel on 2026-12-26: 15 to 20 hours, more variety in missions, bigger maps, a dozen side battles more, a challenge tower, **no split path**. Daniel said yes to the structure the same day.
@@ -26,9 +26,9 @@ Every chapter has a goal or a rule that the one before it didn't have. "New" = h
 | 8 | Low Water | Get three carts of children across | **New:** the tide covers and uncovers the causeways every third turn (shown a turn ahead); allies who walk by themselves | 18 x 22, sand | 10 / 18 / 8 |
 | 9 | Saint Avis | Let nobody reach the chapel door for 8 turns | **New:** place four barricades before the battle; foes who make for a tile and not for you | 18 x 20, abbey | 11 / 24 / 8 |
 | 10 | The Drowned Tomb | Reach the king's chair, then get out | **New:** levers raise and lower the water; dark rooms, sight of 4 tiles, torches | 20 x 24, inside | 10 / 20 / 9 |
-| 11 | The Column | Reach the far side unseen | **New:** sleepers who wake if one fights beside them, sentries whose view is drawn on the ground; fighting is the worse way | 22 x 24, night | 8 / 20 / 8 |
-| 12 | Two Banks | Defeat Trent's two sergeants | The company is split in two by the player, a river between; what one bank opens helps the other | 22 x 22 | 12 / 24 / 8 |
-| 13 | Nine Ribbons | Hold the hill for 7 turns | A small company without half of its people, who come back on turn 5 | 14 x 16 | 7 / 18 / 7 |
+| 11 | The Column | Reach the far side unseen | **New:** sleepers (seated or grey, no health bar, never a target by default; a count of those struck down stands under the goal) who wake if one fights beside them, sentries whose view is drawn on the ground; fighting is the worse way | 22 x 24, night | 8 / 20 / 8 |
+| 12 | Two Banks | Defeat Trent's two sergeants (this opens the ford for the wounded) | The company is split in two by the player, a river between; what one bank opens helps the other. One person was hurt in the scene before and can't be picked | 22 x 22 | 12 / 24 / 8 |
+| 13 | Nine Ribbons | Hold the hill for 7 turns | A small company without half of its people, who come back on turn 5, on the road and not on the hill: their choice | 14 x 16 | 7 / 18 / 7 |
 | 14 | Three Bells | Silence three bell towers | **New:** three places to seize in any order; each bell still ringing calls foes every second turn | 24 x 24, night, town | 12 / 26 / 9 |
 | 15 | The Purser's Barges | Stop three barges | **New:** the goal moves: barges go down the river each turn, and one must jump aboard from the landings | 28 x 14, towpath | 10 / 22 / 7 |
 | 16 | Kingsmoot | Win over three of the five lords | **New:** a third side that fights nobody until spoken to; lords can be hurt by the foe and then listen better | 22 x 22, standing stones | 10 / 24 / 8 |
@@ -39,9 +39,9 @@ Every chapter has a goal or a rule that the one before it didn't have. "New" = h
 | 21 | Up the Ash | Take the flagship | **New:** decks: boats are joined by planks that shift every other turn; whoever stands on a boat goes with it | 26 x 18, river | 11 / 24 / 8 |
 | 22 | The White Bridges | Bring 12 of 20 townspeople to their own | **New:** a townsperson beside the right Sworn sets them free; the pairs are shown by a thread; three bridges | 24 x 28, city | 13 / 30 / 9 |
 | 23 | The King's Rooms | Bring the king to the hall | Dark, doors, guards with a view (from 11), and a boy of 10 who knows the secret passages | 20 x 22, palace | 9 / 22 / 8 |
-| 24 | The Regent | Reach the chair before the snow lies (8 turns) | A race through a hall in three parts; the regent weakens by the turn and must live | 18 x 22 | 12 / 22 / 7 |
-| 25 | Stay With Me | Call everyone back | **New:** each turn more of ours stand still; whoever is their friend frees them by standing beside them. Friendships of the whole game count, everybody else needs two turns | 20 x 20, square | 13 / 16 / 6 |
-| 26 | The First Banner | Unravel it | Four corners to be held at once, then the pole; the **whole** company comes, 14 at first and the rest on turn 3 | 20 x 26, snow | 14 / 26 / 9 |
+| 24 | The Regent | Reach the chair while the regent still breathes (8 turns) | A race through a hall in three parts. His breath is shown and goes down by the turn; the goal says what happens if it runs out | 18 x 22 | 12 / 22 / 7 |
+| 25 | Stay With Me | Call everyone back | **New:** each turn more of ours stand still; whoever is their friend frees them by standing beside them. Friendships of the whole game count (one turn). Osric can wake anybody, in two turns, so nobody needs a friend to be saved | 20 x 20, square | 13 / 16 / 6 |
+| 26 | The First Banner | Unravel it | Four corners to be held at once, each with a word that changes the rules around it; then Tamsin at the pole; the **whole** company comes, 14 at first and the rest on turn 3 | 20 x 26, snow | 14 / 26 / 9 |
 
 ### Bosses: each asks for something else, none has a big pool of health
 A hint before the battle, none during it, and a visible sign when something changes.
@@ -59,17 +59,18 @@ A hint before the battle, none during it, and a visible sign when something chan
 | 16 | Trent | Hits lords, not us. Leaves at half health |
 | 17 | Garrick | Holds the gate, swaps lance and sword by who comes, gets a wall of two men back every other turn |
 | 18 | Sir Alban Maule | Rushes the chair, never looks at anybody else |
-| 19 | Crane | Comes on slowly over the whole field and stops whenever somebody of ours stands between her and those who run |
+| 19 | Crane | Comes on slowly over the whole field and stops whenever somebody of ours stands between her and those who run. Never pursues, and loses her command for it afterwards |
 | 20 | Trent | Commands: each turn two of his people act a second time. Alone he is nothing |
 | 21 | Pask again | Cuts planks |
-| 22 | Captain Fennimore of Larkmoor, Sworn | Can't be beaten for good: the baker of Larkmoor has to reach him |
+| 22 | Captain Fennimore of Larkmoor, Sworn | Can't be beaten for good: Dorrit Birch, the baker of Larkmoor and Tolly's mother (met in 20), has to reach him |
 | 23 | Chamberlain Thrale, hexer | Puts out lamps; is where the light went out last |
-| 24 | Sir Anselm Roake | Takes the blows meant for the regent's guard; strongest while he stands next to one |
+| 24 | Sir Anselm Roake | Takes the blows meant for the regent's guard; strongest while he stands next to one. Goes for Tamsin's banner and nobody else. Beaten, he still gets up in the scene afterwards |
 | 25 | nobody | |
-| 26 | The First Banner and four captains of cloth | A captain comes back unless all four corners are held; then the pole has three turns bare |
+| 26 | The First Banner, a captain of cloth at each corner | Each corner has a word: "Stand!" (whoever begins the turn there can't leave that turn), "Stop!" (whoever comes near has one step left), "Swear." (whoever ends a turn there alone turns their back on the others: no help from friends), "Stay with me" (hits nobody, heals the other three). Someone with an answer (Garrick or Perpetua, Edda, anybody set free, Osric) isn't touched by theirs. A captain comes back unless all four corners are held; then the pole has three turns bare |
 
 ## Side battles (5 live, 10 new)
 Each belongs to one of the company, tells something about them, and gives a person or a weapon. Open until chapter 24, and never needed. If the person it belongs to has fallen, it stays closed (6, 8 and 13 can always be played).
+They are played in any order, long after they opened: their scenes name no next place, no "tonight we leave", and no reason that a later chapter has settled, or have an `if won:…` for it. Nothing the story needs is told only here.
 | Id | After | Name | Whose | Mission | Reward |
 |---|---|---|---|---|---|
 | s4 | 7 | Butter's Cliff | Signe | Open four pens before the poachers haul the gryphons off | Cliff Lance: light, strong against fliers |
@@ -80,10 +81,10 @@ Each belongs to one of the company, tells something about them, and gives a pers
 | s9 | 14 | The Good Blanket | Corbin, Wystan | Horse thieves: a race over open country, 7 turns | Two halves of one weapon, stronger side by side |
 | s10 | 15 | The Marigold | Magnus | Keep the winch going for 8 turns until the ferry is up | Boat Hook: an axe that reaches two tiles |
 | s11 | 16 | Dinner at Ferrers | Lucan | A cousin has taken the house: take it back without killing the household | Warden's Lance |
-| s12 | 17 | Eleven People and a Cart | Garrick | Twelve against forty on a hill, with things to roll down it | Rosamund's sword, for Tamsin |
-| s13 | 18 | Thimble's Wing | Rhosyn | All fliers: talk down four of her old wing among the others | Wing Lance; each one saved comes to chapter 22 |
-| s14 | 20 | The Goose | Edda | The goose is back, and is a boss | Poacher's Bow, three tiles |
-| s15 | 21 | The Burning College | Emeric, Ambrose | Carry six crates of books out of the fire | Two rare spells, and Hale's own page |
+| s12 | 17 | Eleven People and a Cart | Garrick | Garrick tells it by the fire, and it is played as he tells it, twenty years ago: his old company of eleven (Rosamund, he, nine others, made up for this battle) against forty on a hill, with things to roll down it. Nobody of ours can be lost in a story. The sword is dug out afterwards, today | Rosamund's sword, for Tamsin |
+| s13 | 18 | Thimble's Wing | Rhosyn | All fliers: talk down four of her old wing among the others | Wing Lance; each one saved comes to chapter 22. Mabyn isn't among them: she is met at the bridges by everybody |
+| s14 | 20 | The Goose | Edda | Larkmoor sank its bell in the pond before Trent came, and needs it back. The goose lives there now, and is a boss | Poacher's Bow, three tiles |
+| s15 | 21 | The Burning College | Emeric, Ambrose | Carry six crates of books out of the fire | Two rare spells, and Hale's own page: why she made the law. Nothing in it is needed |
 
 ## Sir Percival's Tower
 Percival is "too ill" for an oath and lives in a ruined tower behind Fairlawn, with everybody else who would rather not go to Calloway. They have nothing to do, so they fight each other for pie. He greets the company as strangers if side battle 2 wasn't played.
@@ -103,13 +104,13 @@ Percival is "too ill" for an oath and lives in a ruined tower behind Fairlawn, w
 | Jory Larke | piper (**new class**: lets somebody act again; doesn't fight) | 8 | 12 |
 | Ambrose Pell | monk | 12 | 15 |
 | Dame Ottilie Brandt | general | 4 | 16, if spoken to; else after the battle |
-| Garrick | paladin | 8 | 17 again. His old self was not kept when he left, so he returns by a new row; friendships are still in the save. If he fell before chapter 4 in Classic he comes back in scenes only |
-| Isaura Crane | general | 9 | 20, if at most three sleepers were killed in chapter 11. If not, she fights as an ally in 20 and 22 and goes her own way. The scene before 11 says plainly that they can't lift an arm |
+| Garrick | paladin | 8 | 17 again. His old self was not kept when he left, so he returns by a new row; friendships are still in the save. If he fell before or in chapter 4 in Classic (`hurt:garrick`) he comes back in scenes only: the oath kept him going on a leg that was done for (said in 4, 6 and 7) |
+| Isaura Crane | general | 9 | 20, by talking to Tamsin after she has taken her stand anyway, if one of two is true: at most three sleepers struck down in 11 (counted on the screen; she names the number), or at most three of Larkmoor's garrison killed in 20 (the goal says that they can be woken). If neither, she fights as an ally in 20 and 22 and goes her own way |
 | Wren, Ysmay, Idris, Percival | rogue, hexer, mercenary, champion | 13, 13, 14, second class 6 | s5, s6, s8, tower 8 |
 
 Nobody of the story can be missed. Those of the side battles can.
 **Friends**: every newcomer gets three pairs, and every pair of the first thirteen has its talks up to the third (only Garrick's wait for him: with Tamsin and Magnus). New ones: Rhosyn with Signe, Tamsin, Hob. Perpetua with Linnet, Garrick, Magnus. Tolly with Hob, Edda, Finch. Jory with Magnus, Corbin, Ysmay. Ambrose with Emeric, Linnet, Tolly. Ottilie with Lucan, Garrick, Percival. Crane with Garrick, Tamsin, Rhosyn. Wren with Finch, Linnet, Idris. Idris with Nadira, Wystan, Wren. Ysmay with Emeric, Nadira, Jory. Percival with Corbin, Ottilie, Hob.
-Chapter 25 needs a friend for everybody, so nobody may be without a pair that lives.
+A living friend makes chapter 25 quicker for somebody, and is never needed: Osric wakes whoever has none.
 
 ## Growth
 - About half a level per foe: who fights often is at 9 or 10 after chapter 6, promoted (level 10 or more) between chapters 9 and 14, and at about level 6 of the second class at the end of the story, 12 or so with everything. Newcomers come a little under the average of the best eight.
