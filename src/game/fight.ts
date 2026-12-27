@@ -52,7 +52,8 @@ export class Fight implements Scene {
     return this.plan?.u.past === 'busy';
   }
   private set left(on: boolean) {
-    if (this.plan) this.plan.u.past = on ? 'busy' : undefined;
+    // (whoever has acted and only rides on may not act again)
+    if (this.plan && !this.plan.canto) this.plan.u.past = on ? 'busy' : undefined;
   }
   /** fights are seen from the side: all, or those of the company's own turn */
   private get full() {
@@ -1429,7 +1430,9 @@ export class Fight implements Scene {
     u.spent = P.spent + (P.reach.get(met ? R.key(this.b, x, y) : k)?.cost ?? 0);
     this.view.arrow.mesh.visible = false;
     if (met) {
-      this.left = true;
+      // what is kept now must not give anything back: the ride after a deed ends here, before a walk one may still act
+      if (P.canto) u.done = true;
+      else this.left = true;
       this.cover();
       this.keep(this.b);
       sfx('warn');

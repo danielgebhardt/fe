@@ -42,6 +42,7 @@ const tap = async (s: string) => {
     for (let i = 0; i < 50 && !(await p.evaluate(q)); i++) await go(0.4);
     return p.evaluate(q);
   };
+const kept = () => p.evaluate((k) => JSON.parse(localStorage.getItem(k)!), `${KEY}.save1.v1`) as Promise<Game>;
 const text = (s: string) => p.locator(s).last().innerText(),
   game = <T>(q: string) => p.evaluate(`(() => { const g = __bn.game.g; return ${q}; })()`) as Promise<T>;
 await p.addInitScript(`window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move"]')`);
@@ -140,6 +141,8 @@ if (out) {
   await tap(`.head[data-who=${out}]`);
   const now = await on();
   must(now !== first && now.includes(out), 'somebody else comes');
+  // (an orderly way out keeps the game once more, a phone that runs out of memory doesn't: so this looks at what is kept right after the tap)
+  must((await kept()).last.includes(out), 'and that is kept with the tap');
   await tap('#close');
   await tap('#march');
   await go(0.5);
@@ -246,4 +249,14 @@ await tap('#sellall');
 must((await game<number>('g.co.convoy.length')) === many - 3 && (await game<number>('g.co.gold')) > gold, 'three are sold in one go');
 await tap('#undo');
 must((await game<number>('g.co.convoy.length')) === many, 'and taken back');
+await tap('.page.tall #close, .page:has(#tabsell) #close');
+// setting out counts from the tap on, not only when the picture has gone dark
+await p.evaluate(`(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.battle === 'c6'); a.paint(); })()`);
+await go(0.3);
+await tap('#march');
+must(await until(`!!document.querySelector('.crowd')`), 'the page before a battle once more');
+must(!(await kept()).next, 'nobody has set out yet');
+await p.evaluate(`document.querySelector('#battle').click()`);
+await p.evaluate(`(async () => { for (let k = 0; k < 40; k++) await null; })()`);
+must((await kept()).next?.id === 'c6', 'the company has set out, and that is kept before the picture goes dark');
 await b.close();

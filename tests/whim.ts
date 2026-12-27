@@ -26,6 +26,7 @@ type Fight = {
   left: boolean;
   view: View & { look: (x: number, y: number, at: boolean) => void };
   tap: (x: number, y: number) => void;
+  hides: (u: Unit) => boolean;
   dropSpots: (u: Unit) => [number, number][];
 };
 type Atlas = { walking: boolean; sel: unknown; tap: (x: number, y: number) => void; view: Fight['view'] };
@@ -55,6 +56,7 @@ let way: string[] = [];
 const been = new Set<number>();
 /** what was chosen last, for the report and to tell one kind of moment from another */
 let deed = '';
+let plan: Plan | null = null;
 let last = '',
   taps = 0,
   paged = false;
@@ -84,6 +86,8 @@ Storage.prototype.setItem = function (k: string, v: string) {
   last = p;
   taps = 0;
   paged = false;
+  // (whoever opens the game anew has forgotten what they were about to do)
+  plan = null;
   // to and fro between two places: something else has to come up the second time
   if (been.has(hash(p))) write.call(localStorage, ROUNDS, String(rounds() + 1));
   been.add(hash(p));
@@ -156,6 +160,7 @@ function onward(a: Game | null, g: Game): string[] {
     if (gone.length) out.push(`no longer ${what}: ${gone.join()}`);
   }
   const b = a.battle;
+  if (b && g.battle) out.push(...again(b, g.battle));
   if (b?.over === 'won' && !(g.next?.part === 'after' && g.next.id === b.id) && !(g.battle?.over === 'won')) out.push(`${b.id} was won, and that is forgotten`);
   if (a.next?.part === 'after' && !g.next && !g.done.includes(a.next.id)) out.push(`${a.next.id} was won, and that is forgotten`);
   if (b?.over === 'won' && g.next?.part === 'after') {
@@ -166,6 +171,18 @@ function onward(a: Game | null, g: Game): string[] {
       if (![...g.co.units, ...g.away].some((v) => v.id === u.id) && !g.lost.includes(u.id)) out.push(`${u.id} never came home from ${b.id}`);
   }
   return out;
+}
+/** within a turn nobody gets back what they have done: free, may only act, may only ride on, finished (a piper alone lets somebody begin once more) */
+function again(a: Battle, b: Battle): string[] {
+  if (a.id !== b.id || a.turn !== b.turn || a.dawn || a.phase !== 'player' || b.phase !== 'player') return [];
+  const far = (u: Unit) => (u.done ? 3 : u.past === 'ride' ? 2 : u.past === 'busy' ? 1 : 0),
+    was = (u: Unit) => R.byId(a, u.id);
+  if (b.units.some((u) => R.cls(u).plays && was(u) && far(u) > far(was(u)!))) return [];
+  return b.units.flatMap((u) =>
+    u.side === 'player' && u.hp > 0 && was(u)?.side === 'player' && far(u) < far(was(u)!)
+      ? [`${u.id} may do more than before (${far(was(u)!)} to ${far(u)})`]
+      : [],
+  );
 }
 /** what is on the screen */
 function moment(): string {
@@ -210,8 +227,7 @@ const click = (e: HTMLElement | undefined, what?: string) => {
   e.click();
   return t;
 };
-let plan: Plan | null = null,
-  /** has had enough of this battle and wants to begin it again */ anew = false,
+let /** has had enough of this battle and wants to begin it again */ anew = false,
   /** what somebody is about to drink, by its place in their bag */ sip: { at: number; n: number } | null = null,
   rest = 0;
 /** a page over the map or the battle: anything on it, and before long the way out */
@@ -269,6 +285,12 @@ function tile(x: number, y: number) {
   way.push(`tile ${x},${y}`);
   F.view.look(x, y, true);
   F.tap(...spot(app.stage, F.view, x, y));
+}
+/** now and then a walk goes to where somebody stands whom nobody can see */
+function blind(f: Fight): number | undefined {
+  const l = f.b.units.filter((u) => u.hp > 0 && !u.carriedBy && f.hides(u)).map((u) => R.key(f.b, u.x, u.y)),
+    k = l.filter((n) => f.plan!.reach.has(n));
+  return k.length && luck() < 0.5 ? one(k) : undefined;
 }
 const label = (e: HTMLElement) => e.textContent!.trim();
 function battle(f: Fight): string {
@@ -331,13 +353,14 @@ function battle(f: Fight): string {
     const u = f.plan!.u;
     if (f.plan!.canto) {
       if (luck() < 0.4 || taps > 12) return click(visible('#back')[0]);
-      const [x, y] = key(one([...f.plan!.reach.keys()]));
+      const [x, y] = key(blind(f) ?? one([...f.plan!.reach.keys()]));
       tile(x, y);
       return 'rides on';
     }
     if (!plan || taps > 14) return click(visible('#back')[0]);
     if (plan.x === u.x && plan.y === u.y) return click(visible('#here')[0]);
-    tile(plan.x, plan.y);
+    const dark = blind(f);
+    tile(...(dark === undefined ? ([plan.x, plan.y] as const) : key(dark)));
     return 'walks';
   }
   if (f.state === 'menu') {
