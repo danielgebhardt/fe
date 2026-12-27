@@ -75,6 +75,7 @@ describe('scenes', () => {
           expect(
             r[0] === 'all' ||
               /^saw:(\w+:)?(awake|boss|kept|back|fell:\w+|went:\w+|broken|struck:\d+)$/.test(r[0]!) ||
+              Object.values(BATTLES).some((d) => d.talks?.some((t) => r[0] === `saw:heard:${t.scene}`)) ||
               /^hurt:(garrick|rhosyn)$/.test(r[0]!) ||
               (r[0]!.startsWith('won:') ? !!BATTLES[r[0]!.slice(4)] : r[0]!.split(/[|&]/).every((q) => known(q.replace(/^(new|saw:fell):/, '')))),
             l,

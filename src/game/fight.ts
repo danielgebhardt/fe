@@ -47,6 +47,8 @@ export class Fight implements Scene {
   private plan: Plan | null = null;
   private aim: { d: Unit; w: Carried; kind: 'attack' | 'staff' | 'steal'; list: Unit[] } | null = null;
   private watched: string | null = null;
+  /** health as the bars show it while a fight is played on the map: the battle itself is ahead of the picture and is never wound back for it */
+  private shown = new Map<string, number>();
   /** a trade or a purchase ends the walk: it is kept with the person, so that leaving the game doesn't give it back */
   private get left() {
     return this.plan?.u.past === 'busy';
@@ -175,24 +177,25 @@ export class Fight implements Scene {
       T = Math.floor(s.time * 2.2) % 2,
       next = heir(this.b)?.id;
     for (const p of this.view.pieces.values()) {
-      const u = p.u;
-      if (p.hidden || u.hp <= 0 || p.fade) continue;
+      const u = p.u,
+        hp = this.shown.get(u.id) ?? u.hp;
+      if (p.hidden || hp <= 0 || p.fade) continue;
       const g = this.view.field.land.height(p.x + 0.5, p.y + 0.7) + this.view.deck(p.x, p.y),
         [x, y] = s.screenAt(p.x + 0.5, p.y + 0.7, g),
         X = Math.round((x * k) / z) * z,
         Y = Math.round((y * k) / z) * z;
-      const shown = u.hp < u.stats.hp || (this.state === 'aim' && !asleep(u)) || this.watched === u.id;
+      const shown = hp < u.stats.hp || (this.state === 'aim' && !asleep(u)) || this.watched === u.id;
       if (shown && !p.moving) {
         const w = 20 * z,
           h = 2 * z,
           x0 = X - w / 2,
           y0 = Y + 4 * z,
-          f = Math.max(z, Math.round((u.hp / u.stats.hp) * 20) * z);
+          f = Math.max(z, Math.round((hp / u.stats.hp) * 20) * z);
         c.fillStyle = 'rgba(14,10,24,.92)';
         c.fillRect(x0 - z, y0 - z, w + 2 * z, h + 2 * z);
         c.fillStyle = '#3a3050';
         c.fillRect(x0, y0, w, h);
-        c.fillStyle = u.hp / u.stats.hp <= 0.34 ? '#ff6a55' : u.side === 'enemy' ? '#f0846a' : u.side === 'ally' ? '#8fe08a' : '#7fd0ff';
+        c.fillStyle = hp / u.stats.hp <= 0.34 ? '#ff6a55' : u.side === 'enemy' ? '#f0846a' : u.side === 'ally' ? '#8fe08a' : '#7fd0ff';
         c.fillRect(x0, y0, f, h);
         c.fillStyle = 'rgba(255,255,255,.55)';
         c.fillRect(x0, y0, f, z);
@@ -838,6 +841,7 @@ export class Fight implements Scene {
     if (!pd.rides) pd.turnTo(a.x, a.y);
     const had = b.paper?.got.length,
       f = R.fight(b, a, w, d);
+    this.seal(); // before the scene shows how it went, and before any last words
     if (this.full) {
       this.away = true;
       this.bar.classList.add('gone');
@@ -848,13 +852,11 @@ export class Fight implements Scene {
       this.dock.classList.remove('gone');
     } else await this.quick(a, d, f);
     const woke = (f.woke ?? []).map((id) => R.byId(b, id)!);
-    for (const v of woke) v.carriedBy = undefined; // they are still seen for a moment
     for (const id of f.dead) {
       const u = R.byId(b, id)!;
       await this.last(u);
     }
-    for (const v of woke) R.depart(b, v);
-    this.seal();
+    for (const v of woke) this.view.pieces.get(v.id)!.hidden = this.view.unseen.has(v.id); // they are still seen for a moment
     if (b.paper && b.paper.got.length !== had && b.goal.kind === 'paper') {
       const left = b.goal.pages - b.paper.got.length;
       sfx('chest');
@@ -985,11 +987,8 @@ export class Fight implements Scene {
   /** a fight shown on the map itself */
   private async quick(a: Unit, d: Unit, f: R.Fight) {
     const pa = this.view.pieces.get(a.id)!,
-      pd = this.view.pieces.get(d.id)!,
-      hp = { a: f.hpA0, d: f.hpD0 },
-      end = { a: a.hp, d: d.hp };
-    a.hp = hp.a;
-    d.hp = hp.d;
+      pd = this.view.pieces.get(d.id)!;
+    this.shown.set(a.id, f.hpA0).set(d.id, f.hpD0);
     this.watched = null;
     for (const x of f.blows) {
       const [p, q, v] = x.by === 'a' ? [pa, pd, d] : [pd, pa, a],
@@ -1010,8 +1009,7 @@ export class Fight implements Scene {
         this.fx.hit([this.at(v)[0], this.at(v)[1] + 0.62, this.at(v)[2]], x.crit, 0.85, dx);
         if (magic) this.fx.spell(this.at(v), w!);
         q.hurt = x.crit ? 0.4 : 0.22;
-        v.hp = x.by === 'a' ? x.hpD : x.hpA;
-        if (x.heal) (x.by === 'a' ? a : d).hp = x.by === 'a' ? x.hpA : x.hpD;
+        this.shown.set(a.id, x.hpA).set(d.id, x.hpD);
         this.fx.number(this.at(v), x.dmg ? String(x.dmg) : '0', x.crit ? 'crit' : 'hurt');
         sfx(x.dmg ? (x.crit ? 'crit' : 'hit') : 'block');
         if (x.crit) await this.shake();
@@ -1028,8 +1026,7 @@ export class Fight implements Scene {
       q.nudge.set(0, 0, 0);
       await this.app.wait(0.34 / settings.speed);
     }
-    a.hp = end.a;
-    d.hp = end.d;
+    this.shown.clear();
   }
   private async shake() {
     await this.app.tween(0.22, (k) => {
@@ -1041,6 +1038,7 @@ export class Fight implements Scene {
       before = v.hp,
       r = R.heals(this.b, u, c, v),
       p = this.view.pieces.get(u.id)!;
+    this.seal();
     p.turnTo(v.x, v.y);
     p.keen = true;
     this.fx.cast(this.at(u));
@@ -1056,7 +1054,6 @@ export class Fight implements Scene {
     this.watched = null;
     p.keen = false;
     p.rest();
-    this.seal();
     if (r.exp) {
       await this.learned(u, r.exp, r.up);
       if (r.up) await this.grown(u, r.up);
@@ -2034,18 +2031,14 @@ export class Fight implements Scene {
     }
     const chest = key === 'chestkey';
     R.setLetter(b, x, y, chest ? 'x' : 'i');
+    const got = chest ? this.def.chests?.[`${x},${y}`] : undefined,
+      sent = got && R.take(b, u, carried(got));
+    if (chest) b.flags[`seen:${x},${y}`] = true;
+    this.seal();
     sfx(chest ? 'chest' : 'door');
     this.view.field.change(b.rows);
     await this.app.wait(0.35);
-    if (chest) {
-      b.flags[`seen:${x},${y}`] = true;
-      const got = this.def.chests?.[`${x},${y}`];
-      if (got) {
-        const sent = R.take(b, u, carried(got));
-        this.seal();
-        await this.got(u, got, sent);
-      }
-    }
+    if (got) await this.got(u, got, sent);
     await this.after();
   }
   /** no key: three blows bring a door down, whoever strikes them */
@@ -2094,6 +2087,7 @@ export class Fight implements Scene {
   private async kindle(x: number, y: number) {
     await this.deed(x, y);
     R.setLetter(this.b, x, y, 'U');
+    this.seal();
     sfx('burn');
     this.view.field.change(this.b.rows, R.seen(this.b));
     this.cover();

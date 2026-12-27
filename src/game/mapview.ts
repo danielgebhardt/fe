@@ -650,7 +650,7 @@ export class MapView {
     for (let k = 0; k < this.w * this.h; k++) this.md[(this.w * this.h + k) * 4 + 2] = !seen || seen.has(k) ? 0 : 255;
     this.marks.needsUpdate = true;
   }
-  private unseen = new Set<string>();
+  unseen = new Set<string>();
   dark() {
     this.light(new Map());
   }

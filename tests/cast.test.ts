@@ -116,6 +116,20 @@ describe('who speaks', () => {
         ).toBe(true);
       }
   });
+  it('after side battle 8 it is remembered whether the two of them have talked, whoever fell afterwards', () => {
+    const b = start('s8', co(all), null, 1);
+    expect(witnessed(b).some((q) => q.startsWith('heard:'))).toBe(false);
+    b.flags.s8t = true;
+    expect(witnessed(b)).toContain('heard:s8t');
+    const text = (out: string[], ...saw: string[]) =>
+      linesFor(SCENES.s8c!, { here: new Set([...all.filter((q) => !out.includes(q)), ...saw]), gone: new Set(out) }).join('\n');
+    for (const out of [['nadira'], ['nadira', 'idris']]) {
+      expect(text(out)).toMatch(/Your sister's name|he never heard it/);
+      expect(text(out, 'saw:heard:s8t')).not.toMatch(/Your sister's name|he never heard it/);
+      expect(text(out, 'saw:heard:s8t')).toMatch(/egg/);
+    }
+    expect(text([], 'saw:heard:s8t')).toBe(text([]));
+  });
   it('before a battle is over somebody on the hill always answers, or the beat is told without an answer', () => {
     const only = (ids: string[]) => linesFor(SCENES.c13r!, { here: new Set(ids), gone: new Set(all.filter((id) => !ids.includes(id))) });
     expect(only(['tamsin', 'corbin', 'emeric']).some((l) => l.startsWith('emeric') && l.includes('Tamsin'))).toBe(true);

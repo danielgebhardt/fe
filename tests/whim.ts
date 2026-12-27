@@ -210,6 +210,11 @@ function told(): string[] {
   if (word?.classList.contains('lost') && !k.defeat) return ['the word Defeat is on the screen, and it is not kept'];
   if (word?.classList.contains('won') && k.battle?.over !== 'won') return ['the word Victory is on the screen, and it is not kept'];
   if (word) return [];
+  // in the player's own turn nothing that can't be taken back is ever seen before it is kept, neither in a fight scene nor in somebody's last words
+  if (k.battle && k.battle.phase === 'player' && f.b.phase === 'player' && k.battle.turn === f.b.turn && !k.battle.dawn) {
+    const done = (b: Battle) => [b.rows, b.gold, b.convoy, b.units.map((u) => [u.id, u.side, u.hp, u.exp, u.level, u.items])];
+    if (letters(done(k.battle)) !== letters(done(f.b))) return [`something has been done that is not kept: ${differs(done(k.battle), done(f.b))}`];
+  }
   if (visible('.report').length && !k.battle?.dawn && !k.battle?.over) return ['the report of their turn is on the screen, and that turn is not kept'];
   const e = top();
   // in the player's own turn a word about what they have just done comes after it was kept (a turn that begins, also the first one, is told again)

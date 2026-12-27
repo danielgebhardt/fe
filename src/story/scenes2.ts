@@ -565,6 +565,21 @@ idris: I have a book here. I wrote down every coin that she sent us. I want to s
 tamsin: Then come with us. We get around a lot, and we ask everybody for their name. You can leave whenever you like.
 idris(glad): That is a good contract. She would say so, too.
 else
+if saw:heard:s8t
+black
+bg i keep hall
+song grief
+left idris
+right tamsin
+> Idris is still holding the egg.
+tamsin(sad): Idris. I'm so sorry.
+idris(sad): I talked to her for as long as it takes to cross a room. She told me that I sign things too fast.
+idris: I never told her that the roof is paid for. I wrote down every coin that she sent us. The book is in my coat.
+tamsin: Do you want me to take you to her?
+idris: Yes. I will read it to her. And then I would like to stay for a while with people who knew her. Is that possible?
+tamsin: For as long as you like. And not one day longer.
+idris: That is a good contract. ...She would have turned it over first.
+else
 black
 bg i keep hall
 song grief
@@ -579,6 +594,7 @@ tamsin: Do you want me to take you to her?
 idris: Yes. And then I would like to stay for a while with somebody who knew her name. Is that possible?
 tamsin: For as long as you like. And not one day longer.
 idris: That is a good contract. ...She would have liked it.
+fi
 fi
 fi
 else
@@ -600,9 +616,15 @@ tamsin(sad): He was looking for his sister. If I ever meet her again, this book 
 orrin: And until then?
 tamsin: Until then I'll carry it. Somebody ought to know that the roof is paid for.
 else
+if saw:heard:s8t
+tamsin(sad): He'd found her. They had one short talk, in the middle of all this, and she gave him an egg to hold.
+orrin: And now both of them?
+tamsin(sad): Both of them. I'd like to put the two names side by side somewhere. They should stay together.
+else
 tamsin(sad): He was looking for his sister. I knew her. I was going to tell him afterwards.
 orrin: Then he never heard it?
 tamsin(sad): No. I'd like to put the two names side by side somewhere. They should be together at least there.
+fi
 fi
 fi
 fi
