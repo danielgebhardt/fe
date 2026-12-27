@@ -1,5 +1,5 @@
 /**
- * Plays through the game in a browser by tapping: `npx tsx tools/through.ts "/?done=p0&next=c1" [--to=c2] [--scenes] [--shots=<dir>]` (needs `npm run dev`).
+ * Plays through the game in a browser by tapping: `npx tsx tools/through.ts "/?done=p0&next=c1" [--to=c2] [--scenes] [--shots=<dir>] [--ahead=<levels>]` (needs `npm run dev`).
  * Stops at the map once the battle `--to` (or the first one) is won, or when something hangs.
  */
 import { launch } from '../e2e/browser.ts';
@@ -34,6 +34,23 @@ if (url === '/') {
     await p.locator(k).click({ force: true });
   }
 }
+// the company of `?done=` is a poor one: from chapter 5 on the simple player needs better weapons and a few levels more, as real players have by then
+if (arg('ahead'))
+  await p.evaluate(
+    async (n) => {
+      const { gain } = (await import('/src/rules/battle.ts' as string)) as typeof import('../src/rules/battle.ts'),
+        { ITEMS } = (await import('/src/rules/data.ts' as string)) as typeof import('../src/rules/data.ts'),
+        g = (window as never as { __bn: { game: { g: import('../src/game/save.ts').Game } } }).__bn.game.g;
+      for (const u of g.co.units) {
+        for (let i = 0; i < n; i++) gain({ seed: 77 + i } as import('../src/rules/types.ts').Battle, u, 100);
+        u.items = u.items.map((c) => {
+          const id = c.id.replace(/^iron/, 'steel');
+          return id !== c.id && ITEMS[id] ? { ...c, id, uses: ITEMS[id]!.uses } : c;
+        });
+      }
+    },
+    Number(arg('ahead')),
+  );
 const t0 = Date.now(),
   log: string[] = [],
   to = arg('to');
@@ -125,7 +142,7 @@ if (/STUCK|CRASH/.test(end) || !end) {
   await p.evaluate('__bn.app.frame(0.01, true)').catch(() => 0);
   await p.screenshot({ path: '/tmp/stuck.png' });
 }
-console.log(end || 'OUT OF TIME', g, `errors ${bad}`, `${((Date.now() - t0) / 1000).toFixed(0)}s`);
+console.log(end || 'OUT OF TIME', g, `errors ${bad} lost ${tries} times`, `${((Date.now() - t0) / 1000).toFixed(0)}s`);
 await b.close();
 // with --to that battle has to be won, and without it at least the way back to the map has to be found
 const won = ((JSON.parse(g as string) as { done?: string[] }).done ?? []).includes(to) || !to;

@@ -113,6 +113,7 @@ export type Battle = {
   bonds: Record<string, number>;
   ranks: Record<string, number>;
   convoy: Carried[];
+  /** how many people the company was short of when this battle began; there are fewer and weaker foes for it (`Def.crowd`) */ few?: number;
   casual: boolean;
   turnsTotal?: number;
   found: string[];

@@ -17,6 +17,7 @@ jobs:
       - run: npx prettier --check .
       - run: npm test
       - run: npx tsx tools/levels.ts
+      - run: npx tsx tools/classic.ts
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npx tsx e2e/phone.ts
