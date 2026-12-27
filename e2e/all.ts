@@ -14,6 +14,7 @@ const CHECKS: Record<string, string[]> = {
   supplies: ['e2e/supplies.ts', '--size=360x640'],
   marks: ['e2e/marks.ts'],
   battery: ['e2e/battery.ts'],
+  top: ['e2e/top.ts'],
   speech: ['tools/speech.ts'],
   through: ['tools/through.ts', '/', '--to=c2', '--scenes'],
   column: ['tools/through.ts', '/?done=p0,c1,c2,c3,c4,c5,c6,c7,s4,c8,c9,s5,c10,s6&next=c11', '--to=c11'],

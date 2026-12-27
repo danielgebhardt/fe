@@ -1,6 +1,6 @@
 /** A look at a battlefield before anybody is chosen: the ground, the goal and the foes who already stand there. Nothing can be done here. */
 import type { App, Scene } from './app.ts';
-import { MapView } from './mapview.ts';
+import { below, MapView } from './mapview.ts';
 import { start, type Company } from '../rules/setup.ts';
 import { inside, unitAt } from '../rules/battle.ts';
 import { lights, unseen } from '../rules/dark.ts';
@@ -48,7 +48,7 @@ class Lookout implements Scene {
   }
   resize() {
     const wide = innerWidth > innerHeight * 1.05;
-    this.view.pad = wide ? { top: 44, bottom: 12 } : { top: 54, bottom: 150 };
+    this.view.pad = { top: below(this.box), bottom: wide ? 12 : 150 };
     this.view.padRight = wide ? 300 : 0;
     this.view.settle();
   }
@@ -77,7 +77,7 @@ class Lookout implements Scene {
     const v = show(this.box, el('div', 'veil')),
       end = () => hide(v),
       e = unitPage(this.b, u);
-    e.append(button(sign('close'), end, { class: 'x', sound: 'back', id: 'close' }));
+    e.firstElementChild!.append(button(sign('close'), end, { class: 'x', sound: 'back', id: 'close' }));
     v.append(e);
     v.addEventListener('click', (q) => {
       if (q.target === v) end();

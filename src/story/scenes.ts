@@ -11,7 +11,7 @@ export const SCENES: Record<string, string> = {
   p0a: `
 bg H green morning
 song home
-> Larkmoor, at the southern end of the Marches. The morning of the Squires' Court.
+> Larkmoor, at the southern end of the Marches. The morning they leave for the Squires' Court.
 left tamsin
 right garrick
 garrick: Your collar is crooked, my lady.
@@ -703,6 +703,10 @@ song home
 if new:rhosyn
 right rhosyn
 left tamsin
+if saw:fell:rhosyn
+rhosyn: You hit hard. Thimble has a bruise and I've got two, and he'd like an apology.
+tamsin(sad): I'm sorry, Thimble.
+fi
 rhosyn: I read my orders again. They say to keep you on that side of the gate. You're on this side now, so I'm out of orders.
 rhosyn(sad): My wing swore. Eleven riders. I left the night before, and I told them too late. I'd like to stop hiding.
 tamsin: Then come with us. I have somebody to wake up, too. If I find out how it's done, I'll tell you first.

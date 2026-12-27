@@ -135,7 +135,7 @@ export function companyPage(app: App, g: Game, back: () => void) {
     const v = show(app.ui, el('div', 'veil')),
       end = () => hide(v),
       e = unitPage(asBattle(g), u);
-    e.append(button(sign('close'), end, { class: 'x', sound: 'back', id: 'close' }));
+    e.firstElementChild!.append(button(sign('close'), end, { class: 'x', sound: 'back', id: 'close' }));
     v.append(e);
     v.addEventListener('click', (q) => {
       if (q.target === v) end();
@@ -295,7 +295,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
     const v = show(app.ui, el('div', 'veil')),
       end = () => hide(v),
       e = unitPage(asBattle(g), u);
-    e.append(button(sign('close'), end, { class: 'x', sound: 'back', id: 'close' }));
+    e.firstElementChild!.append(button(sign('close'), end, { class: 'x', sound: 'back', id: 'close' }));
     v.append(e);
     v.addEventListener('click', (q) => {
       if (q.target === v) end();
@@ -343,7 +343,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
           el('b', {}, d.goalText),
           d.how ? el('span', {}, quotes(d.how)) : null,
           d.split !== undefined ? el('span', {}, 'You choose who stands on which bank once you are there.') : null,
-          ill ? el('span', {}, quotes(`${CAST[ill]!.name} is hurt and has to stay out of this one.`)) : null,
+          ill ? el('span', {}, quotes(`${CAST[ill]!.name} can't come along this time. You'll see why before the battle begins.`)) : null,
           el('span', 'losing', quotes(losing(d))),
         ),
         ...(said

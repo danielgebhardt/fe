@@ -4,6 +4,7 @@ import type { Battle, Carried, Side, Unit } from './types.ts';
 import { asleep, startle, struckDown } from './column.ts';
 import { gloomed } from './dark.ts';
 import { heir, scent, snatch } from './ground.ts';
+import { CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
 
 export const cls = (u: Unit) => CLASSES[u.cls]!;
@@ -819,6 +820,10 @@ export const witnessed = (b: Battle): string[] => [
   ...(b.flags.awake ? ['awake'] : []),
   ...(BATTLES[b.id]?.column ? [`struck:${struckDown(b)}`] : []),
   ...(b.units.some((u) => u.boss && u.side === 'enemy' && u.hp <= 0) ? ['boss'] : []),
+  // those who had gone their own way are back
+  ...(BATTLES[b.id]?.returns && b.units.some((u) => u.side === 'player' && u.back) ? ['back'] : []),
+  // somebody who might have come along, and whom the company struck down
+  ...b.units.filter((u) => u.side === 'enemy' && u.hp <= 0 && CAST[u.id]).map((u) => `fell:${u.id}`),
   ...((b.goal.kind === 'bring' || b.goal.kind === 'free') && !perfect(b) ? ['broken'] : []),
 ];
 /** how it stands in a battle where something is counted */

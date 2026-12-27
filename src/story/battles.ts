@@ -1004,7 +1004,10 @@ add({
       gold: 1000,
     },
   },
-  quotes: { strand: { fight: 'The gate is closed. The gate... is always... closed.', dies: 'Up... Leave it up. Let them all... go home...' } },
+  quotes: {
+    strand: { fight: 'The gate is closed. The gate... is always... closed.', dies: 'Up... Leave it up. Let them all... go home...' },
+    rhosyn: { dies: "Enough! We're down, and we're staying down. Easy, Thimble. Easy." },
+  },
 });
 
 BATTLES.c7!.flow!.rows = turned('c7', { G: 'O' });
@@ -1131,14 +1134,14 @@ add({
   start: { 1: 'tamsin' },
   slots: 6,
   foes: {
-    c: { cls: 'cavalier', lv: 7, items: ['ironlance', 'ironsword'], ai: 'wait', sight: 9 },
+    c: { cls: 'cavalier', lv: 6, items: ['ironlance', 'ironsword'], ai: 'wait', sight: 7 },
     k: { cls: 'knight', lv: 7, items: ['ironlance'], ai: 'wait', sight: 7 },
-    a: { cls: 'archer', lv: 7, items: ['ironbow'], ai: 'wait', sight: 9 },
-    d: { cls: 'duelist', lv: 7, items: ['ironsword'], ai: 'wait', sight: 8 },
+    a: { cls: 'archer', lv: 5, items: ['ironbow'], ai: 'wait', sight: 9 },
+    d: { cls: 'duelist', lv: 5, items: ['ironsword'], ai: 'wait', sight: 8 },
     h: { cls: 'cleric', lv: 6, items: ['heal'], ai: 'heal' },
     B: {
       cls: 'mercenary',
-      lv: 10,
+      lv: 8,
       items: ['steelsword'],
       ai: 'wait',
       sight: 7,

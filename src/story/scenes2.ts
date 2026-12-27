@@ -337,16 +337,17 @@ tamsin: Stay together!
 edda: I don't mind.
 `,
   c13r: `
+if corbin|magnus|signe|rhosyn|wystan|wren|ysmay
 > Somebody is singing on the south road. It is loud, and it is terrible.
 tamsin(shock): That's the one about the goose. I know who that is!
-corbin|magnus|signe|rhosyn(glad): "...and the goose said NO, sir, the goose said NO!" Good morning! Are we late?
+corbin|magnus|signe|rhosyn|wystan|wren|ysmay(glad): "...and the goose said NO, sir, the goose said NO!" Good morning! Are we late?
 tamsin(shock): You came *back*?
-corbin|magnus|signe|rhosyn: We got as far as the first inn. We had a very bad stew, and nobody said a word, and then we all looked at the door.
-corbin|magnus|signe|rhosyn: Nobody told us to come back. That was the nice part.
+corbin|magnus|signe|rhosyn|wystan|wren|ysmay: We got as far as the first inn. We had a very bad stew, and nobody said a word, and then we all looked at the door.
+corbin|magnus|signe|rhosyn|wystan|wren|ysmay: Nobody told us to come back. That was the nice part.
 tamsin: Come up here! Quickly! It's safer on the hill!
-corbin|magnus|signe|rhosyn: No!
+corbin|magnus|signe|rhosyn|wystan|wren|ysmay: No!
 tamsin(shock): ...What?
-corbin|magnus|signe|rhosyn: They've all got their backs to us! We can get at them from down here!
+corbin|magnus|signe|rhosyn|wystan|wren|ysmay: They've all got their backs to us! We can get at them from down here!
 > Tamsin has the word ready. Everybody on the hill can see her have it. She holds on to the pole with both hands.
 tamsin(shut): ...
 tamsin(sad): I hate it! It's a good idea! Go on!
@@ -358,6 +359,7 @@ edda|finch|linnet|lucan(shock): Tamsin. I said I'm going.
 > It is very quiet. Tamsin is more afraid than she was a moment ago. She breathes out, and the ribbon hangs down again.
 tamsin(sad): ...You said so. I heard you. Go.
 fi
+fi
 `,
   c13c: `
 bg , green gold
@@ -365,10 +367,15 @@ song home
 > The hunters have gone, and so have most of the dogs. One of them has stayed. It is lying on Finch's feet and pretending that it lives here.
 left edda
 right tamsin
+if saw:back
 edda: You turned quite white up there.
 tamsin: They were on the *road*, Edda. With nothing behind them. I'd have given anything to have them up here.
 edda: And you didn't.
 tamsin: No. I had the word ready, and I didn't say it. I've never done anything so awful that was right.
+else
+edda: You keep looking at the road.
+tamsin(sad): I thought I heard somebody singing.
+fi
 black
 bg , green dusk
 song home
@@ -382,10 +389,10 @@ perpetua|linnet: Thank you. That can't have been a nice thing to carry around.
 left lucan
 lucan: Until the first snow. ...That's not even three months.
 tamsin: I don't know yet how we can stop it. I only know that we can't do it with an order.
-left corbin|magnus|signe|rhosyn
-corbin|magnus|signe|rhosyn: All right. Give me that pole for a moment.
+left corbin|magnus|signe|rhosyn|wystan|wren|ysmay
+corbin|magnus|signe|rhosyn|wystan|wren|ysmay: All right. Give me that pole for a moment.
 > Tamsin tips it forward again. This time the ribbon goes back on.
-corbin|magnus|signe|rhosyn: It's a bow, see? No knot. One pull and it's off. I'd like everybody's to be like that.
+corbin|magnus|signe|rhosyn|wystan|wren|ysmay: It's a bow, see? No knot. One pull and it's off. I'd like everybody's to be like that.
 left finch
 finch: Mine's a knot, and I'm *keeping* it a knot. I can cut it. I've got a knife.
 black
@@ -409,14 +416,14 @@ right tamsin
 edda: There. Now you're one, and it was us. No court, and nobody's sword.
 tamsin(sad): I can't promise you that I'll never be afraid again. I'm afraid of something every morning before I've got my boots on.
 tamsin: But I can promise you this. Anybody can say no to me. In the middle of a battle, or at breakfast. And I'll live with it.
-left corbin|magnus|signe|rhosyn
-corbin|magnus|signe|rhosyn(glad): We know. We've just tried it out!
+left corbin|magnus|signe|rhosyn|wystan|wren|ysmay
+corbin|magnus|signe|rhosyn|wystan|wren|ysmay(glad): We know. We've just tried it out!
 > Everybody laughs, and Tamsin laughs longest. Then she has to go and look at the sheep for a while.
-left corbin|magnus|signe|rhosyn
+left corbin|magnus|signe|rhosyn|wystan|wren|ysmay
 right tamsin
-corbin|magnus|signe|rhosyn: Oh, and there's a horse. He was standing behind that inn. He bites, and nobody could ride him, so they gave him to us. He's white.
+corbin|magnus|signe|rhosyn|wystan|wren|ysmay: Oh, and there's a horse. He was standing behind that inn. He bites, and nobody could ride him, so they gave him to us. He's white.
 tamsin(shock): For me?
-corbin|magnus|signe|rhosyn: Well, a banneret *rides*. You don't have to take him.
+corbin|magnus|signe|rhosyn|wystan|wren|ysmay: Well, a banneret *rides*. You don't have to take him.
 tamsin(glad): No. I don't, do I?
 > She takes him. He bites her twice, and after that they get along.
 black
@@ -521,7 +528,7 @@ right tamsin
 idris: You know my sister's name. I saw it in your face.
 tamsin: I met her in the spring. She was guarding a cellar for a man who didn't deserve her. We were on different sides of the door.
 idris(shock): Is she well?
-tamsin(sad): I don't know. Nobody saw her go. I've got her contract. She'd left the last page of it lying on the floor.
+tamsin(sad): I don't know what became of her. I've got her contract. Somebody had left the last page of it lying on the floor.
 idris: ...Then she has read it. That is good. That is very like her.
 idris: I have a book here. I wrote down every coin that she sent us. I want to show her that the roof is paid for.
 tamsin: Then come with us. We get around a lot, and we ask everybody for their name. You can leave whenever you like.
@@ -779,7 +786,7 @@ left emeric
 emeric: Wat the groom! "I called him by his name and gave him what was..." What was *his*, that's what I thought it said!
 hob(sad): But it was his. He always takes the short ones.
 emeric: Then it isn't that. It was something else. What was...
-> Hob looks at the banner. A piece of candle wick hangs there, near the top. He tied it himself on the day after Dunmere.
+> Hob looks at the banner. A piece of candle wick hangs there, near the top. He tied it himself on the evening before Dunmere.
 hob: What was mine?
 > It took him three tries to tie it. It takes him three tries to get it open.
 > Then he ties it around the boy's wrist, and walks beside him, and says it once more.

@@ -136,6 +136,16 @@ export const joins = (d: Def) =>
       ...Object.values(d.foes).map((f) => f.hero),
     ].filter((x): x is string => !!x),
   );
+/** somebody who stood against the company, or ran from it, is one of its people now: nothing they only had for that battle stays with them */
+export function joined(u: Unit) {
+  if (u.to || u.iron || u.mild) {
+    // (what they have learned to walk since is theirs)
+    const slow = Object.values(BATTLES).flatMap((d) => Object.values(d.foes).filter((f) => f.hero === u.id && f.mov))[0]?.mov ?? 0;
+    u.mov = (u.mov ?? 0) - slow || undefined;
+  }
+  u.side = 'player';
+  u.ai = u.sight = u.to = u.iron = u.mild = u.sworn = undefined;
+}
 /** who was hurt in the scene before this battle and stays out of it */
 export const hurt = (d: Def, units: { id: string }[]): string | undefined => d.absent?.find((id) => units.some((u) => u.id === id));
 export function start(
@@ -159,8 +169,7 @@ export function start(
     u.spent = 0;
     u.status = undefined;
     u.carries = u.carriedBy = undefined;
-    u.side = 'player';
-    u.ai = undefined;
+    joined(u);
     units.push(u);
   };
   for (const [h, [x, y]] of Object.entries(fixed)) if (!lost.includes(h)) put(structuredClone(co.units.find((u) => u.id === h) ?? hero(h)), x, y);
@@ -336,7 +345,15 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
       const [x, y] = at ?? [x0, y0],
         u =
           side === 'player'
-            ? { ...structuredClone(co?.units.find((q) => q.id === k) ?? hero(k)), x, y, done: false, spent: 0, past: undefined }
+            ? {
+                ...structuredClone(co?.units.find((q) => q.id === k) ?? hero(k)),
+                x,
+                y,
+                done: false,
+                spent: 0,
+                past: undefined,
+                ...(d.returns && { back: true }),
+              }
             : foe(d.foes[k]!, x, y, `${k}w${b.turn}`);
       // nobody is struck by a foe who wasn't there a moment ago: they are seen first and act from the next turn
       if (u.side === 'enemy') u.done = true;

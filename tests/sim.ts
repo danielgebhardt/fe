@@ -36,7 +36,7 @@ import { think, threat } from '../src/rules/ai.ts';
 import { asleep } from '../src/rules/column.ts';
 import { call, coming, shift, smash } from '../src/rules/ground.ts';
 import { BATTLES } from '../src/story/battles.ts';
-import { arrivals, carried, start, type Company } from '../src/rules/setup.ts';
+import { arrivals, carried, joined, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Carried, Unit } from '../src/rules/types.ts';
 
 export type Deed =
@@ -264,8 +264,7 @@ export function play(id: string, co: Company, seed = 1, max = 40): Result {
       for (const t of d.talks ?? []) {
         const v = byId(b, t.b);
         if (v && v.side === 'enemy' && v.hp > 0 && byId(b, t.a) && dist(byId(b, t.a)!, v) <= 6) {
-          v.side = 'player';
-          v.ai = undefined;
+          joined(v);
         }
       }
   };
@@ -301,8 +300,7 @@ export function play(id: string, co: Company, seed = 1, max = 40): Result {
         if (process.env.TRACE)
           console.log(b.turn, u.id, `${u.hp}/${u.stats.hp}`, `${best.x},${best.y}`, A.k, A.k === 'attack' ? `${A.v.id} ${A.v.hp}` : '', best.s.toFixed(0));
         if (A.k === 'talk') {
-          A.v.side = 'player';
-          A.v.ai = undefined;
+          joined(A.v);
         } else if (A.k === 'seize') b.flags.seized = true;
         else if (A.k === 'read') b.read = b.turn;
         else if (A.k === 'leave') depart(b, u);

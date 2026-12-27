@@ -1,0 +1,72 @@
+/**
+ * What the goal at the top of a battle covers: on every map the first row can be pulled out from under it, however many lines it has,
+ * and the forecast tells only of blows that will be struck (`npx tsx e2e/top.ts [c1,c2,…]`, needs `npm run dev`).
+ */
+import { availableParallelism } from 'node:os';
+import { launch } from './browser.ts';
+import { BATTLES } from '../src/story/battles.ts';
+const ids = process.argv[2]?.split(',') ?? Object.keys(BATTLES);
+const b = await launch();
+let bad = 0;
+const queue = [
+  [412, 892],
+  [360, 640],
+  [740, 360],
+].flatMap(([w, h]) => ids.map((id) => ({ w: w!, h: h!, id })));
+const worker = async () => {
+  const c = await b.newContext(),
+    p = await c.newPage();
+  await p.addInitScript('window.__manual = true; window.__name = (f) => f');
+  for (let q = queue.shift(); q; q = queue.shift()) {
+    await p.setViewportSize({ width: q.w, height: q.h });
+    await p.goto(`http://localhost:5210/?map=${q.id}&mid`);
+    await p.waitForFunction('window.__bn?.ready');
+    // the middle of the first row, as far down as a finger can pull the map
+    const [y, foot] = await p.evaluate<[number, number]>(`(async () => {
+      const a = __bn.app;
+      for (let i = 0; i < 10; i++) { a.frame(.05, false); for (let k = 0; k < 12; k++) await null; }
+      const f = __bn.fight, V = f.view;
+      for (let i = 0; i < 40; i++) V.drag(0, 100);
+      return [a.stage.screenAt(V.w / 2, .5, 0)[1], document.querySelector('.goal').getBoundingClientRect().bottom];
+    })()`);
+    const ok = y > foot;
+    if (!ok) bad++;
+    console.log(ok ? 'ok' : 'NO', q.id, `${q.w}x${q.h}`, `row at ${y.toFixed(0)}, goal down to ${foot.toFixed(0)}`);
+  }
+  await c.close();
+};
+await Promise.all(Array.from({ length: Math.max(1, availableParallelism() >> 1) }, worker));
+const p = await b.newPage({ viewport: { width: 360, height: 640 } });
+// a long page keeps its title and its way out in sight, wherever it is scrolled to
+await p.addInitScript('window.__name = (f) => f');
+await p.goto('http://localhost:5210/?map=c2&mid');
+await p.waitForFunction('window.__bn?.ready');
+const seen = await p.evaluate(`(async () => {
+  const [{ saidPage }, { said }] = await Promise.all(['/src/ui/help.ts', '/src/game/said.ts'].map((q) => import(q)));
+  for (let i = 0; i < 100; i++) said().push({ who: 'edda', text: 'This is line number ' + i + ', and it is long enough to need more than one row on a phone.' });
+  saidPage(__bn.app);
+  await new Promise((r) => setTimeout(r, 300));
+  const page = document.querySelector('.page'), at = [page.scrollHeight - page.clientHeight, 0].map((y) => { page.scrollTop = y; const c = document.querySelector('#close').getBoundingClientRect(), hit = document.elementFromPoint(c.x + c.width / 2, c.y + c.height / 2); return [y, c.top >= 0 && c.bottom <= innerHeight && !!hit?.closest('#close')]; });
+  return at;
+})()`);
+for (const [y, there] of seen as [number, boolean][]) {
+  if (!there) bad++;
+  console.log(there ? 'ok' : 'NO', `the way out of a long page, scrolled to ${y}`);
+}
+if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+await p.goto('http://localhost:5210/src/name.ts');
+const card = await p.evaluate(`(async () => {
+  const [{ forecastCard }, R, S] = await Promise.all(['/src/ui/cards.ts', '/src/rules/battle.ts', '/src/rules/setup.ts'].map((q) => import(q)));
+  const b = S.start('c2', { units: [S.hero('tamsin')], convoy: [], gold: 0, bonds: {}, ranks: {}, casual: true }, null, 1),
+    a = R.byId(b, 'tamsin'), d = b.units.find((u) => u.side === 'enemy');
+  a.stats.skl = 200; a.stats.pow = 40; a.stats.spd = 40; d.stats.spd = d.stats.lck = 0; d.hp = 1; [d.x, d.y] = [a.x, a.y - 1];
+  a.cls = 'duelist'; a.items = [{ id: 'steelsword', uses: 2 }]; a.wexp = { sword: 250 };
+  const f = R.forecast(b, a, a.items[0], d);
+  return [f.a.times, f.a.hit, forecastCard(b, a, d, f).textContent];
+})()`);
+const [times, hit, text] = card as [number, number, string];
+const ok = times === 2 && hit === 100 && !text.includes('×') && !text.includes('hits are left');
+if (!ok) bad++;
+console.log(ok ? 'ok' : 'NO', 'a first blow that is sure to be the last one', times, hit, text);
+await b.close();
+if (bad) process.exit(1);

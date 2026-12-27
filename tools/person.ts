@@ -46,7 +46,7 @@ import { think, threat } from '../src/rules/ai.ts';
 import { asleep } from '../src/rules/column.ts';
 import { call, coming, heir, pull, shift, smash } from '../src/rules/ground.ts';
 import { BATTLES } from '../src/story/battles.ts';
-import { arrivals, carried, hero, hurt, joins, start, type Company } from '../src/rules/setup.ts';
+import { arrivals, carried, hero, hurt, joined, joins, start, type Company } from '../src/rules/setup.ts';
 import { homecoming, fresh, part, raise, reunited, type Game } from '../src/game/save.ts';
 import { PLACES, byBattle, WHOLE } from '../src/story/route.ts';
 import { BONDS, CAST } from '../src/story/cast.ts';
@@ -577,8 +577,7 @@ function doAct(b: Battle, u: Unit, p: Pl, c: Ctx, w: W) {
     const t = d.talks!.find((q) => q.a === u.id && q.b === A.v!.id)!;
     b.flags[t.scene] = true;
     if (t.join) {
-      A.v!.side = 'player';
-      A.v!.ai = undefined;
+      joined(A.v!);
       A.v!.done = true;
     }
   } else if (A.k === 'chest' || A.k === 'door') {

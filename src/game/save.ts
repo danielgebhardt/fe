@@ -1,12 +1,12 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
 import { cls, gain, grow, pair, perfect, promote, rested, witnessed } from '../rules/battle.ts';
-import { carried, expected, hero, start, type Company } from '../rules/setup.ts';
+import { carried, expected, hero, joined, start, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
 import { ITEMS, CLASSES } from '../rules/data.ts';
-import { PLACES, type Place } from '../story/route.ts';
+import { open, PLACES, type Place } from '../story/route.ts';
 export type Game = {
   v: 1;
   slot: number;
@@ -68,6 +68,7 @@ export function repair(q: unknown, slot: number): Game | null {
   out.away = out.away.filter((u) => u && CLASSES[u.cls] && !out.co.units.some((v) => v.id === u.id));
   for (const u of [...out.co.units, ...out.away]) {
     u.items = things(u.items);
+    joined(u); // Wren once kept what she only had while she ran away
     rested(u); // older versions kept what was left of somebody's last turn
   }
   out.co.convoy = things(out.co.convoy);
@@ -141,7 +142,12 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
   if (!out.goal.kind || out.goal.kind === base.goal.kind) out.goal = base.goal; // (a battle goes by its rules as they are now)
   if (out.rows.length !== base.rows.length || out.rows.some((r) => typeof r !== 'string' || r.length !== base.rows[0]!.length)) out.rows = base.rows;
   out.report = Array.isArray(out.report) ? out.report.filter((n) => n && out.units.some((u) => u.id === n.who) && (!n.item || ITEMS[n.item])) : undefined;
-  for (const u of out.units) u.items = things(u.items);
+  // the stair of the tomb was two tiles farther east until 2026-12-26
+  if (out.id === 'c10' && out.rows[7]![18] === 'u') out.rows = out.rows.map((r, y) => (y === 7 ? r.slice(0, 16) + 'uii' + r.slice(19) : r));
+  for (const u of out.units) {
+    u.items = things(u.items);
+    if (u.side === 'player') joined(u);
+  }
   out.convoy = things(out.convoy);
   if (out.aside) for (const k of Object.keys(out.aside)) out.aside[k] = things(out.aside[k]);
   if (out.phase === 'player' && expected(out).length) out.flags.more = true;
@@ -293,6 +299,34 @@ function together(b: Battle) {
   const p = b.units.filter((u) => u.side === 'player' && u.hp > 0 && CAST[u.id]);
   for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) if (BONDS[pair(p[i]!.id, p[j]!.id)]) grow(b, p[i]!.id, p[j]!.id, 1);
 }
+/** for the scenes between battles: who is there (and what else they ask about), and who is gone */
+export function told(g: Game, /** on the field, and not in the scene before it */ field = false): [string[], string[]] {
+  // whoever has gone their own way is neither here nor able to speak, except where they come back
+  const back = field && BATTLES[(g.battle ?? g.next)?.id ?? '']?.returns,
+    saw = [...(g.next?.saw ?? []).map((q) => `saw:${q}`), ...g.seen.filter((q) => q.startsWith('saw:'))],
+    hurt = g.lost.filter((id) => CAST[id]?.plot),
+    // struck down by the company before they could come along
+    fell = (id: string) => !CAST[id]!.plot && saw.some((q) => q.endsWith(`fell:${id}`)),
+    met = (id: string) => g.lost.includes(id) || [...g.co.units, ...g.away].some((u) => u.id === id);
+  return [
+    [
+      ...[...g.co.units, ...(back ? g.away : [])].map((u) => u.id),
+      ...hurt,
+      ...Object.keys(CAST)
+        .filter((id) => !met(id) && !fell(id))
+        .map((id) => `new:${id}`),
+      ...g.done.map((id) => `won:${id}`),
+      ...saw,
+      ...hurt.map((id) => `hurt:${id}`),
+    ],
+    [...g.lost.filter((id) => !hurt.includes(id)), ...(back ? [] : g.away.map((u) => u.id))],
+  ];
+}
+/** the places that can be gone to: a side battle about somebody waits while they are gone, for good or for now */
+export const ways = (g: Game): Place[] => {
+  const missing = [...g.lost, ...g.away.map((u) => u.id)];
+  return PLACES.filter((p) => open(p, g.done, missing));
+};
 /** a battle is over: who comes home, and with what */
 export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[] } {
   const co = g.co,
@@ -308,11 +342,11 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     v.hp = v.stats.hp;
     rested(v);
     v.x = v.y = 0;
+    v.back = undefined;
     v.bonus = undefined;
     v.status = undefined;
     v.carries = v.carriedBy = undefined;
-    v.ai = undefined;
-    v.sight = undefined;
+    joined(v);
     const i = co.units.findIndex((q) => q.id === u.id);
     if (u.hp <= 0 && !casual && !u.lead) {
       fell.push(u.id);

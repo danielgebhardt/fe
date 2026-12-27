@@ -5,7 +5,7 @@ import { Fight, type Outcome } from './fight.ts';
 import { frame } from './duel.ts';
 import { MOODS } from './moods.ts';
 import { talk } from './talk.ts';
-import { aside, damaged, erase, fresh, homecoming, keep, load, mended, newest, part, raise, raw, reunited, settle, SLOTS, type Game } from './save.ts';
+import { aside, damaged, erase, fresh, homecoming, keep, load, mended, newest, part, raise, raw, reunited, settle, SLOTS, told, type Game } from './save.ts';
 import { bringIn, sendOut, sendRaw } from '../ui/transfer.ts';
 import { recall } from './said.ts';
 import { recapPage } from '../ui/help.ts';
@@ -298,23 +298,8 @@ export class Campaign {
 
   // ------------------------------------------------------------------ from battle to battle
   /** tells the scenes who is there and who is gone */
-  private tell(g: Game) {
-    // whoever has gone their own way is neither here nor able to speak, except where they come back
-    const back = BATTLES[(g.battle ?? g.next)?.id ?? '']?.returns;
-    atHome(
-      [
-        ...[...g.co.units, ...(back ? g.away : [])].map((u) => u.id),
-        ...g.lost.filter((id) => CAST[id]?.plot),
-        ...Object.keys(CAST)
-          .filter((id) => !g.lost.includes(id) && ![...g.co.units, ...g.away].some((u) => u.id === id))
-          .map((id) => `new:${id}`),
-        ...g.done.map((id) => `won:${id}`),
-        ...(g.next?.saw ?? []).map((q) => `saw:${q}`),
-        ...g.seen.filter((q) => q.startsWith('saw:')),
-        ...g.lost.filter((id) => CAST[id]?.plot).map((id) => `hurt:${id}`),
-      ],
-      [...g.lost.filter((id) => !CAST[id]?.plot), ...(back ? [] : g.away.map((u) => u.id))],
-    );
+  private tell(g: Game, field = false) {
+    atHome(...told(g, field));
   }
   private async play(g: Game) {
     recall(g);
@@ -436,7 +421,7 @@ export class Campaign {
     if (!nextOf(g.done)) await notice(this.app, 'This is as far as the road goes for now. The story continues in the next part.');
   }
   private battle(g: Game, resume: boolean, picked: string[] | null = null): Promise<'on' | 'title'> {
-    this.tell(g);
+    this.tell(g, true);
     return new Promise((done) => {
       const id = resume ? g.battle!.id : g.next!.id,
         who = resume ? (g.picked ?? null) : picked,
