@@ -80,12 +80,30 @@ const safe = Object.values(CAST)
     .map((h) => h.id),
   pair = (id: string) => (id.includes('+') ? id.split(':')[0]!.split('+') : []);
 /** whoever comes along because of a scene is there in it; about those who come along in the middle of a battle see `fallible` */
-const COMES: Record<string, string[]> = { c1a: ['hob'], s4a: ['signe'], s5c: ['wren'], s6c: ['ysmay'], c11c: ['tolly'], c12c: ['jory'], c16c: ['ottilie'] };
+const COMES: Record<string, string[]> = {
+  c1a: ['hob'],
+  s4a: ['signe'],
+  s5c: ['wren'],
+  s6c: ['ysmay'],
+  c11c: ['tolly'],
+  c12c: ['jory'],
+  c16c: ['ottilie'],
+  t8c: ['percival'],
+};
 /** a place that is only open while somebody is with the company: they are there in the scene before its battle */
 const theirs = (id: string): string[] =>
   Object.values(BATTLES)
     .filter((d) => d.before === id)
     .flatMap((d) => byBattle(d.id)?.who ?? []);
+/** somebody who comes along after a battle that is about them can't have fallen in anything that has to be won before it */
+const NOT_YET = new Map<string, string[]>();
+for (const d of Object.values(BATTLES))
+  for (const id of d.then?.filter((q) => d.absent?.includes(q)) ?? []) {
+    const p = byBattle(d.id)!,
+      way = [...p.needs, ...(p.floors ? p.floors.slice(0, p.floors.indexOf(d.id) + 1) : [d.id]), ...(p.higher?.needs ?? [])];
+    for (const q of way)
+      for (const s of [BATTLES[q]?.before, ...(q === d.id ? [] : [BATTLES[q]?.after])]) if (s) NOT_YET.set(s, [...(NOT_YET.get(s) ?? []), id]);
+  }
 /** who can come along in a battle, fall in it, and it is won all the same: then the scene after it has to do without them */
 const fallible = (d: Def): string[] =>
   [
@@ -151,7 +169,7 @@ describe('who speaks', () => {
   });
   for (const id of Object.keys(SCENES).filter((q) => !during.has(q)))
     it(`${id}: nobody speaks who may have fallen before`, () =>
-      expect(loose(SCENES[id]!, new Set([...safe, ...pair(id), ...(COMES[id] ?? []), ...theirs(id)]))).toEqual([]));
+      expect(loose(SCENES[id]!, new Set([...safe, ...pair(id), ...(COMES[id] ?? []), ...theirs(id), ...(NOT_YET.get(id) ?? [])]))).toEqual([]));
   for (const [id, sure] of during) it(`${id}: every line has somebody to say it`, () => expect(loose(SCENES[id]!, sure)).toEqual([]));
   it('the first who can says a line meant for several, and nobody says it if none can', () => {
     const t = 'if hob\nhob: Here.\nelse\nedda: He was here.\nfi\nhob|edda(sad): One of us.\nleft hob|edda\nhob: Alone.',

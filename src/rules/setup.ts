@@ -287,6 +287,8 @@ function doubles(b: Battle, d: Def) {
       .map((c) => (ITEMS[c.id]!.only === u.id ? carried('steelsword') : c))
       .filter((c) => ITEMS[c.id]!.kind !== 'use' && ITEMS[c.id]!.kind !== 'key');
     v.wexp.sword = v.wexp.sword && Math.max(v.wexp.sword, 31);
+    // (they have only been practicing for two weeks)
+    v.hp = v.stats.hp = Math.round(v.stats.hp * 0.75);
     b.units.push(v);
   }
 }

@@ -158,12 +158,18 @@ export function companyPage(app: App, g: Game, back: () => void) {
 export function towerPage(app: App, g: Game, p: Place, go: (id: string, picked: string[] | null) => void, back: () => void) {
   const won = (id: string) => g.done.includes(id),
     next = p.floors!.find((id) => !won(id)),
-    above = p.higher && !won(p.higher.needs) ? p.floors!.indexOf(p.higher.floor) : 99;
+    wants = p.higher?.needs.filter((id) => !won(id)) ?? [],
+    above = wants.length ? p.floors!.indexOf(p.higher!.floor) : 99;
   const row = (id: string, n: number) => {
     const d = BATTLES[id]!,
-      shut = n > above,
+      left = !!d.absent?.some((h) => g.lost.includes(h)), // whoever waits up there has come along, and has fallen since
+      shut = n > above || left,
       open = !shut && (won(id) || id === next),
-      why = shut ? `This door opens after ${BATTLES[p.higher!.needs]!.no}.` : `Opens once floor ${n - 1} is won.`,
+      why = left
+        ? 'Nobody is waiting up here any more.'
+        : shut
+          ? `This door opens after ${wants.map((q) => (BATTLES[q]!.no.startsWith('Chapter') ? BATTLES[q]!.no : `“${BATTLES[q]!.name}”`)).join(' and ')}.`
+          : `Opens once floor ${n - 1} is won.`,
       prize = d.prize && item({ id: d.prize.item, uses: 1 });
     const e = el(
       'button',
@@ -346,7 +352,17 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
           el('b', {}, d.goalText),
           d.how ? el('span', {}, quotes(howOf(d))) : null,
           d.split !== undefined ? el('span', {}, 'You choose who stands on which bank once you are there.') : null,
-          ill ? el('span', {}, quotes(`${CAST[ill]!.name} can't come along this time. You'll see why before the battle begins.`)) : null,
+          ill
+            ? el(
+                'span',
+                {},
+                quotes(
+                  d.friendly
+                    ? `${CAST[ill]!.name} is up there already, and waits for you.`
+                    : `${CAST[ill]!.name} can't come along this time. You'll see why before the battle begins.`,
+                ),
+              )
+            : null,
           el('span', 'losing', quotes(losing(d))),
         ),
         ...(said

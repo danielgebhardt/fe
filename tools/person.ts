@@ -1093,7 +1093,12 @@ export function life(
   },
 ): Life {
   const g = newLife(o.casual),
-    route = [...WHOLE.filter((q) => o.sides || !q.startsWith('s')), ...(o.tower ? FLOORS.map((d) => d.id) : [])];
+    // each part of the tower is climbed as soon as its door is open
+    floors = o.tower ? FLOORS.map((d) => d.id) : [],
+    higher = floors.indexOf(byBattle(FLOORS[0]!.id).higher!.floor),
+    route = WHOLE.flatMap((q) => [q, ...(q === 'c9' ? floors.slice(0, higher) : q === 'c15' ? floors.slice(higher) : [])]).filter(
+      (q) => o.sides || !q.startsWith('s'),
+    );
   for (const id of route) {
     const pl = byBattle(id);
     if (pl.who && g.lost.includes(pl.who)) continue;

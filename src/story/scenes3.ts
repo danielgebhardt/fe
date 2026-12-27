@@ -744,4 +744,458 @@ right lucan sad
 lucan: ...Thank you, Agnes.
 agnes: You see? It isn't that hard. ...Sit down, child, and eat. You've gotten thin.
 `,
+  // ================================================================ Percival's tower, higher up
+  t5a: `
+bg i tower hall
+song tourney
+> Somebody has built more stairs. The new door has a doormat, and a small bell.
+left pym
+right tamsin
+pym: You're late, dear, but so charmingly. Now. On my floor nobody hits back. It's rude.
+tamsin: What does one do if one is hit?
+pym: One says "how kind of you", and one waits for one's turn.
+`,
+  t5c: `
+bg i tower hall
+song home
+left pym
+right percival
+pym: I taught manners at court for forty years. Which fork, and how low to bow. And who goes through a door first.
+pym: This summer there were four of the Sworn at the door of the blue room. Each of them had been told to let the others go first.
+percival: And then?
+pym(sad): They stood there until Thursday. ...I had taught that for forty years, and I'd never seen it done so well.
+`,
+  t6a: `
+bg i tower hall
+song tourney
+left mott
+right tamsin
+mott: Stop! Don't step on that one! Or on that one. That one's good. ...No, it isn't.
+tamsin: Who built this floor?
+mott(shut): Sir Percival did. All by himself. I'm a carpenter, and I had to promise him that I wouldn't help.
+`,
+  t6c: `
+bg i tower hall
+song home
+left mott
+right percival
+mott: I've seen worse, sir. But I had to think for a while.
+percival(glad): It held for nearly seven turns!
+mott: They wanted me to build a house in Calloway, you know. For ten thousand people. I asked them how many beds, and they said none.
+mott(sad): "What do they do at night?" I asked. "They stand," they said. So I put my hammer in my bag, and went out for nails, and I haven't come back yet.
+`,
+  t7a: `
+bg i tower hall
+song tourney
+left tulle
+right tamsin
+tulle(glad): Don't look yet! ...Now!
+> Behind the curtain stands the company. It is the wrong height, and one of them has a pillow under his shirt.
+tamsin(shock): Is that supposed to be *me*?
+tulle: She has been practicing you for two weeks, my lady. She only gets the shoulder wrong.
+edda: No. That's exactly how she does it.
+`,
+  t7c: `
+bg i tower hall
+song home
+left tulle
+right tamsin
+tulle: I sewed for the court. Then an order came in, for gray sashes. Eleven thousand of them. All of them the same length.
+tulle: I said: but people aren't all the same length! And the gentleman said: they will be.
+tulle(sad): I made four of them. I put a different button inside every one, where nobody would see it.
+tamsin: And here?
+tulle(glad): Here I've had to let out a pair of pants for a man who is playing a *horse*. I've never been happier.
+`,
+  t8a: `
+bg i tower hall
+song tourney
+left dobbs
+right tamsin
+dobbs: The top floor, my lady. After this one there really is only sky.
+left percival
+percival: It's me, I'm afraid! And here is my rule. Everybody may attack me once. Just once!
+tamsin: Why only once?
+percival: Because then you have to mean it. People have let me win since I was six, you see.
+percival: I'm a very good fencer. Or perhaps I'm a terrible one. Nobody has ever told me.
+percival(glad): So don't be nice to me. Please. I've got plenty of people who are nice to me.
+`,
+  t8c: `
+bg i tower hall
+song home
+left percival
+right tamsin
+percival: Well? Honestly, now.
+tamsin: I've got a bruise from here to here. I had to try twice as hard as I wanted to.
+percival(shock): Then I'm... good?
+tamsin(glad): You're really good, Sir Percival. You drop your left hand.
+percival(glad): I drop my left hand! Dobbs! Did you hear that? I've got a *mistake!*
+left dobbs
+dobbs: I'll make a note of it, sir.
+> Percival goes to the window. Down on the road people are walking north, with bundles and with lanterns.
+left percival
+percival(sad): They go by every day now. And I sit up here and I'm ill. It was very funny in June.
+percival: I think that I might be well again by Thursday. ...Would you have any use for somebody who drops his left hand?
+tamsin: What would become of the tower?
+left dobbs
+dobbs: I'll look after the tower, my lady. I've already packed Sir Percival's things. I packed them in July.
+`,
+
+  // ================================================================ friends: those who came late
+  'ambrose+emeric:1': `
+bg L green dusk
+song home
+left ambrose
+right emeric
+ambrose: May I ask you something, sir? In your lecture on old doors you said that they always open to the left.
+emeric: They always do!
+ambrose: On Tuesdays you said to the right. I wrote down both. The students from Tuesday kept getting stuck.
+emeric(shock): Nobody ever told me!
+ambrose: They thought that it had a deeper meaning, sir.
+emeric: ...Did it?
+ambrose(glad): Not that I could find.
+`,
+  'ambrose+emeric:2': `
+bg L green night
+song home
+left emeric
+right ambrose
+emeric: I've written you an apology. It's eleven pages long. I didn't know where to stop.
+ambrose: I've read it, sir. I corrected the spelling.
+emeric: And?
+ambrose: It's very good from page four on.
+emeric(sad): You make it so easy, Ambrose. You've simply forgiven me. I'd got ready for something much worse.
+ambrose: You may take as long as you like with your half of it, sir.
+ambrose: But could you carry this pot while you do? It's your turn, and it's heavy.
+emeric(glad): ...It *is* heavy. Thank you.
+`,
+  'ambrose+emeric:3': `
+bg L green night
+song home
+left ambrose
+right emeric
+emeric: What are you writing there? Is it one of mine?
+ambrose(shut): No, sir. It's nothing. It's one of... mine.
+emeric(shock): Yours?
+ambrose: I've copied out two hundred and fourteen books. I thought that I'd find out how one goes when you don't know the end.
+emeric: What's it about?
+ambrose: Doors, mostly. I'm afraid I disagree with you in the second chapter.
+emeric(shock): With *me?* Where? Give me the pen!
+> Ambrose gives him the pen. Emeric looks at it for a while.
+emeric(glad): No. You talk, and I'll write it down. It's about time that I learned how to do that.
+`,
+  'ambrose+linnet:1': `
+bg L green dusk
+song home
+left linnet
+right ambrose
+linnet: You there, Ink. Hold this bandage. Tighter.
+ambrose: My name is Ambrose Pell, Sister.
+linnet: I know. I've got forty people to look after. I call them by what's wrong with them.
+ambrose: There's nothing wrong with ink.
+linnet: You've got it in your eye. Hold still.
+`,
+  'ambrose+linnet:2': `
+bg L green night
+song home
+left ambrose
+right linnet
+linnet: What's this list?
+ambrose: Everybody you've patched up since I came along, with their names. I thought that you might like to have it.
+linnet: There are sixty-two of them?
+ambrose: Sixty-three. You left somebody out. You burned your own hand on Thursday.
+linnet(sad): I don't forget their names, you know. I don't ask. Because if one of them doesn't get up again, then I'd have a name left over.
+ambrose: I could keep them for you, Sister. I remember every name anyway. I've got the room.
+linnet: ...Doesn't it get heavy?
+ambrose: Yes. But it's never empty.
+`,
+  'ambrose+linnet:3': `
+bg L green dusk
+song home
+left linnet
+right ambrose
+linnet: Wilkin. He has a broken collarbone and a dog named Bishop.
+ambrose(shock): You asked him?
+linnet: I asked him. Write it down, quickly, before I change my mind.
+ambrose: I don't think that I have to. You'll remember the dog.
+linnet: ...I will. I'll remember that dog until I'm eighty. This is all your fault.
+ambrose(glad): Yes, Sister.
+linnet(glad): Now sit down, Ambrose, and show me that eye.
+`,
+  'ambrose+tolly:1': `
+bg L green night
+song home
+left tolly
+right ambrose
+tolly: Do you still wake up standing?
+ambrose: Yes. You too?
+tolly: Every couple of nights. I'm by the tent flap, and I've got my boots on, and I don't know who put them there.
+ambrose: Which side of the tent?
+tolly: Inside.
+ambrose: I'm always outside. ...So if you're inside and I'm outside, one of us could wake the other one up.
+tolly(glad): Or we could just leave the flap open.
+`,
+  'ambrose+tolly:2': `
+bg L green dusk
+song home
+left ambrose
+right tolly
+tolly: You're good with letters. Can you show me how to write my name? I mean so that it looks like something.
+ambrose: How do you write it now?
+tolly: Fast, so nobody looks at it.
+> Ambrose writes it down for him. Tolly tries it eleven times, with his tongue between his teeth.
+ambrose: The second L has to be as tall as the first one. People always run out of courage there.
+tolly: When they put me on their list, somebody else wrote it. He never even asked how you spell it.
+ambrose: How *do* you spell it?
+tolly(glad): Like this. ...Just like this. Look, that's me!
+`,
+  'ambrose+tolly:3': `
+bg L green night
+song home
+left tolly
+right ambrose
+tolly: Can I tell you something bad? Sometimes I miss it. When you're... when they've got you, you're not afraid of anything.
+ambrose: I miss it, too. In the mornings, mostly. It was so quiet.
+tolly(shock): I thought that I was the only one!
+ambrose: I made a list of everything else that was quiet. Would you like to hear it?
+ambrose: Soup. Being wrong about something. Somebody saying my name because they want something from me.
+tolly: ...
+tolly: Ambrose. Pass the bread, will you?
+ambrose(glad): There. Do you see?
+tolly(glad): Yeah. ...I'd still like the bread, though.
+`,
+  'lucan+ottilie:1': `
+bg L green dusk
+song home
+left ottilie
+right lucan
+ottilie: Ferrers. Your father owed me a horse.
+lucan(shock): I didn't know that. You'll have one, Dame Ottilie. As soon as I have one myself.
+ottilie: He owed it to me for thirty years. I don't want the horse. I wanted to see what you'd say.
+lucan: And what did I say?
+ottilie: You said "as soon as". He always said "of course". I like yours better.
+`,
+  'lucan+ottilie:2': `
+bg L green night
+song home
+left lucan
+right ottilie
+lucan: How does one know what a thing will cost before one does it?
+ottilie: One doesn't. One asks who is going to pay for it, and then one goes and looks at them.
+lucan: At their faces?
+ottilie: At their shoes. A face will tell you that it's fine.
+lucan: And if I'm the one who pays?
+ottilie: Then you're allowed to be brave. But find out first whether you really are the only one. We never are, boy. Somebody always has to do our washing afterwards.
+`,
+  'lucan+ottilie:3': `
+bg L green dusk
+song home
+left ottilie
+right lucan
+ottilie: What's this?
+lucan: One horse, brown, to be picked up at Ferrers. I've signed it.
+ottilie: I told you that I didn't want it.
+lucan: I know. But it's the oldest thing on my father's list, and I'd so like to cross something off.
+ottilie: You look just like him when you're being stubborn.
+lucan(shock): Everybody always says that I look like my mother.
+ottilie(glad): Only when you're quiet. ...Very well. I'll come for it in person, and I'll stay for supper. You'd better have cake.
+lucan(glad): I'll put it on the list.
+`,
+  'garrick+ottilie:1': `
+bg L green dusk
+song home
+left ottilie
+right garrick
+ottilie: You've grown old, Thorne.
+garrick: So have you, Dame Ottilie.
+ottilie: I've always been old. It saves time.
+garrick: The last time that we sat at one table, you threw a chair at me.
+ottilie: It was a stool, and you'd said the word "glorious".
+garrick: I have never said it since.
+ottilie(glad): Then it was worth the stool.
+`,
+  'garrick+ottilie:2': `
+bg L green night
+song home
+left garrick
+right ottilie
+garrick: I met your younger son once. It was on the road to Harrow Field. I never told you, because I didn't know how to begin.
+ottilie: ...Begin in the middle.
+garrick: He gave me half of his bread. It had onions in it.
+ottilie(sad): Nicol hated onions.
+garrick: I thought as much. He was very generous with them. ...He was out of step, too, the whole way up the hill.
+ottilie(glad): He was! He always was! He walked like a duck!
+ottilie(sad): Twelve years, and everybody only tells me how brave he was. As if I hadn't known that. Tell me the rest. Tell me about the bread.
+`,
+  'garrick+ottilie:3': `
+bg L green dusk
+song home
+left ottilie
+right garrick
+ottilie: What will you do when this is over?
+garrick: I don't know. I've had a horse and a tent for thirty-six years. I have never owned a window.
+ottilie: I've got forty of them. One is in a room that nobody has slept in for a while. It sticks.
+garrick(shock): Dame Ottilie. Is that...
+ottilie: I'm not proposing to you, Thorne. I'm telling you that I've got a window that sticks.
+garrick: ...I could have a look at it.
+ottilie(glad): Bring your own bread. I'll do the onions.
+`,
+  'ottilie+percival:1': `
+bg L green dusk
+song home
+left percival
+right ottilie
+percival(glad): Dame Ottilie! You came to my tourney once! You went home after the first round!
+ottilie: You'd lost the first round, and then they gave you the cup.
+percival(sad): ...You noticed that?
+ottilie: Everybody noticed, boy. I was only the one who left.
+percival(glad): But that's wonderful! All these years I thought that nobody had noticed!
+`,
+  'ottilie+percival:2': `
+bg L green dusk
+song home
+left ottilie
+right percival
+ottilie: You drop your left hand because you want to wave with it.
+percival(shock): I do! I like to see whether everybody is having a good time.
+ottilie: Nobody out here is having a good time. There are people who'd like to hit you, and people who'd hate to see it. Look at the second kind.
+percival: And then the hand stays up?
+ottilie: Try it.
+> He tries it. He looks over at the campfire, where they are arguing about the last potato. The hand stays up.
+percival(glad): Oh! ...Oh, that's much better than waving.
+`,
+  'ottilie+percival:3': `
+bg L green night
+song home
+left percival
+right ottilie
+percival: This is the cup. The one from back then. I'd like to give it to whoever really won it. Do you remember who that was?
+ottilie: A butcher from Lower Fenwick. I rode home with him, and I asked him why he'd let you win.
+percival: What did he say?
+ottilie: That he had four children, and that you owned the field.
+percival(sad): ...How far is Lower Fenwick?
+ottilie: Two days, once this is over. I'll come along. I'd like to see his face.
+percival: Do you think he'll fight me again? Properly?
+ottilie(glad): I think that he's been waiting for you to ask.
+`,
+  'corbin+percival:1': `
+bg L green dusk
+song home
+left corbin
+right percival
+corbin: Sir Percival! Is it true that you've got eleven swords?
+percival(glad): Twelve! One is for soup. ...It's more of a ladle, really, but it has a very fine hilt.
+corbin(shock): I want one.
+percival: You shall have it! I've got a spare ladle!
+corbin(glad): This is the best day of my life.
+`,
+  'corbin+percival:2': `
+bg L green night
+song home
+left percival
+right corbin
+percival: You ride at them as if there were a prize for the first one there. I used to do that, too.
+corbin: And? Did you get there first?
+percival: Always! They made room for me. I found out later that they'd been told to.
+corbin: Out here nobody makes room.
+percival(sad): No. I was frightened to death today, Corbin. I'd never been frightened before. Nobody had ever told me what it's for.
+corbin: What's it for?
+percival: I believe that it's for looking behind you, to see who's there.
+corbin: ...I've been told that for years. It took a lot fewer words.
+`,
+  'corbin+percival:3': `
+bg L green dusk
+song home
+left corbin
+right percival
+corbin: I've got an idea. When all of this is over, we'll have a tourney. A real one. Nobody lets anybody win.
+percival(glad): With a rule on every sign!
+corbin: Rule one: whoever gets there first has to wait for the others.
+percival(shock): That's a terrible rule for a race!
+corbin(glad): I know. I've been trying it out, and it's really hard. That's why it's a good one.
+percival: And the prize?
+corbin: ...The ladle?
+> They shake hands on it. The ladle is kept in a velvet box from then on.
+`,
+  'hob+percival:1': `
+bg L green dusk
+song home
+left hob
+right percival
+hob: Excuse me, sir. I have to count you.
+percival(glad): Count away! What do I have to do?
+hob: Nothing. You only have to be there.
+percival: Is that all? And I'm worth a whole number?
+hob: Everybody is, sir. The horses are separate.
+percival: You know, I believe that's the nicest thing that anybody has said to me in a month.
+`,
+  'hob+percival:2': `
+bg L green night
+song home
+left percival
+right hob
+percival: What did you do before all this, Hob?
+hob: Candles. My father makes them. We used to send four boxes up to Fairlawn every winter.
+percival(glad): The yellow ones! They smell of honey! Those are *yours?*
+hob: I did the wicks.
+percival: I've read all my books by those. I must have looked at your wicks a thousand times, and I never thought that they were by somebody.
+hob: ...I never thought that they were for somebody. We only had the address.
+`,
+  'hob+percival:3': `
+bg L green night
+song home
+left hob
+right percival
+percival(sad): Hob. When you've counted, and the number is right... what do you do then?
+hob: Then I go to sleep.
+percival: I've been lying awake. I've never had people before. I had guests. One doesn't count guests. They go home.
+hob: You can do the left side of the camp, if you like. I'll do the right. Then we tell each other.
+> They go around the camp. It takes Percival a long time, because he wishes everybody a good night.
+percival(glad): All there!
+hob(glad): All there. ...You forgot one, sir.
+percival(shock): Who?
+hob: You.
+`,
+  'garrick+tamsin:3': `
+bg L green night
+song home
+left tamsin
+right garrick
+tamsin: You're holding the pole wrong.
+garrick(shock): I have carried that pole for twenty years.
+tamsin: And it always leans to the left. I've been meaning to say it since I was six.
+garrick: That is the shoulder that your mother used to tap when she wanted me to stop. I suppose I left room for her hand.
+tamsin: ...
+> She stands on his left side and taps the shoulder, once.
+garrick: Yes, my lady?
+tamsin(glad): Nothing. I just wanted to see if it still works.
+garrick(glad): It does. ...It does.
+`,
+  'garrick+magnus:2': `
+bg L green night
+song home
+left garrick
+right magnus
+garrick: You sing on the water. I have often heard it. Who is it for?
+magnus: It's so that the other boats can hear where I am.
+garrick: There were no other boats today.
+magnus(sad): No. There haven't been for a good while. I still leave a bit of room after every verse, in case she comes in.
+garrick: I still ride on the right. She liked to have the left side free.
+magnus: Yours was a lady with a banner, and mine sold eels.
+garrick: I don't believe that it makes a difference.
+magnus: It doesn't. But the eels were very good.
+`,
+  'garrick+magnus:3': `
+bg L green dusk
+song home
+left magnus
+right garrick
+magnus: Here. I've cut you a stick.
+garrick: I don't need a stick.
+magnus: Neither do I. I've cut myself one, too. Now we're two gentlemen out for a walk.
+garrick: ...It is a good stick.
+magnus: You lean on it a little on the way up, and on the way down you hit things with it.
+garrick(glad): What kind of things?
+magnus(glad): Thistles, mostly. At our age one should choose one's enemies.
+> They are gone for an hour. There isn't a thistle left between the camp and the road.
+`,
 };

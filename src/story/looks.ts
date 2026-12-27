@@ -250,7 +250,6 @@ export const BOSSES: Record<string, Look> = {
     { main: 'yellow', trim: 'crimson' },
     { female: true, bare: false, skin: 'skintan', hair: 'hairred', style: 'bun', beard: 'none', hat: 'none', broad: 1.2, main: 'olive', sleeves: 'linen' },
   ),
-  percival: own('champion', TEAM.tourney!, { hat: 'plume', hatTrim: 'orange', skin: 'skin', hair: 'hairblond', style: 'swept', beard: 'mustache' }),
   quill: own('marksman', TEAM.tourney!, {
     skin: 'skin',
     hair: 'hairsilver',
@@ -283,6 +282,33 @@ export const BOSSES: Record<string, Look> = {
     cape: 'orange',
     capeLen: 0.4,
     tall: 1.05,
+  }),
+  pym: own('sage', TEAM.tourney!, {
+    female: true,
+    skin: 'skin',
+    hair: 'white',
+    style: 'bun',
+    beard: 'none',
+    hat: 'none',
+    main: 'violet',
+    second: 'white',
+    trim: 'gold',
+    cape: 'violet',
+    capeLen: 0.6,
+    tall: 0.92,
+    broad: 0.9,
+  }),
+  mott: own('warrior', TEAM.tourney!, {
+    skin: 'skintan',
+    hair: 'hairbrown',
+    style: 'crop',
+    beard: 'full',
+    hat: 'none',
+    bare: false,
+    main: 'leather',
+    second: 'linen',
+    broad: 1.2,
+    tall: 1.02,
   }),
   dobbs: own('general', TEAM.tourney!, {
     hat: 'none',
@@ -696,7 +722,12 @@ const seedOf = (s: string) => {
   return h;
 };
 export function lookOf(u: Pick<Unit, 'id' | 'cls' | 'side' | 'sworn'>, o: { tourney?: boolean } = {}): Look {
-  const h = CAST[u.id];
+  if (u.id.startsWith('double:')) {
+    // somebody who has put on their clothes, and is a little too short and too wide for them
+    const like = lookOf({ ...u, id: u.id.slice(7) });
+    return { ...like, tall: (like.tall ?? 1) * 0.92, broad: (like.broad ?? 1) * 1.1 };
+  }
+  const h = CAST[u.id === 'host' ? 'percival' : u.id];
   if (h) {
     const up = u.cls !== h.cls,
       look: Look = up ? { ...h.look, ...RAISED[u.cls]?.(h.look) } : h.look;

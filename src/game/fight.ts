@@ -594,7 +594,7 @@ export class Fight implements Scene {
           note();
         } else if (u) {
           this.panel(
-            unitCard(u),
+            unitCard(u, { b: this.b }),
             el(
               'div',
               'keys',
@@ -1368,7 +1368,7 @@ export class Fight implements Scene {
     sfx('tap');
     if (u) {
       this.reachOf(u);
-      this.quiet(unitCard(u));
+      this.quiet(unitCard(u, { b: this.b }));
     } else {
       this.levers = 'Yy'.includes(R.letter(this.b, x, y)) ? turns(this.b, x, y) : [];
       this.light(new Map());
@@ -1428,7 +1428,7 @@ export class Fight implements Scene {
     this.view.point(u.x, u.y);
     this.light(m);
     this.view.arrow.mesh.visible = false;
-    const card = unitCard(u);
+    const card = unitCard(u, { b: this.b });
     if (!canto && this.toMove().length > 1) this.withNext(card);
     this.panel(
       card,
@@ -2592,7 +2592,7 @@ export class Fight implements Scene {
     this.view.point(u.x, u.y);
     this.watched = u.id;
     this.reachOf(u);
-    this.quiet(unitCard(u));
+    this.quiet(unitCard(u, { b: this.b }));
   }
   /** gives up on this battle */
   leave(why: Leave) {

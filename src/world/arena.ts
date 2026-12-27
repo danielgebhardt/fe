@@ -36,7 +36,7 @@ export function backdrop(c: string, ground: string, seed: number): MapPicture {
     deco.push((q, a) => cellar(q, 1.4 * DZ, a.style.wall, a.lamps, rng(seed + 5)));
     return done();
   }
-  if (ground === 'keep' || ground === 'tower') {
+  if (ground === 'keep' || ground === 'tower' || ground === 'loft') {
     for (let y = 0; y < H; y++) put(y, 'i');
     if (c === 'S') m[2]![9] = 'S';
     else if (c === 'X' || c === 'x') m[3]![12] = c;

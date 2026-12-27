@@ -543,7 +543,7 @@ export const CAST: Record<string, Hero> = {
     wexp: { lance: 71 },
     items: [it('steellance', 30), it('javelin', 20), it('vulnerary', 3)],
     text: "The baker's boy from Larkmoor. Hops around the camp to make sure that it's him.",
-    dies: 'I walked here by myself... That was me... Tell Mum...',
+    dies: 'I walked here by myself... That was me... Tell Mom...',
     hurts: "It's all right. It hurts. I can say that now.",
     look: {
       skin: 'skin',
@@ -685,6 +685,40 @@ export const CAST: Record<string, Hero> = {
       broad: 1.28,
     },
   },
+  percival: {
+    id: 'percival',
+    name: 'Percival',
+    full: 'Sir Percival Fairlawn',
+    cls: 'champion',
+    level: 6,
+    stats: s(46, 18, 19, 17, 16, 14, 7, 13),
+    grow: s(80, 45, 50, 45, 50, 30, 20, 0),
+    wexp: { sword: 181, axe: 121 },
+    items: [it('silversword', 20), it('handaxe', 20), it('vulnerary', 3)],
+    text: 'Owner of a tourney field. He was ill all summer, and has never felt better.',
+    dies: 'Oh... I dropped my left hand again... What a splendid day it was...',
+    hurts: "I believe I'm really ill this time! How interesting! I'd better sit down.",
+    look: {
+      skin: 'skin',
+      hair: 'hairblond',
+      style: 'swept',
+      beard: 'mustache',
+      main: 'orange',
+      second: 'white',
+      trim: 'gold',
+      metal: 'steel',
+      boots: 'leather',
+      gloves: 'leather',
+      armor: 2,
+      skirt: 'tabard',
+      hat: 'plume',
+      hatTrim: 'orange',
+      shield: 'kite',
+      shieldRamp: 'orange',
+      cape: 'orange',
+      capeLen: 0.6,
+    },
+  },
 };
 /** how fast two people grow close: C, B and A at these numbers */
 export const BONDS: Record<string, [number, number, number]> = {};
@@ -732,3 +766,5 @@ bond('ambrose', 'tolly');
 bond('ottilie', 'lucan');
 bond('ottilie', 'garrick', [5, 22, 46]);
 bond('ottilie', 'percival');
+bond('percival', 'corbin', [5, 22, 46]);
+bond('percival', 'hob');

@@ -37,11 +37,11 @@ describe('scenes', () => {
       .filter((x): x is string => !!x);
     expect(want.filter((w) => !SCENES[w])).toEqual([]);
   });
-  it('has all three talks for every pair of friends (Garrick is away for now)', () => {
+  it('has all three talks for every pair of friends', () => {
     expect(
       Object.keys(BONDS)
         .flatMap((k) => [1, 2, 3].map((n) => `${k}:${n}`))
-        .filter((k) => !SCENES[k] && !(k.includes('garrick') && !k.endsWith(':1'))),
+        .filter((k) => !SCENES[k]),
     ).toEqual([]);
     expect(Object.keys(SCENES).filter((k) => k.includes('+') && !BONDS[k.split(':')[0]!])).toEqual([]);
   });

@@ -71,6 +71,15 @@ export const GROUNDS: Record<
     roof: 'slate',
     style: { wall: 'stone', top: 'black', floor: 'floor', inside: true, cave: false, banner: 'orange' },
   },
+  loft: {
+    g: { ground: 'floor', road: 'floor', sand: 'sand', bank: 'stone', cliff: 'stone', floor: 'floor' },
+    leaf: ['leaf'],
+    pine: 'pine',
+    rock: 'rock',
+    bare: true,
+    roof: 'slate',
+    style: { wall: 'stone', top: 'black', floor: 'wood', boards: true, inside: true, cave: false, banner: 'orange' },
+  },
   marsh: {
     g: { ground: 'grassdry', road: 'mud', sand: 'mud', bank: 'mud', cliff: 'rockwarm', floor: 'mud' },
     leaf: ['olive', 'leaf', 'olive'],

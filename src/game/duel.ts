@@ -770,7 +770,7 @@ const REACH: Partial<Record<Tool, number>> = {
 const dustOf = (ground: string, c: string): Ramp =>
   ground === 'snow'
     ? 'snow'
-    : ground === 'keep' || ground === 'tower' || ground === 'cave'
+    : ground === 'keep' || ground === 'tower' || ground === 'loft' || ground === 'cave'
       ? 'floor'
       : '=|'.includes(c)
         ? 'timber'

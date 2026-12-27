@@ -1064,8 +1064,8 @@ right tolly
 hob: Why under the hat, Tolly?
 tolly: What?
 hob: The candle. Every Friday, for three years. I always wanted to know. My father thinks you were eating them.
-tolly: It was for Granny. She likes to read at night, and Mum said that it's a waste, with her eyes.
-tolly: So I carried it past Mum under the hat.
+tolly: It was for Granny. She likes to read at night, and Mom said that it's a waste, with her eyes.
+tolly: So I carried it past Mom under the hat.
 hob: Your mother is very tall.
 tolly(sad): She knew, didn't she?
 hob(glad): She paid for them. She came in on Thursdays.

@@ -58,7 +58,7 @@ export type Place = {
   /** whose story it is: nobody else can go there without them */ who?: string;
   /** one of these has to be there */ any?: string[];
   /** a tower: small battles one above the other, which can be fought again */ floors?: string[];
-  /** the first floor that stays shut until this battle is won */ higher?: { floor: string; needs: string };
+  /** the first floor that stays shut until these battles are won */ higher?: { floor: string; needs: string[] };
   /** another battle at a place that has had one: once it can be fought, the older entry isn't shown any more, but its shop stays */ over?: string;
 };
 export const PLACES: Place[] = [
@@ -411,7 +411,8 @@ export const PLACES: Place[] = [
     name: "Percival's Tower",
     at: [33, 27],
     needs: ['c9'],
-    floors: ['t1', 't2', 't3', 't4'],
+    floors: ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'],
+    higher: { floor: 't5', needs: ['s2', 'c15'] },
     text: 'A ruined tower behind Fairlawn, full of people who would rather not go to Calloway. They fight each other for pie.',
   },
 ];
@@ -478,4 +479,5 @@ export const COMES: Record<string, string[]> = {
   c15: ['ambrose'],
   c16: ['ottilie'],
   c17: ['garrick'],
+  t8: ['percival'],
 };

@@ -5,7 +5,25 @@ import { chance } from './odds.ts';
 import { sfx } from '../audio/sfx.ts';
 import { itemIcon, kindIcon, sign } from '../art/icons.ts';
 import { face } from '../art/faces.ts';
-import { aid, armed, canUse, cls, doorLeft, isWeapon, item, key, movement, RAGE, reach, speed, stat, terrain, toll, type Forecast } from '../rules/battle.ts';
+import {
+  aid,
+  armed,
+  canUse,
+  cls,
+  doorLeft,
+  isWeapon,
+  item,
+  key,
+  metBoss,
+  movement,
+  RAGE,
+  reach,
+  speed,
+  stat,
+  terrain,
+  toll,
+  type Forecast,
+} from '../rules/battle.ts';
 import { CLASSES, rankOf, STATS, type Kind, type Stat, type Terrain } from '../rules/data.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 
@@ -64,7 +82,7 @@ export function hpBar(hp: number, max: number, o: { after?: number; wide?: boole
 export const usesOf = (c: Carried) => (item(c).lasting ? '∞' : String(c.uses));
 export const faceOf = (u: Unit) => face(u.face ?? u.look ?? `${u.sworn ? 'sworn' : u.side}:${u.cls}:${u.id}`);
 /** the short card: who it is, how they are, what they hold */
-export function unitCard(u: Unit, o: { note?: Kid } = {}) {
+export function unitCard(u: Unit, o: { note?: Kid; /** the battle they are in */ b?: Battle } = {}) {
   const w = armed(u) ?? u.items[0];
   return el(
     'div',
@@ -89,6 +107,7 @@ export function unitCard(u: Unit, o: { note?: Kid } = {}) {
             u.rage && el('em', 'st poison', `Alone for ${u.rage} turn${u.rage > 1 ? 's' : ''}: Strength +${u.rage * RAGE.pow}, Speed +${u.rage * RAGE.spd}`),
             u.carries && el('em', 'st', 'Carrying'),
             u.iron && el('em', 'st', "Can't be hurt"),
+            o.b?.rule === 'once' && o.b.flags[`met:${u.id}`] && el('em', 'st', 'Has attacked the host'),
           ),
     ),
   );
@@ -197,7 +216,6 @@ const truly = (d: Unit, D: Forecast['a'], a: Unit, A: Forecast['a']) =>
   `Two dice are averaged, so good chances are better than they look. Out of 100 blows, ${[A.can ? `${a.name} lands ${about(A.hit)}` : '', D.can ? `${d.name} lands ${about(D.hit)}` : ''].filter(Boolean).join(' and ')}.`;
 /** the fight to come, side by side: whoever attacks on the right, where the company also stands in the fight itself */
 export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
-  void b;
   // a weapon that breaks doesn't strike again, whatever the speed
   const { a: lossA, d: lossD, back, blows, tries } = toll(f, a, d),
     breaks = f.a.can && !item(f.a.weapon!).lasting && f.a.weapon!.uses <= blows.a,
@@ -234,6 +252,11 @@ export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
     'div',
     'forecast',
     d.iron ? el('p', 'warn', 'No weapon works on this one.') : null,
+    metBoss(b, a, d)
+      ? el('p', 'warn', `${a.name} has attacked ${d.name} once already. Another attack does nothing.`)
+      : b.rule === 'once' && a.side === 'player' && d.boss
+        ? el('p', 'warn', `${a.name} may attack ${d.name} only this one time.`)
+        : null,
     breaks
       ? el(
           'p',
