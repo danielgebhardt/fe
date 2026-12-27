@@ -14,8 +14,8 @@ export const LAND = [
   '^f..mmmm.m....H...^^^ff....T::::::::Hs',
   'f..mm~mmmm...::..f^^^f~~....:....f.:s~',
   'f...mm~mm.:::::...^^f~~~f...:...ff.:~~',
-  '......~mm...ff:.f.^^f~~~:...:..ccc.:~~',
-  '.f..~~~~~.....:...^ff..f:...:..cCc.:s~',
+  '......~mm...ff:.f.^^:~~~:...:..ccc.:~~',
+  '.f..~~~~~.....:...^f:..f:...:..cCc.:s~',
   '..~~~~~~~~....:::::::::::::::::::..:s~',
   '~~scccs~~~....:.f.ff..ff....:......:s~',
   '~~scCcs~~::::::...f....f....:...f..:fs',
@@ -351,6 +351,18 @@ export const PLACES: Place[] = [
     after: 'Three barges lie at the bank here. They belong to the people who built them again.',
   },
   {
+    id: 'moot',
+    name: 'Kingsmoot',
+    at: [20, 14],
+    battle: 'c16',
+    needs: ['c15'],
+    then: ['ottilie'],
+    special: 'crookedlance',
+    goods: ['silversword', 'silverlance', 'silveraxe', 'silverbow', 'horselance', 'halberd', 'frost', 'leech', 'dawnray', 'physic', 'restore', 'elixir'],
+    text: 'A ring of old stones on a hill. The lords of the Marches meet here when one of them calls, and argue about who sits where.',
+    after: 'A ring of old stones on a hill. A few traders have stayed, because wherever lords have been, somebody forgets a purse.',
+  },
+  {
     id: 'tower',
     name: "Percival's Tower",
     at: [33, 27],
@@ -398,6 +410,7 @@ export const WHOLE = [
   's8',
   'c14',
   'c15',
+  'c16',
 ];
 /** who comes to the company in which battle */
 export const COMES: Record<string, string[]> = {
@@ -415,4 +428,5 @@ export const COMES: Record<string, string[]> = {
   c12: ['jory'],
   s8: ['idris'],
   c15: ['ambrose'],
+  c16: ['ottilie'],
 };

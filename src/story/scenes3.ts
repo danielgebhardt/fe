@@ -194,7 +194,9 @@ tamsin: And two more are coming behind it. Go along both banks, and get on board
 `,
   c15g: `
 > The third barge comes around the bend. At the tiller stands a stout man in violet, who is counting something. Beside him sits somebody with a book on his knees.
+if emeric
 emeric(shock): ...He's got so thin.
+fi
 > The purser puts his hand into his purse, and one hears it from both banks. All his men look up at once.
 `,
   c15t: `
@@ -255,5 +257,221 @@ emeric: How can you simply... Don't you want to be angry with me first? I showed
 ambrose: I've had three months to think about it, sir. There wasn't anything else to do in there. I'm finished.
 > He takes the scissors and cuts a strip from his other sleeve, along the line of an ink stain. He gives it to Emeric.
 ambrose: Here. You haven't got one on the banner any more. This one isn't torn yet.
+`,
+  c16a: `
+bg stones green gold
+song road
+> Kingsmoot is a ring of old stones on a hill. The lords of the Marches have come, and they have been talking since noon about who sits where.
+left hugo
+right thora
+hugo: My grandfather leaned on that stone!
+thora: Then it's crooked because of him. I'm sitting here, Hugo, and I'm not a light woman.
+left lucan
+right tamsin
+lucan(shock): There are nine of them. I counted on five. ...What do I do with my hands?
+tamsin: What did your father do with his?
+lucan: He put them behind his back. I always thought that it looked calm.
+> He puts his hands behind his back and walks into the middle of the ring. From behind one can see that he is holding on to himself.
+lucan: I'm Lucan of Ferrers. My father is dead, and I've called this moot. Somebody is taking your people away, my lords, and we know who, and how, and how many.
+> It takes him a quarter of an hour. He leaves nothing out, not even the parts where he ran.
+left maule
+right lucan
+maule: Good. Then we agree for once. One sick old man sits in Calloway, and he needs to be dead. I have four hundred riders. The rest of you may follow me.
+left tamsin
+right maule
+tamsin: You can't kill him.
+maule: Everybody can be killed, girl.
+tamsin: And everybody who has sworn to him dies on the same day. It has happened before. There's a wall where it's written down.
+> It gets quiet between the stones.
+maule: How many have sworn?
+tamsin: Forty thousand.
+maule: And how many people live in the Marches, from the mountains to the sea? Four hundred thousand. That's one in ten.
+maule: I've had harvests that were worse.
+tamsin(angry): They're *people*! A hundred and four of them are yours!
+maule: Then I'll have paid my share. I can do sums, and so can you. I'm only the one who says it aloud.
+> He gets on his horse. Three of the others look at the ground for a while, and then they ride after him.
+black
+bg stones green gold
+song foe
+left bargeman
+right ambrose
+bargeman: That leaves five. Read it to them, lad. That's what we've come for.
+> Ambrose opens the book. He has got as far as the third name when somebody at the back of the crowd takes off his cloak. Under it he has a sword.
+> Then another one does it, and another one. There are a lot of cloaks here for such a warm evening.
+left edda
+right tamsin
+edda: Those aren't Sworn. And they're not looking at the banner.
+tamsin(shock): They're looking at the *lords*.
+`,
+  c16b: `
+tamsin: They want the lords and not us. Get between them, and don't let up!
+tamsin: And *talk* to them! They have never listened to anybody in their lives, but I think that they're listening now.
+`,
+  c16r: `
+> A rider in a white cloak comes down the road from the north, at a walk. He nods to the left and to the right, as if he had been invited.
+left trent
+trent: Good evening, my lords. All of you on one hill, and no wall around it! I can't tell you how much riding you have saved me.
+right tamsin
+tamsin: Who are you?
+trent: Hollis Trent. I serve under General Crane. I'll come for your flag some other time, my dear.
+trent: A flag needs bread and boats, and by tonight you won't know anybody who has any.
+`,
+  c16d1: `
+right ottilie
+> Dame Ottilie listens until the end. Nobody has done that here today.
+ottilie: That was honest. Now I'd like to hear it from somebody else as well. I've known a lot of people who were honest and wrong.
+`,
+  c16d2: `
+left perpetua
+right ottilie
+perpetua: Your younger one was with us at Saint Avis, Ottilie. For three days. He told us about your pear tree, and how he fell out of it.
+ottilie(sad): ...Nobody ever told me that he could still talk.
+perpetua: He talked the whole time, dear. I should have written to you. I've been ashamed of that for years.
+`,
+  c16d3: `
+right ottilie
+ottilie(angry): I've been hit by better men than you, and they had the manners to introduce themselves!
+`,
+  c16d4: `
+right ottilie
+ottilie: Very well. You aren't sure of yourselves, and you say so. The last man I followed was sure, and I buried two sons.
+`,
+  c16o1: `
+right osgood
+osgood: What was that? Sixty? Sixty *geese*?
+> He gets told again, and louder.
+osgood(sad): ...Oh. I thought that they were all being rude to me. Nobody has come when I rang since July.
+`,
+  c16o2: `
+left ambrose
+right osgood
+> Ambrose doesn't shout. He sits down on the grass and writes something on a sheet, in very large letters. Then he holds it up.
+osgood: "Peter Finlay. Joan Finlay. Martin Rook..." That's my gardener. That's my gardener and his girls!
+ambrose: There are three more sheets, my lord. I can hold them up as long as you like.
+`,
+  c16o3: `
+right osgood
+osgood(shock): Who threw that? This is a *moot*! We throw things after supper, and not before!
+`,
+  c16o4: `
+right osgood
+osgood: I'm seventy-eight, and I have voted against everything since I was thirty. Put me down for a yes. I'd like to know what that feels like.
+`,
+  c16y1: `
+right cecily
+cecily: You're asking *me*? People ask my uncle, as a rule. Then he tells me what I think.
+`,
+  c16y2: `
+left tamsin
+right cecily
+tamsin: How long have you been the lady of Dale?
+cecily: Since April. When somebody says "my lady", I still look behind me to see who's meant.
+tamsin(glad): I did that two weeks ago! There was nobody there. It was awful.
+cecily: ...And what did you do?
+tamsin: I asked them what they needed. They'd been waiting for somebody to ask.
+`,
+  c16y3: `
+right cecily
+cecily(shock): He hit me! He really meant *me*!
+> She sits up very straight in the saddle. It is the first time today that she has.
+`,
+  c16y4: `
+right cecily
+cecily: My uncle says that we ought to wait and see. Then he can wait and see. I say yes.
+cecily: Did I say that loud enough? ...*Yes!*
+`,
+  c16s1: `
+right thora
+thora: Fine words. I have a hundred boats up there, and not one of them ever caught a fish with fine words. But go on.
+`,
+  c16s2: `
+left magnus
+right thora
+magnus: You won't remember me. Holt. I had a ferry on the Ash.
+thora(angry): *Holt!* You bought a rope from me nine years ago, and I've never seen a penny!
+magnus: No. My wife fell ill that spring. ...I've still got the rope, though. It's a good rope. It's held everything I ever tied to it.
+thora: ...You could have written, you great fool.
+`,
+  c16s3: `
+right thora
+thora(angry): That was my *good coat*!
+`,
+  c16s4: `
+right thora
+thora: You'll get my boats, all hundred of them. But nobody sits down on the nets. I'm serious about the nets.
+`,
+  c16h1: `
+right hugo
+hugo: Thirty-three from my land? I was told they'd run away to the city! I've been furious with them all summer!
+hugo(sad): ...I said some things about them. At table.
+`,
+  c16h2: `
+left corbin
+right hugo
+corbin: Is that a Belmont gray? I'd give my left boot to ride her once!
+hugo(glad): You've got an eye, boy! There are forty more like her at home. What do you want?
+corbin: All forty. And you won't get all of them back.
+hugo: ...Ha! People usually tell me that part afterwards.
+`,
+  c16h3: `
+right hugo
+hugo(angry): Not the horse! Hit *me*, you villain, and leave the horse alone!
+`,
+  c16h4: `
+right hugo
+hugo: Take the grays! And when you see the regent, tell him that he owes me thirty-three people. I want them back by name!
+`,
+  c16c: `
+bg stones green dusk
+song keep
+> Tamsin climbs onto the flat stone in the middle. It is smaller than it looks.
+> The fighting has stopped, and everybody is looking at her, and she can't remember how she wanted to begin.
+right tamsin
+tamsin: I'm not going to tell you that we'll win.
+tamsin: I can't tell you how to save them, either. I don't know it yet. I only know that somebody can be called back by a person who knows them, because we've done it. Twice.
+tamsin: Lord Maule can do sums. I can't argue with his numbers. But he'll never have to look at them, and Ambrose has them in a book, and they've got names.
+left ambrose
+> So Ambrose reads. He reads for an hour. It gets dark, and somebody holds a lantern for him.
+> Now and then one of the lords says "yes", quietly, as if it were their own name.
+left ottilie
+right tamsin
+ottilie: You've told us what's right. I've heard that before, on another field. What does it *cost*, child?
+tamsin(sad): Men at twenty-two bells, all winter, and some of them will be attacked. Boats and flour, and you won't get either of them back. And if I'm wrong, it was all for nothing.
+> Dame Ottilie nods. She has waited for a long time for somebody to say a number.
+ottilie: That's too much. ...Good. Then it's the truth. I'll take the first six bells.
+if saw:lord:thora
+left thora
+thora: And the boats. I've said so already. Mind the nets!
+else
+left hugo
+hugo: And I'll send the wagons. You'll have your flour on Friday, if somebody helps me count it.
+fi
+left lucan
+right tamsin
+lucan: I have a vote as well. I had almost forgotten about it.
+> He takes his hands from behind his back.
+lucan: The people of Ferrers have sworn to my house for three hundred years. I hereby let them off. All of them. Nobody will swear anything to a lord of Ferrers again, and that includes my children.
+lucan: If they'd like to stay anyway, I'd be glad. That's all.
+> Nobody has anything to say to that. In the end Lord Osgood claps, because he thinks that it's over.
+black
+bg L green night
+song home
+if saw:fell:ottilie
+> Later, at the fire. Dame Ottilie has a bandage around her head and has brought her own chair. Somebody makes room for it.
+else
+> Later, at the fire. Dame Ottilie has brought her own chair, and somebody makes room for it.
+fi
+left ottilie
+right edda
+ottilie: I've sent my men home to the bells. I've no use for myself there. I can hold a line, though, and I don't snore.
+edda: You asked her what it costs. Nobody ever does that.
+ottilie(sad): I forgot to, once. ...Where do you need to go next?
+left lucan
+right tamsin
+lucan: North. The boats are up there, and the flour comes from there, and every wagon has to go past the Old Watch.
+lucan: The regent has put a garrison in. A small one. One old knight holds the gate, they say, and he hasn't let through as much as a hen.
+> Tamsin has stopped eating.
+tamsin: ...What does he do when nobody comes?
+lucan(sad): They say that he walks along the wall in the evening, and counts the barricades.
 `,
 };

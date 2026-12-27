@@ -30,6 +30,11 @@ for (const d of Object.values(BATTLES)) {
   put(d.reads);
   for (const w of d.waves ?? []) put(w.scene, ...w.who.map(([k]) => d.foes[k]?.hero ?? k));
   for (const t of d.talks ?? []) put(t.scene, t.a, t.b);
+  for (const o of d.boats?.list ?? []) put(o.scene);
+  for (const [id, l] of Object.entries(d.lords ?? {})) {
+    for (const s of [l.first, l.stung, l.won]) put(s, id);
+    put(l.ear, id, Object.values(d.foes).find((f) => (f.hero ?? f.id) === id)!.ear!);
+  }
   for (const g of [...Object.values(d.houses ?? {}), ...Object.values(d.villages ?? {})]) put(g.scene, ...(g.join ? [g.join] : []));
 }
 /** every line with a speaker who may be missing there, by the text alone */
@@ -71,7 +76,7 @@ const safe = Object.values(CAST)
     .map((h) => h.id),
   pair = (id: string) => (id.includes('+') ? id.split(':')[0]!.split('+') : []);
 /** whoever comes along because of a scene is there in it; about those who come along in the middle of a battle see `fallible` */
-const COMES: Record<string, string[]> = { c1a: ['hob'], s4a: ['signe'], s5c: ['wren'], s6c: ['ysmay'], c11c: ['tolly'], c12c: ['jory'] };
+const COMES: Record<string, string[]> = { c1a: ['hob'], s4a: ['signe'], s5c: ['wren'], s6c: ['ysmay'], c11c: ['tolly'], c12c: ['jory'], c16c: ['ottilie'] };
 /** who can come along in a battle, fall in it, and it is won all the same: then the scene after it has to do without them */
 const fallible = (d: Def): string[] =>
   [

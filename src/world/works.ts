@@ -76,6 +76,32 @@ export function belfry(m: Mesh, x: number, y: number, z: number, quiet: boolean,
       { seg: 5 },
     );
 }
+/** how high somebody stands on the flat stone */
+export const SLAB = 0.13;
+/** the flat stone in the middle of the ring, from which one speaks to all of them; worn hollow where they stood */
+export function slab(m: Mesh, tx: number, ty: number, y: number) {
+  const id = newId(),
+    x = tx + 0.5,
+    z = (ty + 0.54) * D;
+  m.lathe(
+    x,
+    y - 0.08,
+    z,
+    [
+      [0.62, 0],
+      [0.6, SLAB + 0.03],
+      [0.55, SLAB + 0.08],
+      [0.02, SLAB + 0.075],
+    ],
+    { ramp: 'rock', pat: 'crag', tone: 0.9, id },
+    { seg: 9, flat: true, sz: 0.66 },
+  );
+  for (let i = 0; i < 7; i++) {
+    const a = 2.2 + i * 0.9,
+      r = 0.6 + hash2(tx, i, 3) * 0.08;
+    m.ball(x + Math.cos(a) * r, y + 0.01, z + Math.sin(a) * r * 0.66, 0.07, 0.05, 0.06, { ramp: i % 2 ? 'olive' : 'rock', tone: -0.2, id: id + 1 }, 5, 3);
+  }
+}
 /** one of the old stones, a head taller than a rider and never quite straight */
 export function monolith(m: Mesh, tx: number, ty: number, y: number, k = 1, moss = true) {
   const id = newId(),
@@ -83,8 +109,7 @@ export function monolith(m: Mesh, tx: number, ty: number, y: number, k = 1, moss
     x = tx + 0.5 + (h(1) - 0.5) * 0.1,
     z = (ty + 0.56) * D,
     H = (1.35 + h(2) * 0.55) * k,
-    w = (0.3 + h(3) * 0.08) * k,
-    lean = (h(4) - 0.5) * 0.24 * k;
+    w = (0.3 + h(3) * 0.08) * k;
   m.lathe(
     x,
     y - 0.1,
@@ -100,7 +125,6 @@ export function monolith(m: Mesh, tx: number, ty: number, y: number, k = 1, moss
     { ramp: 'rock', pat: 'crag', tone: 0.2, id },
     { seg: 7, flat: true, sz: 0.62 },
   );
-  void lean;
   if (moss)
     for (let i = 0; i < 6; i++)
       m.ball(

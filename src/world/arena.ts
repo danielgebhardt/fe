@@ -267,7 +267,7 @@ export function backdrop(c: string, ground: string, seed: number): MapPicture {
     deco.push((q, a) => rampart(q, 1.9 * DZ, 'stone', 'slate', up(a, 9.5, 2), true));
     return done();
   }
-  if (c === 'stones' || c === 't') {
+  if (c === 'stones' || c === 't' || c === 'N') {
     // the old stones, each a good deal taller than a rider
     line(0.4);
     some(0, 'f', 0.3);

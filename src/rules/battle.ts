@@ -885,8 +885,8 @@ export const witnessed = (b: Battle): string[] => [
   ...(BATTLES[b.id]?.returns && b.units.some((u) => u.side === 'player' && u.back) ? ['back'] : []),
   // who has talked to whom in it
   ...(BATTLES[b.id]?.talks ?? []).filter((t) => b.flags[t.scene]).map((t) => `heard:${t.scene}`),
-  // somebody who might have come along, and whom the company struck down
-  ...b.units.filter((u) => u.side === 'enemy' && u.hp <= 0 && CAST[u.id]).map((u) => `fell:${u.id}`),
+  // somebody who might have come along and was struck down, by the company or, a lord, by the others
+  ...b.units.filter((u) => (u.side === 'enemy' || u.lord) && u.hp <= 0 && CAST[u.id]).map((u) => `fell:${u.id}`),
   ...wonOver(b).map((id) => `lord:${id}`),
   ...((b.goal.kind === 'bring' || b.goal.kind === 'free') && !perfect(b) ? ['broken'] : []),
 ];

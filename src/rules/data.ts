@@ -76,6 +76,7 @@ export const TERRAIN: Record<string, Terrain> = {
   J: T('Landing', 0, 0, 1, 1, 1, 1, 1),
   Z: T('Hole', 0, 0, X, X, X, X, X, { see: true }),
   t: T('Standing stone', 0, 0, X, X, X, X, X, { see: true }),
+  N: T('Speaking stone', 1, 10, 1, 1, 1, 1, 1),
   l: T('Bell', 1, 10, 1, 1, 1, 1, 1),
   W: T('Winch', 0, 10, 1, 1, 1, 1, 1),
   L: T("Lord's tent", 2, 10, 1, 1, 1, 1, 1, { heal: 10 }),

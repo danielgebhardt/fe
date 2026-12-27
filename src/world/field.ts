@@ -267,6 +267,7 @@ export class Groundwork {
           else if (c === 'Y' || c === 'y') P.lever(m, ...put(0.5, 0.5), c === 'y');
           else if (c === 'l') W.belfry(m, ...put(0.5, 0.5), !!map.seen?.has(`${x},${y}`), k.roof);
           else if (c === 't') W.monolith(m, x, y, up(x + 0.5, y + 0.5), 1, !k.snow);
+          else if (c === 'N') W.slab(m, x, y, up(x + 0.5, y + 0.5));
           else if (c === 'W') W.winch(m, ...put(0.5, 0.5));
           else if (c === 'Z') W.hole(m, x, y, up(x + 0.5, y + 0.5) + 0.012, (i, j) => g.at(x + i, y + j) === 'Z');
           else if (c === 'L') P.tent(m, ...put(0.5, 0.45), 'crimson');

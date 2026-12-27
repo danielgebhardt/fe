@@ -652,6 +652,39 @@ export const CAST: Record<string, Hero> = {
       broad: 0.9,
     },
   },
+  ottilie: {
+    id: 'ottilie',
+    name: 'Ottilie',
+    full: 'Dame Ottilie Brandt',
+    cls: 'general',
+    level: 4,
+    stats: s(45, 18, 15, 8, 9, 22, 9, 14),
+    grow: s(75, 45, 45, 25, 30, 45, 25, 0),
+    wexp: { lance: 181, axe: 71, sword: 71 },
+    items: [it('silverlance', 20), it('hammer', 20), it('vulnerary', 3)],
+    text: 'A lord of the Marches who always asks first what it will cost.',
+    dies: 'So this is what it costs... Tell them that I asked... and that I paid it...',
+    hurts: "I've buried better armor than this. Somebody help me get out of it.",
+    look: {
+      skin: 'skin',
+      hair: 'hairsilver',
+      style: 'braids',
+      female: true,
+      main: 'teal',
+      second: 'linen',
+      trim: 'steel',
+      armor: 3,
+      metal: 'iron',
+      skirt: 'tassets',
+      cape: 'teal',
+      capeLen: 0.8,
+      fur: 'white',
+      boots: 'iron',
+      gloves: 'iron',
+      tall: 1.02,
+      broad: 1.28,
+    },
+  },
 };
 /** how fast two people grow close: C, B and A at these numbers */
 export const BONDS: Record<string, [number, number, number]> = {};
@@ -696,3 +729,6 @@ bond('idris', 'wystan');
 bond('ambrose', 'emeric', [5, 22, 46]);
 bond('ambrose', 'linnet');
 bond('ambrose', 'tolly');
+bond('ottilie', 'lucan');
+bond('ottilie', 'garrick', [5, 22, 46]);
+bond('ottilie', 'percival');

@@ -12,7 +12,7 @@ import { march, styleOf, wait } from '../figure/motion.ts';
 import { lookOf, toolOf } from '../story/looks.ts';
 import type { Battle, Unit } from '../rules/types.ts';
 import type { Drift } from '../rules/feats.ts';
-import { BARGE, barge } from '../world/works.ts';
+import { SLAB, BARGE, barge } from '../world/works.ts';
 import type { Def } from '../story/battles.ts';
 import { isWeapon, item, canUse, spots } from '../rules/battle.ts';
 import { MOODS } from './moods.ts';
@@ -587,9 +587,11 @@ export class MapView {
         ? deckAt(this.field.g.tidal) - this.field.land.height(a + 0.5, b + FEET)
         : c === '|' || c === '=' || c === 'J'
           ? 0.1 - this.field.land.height(a + 0.5, b + FEET)
-          : 'iXxDpuS'.includes(c)
-            ? 0.02
-            : 0;
+          : c === 'N'
+            ? SLAB
+            : 'iXxDpuS'.includes(c)
+              ? 0.02
+              : 0;
     };
     const x0 = Math.floor(x),
       y0 = Math.floor(y),
