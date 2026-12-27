@@ -344,6 +344,14 @@ describe('those who run', () => {
         .sort((p, q) => p - q),
     ).toEqual(open);
   });
+  it('one person on the bridge does not hold them up either: they take the ford', () => {
+    const b = farm(),
+      [x, y] = [8, 10];
+    expect(b.rows[y + 1]![x]).toBe('|');
+    put(mine(b)[0]!, x, y);
+    for (let n = 0; n < 14 && verdict(b) !== 'lost'; n++) run(b);
+    expect(verdict(b)).toBe('lost');
+  });
   it('nobody holds them up for good by standing in the gap, wherever it is', () => {
     for (const at of [[7], [6, 8], [4, 7, 10], [5, 6, 7, 8, 9]]) {
       const b = farm();

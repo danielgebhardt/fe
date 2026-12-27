@@ -35,7 +35,7 @@ declare const process: { env: Record<string, string | undefined> };
 import { think, threat } from '../src/rules/ai.ts';
 import { asleep } from '../src/rules/column.ts';
 import { call, coming, shift, smash } from '../src/rules/ground.ts';
-import { again, calls, escape, featsAt, perform, type Feat } from '../src/rules/feats.ts';
+import { again, calls, runners, escape, featsAt, perform, type Feat } from '../src/rules/feats.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { arrivals, carried, joined, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Carried, Unit } from '../src/rules/types.ts';
@@ -141,6 +141,9 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
   const prey = d.goal.kind === 'catch' ? byId(b, d.goal.id) : undefined,
     seen = d.goal.kind === 'catch' ? views(b) : new Set<number>(),
     ahead = prey ? runs(b, prey) : [],
+    // those who run are met where they are about to be, and they matter more than whoever covers them
+    herd = d.goal.kind === 'herd' ? runners(b).filter((v) => v.hp > 0 && !v.carriedBy) : [],
+    road = herd.flatMap((v) => runs(b, v)),
     door = d.goal.kind === 'guard' ? d.goal : null;
   let best: Plan = { s: -Infinity, x: u.x, y: u.y, act: { k: 'wait' } };
   const put = (s: number, x: number, y: number, act: Deed) => {
@@ -192,7 +195,7 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
         const kill = q.a.dmg * q.a.times >= v.hp,
           p = q.a.hit / 100;
         const s =
-          (carts.some((c) => dist(c, v) <= 6) ? 10 : 0) +
+          (carts.some((c) => dist(c, v) <= 6) || herd.includes(v) ? 10 : 0) +
           Math.min(v.hp, q.a.dmg * q.a.times) * p * 1.7 +
           (kill ? 22 * p : 0) -
           (q.d.can ? ((q.d.dmg * q.d.times * q.d.hit) / 100) * (q.d.dmg * q.d.times >= u.hp ? 6 : 0.8) : 0) -
@@ -213,18 +216,20 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
       ? wants
       : prey
         ? ahead
-        : seize && u.lead && bossDead
-          ? [seize]
-          : hold
-            ? []
-            : d.goal.kind === 'free' && shut(b).length && pass === 2
-              ? shut(b)
-              : carts.length === 1
-                ? // walks ahead of the one who is brought along, and deals with whoever is in the way
-                  b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && dist(v, carts[0]!) <= 9).concat({ ...carts[0]!, y: Math.max(0, carts[0]!.y - 8) })
-                : d.goal.kind === 'paper'
-                  ? b.units.filter((v) => v.id === b.paper?.by)
-                  : b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy);
+        : herd.length
+          ? road
+          : seize && u.lead && bossDead
+            ? [seize]
+            : hold
+              ? []
+              : d.goal.kind === 'free' && shut(b).length && pass === 2
+                ? shut(b)
+                : carts.length === 1
+                  ? // walks ahead of the one who is brought along, and deals with whoever is in the way
+                    b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && dist(v, carts[0]!) <= 9).concat({ ...carts[0]!, y: Math.max(0, carts[0]!.y - 8) })
+                  : d.goal.kind === 'paper'
+                    ? b.units.filter((v) => v.id === b.paper?.by)
+                    : b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy);
     if (way) {
       if (pass === 2) put(-fear(x, y) * 0.9 + f - (way.get(k) ?? 40) * 3, x, y, { k: 'wait' });
     } else if (rooms && pass === 2)

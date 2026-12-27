@@ -53,4 +53,29 @@ describe('maps', () => {
         if (id) expect(ITEMS[id], id).toBeTruthy();
       for (const x of d.waves ?? []) for (const [k] of x.who) expect(x.side === 'player' ? CAST[k] : d.foes[k], k).toBeTruthy();
     });
+  it('every ford and every bridge over a river leads to somewhere on both sides', () => {
+    let n = 0;
+    for (const d of Object.values(BATTLES))
+      for (const rows of [d.rows, [...d.rows[0]!].map((_, x) => d.rows.map((r) => r[x]).join(''))]) {
+        const at = (x: number, y: number) => rows[y]?.[x],
+          way = (x: number, y: number) => 'w|'.includes(at(x, y) ?? ' '),
+          /** water to the left and to the right of it */
+          over = (x: number, y: number) =>
+            [-1, 1].every((q) => {
+              let i = x + q;
+              while (way(i, y)) i += q;
+              return '~' === (at(i, y) ?? '~');
+            });
+        for (let x = 0; x < rows[0]!.length; x++)
+          for (let y = 0; y < rows.length; y++) {
+            if (!way(x, y) || way(x, y - 1)) continue;
+            let e = y;
+            while (way(x, e + 1)) e++;
+            if (!Array.from({ length: e - y + 1 }, (_, i) => over(x, y + i)).every(Boolean)) continue;
+            n++;
+            for (const k of [y - 1, e + 1]) if (at(x, k)) expect(TERRAIN[at(x, k)!]!.cost.foot, `${d.id}: the crossing at ${x},${y}`).toBeLessThan(90);
+          }
+      }
+    expect(n).toBeGreaterThan(10);
+  });
 });
