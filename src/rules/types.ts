@@ -55,7 +55,16 @@ export type Unit = {
   /** came along in a column that walks in its sleep */ march?: boolean;
   /** how many turns one of two sworn friends has been without the other: they grow stronger by it */ rage?: number;
   /** never takes the last point of health from anybody but the lead */ mild?: boolean;
+  /** was paid at the start of this turn, and acts twice */ paid?: boolean;
+  /** a lord who belongs to neither side until enough has been said to them */ lord?: Lord;
+  /** only strikes at the lords */ hunts?: boolean;
+  /** rides off once no more than this share of their health is left */ leaves?: number;
+  /** answers with whatever weapon is better against the one who comes */ clever?: boolean;
+  /** one of a household: obeys somebody who isn't worth it. Nobody of the company strikes back at them */ home?: boolean;
+  /** one of the men who hold a gate and are replaced when they fall */ post?: boolean;
 };
+/** `ear`: the one of the company whose word counts twice; `heard`: who has spoken to them already (`*blow` = was struck by the other side) */
+export type Lord = { ear: string; words: number; heard: string[] };
 export type Goal =
   | { kind: 'rout' }
   | { kind: 'seize'; x: number; y: number }
@@ -75,7 +84,19 @@ export type Goal =
   /** somebody has to be talked to before they are gone */
   | { kind: 'catch'; id: string }
   /** a paper of so many pages passes from foe to foe: whoever has it has to fall, once for every page, and nobody else. `first` holds it at the start */
-  | { kind: 'paper'; first: string; pages: number };
+  | { kind: 'paper'; first: string; pages: number }
+  /** a bell on each of these tiles, to be silenced by anybody of the company in any order */
+  | { kind: 'bells'; tiles: [number, number][] }
+  /** the boats of `Def.boats` drift down the river; each is stopped at its tiller, and none may get away */
+  | { kind: 'boats' }
+  /** so many of these lords are won over by talking to them; then the lead speaks to all of them from this tile */
+  | { kind: 'moot'; ids: string[]; need: number; x: number; y: number }
+  /** those who run (`ai: 'flee'`) are stopped, all but so many */
+  | { kind: 'herd'; spare: number }
+  /** a winch with several handles: whoever ends a turn at one turns it a little further, and a foe at one turns it back */
+  | { kind: 'winch'; tiles: [number, number][]; need: number };
+/** `y`: the northern row of it; not there yet without one. `off`: it got away */
+export type Boat = { y?: number; still?: boolean; off?: boolean };
 export type Battle = {
   id: string;
   rows: string[];
@@ -100,6 +121,8 @@ export type Battle = {
   /** the sign on this floor of the tower, and everything people brought there */ rule?: Rule;
   aside?: Record<string, Carried[]>;
   /** the turn on which the lead reached what the company came for: the water rises from then on */ read?: number;
+  /** the boats on the river: the row their front is at now, and whether they are made fast */ boats?: Boat[];
+  /** how far the winch has been turned */ wound?: number;
   /** the others are finished, and the player's next turn has yet to begin (their report may still be on the screen) */ dawn?: boolean;
   /** what the others' turn brought, told in one go before the company's next one */ report?: News[];
 };

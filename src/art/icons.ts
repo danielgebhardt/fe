@@ -531,6 +531,8 @@ const G: Record<string, string> = {
   light: 'M7 13h10l-2 4H9zM12 17v4M8 21h8M12 3c3 3 3 5 0 8c-3-3-3-5 0-8',
   lever: 'M12 5a7 7 0 1 0 .01 0M12 2v20M2 12h20',
   read: 'M4 5c3-1 6-1 8 1c2-2 5-2 8-1v14c-3-1-6-1-8 1c-2-2-5-2-8-1zM12 6v14',
+  bell: 'M6 17c2-2 1-9 6-10 5 1 4 8 6 10zM12 7V4M10.5 20h3',
+  moor: 'M12 3v18M7 8h10M4 14c1 5 4 7 8 7s7-2 8-7',
   escape: 'M13 5h7v14h-7M3 12h12M11 8l4 4-4 4',
 };
 export function sign(name: string): SVGSVGElement {

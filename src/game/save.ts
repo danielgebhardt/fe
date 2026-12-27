@@ -6,7 +6,7 @@ import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
 import { ITEMS, CLASSES } from '../rules/data.ts';
-import { open, PLACES, type Place } from '../story/route.ts';
+import { latest, open, PLACES, type Place } from '../story/route.ts';
 export type Game = {
   v: 1;
   slot: number;
@@ -151,11 +151,11 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
   out.report = Array.isArray(out.report) ? out.report.filter((n) => n && out.units.some((u) => u.id === n.who) && (!n.item || ITEMS[n.item])) : undefined;
   // the stair of the tomb was two tiles farther east until 2026-12-26
   if (out.id === 'c10' && out.rows[7]![18] === 'u') out.rows = out.rows.map((r, y) => (y === 7 ? r.slice(0, 16) + 'uii' + r.slice(19) : r));
+  if (base.boats) out.boats = base.boats.map((q, i) => (typeof (out.boats?.[i]?.y ?? 0) === 'number' && out.boats?.[i] ? out.boats[i]! : q));
   for (const u of out.units) {
-    person(
-      u,
-      base.units.find((v) => v.id === u.id),
-    );
+    const was = base.units.find((v) => v.id === u.id);
+    person(u, was);
+    if (u.lord && !(Array.isArray(u.lord.heard) && typeof u.lord.words === 'number')) u.lord = was?.lord;
     if (u.side === 'player') joined(u);
     // (kept before 2026-12-27, a battle didn't say who in it had come back)
     if (u.side === 'player' && BATTLES[b.id]!.returns && g.away.some((v) => v.id === u.id)) u.back = true;
@@ -350,7 +350,7 @@ export function told(g: Game, /** on the field, and not in the scene before it *
 /** the places that can be gone to: a side battle about somebody waits while they are gone, for good or for now */
 export const ways = (g: Game): Place[] => {
   const missing = [...g.lost, ...g.away.map((u) => u.id)];
-  return PLACES.filter((p) => open(p, g.done, missing));
+  return PLACES.filter((p) => open(p, g.done, missing) && latest(p, g.done, missing) === p);
 };
 /** a battle is over: who comes home, and with what */
 export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[] } {

@@ -1,6 +1,8 @@
 /** Ground that changes from turn to turn: a tide that comes and goes, a gate that opens and shuts. What comes next is always known a turn ahead. */
 import { BATTLES, type Def } from '../story/battles.ts';
 import { byId, cls, dist, inside, key, reach, roll, setLetter, terrain, unitAt } from './battle.ts';
+import { boatsNext, drift } from './feats.ts';
+import { aboard } from './setup.ts';
 import type { Battle, Unit } from './types.ts';
 
 /** `rows` is the map in its other state, which begins on turn `first`, lasts `stay[1]` turns, and then the first state comes back for `stay[0]` */
@@ -60,10 +62,18 @@ function worked(b: Battle, d: Def, turn: number): [number, number, string][] {
   );
   return out;
 }
+/** the parts of the floor that are gone by that turn */
+function fallen(b: Battle, d: Def, turn: number): [number, number, string][] {
+  return (d.falls ?? []).flatMap((r, y) =>
+    [...r].flatMap((c, x): [number, number, string][] => (c !== ' ' && turn >= Number(c) && b.rows[y]![x] !== 'Z' ? [[x, y, 'Z']] : [])),
+  );
+}
 /** what will be different when the next turn begins */
 export const coming = (b: Battle): [number, number][] => {
   const d = BATTLES[b.id];
-  return d?.flow || d?.works ? [...changes(b, d, b.turn + 1), ...worked(b, d, b.turn + 1)].map(([x, y]) => [x, y]) : [];
+  return d?.flow || d?.works || d?.falls || d?.boats
+    ? [...[...changes(b, d, b.turn + 1), ...worked(b, d, b.turn + 1), ...fallen(b, d, b.turn + 1)].map(([x, y]): [number, number] => [x, y]), ...boatsNext(b)]
+    : [];
 };
 /** what a lever would change, by the way it stands now */
 export function turns(b: Battle, x: number, y: number): [number, number][] {
@@ -80,6 +90,8 @@ export function pull(b: Battle, x: number, y: number): Washed {
   setLetter(b, x, y, b.rows[y]![x] === 'Y' ? 'y' : 'Y');
   return become(b, worked(b, d, b.turn));
 }
+/** what the river did to the boats, and who came with the new ones */
+export type Sailed = ReturnType<typeof drift> & { units: Unit[] };
 type Washed = {
   tiles: [number, number][];
   washed: { id: string; hurt: number }[];
@@ -117,12 +129,16 @@ export const flowName = (b: Battle): string => {
 };
 
 /** the ground as it has to be on this turn. Water carries whoever it catches to the nearest dry tile and bruises them; a gate waits for whoever stands in it. */
-export function shift(b: Battle): Washed {
+export function shift(b: Battle): Washed & { boats?: Sailed } {
   const d = BATTLES[b.id];
-  if (!d?.flow && !d?.works) return { tiles: [], washed: [] };
+  if (d?.boats && b.turn > 1) {
+    const s = drift(b);
+    return { tiles: [], washed: [], boats: { ...s, units: s.came.flatMap((i) => aboard(b, i)) } };
+  }
+  if (!d?.flow && !d?.works && !d?.falls) return { tiles: [], washed: [] };
   return become(
     b,
-    [...changes(b, d, b.turn), ...worked(b, d, b.turn)].filter(([x, y]) => d.flow?.kind !== 'gate' || !unitAt(b, x, y)),
+    [...changes(b, d, b.turn), ...worked(b, d, b.turn), ...fallen(b, d, b.turn)].filter(([x, y]) => d.flow?.kind !== 'gate' || !unitAt(b, x, y)),
   );
 }
 /** the tiles from which somebody can still walk to the way out, where a battle has one behind it */

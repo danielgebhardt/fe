@@ -5,8 +5,10 @@
  * Whoever may be missing speaks and is spoken to only inside such an `if` (`tests/cast.test.ts`).
  */
 import { LATER_SCENES } from './scenes2.ts';
+import { PART_C_SCENES } from './scenes3.ts';
 export const SCENES: Record<string, string> = {
   ...LATER_SCENES,
+  ...PART_C_SCENES,
   // ================================================================ Prologue
   p0a: `
 bg H green morning

@@ -23,6 +23,7 @@ import {
 } from './battle.ts';
 import { ebb, floods, lasts, marked } from './ground.ts';
 import { asleep } from './column.ts';
+import { aloof } from './feats.ts';
 import type { Battle, Carried, Unit } from './types.ts';
 
 export type Order = {
@@ -48,16 +49,19 @@ function worth(b: Battle, u: Unit, w: Carried, v: Unit, x: number, y: number): n
   let s = Math.min(v.hp, f.a.dmg * hits) * p * 1.6 + (f.a.dmg >= v.hp ? 28 * p : kill ? 18 * p * p : 0) + (f.a.crit / 100) * 8;
   s += v.lead ? 6 : 0;
   s += u.side === 'enemy' && marked(b) === v.id ? 60 : 0;
+  s += u.hunts && v.lord ? 50 : 0;
   s += cls(v).magic || !weapons(v).length ? 3 : 0;
   s -= f.d.can ? Math.min(u.hp, f.d.dmg * f.d.times) * (f.d.hit / 100) * 0.35 : -4;
   const t = terrain(b, x, y);
   return s + t.avo * 0.06 + t.def * 0.8;
 }
+/** whom somebody would go for at all: lords who haven't made up their mind are left alone, except by those who came for them */
+const after = (u: Unit, v: Unit) => (aloof(v) ? !!u.hunts : u.hunts && u.boss ? !!v.lord : u.side === 'enemy' || !v.home);
 function bestHit(b: Battle, u: Unit, stop: Reach): { s: number; o: Order } | null {
   let best: { s: number; o: Order } | null = null;
   const ws = weapons(u);
   for (const v of b.units) {
-    if (v.hp <= 0 || v.carriedBy || !foes(u, v)) continue;
+    if (v.hp <= 0 || v.carriedBy || !foes(u, v) || !after(u, v)) continue;
     for (const k of stop.keys()) {
       const [x, y] = unkey(b, k),
         d = dist({ x, y }, v);
@@ -208,7 +212,7 @@ export function think(b: Battle, u: Unit): Order {
   const ai = u.ai ?? 'charge',
     here: [number, number][] = [[u.x, u.y]],
     wait: Order = { id: u.id, path: here, act: { kind: 'wait' } };
-  if (ai === 'none' || asleep(u)) return wait;
+  if (ai === 'none' || asleep(u) || aloof(u)) return wait;
   if (ai === 'walk') return stroll(b, u, wait);
   if (ai === 'flee') return flee(b, u, wait);
   if (ai === 'watch' && !b.flags.alarm) return wait;
@@ -265,7 +269,9 @@ export function think(b: Battle, u: Unit): Order {
   }
   if (hit) return hit.o;
   if (ai === 'hold') return wait;
-  const targets = b.units.filter((v) => v.hp > 0 && !v.carriedBy && foes(u, v));
+  const all = b.units.filter((v) => v.hp > 0 && !v.carriedBy && foes(u, v) && after(u, v)),
+    lords = u.hunts ? all.filter((v) => v.lord) : [],
+    targets = lords.length ? lords : all;
   if (ai === 'wait') {
     const s = u.sight ?? 0;
     if (!targets.some((v) => dist(u, v) <= s)) return wait;
@@ -299,7 +305,7 @@ export function think(b: Battle, u: Unit): Order {
 }
 /** the tiles a unit could hit next turn */
 export function threat(b: Battle, u: Unit): Set<number> {
-  if (u.carriedBy || asleep(u)) return new Set();
+  if (u.carriedBy || asleep(u) || aloof(u) || (u.hunts && u.boss)) return new Set(); // (one who only strikes at the lords is no danger to the company)
   const out = new Set<number>(),
     r = u.ai === 'hold' || u.ai === 'none' ? [key(b, u.x, u.y)] : [...reach(b, { ...u, spent: 0 }).stop.keys()],
     W = b.rows[0]!.length;

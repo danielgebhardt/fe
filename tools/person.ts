@@ -9,6 +9,7 @@ import {
   byId,
   canDrink,
   canHelp,
+  canSteal,
   canUse,
   cls,
   depart,
@@ -45,8 +46,10 @@ import {
 import { think, threat } from '../src/rules/ai.ts';
 import { asleep } from '../src/rules/column.ts';
 import { call, coming, heir, pull, shift, smash } from '../src/rules/ground.ts';
+import { again, calls, escape, featsAt, perform, type Feat } from '../src/rules/feats.ts';
+import { FLOORS } from '../src/story/tower.ts';
 import { BATTLES } from '../src/story/battles.ts';
-import { arrivals, carried, hero, hurt, joined, joins, start, type Company } from '../src/rules/setup.ts';
+import { arrivals, carried, hero, hurt, joined, joins, returning, start, type Company } from '../src/rules/setup.ts';
 import { homecoming, fresh, part, raise, reunited, type Game } from '../src/game/save.ts';
 import { PLACES, byBattle, WHOLE } from '../src/story/route.ts';
 import { BONDS, CAST } from '../src/story/cast.ts';
@@ -123,7 +126,7 @@ export type Rec = {
   /** turns in which nobody struck a blow, and turns after the last blow any of ours took */ quiet: number;
   tail: number;
 };
-type Act = { k: string; v?: Unit; w?: Carried; at?: [number, number] };
+type Act = { k: string; v?: Unit; w?: Carried; at?: [number, number]; f?: Feat };
 type Pl = { s: number; x: number; y: number; act: Act };
 let TR = false;
 export const trace = (v: boolean) => {
@@ -296,7 +299,9 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
     );
   };
   const exits = leave ? M.far(u, 'exit', () => (fetch ? fetch.tiles : spots(g))) : null;
-  const foesHere = b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy && !v.iron && !asleep(v));
+  const foesHere = b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy && !v.iron && !v.home && !asleep(v)),
+    wants = calls(b, u),
+    herd = g.kind === 'herd' ? foesHere.filter((v) => v.ai === 'flee') : [];
   const tag = seize && u.lead && bossDead ? 'seat' : 'foe';
   const talkT = (d.talks ?? []).find((t) => t.a === u.id && !b.flags[t.scene] && byId(b, t.b) && byId(b, t.b)!.side !== 'player' && byId(b, t.b)!.hp > 0),
     tv = talkT && byId(b, talkT.b)!;
@@ -310,7 +315,15 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
       q = heir(b) ?? v,
       mine = near.filter((n) => dist(n, v) < dist(u, v)).length < 4;
     aimF = M.far(u, mine ? 'paper' : 'heir', () => [mine ? [v.x, v.y] : [q.x, q.y]]);
-  } else if (g.kind === 'free' && shut(b).length) aimF = M.far(u, 'pens', () => shut(b));
+  } else if (wants.length) {
+    // everybody goes for the nearest of these, and clears the way to it
+    aimF = M.far(u, `calls${wants.map(([x, y]) => `${x},${y}`).join(' ')}`, () => wants);
+    if (g.kind !== 'winch' && !(g.kind === 'moot' && u.lead)) {
+      aim2 = aimF;
+      aimF = M.far(u, 'foe', () => foesHere.filter((v) => !CAST[v.id]).map((v) => [v.x, v.y]));
+    }
+  } else if (herd.length) aimF = M.far(u, 'herd', () => herd.map((v) => [v.x, v.y]));
+  else if (g.kind === 'free' && shut(b).length) aimF = M.far(u, 'pens', () => shut(b));
   else if (fetch && !out) {
     aimF = M.far(u, 'seat', () => [[fetch.x, fetch.y]]);
     if (!u.lead) {
@@ -388,6 +401,15 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
       put(-fear(x, y) * 1.1 + f0 - (exits ? exits[k]! * 2 : 0) - r.stop.get(k)!.cost * 0.01, x, y, { k: 'wait' });
       continue;
     }
+    for (const q of featsAt(b, u, x, y))
+      put((q.k === 'speak' ? 1000 : q.k === 'dismiss' ? 45 : q.k === 'sway' ? (q.v.lord!.ear === u.id ? 95 : 70) : 110) - fear(x, y) * 0.6, x, y, {
+        k: 'feat',
+        f: q,
+      });
+    if (g.kind === 'winch' && g.tiles.some(([i, j]) => i === x && j === y)) put(34 - fear(x, y) * 0.8, x, y, { k: 'wait' });
+    if (w.shop === 'good')
+      for (const v of foesHere)
+        if (dist(v, { x, y }) === 1 && canSteal(u, v) && v.items.some((c) => c.id === 'purse')) put(75 - fear(x, y) * 0.6, x, y, { k: 'steal', v });
     if (tv && dist(tv, { x, y }) === 1) put(tv === M.prey ? 900 : 80 - fear(x, y) * 0.5, x, y, { k: 'talk', v: tv });
     if (out && u.lead && exits![k] === 0) put(1000, x, y, { k: 'seize' });
     else if (exits && !fetch && exits[k] === 0)
@@ -422,6 +444,7 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
           p = o.a.hit / 100;
         const s =
           (g.kind === 'paper' ? (b.paper?.by === v.id ? 60 : -18) : 0) +
+          (herd.includes(v) ? 28 : 0) +
           (carts.some((c) => dist(c, v) <= 6) ? 10 : 0) +
           Math.min(v.hp, o.a.dmg * o.a.times) * p * 1.7 +
           (o.a.crit / 100) * 5 +
@@ -563,7 +586,11 @@ function doAct(b: Battle, u: Unit, p: Pl, c: Ctx, w: W) {
     drink(b, u, A.w!);
     if (R) R.pots++;
   } else if (A.k === 'seize') b.flags.seized = true;
-  else if (A.k === 'read') b.read = b.turn;
+  else if (A.k === 'feat') perform(b, u, A.f!);
+  else if (A.k === 'steal') {
+    const i = A.v!.items.findIndex((c) => c.id === 'purse');
+    u.items.push(...A.v!.items.splice(i, 1));
+  } else if (A.k === 'read') b.read = b.turn;
   else if (A.k === 'leave') depart(b, u);
   else if (A.k === 'visit') {
     visit(b, u, c.co);
@@ -625,35 +652,40 @@ function ours(b: Battle, w: W, c: Ctx) {
 function others(b: Battle, side: 'enemy' | 'ally', c: Ctx) {
   for (const u of [...b.units]) {
     if (u.side !== side || u.hp <= 0 || u.done || u.carriedBy) continue;
-    const o = think(b, u),
-      [x, y] = o.path[o.path.length - 1]!;
-    u.x = x;
-    u.y = y;
-    const A = o.act;
-    if (A.kind === 'attack') {
-      const v = byId(b, A.target)!;
-      if (TR && c.rec) console.log(`   foe ${u.id} ${u.cls} ${A.weapon.id} @${x},${y} -> ${v.id} ${v.hp}`);
-      strike(b, u, u.items.find((q) => q === A.weapon) ?? u.items[0]!, v, c, 'enemy');
-    } else if (A.kind === 'staff') heals(b, u, A.staff, byId(b, A.target)!);
-    else if (A.kind === 'raze') {
-      b.flags[`seen:${A.x},${A.y}`] = true;
-      if (letter(b, A.x, A.y) === 'Q') setLetter(b, A.x, A.y, 'q');
-      else {
-        b.flags.razed = true;
-        setLetter(b, A.x, A.y, 'r');
-      }
-    } else if (A.kind === 'loot') {
-      b.flags[`seen:${A.x},${A.y}`] = true;
-      const got = BATTLES[b.id]!.chests?.[`${A.x},${A.y}`];
-      if (got && u.items.length < 5) u.items.push({ ...carried(got), drop: true });
-      setLetter(b, A.x, A.y, 'x');
-    } else if (A.kind === 'smash') smash(b, A.x, A.y);
-    else if (A.kind === 'leave') {
-      if (u.side === 'ally') depart(b, u);
-      else u.hp = 0;
-    }
+    do {
+      other(b, u, c);
+      if (verdict(b)) return;
+    } while (again(u));
     u.done = true;
-    if (verdict(b)) return;
+  }
+}
+function other(b: Battle, u: Unit, c: Ctx) {
+  const o = think(b, u),
+    [x, y] = o.path[o.path.length - 1]!;
+  u.x = x;
+  u.y = y;
+  const A = o.act;
+  if (A.kind === 'attack') {
+    const v = byId(b, A.target)!;
+    if (TR && c.rec) console.log(`   foe ${u.id} ${u.cls} ${A.weapon.id} @${x},${y} -> ${v.id} ${v.hp}`);
+    strike(b, u, u.items.find((q) => q === A.weapon) ?? u.items[0]!, v, c, 'enemy');
+  } else if (A.kind === 'staff') heals(b, u, A.staff, byId(b, A.target)!);
+  else if (A.kind === 'raze') {
+    b.flags[`seen:${A.x},${A.y}`] = true;
+    if (letter(b, A.x, A.y) === 'Q') setLetter(b, A.x, A.y, 'q');
+    else {
+      b.flags.razed = true;
+      setLetter(b, A.x, A.y, 'r');
+    }
+  } else if (A.kind === 'loot') {
+    b.flags[`seen:${A.x},${A.y}`] = true;
+    const got = BATTLES[b.id]!.chests?.[`${A.x},${A.y}`];
+    if (got && u.items.length < 5) u.items.push({ ...carried(got), drop: true });
+    setLetter(b, A.x, A.y, 'x');
+  } else if (A.kind === 'smash') smash(b, A.x, A.y);
+  else if (A.kind === 'leave') {
+    if (u.side === 'ally') depart(b, u);
+    else escape(b, u);
   }
 }
 /** everything up to the next turn of the player */
@@ -1027,7 +1059,8 @@ export function after(g: Life, id: string, r: Rec) {
     gold0 = g.co.gold;
   homecoming(g, r.b);
   g.earned += g.co.gold - gold0;
-  for (const h of p.then ?? []) if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) g.co.units.push(hero(h));
+  for (const h of [...(p.then ?? []), ...(BATTLES[id]!.then ?? [])])
+    if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) g.co.units.push(returning(h));
   for (const h of p.leaves ?? []) {
     const i = g.co.units.findIndex((u) => u.id === h);
     if (i >= 0) {
@@ -1056,7 +1089,7 @@ export function life(
   },
 ): Life {
   const g = newLife(o.casual),
-    route = [...WHOLE.filter((q) => o.sides || !q.startsWith('s')), ...(o.tower ? ['t1', 't2', 't3', 't4'] : [])];
+    route = [...WHOLE.filter((q) => o.sides || !q.startsWith('s')), ...(o.tower ? FLOORS.map((d) => d.id) : [])];
   for (const id of route) {
     const pl = byBattle(id);
     if (pl.who && g.lost.includes(pl.who)) continue;

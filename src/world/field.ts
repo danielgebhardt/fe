@@ -8,6 +8,7 @@ import { finish, grid, Land, type Grid } from './land.ts';
 import { leaves, bush, flower, pine, reeds, tree, tuft } from './plants.ts';
 import * as B from './houses.ts';
 import * as P from './places.ts';
+import * as W from './works.ts';
 
 export type MapPicture = {
   rows: string[];
@@ -263,6 +264,10 @@ export class Groundwork {
           else if (c === 'd') for (let i = 0; i < 4; i++) P.seated(m, ...put(0.27 + (i % 2) * 0.48, 0.24 + (i >> 1) * 0.46), 0.86, x * 13 + y * 29 + i);
           else if (c === 'R' || c === 'U') P.brazier(m, ...put(0.5, 0.5), c === 'U', this.lamps);
           else if (c === 'Y' || c === 'y') P.lever(m, ...put(0.5, 0.5), c === 'y');
+          else if (c === 'l') W.belfry(m, ...put(0.5, 0.5), !!map.seen?.has(`${x},${y}`), k.roof);
+          else if (c === 't') W.monolith(m, x, y, up(x + 0.5, y + 0.5), 1, !k.snow);
+          else if (c === 'W') W.winch(m, ...put(0.5, 0.5));
+          else if (c === 'Z') W.hole(m, x, y, up(x + 0.5, y + 0.5) + 0.012, (i, j) => g.at(x + i, y + j) === 'Z');
           else if (c === 'L') P.tent(m, ...put(0.5, 0.45), 'crimson');
           else if (c === 'M') {
             const [a, b, z] = put(0.5, 0.45);

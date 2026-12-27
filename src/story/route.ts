@@ -12,7 +12,7 @@ export const LAND = [
   '^^f......fff^^^ff.^^^^^ff..:..f^^ff:s~',
   '^f...mm.....ff....^^^^ff...::..fff.:s~',
   '^f..mmmm.m....H...^^^ff....T::::::::Hs',
-  'f..mm~mmmm.......f^^^f~~....:....f.:s~',
+  'f..mm~mmmm...::..f^^^f~~....:....f.:s~',
   'f...mm~mm.:::::...^^f~~~f...:...ff.:~~',
   '......~mm...ff:.f.^^f~~~:...:..ccc.:~~',
   '.f..~~~~~.....:...^ff..f:...:..cCc.:s~',
@@ -58,6 +58,8 @@ export type Place = {
   /** whose story it is: nobody else can go there without them */ who?: string;
   /** one of these has to be there */ any?: string[];
   /** a tower: small battles one above the other, which can be fought again */ floors?: string[];
+  /** the first floor that stays shut until this battle is won */ higher?: { floor: string; needs: string };
+  /** another battle at a place that has had one: once it can be fought, the older entry isn't shown any more, but its shop stays */ over?: string;
 };
 export const PLACES: Place[] = [
   {
@@ -328,6 +330,17 @@ export const PLACES: Place[] = [
     after: 'A wooded valley with bees in it. The honey is for sale again, and nobody has to hand it over.',
   },
   {
+    id: 'fenwick',
+    name: 'Fenwick',
+    at: [14, 12],
+    battle: 'c14',
+    needs: ['c13'],
+    special: 'lantern',
+    goods: ['steelsword', 'steellance', 'steelaxe', 'steelbow', 'silversword', 'silverbow', 'blaze', 'bolt', 'dawnray', 'physic', 'mend', 'elixir', 'torch'],
+    text: 'A market town with three bell towers. They ring at every second hour, and nobody in the town has slept for weeks.',
+    after: 'A market town with three bell towers. They ring for bread, for the ferry and hardly ever for a fire.',
+  },
+  {
     id: 'tower',
     name: "Percival's Tower",
     at: [33, 27],
@@ -340,10 +353,41 @@ export const place = (id: string) => PLACES.find((p) => p.id === id)!;
 export const byBattle = (id: string) => PLACES.find((p) => p.battle === id || p.floors?.includes(id))!;
 export const open = (p: Place, done: string[], /** fallen for good, or gone their own way for now */ missing: string[] = []) =>
   p.needs.every((n) => done.includes(n)) && !((p.who ? missing.includes(p.who) : p.any?.every((id) => missing.includes(id))) && !done.includes(p.battle!));
+/** what can be bought here, also when something else is going on at the same place */
+export const shopOf = (p: Place): Place | undefined => (p.goods ? p : p.over ? shopOf(place(p.over)) : undefined);
+/** the entry that stands for a place now */
+export const latest = (p: Place, done: string[], missing: string[] = []): Place => {
+  const q = PLACES.find((o) => o.over === p.id && open(o, done, missing));
+  return q ? latest(q, done, missing) : p;
+};
 /** the story's next battle, if there is one */
 export const nextOf = (done: string[]) => PLACES.find((p) => p.battle && !p.side && !done.includes(p.battle) && open(p, done));
 /** everything there is to play, in the order somebody plays it who leaves nothing out */
-export const WHOLE = ['p0', 'c1', 's1', 'c2', 'c3', 's2', 'c4', 's3', 'c5', 'c6', 'c7', 's4', 'c8', 'c9', 's5', 'c10', 's6', 'c11', 's7', 'c12', 'c13', 's8'];
+export const WHOLE = [
+  'p0',
+  'c1',
+  's1',
+  'c2',
+  'c3',
+  's2',
+  'c4',
+  's3',
+  'c5',
+  'c6',
+  'c7',
+  's4',
+  'c8',
+  'c9',
+  's5',
+  'c10',
+  's6',
+  'c11',
+  's7',
+  'c12',
+  'c13',
+  's8',
+  'c14',
+];
 /** who comes to the company in which battle */
 export const COMES: Record<string, string[]> = {
   p0: ['tamsin', 'garrick', 'edda'],

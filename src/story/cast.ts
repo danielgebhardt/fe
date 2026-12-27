@@ -21,6 +21,7 @@ export type Hero = {
   /** last words, and what is said by whoever will be back */ dies?: string;
   hurts?: string;
   tool?: Partial<Record<Kind, [Tool, ToolLook]>>;
+  /** what is different when they come back after a long time */ again?: Partial<Pick<Hero, 'cls' | 'level' | 'stats' | 'wexp' | 'items'>>;
 };
 const s = stats;
 const it = (id: string, uses: number): Carried => ({ id, uses });
@@ -67,6 +68,12 @@ export const CAST: Record<string, Hero> = {
     grow: s(50, 20, 25, 20, 15, 15, 20, 0),
     wexp: { sword: 121, lance: 181 },
     items: [it('silverlance', 20), it('javelin', 20), it('vulnerary', 3)],
+    again: {
+      level: 8,
+      stats: s(36, 14, 16, 14, 8, 14, 10, 11),
+      wexp: { sword: 181, lance: 251 },
+      items: [it('silverlance', 20), it('silversword', 20), it('javelin', 20), it('elixir', 3)],
+    },
     text: "Carried her mother's banner for twenty years.",
     hurts: "My leg is done for. I can still stand, my lady. I just can't fight.",
     plot: true,

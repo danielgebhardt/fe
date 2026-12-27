@@ -157,27 +157,30 @@ export function companyPage(app: App, g: Game, back: () => void) {
 /** the floors of the tower, one above the other: what the sign says, what can be won, and which one to climb to next */
 export function towerPage(app: App, g: Game, p: Place, go: (id: string, picked: string[] | null) => void, back: () => void) {
   const won = (id: string) => g.done.includes(id),
-    next = p.floors!.find((id) => !won(id));
+    next = p.floors!.find((id) => !won(id)),
+    above = p.higher && !won(p.higher.needs) ? p.floors!.indexOf(p.higher.floor) : 99;
   const row = (id: string, n: number) => {
     const d = BATTLES[id]!,
-      open = won(id) || id === next,
+      shut = n > above,
+      open = !shut && (won(id) || id === next),
+      why = shut ? `This door opens after ${BATTLES[p.higher!.needs]!.no}.` : `Opens once floor ${n - 1} is won.`,
       prize = d.prize && item({ id: d.prize.item, uses: 1 });
     const e = el(
       'button',
-      { type: 'button', class: `row floor${open ? '' : ' none'}${id === next ? ' ready' : ''}`, id: `floor${n}` },
+      { type: 'button', class: `row floor${open ? '' : ' none'}${open && id === next ? ' ready' : ''}`, id: `floor${n}` },
       el('b', 'no', String(n)),
       el(
         'span',
         'label',
         el('b', {}, open ? quotes(d.name) : 'Closed'),
-        el('small', {}, open ? quotes(RULES[d.rule!].sign) : `Opens once floor ${n - 1} is won.`),
+        el('small', {}, open ? quotes(RULES[d.rule!].sign) : why),
         open && prize ? el('span', 'win', itemIcon(prize.id), won(id) ? `${prize.name}: won` : prize.name) : null,
       ),
     );
     e.addEventListener('click', () => {
       if (!open) {
         sfx('warn');
-        void notice(app, `This floor opens once floor ${n - 1} is won.`);
+        void notice(app, shut ? why : `This floor opens once floor ${n - 1} is won.`);
         return;
       }
       sfx('tap');

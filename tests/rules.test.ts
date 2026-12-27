@@ -471,7 +471,7 @@ describe('walking and arriving', () => {
         const said = expected(b).length,
           came = arrivals(b, 'enemy')
             .flatMap((x) => x.units)
-            .filter((u) => u.side === 'enemy');
+            .filter((u) => u.side === 'enemy' && !u.march); // sleepers of a column come every turn, as the line under the goal says
         expect(said, d.id).toBeGreaterThanOrEqual(came.length);
         expect(
           came.every((u) => u.done),

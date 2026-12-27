@@ -4,7 +4,7 @@ import { ITEMS } from './data.ts';
 import type { Battle, Carried, Unit } from './types.ts';
 import { canUse } from './battle.ts';
 
-export type Rule = 'far' | 'bare' | 'turned' | 'one';
+export type Rule = 'far' | 'bare' | 'turned' | 'one' | 'polite' | 'falls' | 'mirror' | 'once';
 /** `sign` = what is written at the door, `short` = the reminder at the top of the screen */
 export const RULES: Record<Rule, { sign: string; short: string }> = {
   far: { sign: 'Only weapons that strike from two tiles away. Staves and bottles may come along, too.', short: 'Only weapons that strike from two tiles away' },
@@ -14,6 +14,13 @@ export const RULES: Record<Rule, { sign: string; short: string }> = {
     short: 'The weapon triangle is turned around',
   },
   one: { sign: 'Everybody brings one weapon or one staff: the first one in their bag.', short: 'One weapon or staff each' },
+  polite: { sign: 'Whoever is attacked does not strike back. That goes for everybody.', short: 'Nobody strikes back' },
+  falls: {
+    sign: 'The floor is very old. Part of it falls away before each of your turns. Blue corners show where. Whoever stands there gets a bruise and a ladder.',
+    short: 'The floor falls away',
+  },
+  mirror: { sign: 'You fight yourselves. Everybody up there has put on your clothes and taken the same weapons.', short: 'You fight your own doubles' },
+  once: { sign: 'Everybody may attack Sir Percival once. A second attack does nothing to him.', short: 'Each of you may attack Sir Percival once' },
 };
 const tool = (i: Item) => i.kind !== 'use' && i.kind !== 'key';
 /** what somebody may take upstairs: things to fight with, and bottles. Crests, charms and keys are safer downstairs. */

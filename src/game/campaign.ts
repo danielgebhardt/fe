@@ -12,7 +12,7 @@ import { recapPage } from '../ui/help.ts';
 import { atHome } from '../story/script.ts';
 import { witnessed } from '../rules/battle.ts';
 import { ITEMS } from '../rules/data.ts';
-import { carried, hero, start } from '../rules/setup.ts';
+import { carried, hero, returning, start } from '../rules/setup.ts';
 import { BATTLES } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
 import type { Battle } from '../rules/types.ts';
@@ -360,9 +360,9 @@ export class Campaign {
   private async settle(g: Game, id: string) {
     const p = byBattle(id);
     let came: string | undefined;
-    for (const h of p.then ?? [])
+    for (const h of [...(p.then ?? []), ...(BATTLES[id]!.then ?? [])])
       if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) {
-        g.co.units.push(hero(h));
+        g.co.units.push(returning(h)); // (`leaves` has emptied their bags before)
         came = h;
       }
     for (const h of p.leaves ?? []) {

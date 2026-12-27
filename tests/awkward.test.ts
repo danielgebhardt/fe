@@ -7,7 +7,7 @@ import { aside, erase, fresh, homecoming, keep, load, repair, reunited, settle, 
 import { KEY } from '../src/name.ts';
 import { canUse, dist, fight, forecast, inRange, item, staves, toll, verdict, weapons } from '../src/rules/battle.ts';
 import { ITEMS } from '../src/rules/data.ts';
-import { equip, makesRoom, remedies, worry } from '../src/rules/ready.ts';
+import { equip, makesRoom, remedies, worries } from '../src/rules/ready.ts';
 import { arrivals, carried, expected, foe, hero, joined, start } from '../src/rules/setup.ts';
 import { full, ROOM } from '../src/rules/supplies.ts';
 import type { Battle, Carried, Unit } from '../src/rules/types.ts';
@@ -221,7 +221,7 @@ describe('getting ready', () => {
         all = () => [...u.items, ...wagon].map((c) => `${c.id}:${c.uses}`).sort();
       for (let step = 0; step < 4; step++) {
         const c = remedies(u, wagon)[0],
-          was = { arms: weapons(u).length > 0, staff: staves(u).length > 0, worry: worry(u), all: all() },
+          was = { arms: weapons(u).length > 0, staff: staves(u).length > 0, worry: worries(u).length, all: all() },
           at = `${i}.${step} ${u.id} ${JSON.stringify(u.items)} takes ${JSON.stringify(c)}`;
         if (!c) break;
         const out = makesRoom(u, c);
@@ -232,7 +232,7 @@ describe('getting ready', () => {
         expect(all(), `${at}: nothing is lost`).toEqual(was.all);
         if (was.arms) expect(weapons(u).length, `${at}: still armed`).toBeGreaterThan(0);
         if (was.staff) expect(staves(u).length, `${at}: still heals`).toBeGreaterThan(0);
-        expect(worry(u), at).not.toBe(was.worry);
+        expect(worries(u).length, `${at}: one thing less is wrong`).toBeLessThan(was.worry);
       }
     }
     expect(helped).toBeGreaterThan(500);
