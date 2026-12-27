@@ -212,11 +212,24 @@ bg barge green day
 song home
 > Three barges lie in the mud, one behind the other. Eben Tull has gone to see about his flowerpot. It is still there.
 if saw:heard:c15t
+if hurt:ambrose
+> Ambrose has a bandage around his head and a stick in his hand. He limps along the deck with his book and opens one hatch after the other.
+else
 > Ambrose walks along the deck with his book and opens one hatch after the other.
+fi
+else
+if saw:fell:ambrose
+> On the deck of the last one somebody is lying on a pile of sacks, with a bandage around his head.
+> They have taken the book away from him, so he is writing on the sack. Then Emeric climbs aboard.
 else
 > On the deck of the last one somebody still sits and writes. Nobody has dared to take the book away from him. Then Emeric climbs aboard.
+fi
 ${BOOKMARK}
+if saw:fell:ambrose
+> Emeric helps him up. He asks for his book first, and then for the way to the hatches. He opens one after the other, and says that his head has been worse.
+else
 > He walks along the deck with his book and opens one hatch after the other.
+fi
 fi
 song road
 > People come up into the light, and hold their hands over their eyes. He says a name to each of them. He gets every one of them right.
@@ -441,6 +454,9 @@ tamsin: But he'll never have to look at them, and Ambrose has them in a book, an
 left ambrose
 > So Ambrose reads. He reads for an hour. It gets dark, and somebody holds a lantern for him.
 > Now and then one of the lords says "yes", quietly, as if it were their own name.
+if saw:fell:ottilie
+> Dame Ottilie is sitting on her shield. Somebody has put a bandage around her head, and she has told them that they did it badly.
+fi
 left ottilie
 right tamsin
 ottilie: You've told us what's right. I've heard that before, on another field. What does it *cost*, child?
@@ -449,9 +465,15 @@ tamsin(sad): Boats and flour, and you won't get them back. And if I'm wrong, it 
 > Dame Ottilie nods. She has waited for a long time for somebody to say a number.
 ottilie: That's too much. ...Good. Then it's the truth. I'll take the first six bells.
 if saw:lord:thora
+if saw:fell:thora
+> Thora Skerry has her arm in a sling. She raises the other one.
+fi
 left thora
 thora: And the boats. I've said so already. Mind the nets!
 else
+if saw:fell:hugo
+> Lord Hugo is lying on somebody's cloak, and only his hand can be seen.
+fi
 left hugo
 hugo: And I'll send the wagons. You'll have your flour on Friday, if somebody helps me count it.
 fi
@@ -462,12 +484,16 @@ lucan: I have a vote as well. I had almost forgotten about it.
 lucan: The people of Ferrers have sworn to my house for three hundred years. I hereby let them off, all of them.
 lucan: Nobody will ever swear anything to a lord of Ferrers again, and that includes my children.
 lucan: If they'd like to stay anyway, I'd be glad. That's all.
+if saw:fell:osgood
+> Nobody has anything to say to that. In the end Lord Osgood wakes up under his blankets and claps, because he thinks that it's over.
+else
 > Nobody has anything to say to that. In the end Lord Osgood claps, because he thinks that it's over.
+fi
 black
 bg L green night
 song home
 if saw:fell:ottilie
-> Later, at the fire. Dame Ottilie has a bandage around her head and has brought her own chair. Somebody makes room for it.
+> Later, at the fire. Dame Ottilie has tied the bandage herself this time. She has brought her own chair, and somebody makes room for it.
 else
 > Later, at the fire. Dame Ottilie has brought her own chair, and somebody makes room for it.
 fi
@@ -744,8 +770,15 @@ left dorian
 right lucan
 dorian(angry): You can't throw me out! You're not the lord of anything! You've said so yourself, in front of everybody!
 lucan: That's true.
+if saw:broken
+> He turns around. The whole household is standing at the kitchen door. Some of them are holding wet towels to their heads.
+else
 > He turns around. The whole household is standing at the kitchen door.
+fi
 lucan: So I can't decide it. You live here. Does he stay?
+if saw:fell:agnes
+> Agnes has come, too. She has a bandage around her arm, and a pan in the other hand.
+fi
 left agnes
 agnes: He's never once said thank you for the soup, my lord.
 > Dorian leaves through the kitchen. He takes a leg of the goose with him, and nobody minds.

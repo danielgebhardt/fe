@@ -66,13 +66,16 @@ function drifts(b: Battle): { i: number; to: number; off: boolean }[] {
   }
   return out;
 }
-/** how many turns are left until a boat is gone, this one included, if nothing holds it up */
+/** how many turns are left until a boat is gone, this one included; nothing if those that lie still hold up all the others */
 export function hurry(b: Battle): number | undefined {
-  const pace = BATTLES[b.id]?.boats?.pace ?? 1,
-    left = boatsOf(b)
-      .filter(({ s }) => s.y !== undefined && !s.still && !s.off)
-      .map(({ o, s }) => Math.ceil((b.rows.length - o.h - s.y!) / pace) + 1);
-  return left.length ? Math.min(...left) : undefined;
+  if (!b.boats) return undefined;
+  const c: Battle = { ...b, boats: b.boats.map((s) => ({ ...s })) };
+  for (let n = 1; ; n++) {
+    const next = drifts(c);
+    if (next.some((q) => q.off)) return n;
+    if (!next.length) return undefined;
+    for (const { i, to } of next) c.boats![i]!.y = to;
+  }
 }
 /** the deck as it has to be: water where a boat was, planks where it is */
 function lay(b: Battle) {

@@ -547,8 +547,11 @@ export function gain(b: Battle, u: Unit, n: number): LevelUp | undefined {
 }
 /** what somebody really learned, and from where the bar starts: nothing at all once they are as far as they can get, and no more than the last level takes */
 export type Earned = { exp: number; from: number; up?: LevelUp };
-export function earn(b: Battle, u: Unit, n: number): Earned {
-  const from = u.exp;
+/** those of the second class have less left to learn: without this the best are at the last level two thirds into the story (`tools/levels.ts`) */
+const SETTLED = 0.4;
+export function earn(b: Battle, u: Unit, full: number): Earned {
+  const from = u.exp,
+    n = cls(u).tier === 2 ? Math.ceil(full * SETTLED) : full;
   if (u.level >= 20 || n <= 0) return { exp: 0, from };
   const up = gain(b, u, n);
   return { exp: u.level >= 20 ? Math.min(n, 100 - from) : n, from, up };
@@ -885,10 +888,12 @@ export const witnessed = (b: Battle): string[] => [
   ...(BATTLES[b.id]?.returns && b.units.some((u) => u.side === 'player' && u.back) ? ['back'] : []),
   // who has talked to whom in it
   ...(BATTLES[b.id]?.talks ?? []).filter((t) => b.flags[t.scene]).map((t) => `heard:${t.scene}`),
-  // somebody who might have come along and was struck down, by the company or, a lord, by the others
-  ...(BATTLES[b.id]?.friendly ? [] : b.units).filter((u) => (u.side === 'enemy' || u.lord) && u.hp <= 0 && CAST[u.id]).map((u) => `fell:${u.id}`),
+  // somebody who might have come along and was struck down, by the company or, a lord, by the others; and one of a household whom everybody knows by name
+  ...(BATTLES[b.id]?.friendly ? [] : b.units)
+    .filter((u) => u.hp <= 0 && (u.lord || (u.side === 'enemy' && (CAST[u.id] || (u.home && u.face)))))
+    .map((u) => `fell:${u.id}`),
   ...wonOver(b).map((id) => `lord:${id}`),
-  ...((b.goal.kind === 'bring' || b.goal.kind === 'free') && !perfect(b) ? ['broken'] : []),
+  ...((b.goal.kind === 'bring' || b.goal.kind === 'free' || BATTLES[b.id]?.house) && !perfect(b) ? ['broken'] : []),
 ];
 /** how it stands in a battle where something is counted */
 export function tally(b: Battle): string {
@@ -920,7 +925,11 @@ export function tally(b: Battle): string {
       t = hurry(b);
     return `${n} of ${b.boats?.length} made fast${t === undefined ? '' : t === 1 ? '. One is gone when this turn ends!' : `. The next one is gone in ${t} turns`}`;
   }
-  if (g.kind === 'moot') return `${wonOver(b).length} of ${g.need} lords won over`;
+  if (g.kind === 'moot') {
+    const n = wonOver(b).length,
+      left = listening(b) - n;
+    return `${n} of ${g.need} lords won over${n < g.need && b.units.some((u) => u.lord && u.hp <= 0) ? `, ${left} still to ask` : ''}`;
+  }
   if (g.kind === 'herd') {
     const n = runners(b).filter((u) => u.hp > 0 && !u.carriedBy).length;
     return `${n} still running${away(b) ? `, ${away(b)} got away` : ''}`;
@@ -951,7 +960,7 @@ export function depart(b: Battle, u: Unit) {
 export const gone = (b: Battle, u: Unit): boolean => u.carriedBy === OUT || (!!u.carriedBy && byId(b, u.carriedBy)?.carriedBy === OUT);
 /** the tiles this battle is about */
 export const spots = (g: Battle['goal']): [number, number][] =>
-  'x' in g ? [[g.x, g.y]] : g.kind === 'leave' || g.kind === 'bring' || g.kind === 'winch' || g.kind === 'bells' ? g.tiles : [];
+  'x' in g ? [[g.x, g.y]] : g.kind === 'leave' || g.kind === 'bring' || g.kind === 'winch' || g.kind === 'bells' || g.kind === 'herd' ? g.tiles : [];
 /** where somebody has been already: houses, villages and chests, as "x,y" */
 export const seen = (b: Battle) =>
   new Set(

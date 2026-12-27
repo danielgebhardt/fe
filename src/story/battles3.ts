@@ -382,6 +382,7 @@ const c15: Def = {
   },
   talks: [{ a: 'emeric', b: 'ambrose', scene: 'c15t', join: true }],
   quotes: {
+    ambrose: { dies: 'Forty-three. One... blot. There has never been a blot.' },
     grool: {
       fight: 'One attack by persons unknown. I shall want your names, please, and your shoe sizes.',
       dies: 'Item... one purser. ...Damaged...',
@@ -565,6 +566,11 @@ const c16: Def = {
   after: 'c16c',
   gold: 5000,
   quotes: {
+    ottilie: { dies: "I'm not done. I'm only... sitting down. Somebody hold my place." },
+    osgood: { dies: "Oh, dear. Wake me up when... it's time to vote." },
+    cecily: { dies: 'I was just about to say something. And now I... have forgotten it.' },
+    thora: { dies: 'That would never... have happened to me on a boat. Get me out of here!' },
+    hugo: { dies: 'I can hear bells. ...Are there any bells here? Then I had better lie down.' },
     trent: {
       fight: 'You again. I have no orders about you today. Would you step aside?',
       leaves: 'That will do for today. I dislike getting blood on a uniform, and most of all my own.',
@@ -806,7 +812,19 @@ const s9: Def = {
     a: { cls: 'marksman', lv: 12, items: ['steelbow'], ai: 'wait', sight: 7 },
     c: { cls: 'cavalier', lv: 20, items: ['steellance'] },
   },
-  goal: { kind: 'herd', spare: 2 },
+  goal: {
+    kind: 'herd',
+    spare: 2,
+    tiles: [
+      [7, 0],
+      [6, 0],
+      [8, 0],
+      [5, 0],
+      [9, 0],
+      [4, 0],
+      [10, 0],
+    ],
+  },
   goalText: 'Stop the thieves, and let no more than two get away',
   how: 'The riders with the stolen horses only want to reach the gap in the north. They never attack, but they do hit back. Whoever stands in their way makes them go around.',
   lose: 'Lost if three of them get away, or if Tamsin falls.',
@@ -940,11 +958,11 @@ const s10: Def = {
     need: 12,
   },
   goalText: 'Turn the winch twelve times',
-  how: 'Whoever ends your turn on one of the two gold tiles turns the winch by one. They can still fight from there. A foe on one of those tiles turns it back.',
+  how: 'Anybody who stands on a gold tile when your turn ends turns the winch by one. They can still fight from there. A foe on one of those tiles turns it back.',
   lose: 'Lost if Tamsin or everybody falls.',
   prize: {
     item: 'boathook',
-    text: 'The long hook of the Marigold was still tied to her railing. The iron is as good as new, and Magnus wants somebody to have it.',
+    text: 'The long hook of the Marigold was still tied to her railing. The iron is as good as new, and it was made to be used.',
   },
   mood: 'morning',
   song: 'siege',
@@ -1022,7 +1040,7 @@ const s11: Def = {
   slots: 9,
   foes: {
     f: { cls: 'soldier', lv: 18, items: ['ironlance'], home: true, name: 'Footman', ai: 'charge' },
-    c: { cls: 'fighter', lv: 18, items: ['pan'], home: true, name: 'Cook', ai: 'charge', id: 'cook' },
+    c: { cls: 'fighter', lv: 18, items: ['pan'], home: true, name: 'Agnes', ai: 'charge', id: 'agnes', face: 'agnes' },
     t: { cls: 'archer', lv: 18, items: ['ironbow'], home: true, name: 'Gamekeeper', ai: 'charge' },
     m: { cls: 'champion', lv: 16, items: ['steelsword'], ai: 'wait', sight: 5 },
     h: { cls: 'halberdier', lv: 15, items: ['steellance'], ai: 'wait', sight: 6 },
@@ -1058,7 +1076,7 @@ const s11: Def = {
   },
   goal: { kind: 'boss' },
   goalText: 'Get Dorian out of the chair',
-  how: 'People with a small house over their head belong to the household. Lucan and Signe can walk up to them and choose Send home. If more than two of them are struck down, nobody will want this house back.',
+  how: 'People with a small house over their head belong to the household. Lucan, or anybody else of his family, can walk up to them and choose Send home. If more than two of them are struck down, nobody will want this house back.',
   lose: 'Lost if more than two of the household are struck down, or if Tamsin falls.',
   lostText: 'Lucan puts his sword on the floor. "Stop. Stop it, all of you. He can have the chair."',
   prize: {
@@ -1078,6 +1096,7 @@ const s11: Def = {
   side: true,
   chests: { '1,7': 'bluegem', '13,7': 'keenlance' },
   quotes: {
+    agnes: { dies: "Ow! Then you can stir it yourselves! And don't let it burn!" },
     dorian: { fight: 'Must you? I have only just sat down!', dies: 'Ow! ...Fine. *Fine!* The chair is dreadful anyway!' },
   },
 };

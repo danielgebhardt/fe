@@ -310,7 +310,7 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
     sign: 'lever',
     title: 'The winch',
     text: () => [
-      el('p', {}, 'Whoever ends your turn on a gold tile turns the winch by one. With two people it goes twice as fast.'),
+      el('p', {}, 'Anybody who stands on a gold tile when your turn ends turns the winch by one. With two people it goes twice as fast.'),
       el('p', {}, 'A foe on one of those tiles turns it back instead.'),
     ],
   },
@@ -327,7 +327,7 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
     title: 'People of the house',
     text: () => [
       el('p', {}, 'People with a small house over their head only do as they are told. When they strike, none of you strikes back.'),
-      el('p', {}, 'The family can walk up to them and choose Send home. The goal says who that is, and how many may be hurt.'),
+      el('p', {}, 'Lucan, or anybody else of his family, can walk up to them and choose Send home. The goal says how many may be hurt.'),
     ],
   },
   clever: {

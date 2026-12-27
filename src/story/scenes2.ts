@@ -533,6 +533,9 @@ tamsin: Would you take that last page out? Of all of them?
 orrin: Out of the contracts?
 tamsin: You'd only keep the ones who want to be here.
 orrin: ...I'd have to buy better boots. Hm. I'll think about it. Eat your soup.
+if saw:fell:idris
+> Next to her Idris Sool holds a cold spoon to the bump on his head. He has asked twice if the spoon is in the contract.
+fi
 if idris|new:idris|saw:fell:idris
 if nadira
 black

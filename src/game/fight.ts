@@ -11,7 +11,7 @@ import { BATTLES, type Def, type Gift } from '../story/battles.ts';
 import * as R from '../rules/battle.ts';
 import { think, threat, type Order } from '../rules/ai.ts';
 import { bars, call, carryBar, coming, flowName, heir, lasts, marked, pull, shift, smash, turns, type Sailed } from '../rules/ground.ts';
-import { again, aloof, canDismiss, canSway, escape, moor, payday, ringing, sway, tillers, winds, wonOver, WORDS } from '../rules/feats.ts';
+import { again, aloof, canDismiss, canSway, escape, listening, moor, payday, ringing, sway, tillers, winds, wonOver, WORDS } from '../rules/feats.ts';
 import { asleep } from '../rules/column.ts';
 import { gloomed, lights, unseen } from '../rules/dark.ts';
 import { arrivals, carried, expected, hero, joined, places, start, type Arrival, type Company } from '../rules/setup.ts';
@@ -939,6 +939,16 @@ export class Fight implements Scene {
     for (const id of f.dead) {
       const u = R.byId(b, id)!;
       await this.last(u);
+      if (u.lord && b.goal.kind === 'moot') {
+        const won = wonOver(b);
+        this.top();
+        await notice(
+          this.app,
+          won.includes(id)
+            ? `${u.name} is out of the fight, but the promise still counts.`
+            : `${u.name} is out of the fight, and can't be asked any more. You need ${b.goal.need} lords, and ${listening(b) < b.goal.need ? `only ${listening(b)} are left` : `${listening(b)} can still say yes`}.`,
+        );
+      }
     }
     for (const v of woke) this.view.pieces.get(v.id)!.hidden = this.view.unseen.has(v.id); // they are still seen for a moment
     if (b.paper && b.paper.got.length !== had && b.goal.kind === 'paper') {
@@ -1084,7 +1094,7 @@ export class Fight implements Scene {
   /** last words, and gone */
   private async last(u: Unit) {
     const q = this.def.quotes?.[u.id]?.dies,
-      own = u.side === 'player' ? (this.b.casual || this.def.friendly ? CAST[u.id]?.hurts : (CAST[u.id]?.dies ?? CAST[u.id]?.hurts)) : undefined;
+      own = u.side === 'player' && !this.b.casual && !this.def.friendly ? (CAST[u.id]?.dies ?? CAST[u.id]?.hurts) : CAST[u.id]?.hurts;
     if (q) await talk(this.app, [[u.id, q]], this);
     else if (own) await talk(this.app, [[u.id, own ?? '', 'sad']], this);
     await this.vanish(u);

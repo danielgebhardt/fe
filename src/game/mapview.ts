@@ -473,7 +473,7 @@ export class MapView {
     this.arrow = new Flat(stage, 0.07);
     this.arrow.mesh.visible = false;
     const top = (x: number, y: number) => this.field.land.height(x + 0.5, y + 0.5);
-    if (def.goal.kind === 'leave' || def.goal.kind === 'bring' || def.goal.kind === 'winch') {
+    if (def.goal.kind === 'leave' || def.goal.kind === 'bring' || def.goal.kind === 'winch' || def.goal.kind === 'herd') {
       const f = new Flat(stage, 0.05);
       f.frames(
         def.goal.tiles.map(([x, y]) => [x + 0.5, top(x, y) + 0.06, y + 0.5]),

@@ -127,7 +127,9 @@ Nobody of the story can be missed. Those of the side battles can.
 A living friend makes chapter 25 quicker for somebody, and is never needed: Osric wakes whoever has none.
 
 ## Growth
-- About half a level per foe: who fights often is at 9 or 10 after chapter 6, promoted (level 10 or more) between chapters 9 and 14, and at about level 6 of the second class at the end of the story, 12 or so with everything. Newcomers come a little under the average of the best eight.
+- About half a level per foe: who fights often is at 9 or 10 after chapter 6, promoted (level 10 or more) between chapters 9 and 14. From then on they learn at two fifths of the pace (`SETTLED` in `battle.ts`), because nearly all foes are in their second class by then and pay a lot: about one level a chapter with the story alone, a little more with everything.
+  The best eight on average, as `npx tsx tools/levels.ts` measures it (the check on GitHub runs it; ten more in the second class, 30 is the last level): before chapter 10 about 12 (13 to 15 with everything), before 14 about 13 (15), before 17 about 16 (20), and at the end about 24 (28 to 29). The last level is for the very end and for whoever does everything; give the tool a line in `PLAN` with every part that is built, and slow things down again if they run ahead. Foes reach level 20 around chapter 20: after that they get better by `plus`, weapons and rules.
+- Newcomers come a little under the average of the best eight.
 - **Crests**: one a chapter from 7 to 16, two each in 19 and 22, and in shops from chapter 9 on: 14 by the way, enough for a whole company with the tower.
 - **Tamsin** is made a banneret at the end of chapter 13 without a crest. If a player has used one on her before, she gets a Ring of Might instead.
 - Weapons: steel to 9, rank B and strong-against weapons to 13, silver from 14, rank A with a rule of their own from 18 (from side battles and the tower), one famous weapon for each kind by 24. Foes are in their second class one by one from 12, all captains from 14, half of everybody from 20.

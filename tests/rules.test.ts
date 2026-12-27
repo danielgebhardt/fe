@@ -283,6 +283,18 @@ describe('people', () => {
     u.level = 19;
     expect(expFor(u, weak, true, false)).toBeLessThan(10);
   });
+  it('learn at two fifths of the pace once they are promoted, whatever they do, and always something', () => {
+    const b = start('c2', { units: [hero('tamsin'), hero('edda')], bonds: {}, ranks: {}, gold: 0, convoy: [], casual: true }, null, 1),
+      u = hero('edda');
+    for (const n of [1, 2, 12, 26, 60, 100]) {
+      Object.assign(u, { cls: 'swordmaster', level: 5, exp: 0 });
+      expect(CLASSES[u.cls]!.tier).toBe(2);
+      expect(earn(b, u, n).exp).toBe(Math.ceil(n * 0.4));
+      Object.assign(u, { cls: hero('edda').cls, level: 5, exp: 0 });
+      expect(earn(b, u, n).exp).toBe(n);
+    }
+    expect(earn(b, u, 0).exp).toBe(0);
+  });
   it('may choose between two classes, and never pass what a class allows', () => {
     for (const c of Object.values(CLASSES)) {
       if (c.tier === 1 && c.to) expect(c.to.length, c.id).toBeGreaterThanOrEqual(1);

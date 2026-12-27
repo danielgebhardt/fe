@@ -91,9 +91,9 @@ export type Goal =
   | { kind: 'boats' }
   /** so many of these lords are won over by talking to them; then the lead speaks to all of them from this tile */
   | { kind: 'moot'; ids: string[]; need: number; x: number; y: number }
-  /** those who run (`ai: 'flee'`) are stopped, all but so many */
-  | { kind: 'herd'; spare: number }
-  /** a winch with several handles: whoever ends a turn at one turns it a little further, and a foe at one turns it back */
+  /** those who run (`ai: 'flee'`) are stopped, all but so many; any of these tiles is a way out for them */
+  | { kind: 'herd'; spare: number; tiles: [number, number][] }
+  /** a winch with several handles: anybody at one when the company's turn ends turns it a little further, and a foe at one turns it back */
   | { kind: 'winch'; tiles: [number, number][]; need: number };
 /** `y`: the northern row of it; not there yet without one. `off`: it got away */
 export type Boat = { y?: number; still?: boolean; off?: boolean };

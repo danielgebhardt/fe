@@ -188,11 +188,18 @@ function seek(b: Battle, u: Unit, stop: Reach, hit: Order | null, wait: Order): 
   return i > 0 ? { id: u.id, path: walk, act: { kind: 'wait' } } : (hit ?? wait);
 }
 
-/** runs for `to`: around everybody as far as there is a way that isn't beside one of them, else as close as it gets */
+/** runs for `to`, or for whichever way out of a wide gap is free: around everybody as far as there is a way that isn't beside one of them, else as close as it gets */
 function flee(b: Battle, u: Unit, wait: Order): Order {
   if (!u.to) return wait;
-  const stop = reach(b, u).stop;
-  if (stop.has(key(b, ...u.to))) return { id: u.id, path: path(b, stop, ...u.to), act: { kind: 'leave' } };
+  const stop = reach(b, u).stop,
+    outs = b.goal.kind === 'herd' ? b.goal.tiles : [u.to],
+    nearest = (m: Reach) =>
+      outs
+        .map((t) => ({ t, n: m.get(key(b, ...t))?.cost ?? Infinity }))
+        .filter((q) => q.n < Infinity)
+        .sort((p, q) => p.n - q.n)[0]?.t,
+    out = nearest(stop);
+  if (out) return { id: u.id, path: path(b, stop, ...out), act: { kind: 'leave' } };
   const near = (x: number, y: number) => b.units.some((v) => v.hp > 0 && !v.carriedBy && foes(u, v) && dist(v, { x, y }) <= 1),
     shy = { ...b, rows: b.rows.map((r, y) => [...r].map((c, x) => (near(x, y) && !(x === u.x && y === u.y) ? '#' : c)).join('')) };
   for (const [q, o] of [
@@ -200,9 +207,10 @@ function flee(b: Battle, u: Unit, wait: Order): Order {
     [b, {}],
     [b, { ignore: true }],
   ] as const) {
-    const far = reach(q, u, { steps: 98, ...o }).all;
-    if (!far.has(key(b, ...u.to))) continue;
-    const way = path(q, far, ...u.to);
+    const far = reach(q, u, { steps: 98, ...o }).all,
+      end = nearest(far);
+    if (!end) continue;
+    const way = path(q, far, ...end);
     for (let i = way.length - 1; i > 0; i--) if (stop.has(key(b, ...way[i]!))) return { id: u.id, path: path(b, stop, ...way[i]!), act: { kind: 'wait' } };
   }
   return wait;
