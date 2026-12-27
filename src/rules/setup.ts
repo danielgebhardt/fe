@@ -142,6 +142,19 @@ export function places(d: Def): { fixed: Record<string, [number, number]>; free:
   );
   return { fixed, free };
 }
+/** the tiles people may be put on before a battle: also the one of somebody who would always stand there, but has fallen for good */
+export const spare = (d: Def, lost: string[]): [number, number][] => {
+  const { fixed, free } = places(d);
+  return [...free, ...Object.keys(fixed).flatMap((h) => (lost.includes(h) ? [fixed[h]!] : []))];
+};
+/** the same in a battle that has been set up */
+export const standing = (b: Battle): [number, number][] => {
+  const d = BATTLES[b.id]!;
+  return spare(
+    d,
+    Object.values(d.start).filter((h) => !b.units.some((u) => u.id === h)),
+  );
+};
 /** those who only come along in the course of this battle */
 export const joins = (d: Def) =>
   new Set(
@@ -162,6 +175,8 @@ export function joined(u: Unit) {
   u.ai = u.sight = u.to = u.iron = u.mild = u.sworn = undefined;
   u.lord = u.hunts = u.leaves = u.clever = u.home = u.post = undefined;
 }
+/** how many people can be chosen besides those who are there anyway; whoever has fallen for good takes nobody's place */
+export const seats = (d: Def, lost: string[]): number => Math.max(0, (d.slots ?? 99) - Object.values(d.start).filter((h) => !lost.includes(h)).length);
 /** who was hurt in the scene before this battle and stays out of it */
 export const hurt = (d: Def, units: { id: string }[]): string | undefined => d.absent?.find((id) => units.some((u) => u.id === id));
 export function start(
@@ -175,7 +190,7 @@ export function start(
   const d = BATTLES[id];
   if (!d) throw new Error(`no battle ${id}`);
   n = 0;
-  const { fixed, free } = places(d),
+  const { fixed } = places(d),
     units: Unit[] = [];
   const put = (u: Unit, x: number, y: number) => {
     u.x = x;
@@ -194,8 +209,8 @@ export function start(
     rest = co.units
       .filter((u) => u.id !== out && !fixed[u.id] && !later.has(u.id) && (!picked || picked.includes(u.id)))
       .sort((p, q) => (d.rule ? Number(useful(d.rule, q)) - Number(useful(d.rule, p)) : 0))
-      .slice(0, Math.max(0, (d.slots ?? 99) - Object.keys(fixed).length));
-  const open = [...free].filter((p) => !Object.values(spots ?? {}).some((q) => q[0] === p[0] && q[1] === p[1]));
+      .slice(0, seats(d, lost));
+  const open = spare(d, lost).filter((p) => !Object.values(spots ?? {}).some((q) => q[0] === p[0] && q[1] === p[1]));
   if (d.split !== undefined) deal(d.split, rest, open, Object.values(fixed));
   const placed = new Set<string>();
   for (const u of rest) {
@@ -211,7 +226,9 @@ export function start(
       if (!' +=-*'.includes(c) && !d.start[c]) {
         const f = d.foes[c];
         if (!f) throw new Error(`${id}: no foe ${c}`);
-        units.push(foe(f, x, y, c));
+        const u = foe(f, x, y, c);
+        if (d.post?.who.some(([k, px, py]) => k === c && px === x && py === y)) u.post = true;
+        units.push(u);
       }
     }),
   );
@@ -251,7 +268,7 @@ export function start(
   for (const [x, y] of bars(d).first) b.rows[y] = `${b.rows[y]!.slice(0, x)}B${b.rows[y]!.slice(x + 1)}`;
   if (d.waves?.some((w) => w.side !== 'player')) b.flags.more = true;
   if (d.rule) checkIn(b, d.rule);
-  if (d.rule === 'mirror') doubles(b, d);
+  if (d.rule === 'mirror') doubles(b, d, co);
   const own = units.filter((u) => placed.has(u.id));
   if (d.split === undefined) shelter(b, own);
   else
@@ -274,10 +291,15 @@ export function aboard(b: Battle, i: number): Unit[] {
     return [u];
   });
 }
-/** a floor of the tower: its people have dressed up as the company, one for each of them, on the tiles marked `*` */
-function doubles(b: Battle, d: Def) {
+/** a floor of the tower: its people have dressed up as the company, one for each of them, on the tiles marked `*`. Whoever brings fewer people than could come meets some of those as well who stayed downstairs, the best ones first. */
+function doubles(b: Battle, d: Def, co: Company) {
   const at = d.marks.flatMap((r, y) => [...r].flatMap((c, x): [number, number][] => (c === '*' ? [[x, y]] : [])));
-  for (const [i, u] of b.units.filter((v) => v.side === 'player').entries()) {
+  const came = b.units.filter((v) => v.side === 'player'),
+    home = co.units
+      .filter((v) => !came.some((u) => u.id === v.id))
+      .sort((p, q) => CLASSES[q.cls]!.tier * 20 + q.level - CLASSES[p.cls]!.tier * 20 - p.level)
+      .slice(0, Math.max(0, (d.slots ?? 0) - came.length));
+  for (const [i, u] of [...came, ...home].entries()) {
     const p = at[i];
     if (!p) break;
     const v = structuredClone(u);
@@ -341,18 +363,13 @@ const comes = (b: Battle, w: Wave) =>
         ? 99
         : b.read + w.turn
       : w.turn;
-/** where foes will arrive as soon as the player's turn is over */
+/** where foes will arrive as soon as the player's turn is over: really played on a copy, so that somebody who stands on their place now sees them beside it */
 export function expected(b: Battle): [number, number][] {
-  const d = BATTLES[b.id]!;
-  const more = [...called(b, b.turn).flatMap((c) => c.who), ...relief(b)].map(([, x, y]): [number, number] => [x, y]);
-  return (d.waves ?? [])
-    .filter((w) => comes(b, w) === b.turn && (w.side ?? 'enemy') === 'enemy')
-    .flatMap((w) =>
-      w.who
-        .filter(([k]) => (d.foes[k]?.side ?? 'enemy') === 'enemy' && !(b.flags.awake && d.foes[k]?.sworn && !d.foes[k]!.iron))
-        .map(([, x, y]) => [x, y] as [number, number]),
-    )
-    .concat(more);
+  const soon = (BATTLES[b.id]!.waves ?? []).some((w) => (w.side ?? 'enemy') === 'enemy' && comes(b, w) === b.turn);
+  if (!soon && !called(b, b.turn).length && !relief(b).length) return [];
+  return arrivals(structuredClone(b), 'enemy').flatMap((a) =>
+    a.ways ? [] : a.units.filter((u) => u.side === 'enemy').map((u): [number, number] => [u.x, u.y]),
+  );
 }
 /** whether more foes are on the way: in the player's part of a turn those of the same turn still are (who comes to a bell or takes a place at a gate comes on and on, and doesn't count) */
 export const onTheWay = (b: Battle, side: Side = b.phase): boolean =>
@@ -410,7 +427,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
       });
     for (const { at, who } of called(b, b.turn)) out.push({ units: send(who, 'r'), bell: at });
     const men = relief(b);
-    if (men.length) out.push({ units: send(men, 'g', true), note: d.post!.note });
+    if (men.length) out.push({ units: send(men, 'g', true), note: d.post![men.length > 1 ? 'note' : 'one'] });
   }
   for (const w of d.waves ?? []) {
     if (comes(b, w) !== b.turn || (w.side ?? 'enemy') !== side) continue;

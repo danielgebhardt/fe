@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { homecoming, repair } from '../src/game/save.ts';
 import { trial } from '../src/game/trial.ts';
-import { byId, cls, fight, forecast, item, key, reach, terrain, witnessed } from '../src/rules/battle.ts';
+import { byId, cls, fight, forecast, item, key, reach, terrain, verdict, whyLost, witnessed } from '../src/rules/battle.ts';
 import { coming, shift } from '../src/rules/ground.ts';
 import { lookOf } from '../src/story/looks.ts';
 import { hero, start } from '../src/rules/setup.ts';
 import { brings, useful } from '../src/rules/tower.ts';
+import type { Unit } from '../src/rules/types.ts';
+import { BATTLES } from '../src/story/battles.ts';
 import { FLOORS } from '../src/story/tower.ts';
 import { PLACES, byBattle } from '../src/story/route.ts';
 import { play } from './sim.ts';
@@ -158,6 +160,49 @@ describe('the tower', () => {
     expect(h.hp).toBe(before);
     // (whoever is attacked by him still strikes back)
     expect(forecast(b, h, h.items[0]!, t).d.dmg).toBeGreaterThan(0);
+  });
+  it('fewer than could come meet some of those as well who stayed downstairs, as far as there are any', () => {
+    const g = game(7),
+      n = BATTLES.t7!.slots!;
+    for (const picked of [['tamsin'], ['tamsin', 'edda', 'hob']]) {
+      const b = start('t7', g.co, picked, 1),
+        two = b.units.filter((u) => u.side === 'enemy');
+      expect(b.units.filter((u) => u.side === 'player').length).toBe(picked.length);
+      expect(two.length).toBe(n);
+      for (const id of picked) expect(two.some((u) => u.id === `double:${id}`)).toBe(true);
+      expect(new Set(two.map((u) => u.id)).size).toBe(n);
+    }
+    const few = { ...g.co, units: g.co.units.slice(0, 3) };
+    expect(start('t7', few, null, 1).units.filter((u) => u.side === 'enemy').length).toBe(3);
+  });
+  it('is over on the eighth once nobody is left who could still hurt the host, and not a moment before', () => {
+    const b = start('t8', game(8).co, null, 1),
+      h = byId(b, 'host')!,
+      [t, e, m] = b.units.filter((u) => u.side === 'player') as [Unit, Unit, Unit];
+    b.units = [t, e, m, h];
+    for (const u of [t, e, m]) {
+      u.items = [{ id: 'steelbow', uses: 20 }];
+      u.cls = 'marksman';
+      u.wexp = { bow: 251 };
+    }
+    expect(verdict(b)).toBeUndefined();
+    for (const u of [t, e]) b.flags[`met:${u.id}`] = true;
+    expect(verdict(b)).toBeUndefined(); // one more try
+    b.flags[`met:${m.id}`] = true;
+    expect(verdict(b)).toBe('lost');
+    expect(whyLost(b)).toBe(BATTLES.t8!.spentText);
+    h.hp = 0;
+    expect(verdict(b)).toBe('won');
+    h.hp = 9;
+    // a lance in anybody's bag can still be handed to somebody who can use it
+    t.items.push({ id: 'steellance', uses: 20 });
+    expect(verdict(b)).toBe('lost');
+    [e.cls, e.wexp] = ['halberdier', { lance: 251 }];
+    expect(verdict(b)).toBeUndefined();
+    e.hp = 0;
+    expect(verdict(b)).toBe('lost');
+    t.hp = 0;
+    expect(whyLost(b)).toBe(BATTLES.t8!.lostText);
   });
   it('is the host of the top floor who comes along, but only once, and never while he is up there himself', () => {
     const g = game(8);

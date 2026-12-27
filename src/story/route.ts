@@ -1,4 +1,6 @@
 /** The country, its places and the order they open in (SPOILERS: names of what is to come). */
+import { BATTLES } from './battles.ts';
+
 export const LAND = [
   '^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ff~~~~',
   '^^^^^^^^^^^^^^^^^^^^^^^^^f..ccc..s~~~~',
@@ -419,6 +421,8 @@ export const PLACES: Place[] = [
 ];
 export const place = (id: string) => PLACES.find((p) => p.id === id)!;
 export const byBattle = (id: string) => PLACES.find((p) => p.battle === id || p.floors?.includes(id))!;
+/** who comes along once a battle is won, whatever happened in it */
+export const promised = (id: string): string[] => [...(byBattle(id)?.then ?? []), ...(BATTLES[id]!.then ?? [])];
 export const open = (p: Place, done: string[], /** fallen for good, or gone their own way for now */ missing: string[] = []) =>
   p.needs.every((n) => done.includes(n)) && !((p.who ? missing.includes(p.who) : p.any?.every((id) => missing.includes(id))) && !done.includes(p.battle!));
 /** what can be bought here, also when something else is going on at the same place */

@@ -214,6 +214,9 @@ finch(glad): The donkey's fine! She bit two of them!
 linnet: And the medicine is all here. I can send it home with the miller's boy tonight.
 if magnus
 left magnus
+if saw:fell:magnus
+> Magnus has a wet cloth around his head. He says that it's only there because of the sun.
+fi
 magnus: Well, there's my ferry. You can see the mast when the water's low.
 magnus: I could build a new one. But they'd only come back and sink that, too, wouldn't they? Somebody sent those men.
 > Magnus ties a piece of wet rope to the banner.
@@ -713,6 +716,10 @@ rhosyn: I read my orders again. They say to keep you on that side of the gate. Y
 rhosyn(sad): My wing swore. Eleven riders. I left the night before, and I told them too late. I'd like to stop hiding.
 tamsin: Then come with us. I have somebody to wake up, too. If I find out how it's done, I'll tell you first.
 > She tears the paper in half and ties one strip of it to the banner.
+else
+if saw:fell:rhosyn
+> Rhosyn has her arm in a sling, and Thimble has a bandage around his foot. He keeps trying to eat it.
+fi
 fi
 left rhosyn
 right lucan

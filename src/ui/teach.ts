@@ -268,7 +268,11 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
     sign: 'bell',
     title: 'Bells',
     text: () => [
-      el('p', {}, 'Every second turn each bell that still rings calls more foes. Red corners show where they will come from.'),
+      el(
+        'p',
+        {},
+        'Every second turn each bell that still rings calls more foes, up to four times. Red corners show where they will come from, and the goal says how many calls are left.',
+      ),
       el('p', {}, 'Bring anybody to a bell tower and choose Silence it. Whoever stands in the tower has to be beaten first. Any order will do.'),
     ],
   },
