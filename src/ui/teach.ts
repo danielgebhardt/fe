@@ -276,7 +276,7 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
     sign: 'moor',
     title: 'Barges on the river',
     text: () => [
-      el('p', {}, 'The barges drift two tiles south at the end of every turn, with everybody aboard. Tiles with blue corners show where they will be.'),
+      el('p', {}, 'The barges drift south at the end of every turn, with everybody aboard. Tiles with blue corners show where they will be.'),
       el('p', {}, 'People can step across from a landing or a bank. Bring somebody to the red tiller and choose Stop the barge.'),
       el('p', {}, 'A barge that has been stopped blocks the river for whatever comes behind it.'),
     ],

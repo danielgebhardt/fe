@@ -341,6 +341,16 @@ export const PLACES: Place[] = [
     after: 'A market town with three bell towers. They ring for bread, for the ferry and hardly ever for a fire.',
   },
   {
+    id: 'towpath',
+    name: 'The Towpath',
+    at: [9, 18],
+    battle: 'c15',
+    needs: ['c14'],
+    then: ['ambrose'],
+    text: 'Barges go down the river to Calloway here, and come back empty. They used to carry turnips.',
+    after: 'Three barges lie at the bank here. They belong to the people who built them again.',
+  },
+  {
     id: 'tower',
     name: "Percival's Tower",
     at: [33, 27],
@@ -387,6 +397,7 @@ export const WHOLE = [
   'c13',
   's8',
   'c14',
+  'c15',
 ];
 /** who comes to the company in which battle */
 export const COMES: Record<string, string[]> = {
@@ -403,4 +414,5 @@ export const COMES: Record<string, string[]> = {
   c11: ['tolly'],
   c12: ['jory'],
   s8: ['idris'],
+  c15: ['ambrose'],
 };

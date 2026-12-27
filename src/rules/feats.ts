@@ -27,6 +27,7 @@ export type Boats = {
     /** it is there from this turn on, at the top of the map (or at `y`) */ turn: number;
     y?: number;
     /** where it is steered, counted from its corner */ tiller: [number, number];
+    /** what is said when it comes into sight */ scene?: string;
     /** who is aboard when it comes, counted from its corner */ crew: [foe: string, dx: number, dy: number][];
   }[];
 };

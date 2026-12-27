@@ -323,7 +323,7 @@ export function backdrop(c: string, ground: string, seed: number): MapPicture {
       home(q, x, up(a, x, 1.6), 1.6 * DZ, 0.78, a.roof, false, n, a.lamps, seed);
       hay(q, x + 2, up(a, x + 2, 2.3), 2.3 * DZ, 0.8);
     });
-  } else if (c === '=' || c === '|') {
+  } else if (c === '=' || c === '|' || c === 'J') {
     for (let y = 3; y < H; y++) put(y, '~');
     put(6, '=');
     some(1, 'f', 0.3);

@@ -624,6 +624,34 @@ export const CAST: Record<string, Hero> = {
       broad: 1.08,
     },
   },
+  ambrose: {
+    id: 'ambrose',
+    name: 'Ambrose',
+    full: 'Ambrose Pell',
+    cls: 'monk',
+    level: 12,
+    stats: s(28, 14, 14, 13, 9, 6, 14, 6),
+    grow: s(60, 60, 55, 55, 45, 18, 50, 0),
+    wexp: { light: 71 },
+    items: [it('dawnray', 25), it('gleam', 35), it('vulnerary', 3)],
+    text: 'Used to copy out lectures. He has the neatest handwriting in the country, and remembers every name he ever wrote down.',
+    hurts: "I'm all right. I'm only bleeding a little. Could somebody hold this pen?",
+    plot: true,
+    look: {
+      skin: 'skin',
+      hair: 'hairbrown',
+      style: 'curly',
+      main: 'linen',
+      second: 'navy',
+      trim: 'bronze',
+      skirt: 'robe',
+      scarf: 'navy',
+      sash: 'navy',
+      boots: 'leather',
+      tall: 0.98,
+      broad: 0.9,
+    },
+  },
 };
 /** how fast two people grow close: C, B and A at these numbers */
 export const BONDS: Record<string, [number, number, number]> = {};
@@ -665,3 +693,6 @@ bond('jory', 'ysmay');
 bond('idris', 'nadira', [5, 22, 46]);
 bond('idris', 'wren');
 bond('idris', 'wystan');
+bond('ambrose', 'emeric', [5, 22, 46]);
+bond('ambrose', 'linnet');
+bond('ambrose', 'tolly');

@@ -198,6 +198,30 @@ export function hole(m: Mesh, tx: number, ty: number, y: number, open: (dx: numb
       m.box(x0 + 0.16 + i * 0.3, y + 0.01, z1 - l / 2, 0.15, 0.03, l, { ramp: 'wood', tone: 0.5 - (i % 2) * 0.4, id: id + 1 });
     }
 }
+/** a landing: planks on posts from the bank out over the water, open at its end, with a bollard and a coil of rope */
+export function landing(m: Mesh, tx: number, ty: number, /** which side the land is on */ west: boolean) {
+  const id = newId(),
+    s = west ? -1 : 1,
+    cx = tx + 0.5 + s * 0.09,
+    cz = (ty + 0.5) * D,
+    d = D * 0.78,
+    w = 1.12;
+  m.box(cx, 0.02, cz, w, 0.06, d, { ramp: 'timber', tone: -0.3, id }, { top: { ramp: 'wood', pat: 'planks', tone: 0.1, id } });
+  for (const t of [-1, 1]) {
+    m.box(cx, -0.05, cz + t * d * 0.46, w, 0.1, 0.07, { ramp: 'timber', id });
+    for (const u of [-0.38, 0.3])
+      pole(m, [cx - s * u, -0.7, cz + t * d * 0.44], [cx - s * u, 0.05, cz + t * d * 0.44], 0.055, { ramp: 'timber', tone: -0.3, id });
+  }
+  // the bollard at the end, and what is always lying about beside it
+  const x = tx + 0.5 - s * 0.36,
+    z = cz - d * 0.4,
+    q = newId();
+  pole(m, [x, -0.5, z], [x, 0.36, z], 0.07, { ramp: 'timber', tone: 0.5, id: q });
+  m.box(x, 0.36, z, 0.17, 0.04, 0.17, { ramp: 'timber', tone: 0.8, id: q });
+  for (let k = 0; k < 2; k++)
+    m.box(x + s * 0.24, 0.08 + k * 0.045, z + 0.03, 0.24 - k * 0.06, 0.04, 0.17 - k * 0.04, { ramp: 'linen', tone: -0.6 - k * 0.3, id: newId() });
+}
+
 /** how high the deck of a barge lies over the ground's zero */
 export const BARGE = 0.02;
 /** a long flat river barge around its own middle: planks, a low rail with gaps to step over, bundles and shoes, and a tiller on the tile where it is steered */

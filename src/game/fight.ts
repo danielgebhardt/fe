@@ -342,7 +342,8 @@ export class Fight implements Scene {
       const o = this.def.boats!.list[i]!;
       await this.view.show(o.x, b.boats![i]!.y! + 1);
       sfx('wash');
-      await notice(this.app, 'Another barge comes down the river.');
+      if (o.scene) await this.tell(o.scene);
+      else await notice(this.app, 'Another barge comes down the river.');
     }
     if (s.ways.some((w) => w.from[0] !== w.to[0] && R.byId(b, w.id)!.side === 'player')) sfx('miss');
   }

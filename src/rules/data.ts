@@ -73,6 +73,7 @@ export const TERRAIN: Record<string, Terrain> = {
   Y: T('Lever', 0, 0, X, X, X, X, X),
   y: T('Lever', 0, 0, X, X, X, X, X),
   E: T('Barge', 0, 0, 1, 1, 1, 1, 1),
+  J: T('Landing', 0, 0, 1, 1, 1, 1, 1),
   Z: T('Hole', 0, 0, X, X, X, X, X, { see: true }),
   t: T('Standing stone', 0, 0, X, X, X, X, X, { see: true }),
   l: T('Bell', 1, 10, 1, 1, 1, 1, 1),

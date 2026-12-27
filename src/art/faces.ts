@@ -498,6 +498,31 @@ export const SITTERS: Record<string, Sitter> = {
     gaunt: 0.6,
     smile: -0.4,
   },
+  grool: {
+    skull: { top: -0.3, cheek: 1.2, low: 1.5, long: -0.2 },
+    beak: 'snub',
+    nose: 0.5,
+    neck: 1.7,
+    iris: 'yellow',
+    age: 2,
+    lids: 0.7,
+    stern: 0.2,
+    smile: 0.5,
+    jaw: 1.2,
+    lips: 0.5,
+    blush: 0.8,
+  },
+  ambrose: {
+    skull: { top: 0.4, cheek: 0.1, low: -0.4, long: 0.2 },
+    beak: 'straight',
+    neck: -0.4,
+    iris: 'bark',
+    eye: 0.4,
+    stern: -0.6,
+    smile: 0.4,
+    freckles: true,
+    brow: 0.1,
+  },
 };
 const kept = new Map<string, HTMLCanvasElement>();
 const who = (id: string): [Look, Sitter] => {

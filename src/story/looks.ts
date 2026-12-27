@@ -414,6 +414,22 @@ export const BOSSES: Record<string, Look> = {
     { main: 'teal', trim: 'gold', cape: 'teal' },
     { hat: 'none', female: true, skin: 'skin', hair: 'hairsilver', style: 'bun', broad: 1.1, tall: 0.96 },
   ),
+  grool: own('warrior', TEAM.enemy!, {
+    skin: 'skin',
+    hair: 'hairblack',
+    style: 'crop',
+    beard: 'goatee',
+    hat: 'cap',
+    hatRamp: 'violet',
+    bare: false,
+    main: 'violet',
+    second: 'linen',
+    trim: 'gold',
+    skirt: 'coat',
+    sash: 'gold',
+    broad: 1.55,
+    tall: 0.96,
+  }),
   // three captains who look like one person with three jobs
   first: own('halberdier', TEAM.sworn!, {
     armor: 3,

@@ -585,7 +585,7 @@ export class MapView {
       const c = this.field.g.at(a, b);
       return c === 'P'
         ? deckAt(this.field.g.tidal) - this.field.land.height(a + 0.5, b + FEET)
-        : c === '|' || c === '='
+        : c === '|' || c === '=' || c === 'J'
           ? 0.1 - this.field.land.height(a + 0.5, b + FEET)
           : 'iXxDpuS'.includes(c)
             ? 0.02
