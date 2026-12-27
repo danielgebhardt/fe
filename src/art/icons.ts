@@ -57,6 +57,27 @@ const metal = (i: Item | null): Ramp =>
                 ? 'iron'
                 : 'steel';
 const DRAW: Record<string, Draw> = {
+  teeth: (b) => {
+    for (const [x, y, d] of [
+      [2, 3, 1],
+      [6, 4, 1],
+      [10, 3, 1],
+      [4, 13, -1],
+      [8, 12, -1],
+      [12, 13, -1],
+    ] as const)
+      b.poly(
+        [
+          [x - 1, y],
+          [x + 3, y],
+          [x + 1, y + 6 * d],
+        ],
+        'linen',
+        4,
+      );
+    b.line(1, 2, 14, 2, 2, 'crimson', 3);
+    b.line(2, 14, 15, 14, 2, 'crimson', 3);
+  },
   sword: (b, i) => {
     const m = metal(i),
       thin = i?.look === 'rapier' || i?.id === 'slimsword' || i?.id === 'armorsword';
@@ -397,31 +418,33 @@ const DRAW: Record<string, Draw> = {
   },
 };
 const kindOf = (i: Item): string =>
-  i.kind === 'anima' || i.kind === 'light' || i.kind === 'dark'
-    ? 'tome'
-    : i.kind !== 'use' && i.kind !== 'key'
-      ? i.kind
-      : i.use === 'heal' || i.use === 'cure'
-        ? 'potion'
-        : i.use === 'chest' || i.use === 'door' || i.use === 'key'
-          ? 'key'
-          : i.use === 'torch'
-            ? 'torch'
-            : i.use === 'promote'
-              ? 'crest'
-              : i.use === 'carry'
-                ? 'door'
-                : i.use === 'sell'
-                  ? 'gem'
-                  : i.stat === 'mov'
-                    ? 'boots'
-                    : i.stat === 'skl'
-                      ? 'book'
-                      : i.stat === 'def'
-                        ? 'scale'
-                        : i.stat === 'lck'
-                          ? 'coin'
-                          : 'ring';
+  i.look === 'teeth'
+    ? 'teeth'
+    : i.kind === 'anima' || i.kind === 'light' || i.kind === 'dark'
+      ? 'tome'
+      : i.kind !== 'use' && i.kind !== 'key'
+        ? i.kind
+        : i.use === 'heal' || i.use === 'cure'
+          ? 'potion'
+          : i.use === 'chest' || i.use === 'door' || i.use === 'key'
+            ? 'key'
+            : i.use === 'torch'
+              ? 'torch'
+              : i.use === 'promote'
+                ? 'crest'
+                : i.use === 'carry'
+                  ? 'door'
+                  : i.use === 'sell'
+                    ? 'gem'
+                    : i.stat === 'mov'
+                      ? 'boots'
+                      : i.stat === 'skl'
+                        ? 'book'
+                        : i.stat === 'def'
+                          ? 'scale'
+                          : i.stat === 'lck'
+                            ? 'coin'
+                            : 'ring';
 const kept = new Map<string, string>();
 function draw(key: string, f: (b: ReturnType<typeof brush>) => void): string {
   let u = kept.get(key);
@@ -478,6 +501,7 @@ export const kindIcon = (k: string) =>
 const G: Record<string, string> = {
   attack: 'M4 20l3-3M3.5 15.5l5 5M7 17L20 4v3L9 18',
   staff: 'M5 21L15 9M17 7a3.2 3.2 0 1 0 0-.01M12.5 6.5l5 5',
+  play: 'M4 18L18 6M18 6l2-2M8 14.500v.01M11 12v.01M14 9.500v.01M17 17a1.800 1.800 0 1 0 .01 0M18.800 18.500V12l2 1',
   talk: 'M4 5h16v11H10l-4 4v-4H4z',
   visit: 'M3 11l9-7 9 7M6 10v10h12V10M10 20v-6h4v6',
   seize: 'M6 21V3M6 4h12l-3 4 3 4H6',

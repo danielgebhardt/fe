@@ -18,6 +18,7 @@ export type Works = {
   /** the size of the map: which part each tile belongs to, blank for none */ map: string[];
   /** the letter of a part before and after */ parts: Record<string, [string, string]>;
   /** by "x,y": which parts a lever turns over, and what it is */ levers: Record<string, { parts: string; text: string }>;
+  /** on this turn the other side turns these parts over itself, if nobody has done it by then */ itself?: { turn: number; parts: string; note: string };
   /** the size of the map, a digit where water will stand: so many turns after the reading */ rise?: string[];
 };
 
@@ -52,7 +53,8 @@ function worked(b: Battle, d: Def, turn: number): [number, number, string][] {
       const n = w.rise?.[y]?.[x] ?? ' ',
         p = w.parts[w.map[y]?.[x] ?? ' '],
         under = n !== ' ' && b.read !== undefined && turn - b.read >= Number(n),
-        to = under ? '~' : p?.[b.flags[`part:${w.map[y]![x]}`] ? 1 : 0];
+        by = w.itself && turn >= w.itself.turn && w.itself.parts.includes(w.map[y]?.[x] ?? ' '),
+        to = under ? '~' : p?.[by || b.flags[`part:${w.map[y]![x]}`] ? 1 : 0];
       if (to && b.rows[y]![x] !== to) out.push([x, y, to]);
     }),
   );
@@ -186,10 +188,37 @@ export function call(b: Battle): Unit | undefined {
   b.mark = u.id;
   return u;
 }
+/** whom the dogs have in their noses: the one who is hurt worst, by their share of health, once a quarter of it is gone */
+export function scent(b: Battle): Unit | undefined {
+  const by = BATTLES[b.id]?.scent;
+  if (!by || (byId(b, by)?.hp ?? 0) <= 0) return;
+  const share = (u: Unit) => u.hp / u.stats.hp;
+  return b.units.filter((u) => u.side === 'player' && u.hp > 0 && !u.carriedBy && share(u) <= 0.75).sort((p, q) => share(p) - share(q))[0];
+}
+/** Who gets the paper next: of those who don't have it, the one farthest away from the nearest of the company. */
+export function heir(b: Battle): Unit | undefined {
+  if (b.goal.kind !== 'paper') return;
+  const ours = b.units.filter((u) => u.side === 'player' && u.hp > 0 && !u.carriedBy),
+    near = (u: Unit) => Math.min(...ours.map((v) => dist(u, v)));
+  return b.units
+    .filter((u) => u.side === 'enemy' && u.hp > 0 && u.id !== b.paper?.by && !BATTLES[b.id]!.talks?.some((t) => t.b === u.id))
+    .sort((p, q) => near(q) - near(p))[0];
+}
+/** whoever had the paper has fallen: one page is won, and the rest is thrown to the next. Says who has it now. */
+export function snatch(b: Battle): Unit | undefined {
+  const p = b.paper;
+  if (!p || (byId(b, p.by)?.hp ?? 0) > 0 || p.got.includes(p.by)) return;
+  p.got.push(p.by);
+  const to = heir(b);
+  if (b.goal.kind === 'paper' && p.got.length < b.goal.pages && to) p.by = to.id;
+  return to;
+}
 /** whom the foes are after, as long as the reader stands and the person can be got at */
 export function marked(b: Battle): string | undefined {
+  // the trail is as fresh as the wound while the company moves; it stays where it was found while the foes do
+  if (BATTLES[b.id]?.scent && b.phase !== 'enemy') return scent(b)?.id;
   if (!b.mark) return;
-  const by = BATTLES[b.id]?.names?.by,
+  const by = BATTLES[b.id]?.names?.by ?? BATTLES[b.id]?.scent,
     u = byId(b, b.mark);
   return (by && (byId(b, by)?.hp ?? 0) <= 0) || !u || u.hp <= 0 || u.carriedBy ? undefined : b.mark;
 }

@@ -202,6 +202,60 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
       el('p', {}, 'Turn it again, and everything is as it was before.'),
     ],
   },
+  banks: {
+    sign: 'wait',
+    title: 'Two banks',
+    text: () => [
+      el('p', {}, 'The river is between you, and nobody on foot gets across before the ford in the east.'),
+      el(
+        'p',
+        {},
+        'You decide who stands on which bank. Each side should be able to look after itself for a while: somebody sturdy, and somebody who can heal.',
+      ),
+    ],
+  },
+  gates: {
+    sign: 'lever',
+    title: 'Gates and levers',
+    text: () => [
+      el(
+        'p',
+        {},
+        'Each lever opens a gate on the other bank. Whoever stands beside one can turn it. Tap a lever to see which gate it moves: that tile gets blue corners.',
+      ),
+      el('p', {}, "Don't turn it twice, or the gate comes down again."),
+    ],
+  },
+  scent: {
+    sign: 'danger',
+    title: 'The dogs have found a trail',
+    text: () => [
+      el('p', {}, 'The dogs follow blood. Every foe goes for whoever has lost the largest part of their health, as soon as a quarter of it is gone.'),
+      el('p', {}, 'That person wears a red mark. Heal them or carry them, and the mark goes to somebody else, or to nobody.'),
+      el('p', {}, 'It counts how things stand when your turn ends.'),
+    ],
+  },
+  paper: {
+    sign: 'wait',
+    title: 'Whoever holds the contract',
+    text: () => [
+      el('p', {}, 'Only the one with the bright page over their head has to be beaten. That wins one page of three, and the rest is thrown to somebody else.'),
+      el(
+        'p',
+        {},
+        'It always goes to whoever stands farthest from all of you, also at the start of each of your turns. A small, dark page shows who that would be right now.',
+      ),
+      el('p', {}, 'So move your people first, look where it would go, and be there.'),
+    ],
+  },
+  pipe: {
+    sign: 'play',
+    title: 'One more time',
+    text: () => [
+      el('p', {}, "A piper doesn't fight. Walk up beside somebody who has already finished and choose Play, and they can walk and act once more this turn."),
+      el('p', {}, 'Keep the piper behind the others. A pipe stops nothing.'),
+    ],
+  },
   rising: {
     sign: 'escape',
     title: 'The water rises',

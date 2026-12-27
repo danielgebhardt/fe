@@ -1,0 +1,244 @@
+/** Two banks, two sworn friends, a piper, a company that parts and comes together again, a trail of blood, and a paper that passes from hand to hand. */
+import { describe, expect, it } from 'vitest';
+import { SONGS } from '../src/audio/songs.ts';
+import { homecoming, part, raise, repair, reunited, type Game } from '../src/game/save.ts';
+import { trial } from '../src/game/trial.ts';
+import { begin, byId, canPlay, cls, dist, perfect, pipe, RAGE, reach, terrain, verdict } from '../src/rules/battle.ts';
+import { call, heir, marked, pull, scent, shift, snatch } from '../src/rules/ground.ts';
+import { TERRAIN } from '../src/rules/data.ts';
+import { arrivals, hero, start } from '../src/rules/setup.ts';
+import type { Battle, Unit } from '../src/rules/types.ts';
+import { BATTLES } from '../src/story/battles.ts';
+import { PLACES, WHOLE } from '../src/story/route.ts';
+
+const upTo = (id: string) => trial(WHOLE.slice(0, WHOLE.indexOf(id))),
+  open = (g: Game, id: string) => start(id, reunited(g, id), null, 7),
+  ours = (b: Battle) => b.units.filter((u) => u.side === 'player' && u.hp > 0),
+  place = (id: string) => PLACES.find((p) => p.battle === id)!;
+
+it('every battle has a song that exists', () => {
+  for (const [id, d] of Object.entries(BATTLES)) expect(SONGS[d.song], `${id}: ${d.song}`).toBeTruthy();
+});
+
+describe('a battle on two banks', () => {
+  const d = BATTLES['c12']!;
+  it('leaves out the first of those who could have been hurt, and only that one', () => {
+    const g = upTo('c12');
+    expect(ours(open(g, 'c12')).some((u) => u.id === d.absent![0])).toBe(false);
+    g.co.units = g.co.units.filter((u) => u.id !== d.absent![0]);
+    expect(ours(open(g, 'c12')).some((u) => u.id === d.absent![1])).toBe(false);
+  });
+  it('has as many people on one bank as on the other, a healer on each, and no way across', () => {
+    const g = upTo('c12'),
+      healers = g.co.units.filter((u) => cls(u).kinds.staff).slice(0, 2),
+      who = [...g.co.units.filter((u) => !healers.includes(u) && u.id !== d.absent![0]).slice(0, 10), ...healers],
+      b = start(
+        'c12',
+        g.co,
+        who.map((u) => u.id),
+        7,
+      ),
+      north = ours(b).filter((u) => u.y < d.split!),
+      south = ours(b).filter((u) => u.y >= d.split!);
+    expect(Math.abs(north.length - south.length)).toBeLessThanOrEqual(1);
+    for (const bank of [north, south]) expect(bank.some((u) => cls(u).kinds.staff)).toBe(true);
+  });
+  it('a lever opens the gate on the other bank for good, and both open by themselves in the end', () => {
+    const gates = (b: Battle) => b.rows.join('').split('G').length - 1,
+      b = open(upTo('c12'), 'c12'),
+      n = gates(b);
+    expect(n).toBeGreaterThan(1);
+    const [x, y] = Object.keys(d.works!.levers)[0]!.split(',').map(Number) as [number, number];
+    pull(b, x, y);
+    const left = gates(b);
+    expect(left).toBeLessThan(n);
+    expect(left).toBeGreaterThan(0);
+    b.turn = d.works!.itself!.turn - 1;
+    shift(b);
+    expect(gates(b)).toBe(left);
+    b.turn++;
+    shift(b);
+    expect(gates(b)).toBe(0);
+  });
+  it('the one who is left of the two grows stronger every turn, up to a limit, and not while both stand', () => {
+    const b = open(upTo('c12'), 'c12'),
+      [p, q] = d.twins!.map((id) => byId(b, id)!) as [Unit, Unit],
+      pow = q.stats.pow;
+    begin(b, 'enemy');
+    expect(q.rage).toBeUndefined();
+    p.hp = 0;
+    for (let i = 0; i < RAGE.most + 3; i++) begin(b, 'enemy');
+    expect(q.stats.pow).toBe(pow + RAGE.pow * RAGE.most);
+  });
+});
+
+describe('a piper', () => {
+  it('lets somebody beside them act again, but nobody who has yet to act, stands farther off or fights for the others', () => {
+    const b = open(upTo('c12'), 'c12'),
+      v = ours(b)[0]!,
+      piper = { ...hero('jory'), x: 0, y: 0 };
+    b.units.push(piper);
+    [v.x, v.y] = [piper.x + 1, piper.y];
+    expect(canPlay(piper, v)).toBe(false);
+    v.done = true;
+    expect(canPlay(piper, v)).toBe(true);
+    expect(canPlay(v, piper)).toBe(false);
+    v.x++;
+    expect(canPlay(piper, v)).toBe(false);
+    v.x--;
+    expect(pipe(b, piper, v).exp).toBeGreaterThan(0);
+    expect([v.done, v.spent, v.past]).toEqual([false, 0, undefined]);
+  });
+});
+
+describe('a company that parts', () => {
+  const parted = () => {
+    const g = upTo('c12');
+    g.co.units[0]!.items[0]!.uses = 3;
+    const all = g.co.units.map((u) => u.id),
+      gone = part(g, place('c12'));
+    return { g, all, gone };
+  };
+  it('loses nobody and nothing: whoever goes is kept with what they carry, also when the game is closed', () => {
+    const { g, all, gone } = parted();
+    expect(gone.length).toBeGreaterThan(3);
+    expect([...g.co.units, ...g.away].map((u) => u.id).sort()).toEqual([...all].sort());
+    const h = repair(JSON.parse(JSON.stringify(g)), 1)!;
+    expect(h.away).toEqual(JSON.parse(JSON.stringify(g.away)));
+    expect(h.co.units.map((u) => u.id)).toEqual(g.co.units.map((u) => u.id));
+  });
+  it('an old game without anybody away opens, and nobody is ever in two places', () => {
+    const { g } = parted(),
+      old = JSON.parse(JSON.stringify(g)) as Partial<Game>;
+    delete old.away;
+    expect(repair(old, 1)!.away).toEqual([]);
+    const twice = JSON.parse(JSON.stringify(g)) as Game;
+    twice.co.units.push(structuredClone(twice.away[0]!));
+    expect(repair(twice, 1)!.away.length).toBe(g.away.length - 1);
+  });
+  it('is not whole at the start of the next battle, but once they have come', () => {
+    const { g, gone } = parted(),
+      b = open(g, 'c13');
+    for (const id of gone) expect(byId(b, id)).toBeUndefined();
+    b.turn = BATTLES['c13']!.waves!.find((w) => w.side === 'player')!.turn!;
+    arrivals(b, 'player', reunited(g, 'c13'));
+    const back = gone.filter((id) => byId(b, id));
+    expect(back.length).toBeGreaterThan(3);
+    for (const id of back) expect(byId(b, id)!.items).toEqual(g.away.find((u) => u.id === id)!.items);
+  });
+  it('is whole after it, whether they came in time or not, and nobody counts as new', () => {
+    for (const intime of [true, false]) {
+      const { g, all } = parted(),
+        b = open(g, 'c13');
+      if (intime) {
+        b.turn = BATTLES['c13']!.waves!.find((w) => w.side === 'player')!.turn!;
+        arrivals(b, 'player', reunited(g, 'c13'));
+      }
+      const { came, fell } = homecoming(g, b);
+      expect([came, fell, g.away]).toEqual([[], [], []]);
+      expect(g.co.units.map((u) => u.id).sort()).toEqual([...all].sort());
+    }
+  });
+  it('somebody who fell for good does not come back with them', () => {
+    const { g, gone } = parted();
+    g.away = g.away.filter((u) => u.id !== gone[0]);
+    const b = open(g, 'c13');
+    b.turn = BATTLES['c13']!.waves!.find((w) => w.side === 'player')!.turn!;
+    arrivals(b, 'player', reunited(g, 'c13'));
+    expect(byId(b, gone[0]!)).toBeUndefined();
+  });
+});
+
+it('somebody is promoted by the story, once, and not if a crest did it before', () => {
+  const g = upTo('c13'),
+    p = place('c13'),
+    u = g.co.units.find((v) => v.id === p.raises)!;
+  expect(cls(u).tier).not.toBe(2);
+  expect(raise(g, p)).toBe(p.raises);
+  expect(cls(u).tier).toBe(2);
+  const kept = structuredClone(u);
+  expect(raise(g, p)).toBeUndefined();
+  expect(u).toEqual(kept);
+});
+
+describe('hounds', () => {
+  const field = () => {
+    const g = upTo('c13');
+    part(g, place('c12'));
+    return open(g, 'c13');
+  };
+  it('run through woods as if over grass, and not over water or walls', () => {
+    const b = field(),
+      dog = b.units.find((u) => u.cls === 'hound') ?? { ...structuredClone(ours(b)[0]!), id: 'dog', cls: 'hound', side: 'enemy' as const },
+      r = reach(b, dog);
+    for (const k of r.all.keys()) {
+      const x = k % b.rows[0]!.length,
+        y = Math.floor(k / b.rows[0]!.length);
+      expect(terrain(b, x, y).cost.hound).toBeLessThan(99);
+    }
+  });
+  it('and are as quick there as nobody else on foot', () => {
+    const { F, f, '~': water } = TERRAIN as Record<string, (typeof TERRAIN)[string]>;
+    for (const wood of [F, f]) if (wood && wood.cost.foot > 1 && wood.cost.foot < 99) expect(wood.cost.hound).toBeLessThan(wood.cost.foot);
+    expect(water!.cost.hound).toBe(99);
+  });
+  it('go for the one who is hurt worst by share of health; a scratch leaves no trail', () => {
+    const b = field(),
+      [p, q] = ours(b) as [Unit, Unit];
+    expect(scent(b)).toBeUndefined();
+    p.hp = Math.ceil(p.stats.hp * 0.9);
+    expect(scent(b)).toBeUndefined();
+    p.hp = Math.floor(p.stats.hp * 0.7);
+    q.hp = Math.floor(q.stats.hp * 0.4);
+    expect(scent(b)).toBe(q);
+    expect(marked(b)).toBe(q.id);
+    q.hp = q.stats.hp;
+    expect(marked(b)).toBe(p.id);
+    begin(b, 'enemy');
+    expect(b.mark).toBe(p.id);
+  });
+  it('have nobody to follow once their master has fallen', () => {
+    const b = field();
+    ours(b)[0]!.hp = 1;
+    byId(b, BATTLES['c13']!.scent!)!.hp = 0;
+    expect(scent(b)).toBeUndefined();
+    begin(b, 'enemy');
+    expect(marked(b)).toBeUndefined();
+    expect(call(b)).toBeUndefined();
+  });
+});
+
+describe('a paper that passes from hand to hand', () => {
+  it('goes to whoever is farthest from the company, never to one who can be talked to, and moves every turn', () => {
+    const b = open(upTo('s8'), 's8'),
+      near = (u: Unit) => Math.min(...ours(b).map((v) => dist(u, v))),
+      h = heir(b)!;
+    expect(b.paper).toEqual({ by: 'orrin', got: [] });
+    expect(BATTLES['s8']!.talks!.map((t) => t.b)).not.toContain(h.id);
+    for (const u of b.units.filter((v) => v.side === 'enemy' && v.id !== 'orrin'))
+      if (!BATTLES['s8']!.talks!.some((t) => t.b === u.id)) expect(near(u)).toBeLessThanOrEqual(near(h));
+    begin(b, 'player');
+    expect(b.paper!.by).toBe('orrin');
+    b.turn = 2;
+    begin(b, 'player');
+    expect(b.paper!.by).toBe(h.id);
+  });
+  it('is won page by page from those who hold it, and nobody else has to fall', () => {
+    const b = open(upTo('s8'), 's8'),
+      n = b.goal.kind === 'paper' ? b.goal.pages : 0,
+      other = b.units.find((u) => u.side === 'enemy' && u.id !== b.paper!.by)!;
+    other.hp = 0;
+    expect(snatch(b)).toBeUndefined();
+    expect(b.paper!.got).toEqual([]);
+    other.hp = 1;
+    for (let i = 0; i < n; i++) {
+      expect(verdict(b)).toBeUndefined();
+      byId(b, b.paper!.by)!.hp = 0;
+      snatch(b);
+    }
+    expect(b.paper!.got.length).toBe(n);
+    expect(new Set(b.paper!.got).size).toBe(n);
+    expect(verdict(b)).toBe('won');
+    expect(perfect(b)).toBe(true);
+  });
+});

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import type { Stage } from '../gfx/stage.ts';
 import { body, toolMesh, type Look } from './body.ts';
 import type { Tool, ToolLook } from './parts.ts';
-import { astride, BIG, joints, LITTLE, ride, type Gait } from './beast.ts';
+import { astride, joints, ride, stretch, type Gait } from './beast.ts';
 import { BONES, REST, Rig, type Chain, type Pose } from './rig.ts';
 
 type Shape = { geo: THREE.BufferGeometry; chains: Chain[]; build: Rig['b'] };
@@ -86,8 +86,8 @@ export class Figure {
       .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw));
     const M = this.look.mount;
     if (M) {
-      this.joint ??= joints(M.kind, this.small ? LITTLE : BIG);
-      ride(rig, M.kind, this.small ? LITTLE : BIG, this.joint, this.gait);
+      this.joint ??= joints(M.kind, stretch(M.kind, this.small));
+      ride(rig, M.kind, stretch(M.kind, this.small), this.joint, this.gait);
     }
     rig.solve(M ? astride(this.pose, this.small) : this.pose);
     const move = Number.isNaN(this.was.x)

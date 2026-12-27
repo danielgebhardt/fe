@@ -1,6 +1,6 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
-import { cls, gain, grow, pair, perfect, witnessed } from '../rules/battle.ts';
+import { cls, gain, grow, pair, perfect, promote, witnessed } from '../rules/battle.ts';
 import { carried, expected, hero, start, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
@@ -31,8 +31,9 @@ export type Game = {
   /** what has been said or shown once */ seen: string[];
   /** who came along the last time there was a choice, and who had been asked by then: a new face is always suggested once */ last: string[];
   known: string[];
-  /** what a battle earned and nobody has been told yet */ news?: { id: string; came?: string };
+  /** what a battle earned and nobody has been told yet */ news?: { id: string; came?: string; gone?: string[]; raised?: string; ring?: string };
   /** who fell for good */ lost: string[];
+  /** who has gone their own way for a while, with everything they have */ away: Unit[];
 };
 export const SLOTS = [1, 2, 3];
 const key = (n: number) => `${KEY}.save${n}.v1`; // book 0 is only for trials
@@ -48,6 +49,7 @@ export const fresh = (slot: number, casual: boolean): Game => ({
   saved: 0,
   seen: [],
   lost: [],
+  away: [],
   last: [],
   known: [],
   next: { id: 'p0', part: 'before', picked: null },
@@ -63,7 +65,8 @@ export function repair(q: unknown, slot: number): Game | null {
   if (!Array.isArray(g.done)) out.done = wonBy(g);
   out.next = g.next; // on the map there is nothing to come next, and a new game's prologue must not be put in its place
   out.co.units = out.co.units.filter((u) => u && CLASSES[u.cls]);
-  for (const u of out.co.units) u.items = things(u.items);
+  out.away = out.away.filter((u) => u && CLASSES[u.cls] && !out.co.units.some((v) => v.id === u.id));
+  for (const u of [...out.co.units, ...out.away]) u.items = things(u.items);
   out.co.convoy = things(out.co.convoy);
   out.done = out.done.filter((d) => BATTLES[d]);
   if (!PLACES.some((p) => p.id === out.at)) out.at = 'larkmoor';
@@ -262,6 +265,26 @@ export function catchUp(g: Game, fought: Set<string>, b: Battle) {
       u.hp = u.stats.hp;
     }
 }
+/** some of the company go their own way after a battle, and take along what they carry. Says who. */
+export function part(g: Game, p: Place): string[] {
+  if (!p.parts) return [];
+  const { who, first, or } = p.parts,
+    all = first.some((id) => g.co.units.some((u) => u.id === id)) ? who : [...who, or],
+    gone = g.co.units.filter((u) => all.includes(u.id));
+  g.away.push(...gone);
+  g.co.units = g.co.units.filter((u) => !gone.includes(u));
+  return gone.map((u) => u.id);
+}
+/** made a banneret after a battle, without a crest; says who, if it is anything new */
+export function raise(g: Game, p: Place): string | undefined {
+  const u = g.co.units.find((v) => v.id === p.raises);
+  if (!u || CLASSES[u.cls]!.tier === 2) return;
+  promote(u, CLASSES[u.cls]!.to![0]!);
+  return u.id;
+}
+/** the company as a battle needs it in which those who went away come back */
+export const reunited = (g: Game, id: string): Company =>
+  BATTLES[id]?.returns && g.away.length ? { ...g.co, units: [...g.co.units, ...g.away], back: g.away.map((u) => u.id) } : g.co;
 /** friends who come through the same battle get a little closer, wherever they stood */
 function together(b: Battle) {
   const p = b.units.filter((u) => u.side === 'player' && u.hp > 0 && CAST[u.id]);
@@ -301,6 +324,12 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     if (!before.has(u.id)) came.push(u.id);
   }
   const home = new Set(b.units.filter((u) => u.side === 'player').map((u) => u.id));
+  // whoever was away is home again, also if the battle was over before they got there
+  if (BATTLES[b.id]!.returns) {
+    co.units.push(...g.away.filter((u) => !home.has(u.id)));
+    came.splice(0, came.length, ...came.filter((id) => !g.away.some((u) => u.id === id)));
+    g.away = [];
+  }
   together(b);
   catchUp(g, home, b);
   co.bonds = { ...b.bonds };

@@ -78,6 +78,46 @@ function charge(style: string, crit: boolean, fly: boolean): Motion & { rear: [n
     ],
   };
 }
+/** a hound's: it crouches, runs, leaps and is gone again */
+function pounce(style: string, crit: boolean): Motion & { rear: [number, number][] } {
+  const p = STAND[style]!,
+    x = crit ? 0.42 : 0;
+  return {
+    keys: [
+      { t: 0, p },
+      { t: 0.28, p, go: -0.1, ease: 'out' },
+      { t: 0.4 + x, p, go: -0.12 },
+      { t: 0.62 + x, p, go: 0.62, ease: 'in' },
+      { t: 0.76 + x, p, go: 0.96, rise: 0.42, ease: 'out' },
+      { t: 0.92 + x, p, go: 1, rise: 0.32, ease: 'line' },
+      { t: 1.06 + x, p, go: 0.86, rise: 0, ease: 'in' },
+      { t: 1.55 + x, p, go: 0, ease: 'io' },
+      { t: 1.65 + x, p },
+    ],
+    cues: [
+      { t: 0.05, do: 'charge' },
+      ...(crit ? [{ t: 0.4, do: 'flash' } as const] : []),
+      { t: 0.45 + x, do: 'step' },
+      { t: 0.55 + x, do: 'step' },
+      { t: 0.63 + x, do: 'leap' },
+      { t: 0.72 + x, do: 'swing' },
+      { t: 0.78 + x, do: 'hit' },
+      { t: 1.06 + x, do: 'land' },
+      { t: 1.3 + x, do: 'step' },
+    ],
+    streaks: [],
+    long: 1.65 + x,
+    rear: [
+      [0, 0],
+      [0.28, -0.18],
+      [0.42 + x, -0.18],
+      [0.62 + x, 0.1],
+      [0.76 + x, 0.75],
+      [0.92 + x, 0.6],
+      [1.06 + x, 0],
+    ],
+  };
+}
 /** a horse rears a little when its rider is hit or pulls it aside */
 const shy = (m: Motion, who: { rides: boolean; flies: boolean }, k: number): Motion =>
   who.rides && !who.flies
@@ -115,6 +155,7 @@ class Actor {
   tl: ToolLook;
   rides: boolean;
   flies: boolean;
+  /** runs by itself: low, and with teeth */ hound: boolean;
   gone = false;
   ramp: Ramp = 'steel';
   still = 0;
@@ -139,7 +180,8 @@ class Actor {
     this.dir = dir;
     this.x0 = x;
     this.rides = !!L.mount;
-    this.flies = !!L.mount && L.mount.kind !== 'horse';
+    this.flies = L.mount?.kind === 'gryphon' || L.mount?.kind === 'wyvern';
+    this.hound = L.mount?.kind === 'hound';
     this.base = y + (this.flies ? 0.42 : 0);
     this.fig = new Figure(stage, L, false, TALL);
     this.fig.hold(t, l);
@@ -198,7 +240,7 @@ class Actor {
   }
   /** a point on the body, for sparks */
   spot(): V {
-    return [this.fig.at.x, this.fig.at.y + (this.rides ? 0.42 : 0), this.fig.at.z / DZ];
+    return [this.fig.at.x, this.fig.at.y + (this.hound ? -0.3 : this.rides ? 0.42 : 0), this.fig.at.z / DZ];
   }
   play(m: Motion, o: { reach?: number; far?: boolean; cue?: (c: string) => void; lie?: boolean } = {}): Promise<void> {
     this.run?.done();
@@ -541,7 +583,7 @@ export async function duel(app: App, host: Host & Scene, q: Bout): Promise<void>
     };
     const cue = (c2: string) => {
       if (c2 === 'step') {
-        sfx(P.rides ? 'hoof' : 'step');
+        sfx(P.rides && !P.hound ? 'hoof' : 'step');
         if (!P.flies) fx.dust([P.fig.at.x - P.dir * 0.2, P.y, LINE], -P.dir, P.rides ? 1.7 : 1.3, dirt);
       }
       if (c2 === 'land' && !P.flies) {
@@ -549,7 +591,7 @@ export async function duel(app: App, host: Host & Scene, q: Bout): Promise<void>
         fx.dust([P.fig.at.x + P.dir * 0.15, P.y, LINE], P.dir, 1.3, dirt);
       }
       if (c2 === 'leap') sfx('leap');
-      if (c2 === 'charge' && !magic) sfx(P.flies ? 'wing' : 'charge');
+      if (c2 === 'charge' && !magic) sfx(P.flies ? 'wing' : P.hound ? 'growl' : 'charge');
       if (c2 === 'charge' && magic) {
         fx.cast([P.fig.at.x, P.base, LINE], 1.3, aura(I.look));
         sfx('charge');
@@ -664,7 +706,14 @@ export async function duel(app: App, host: Host & Scene, q: Bout): Promise<void>
       await meet();
     };
     if (P !== A || f.blows.indexOf(b)) await app.wait(0.12);
-    const m = shot || I.kind === 'bow' ? attack(P.style, true, b.crit) : P.rides ? charge(P.style, b.crit, P.flies) : attack(P.style, false, b.crit);
+    const m =
+      shot || I.kind === 'bow'
+        ? attack(P.style, true, b.crit)
+        : P.hound
+          ? pounce(P.style, b.crit)
+          : P.rides
+            ? charge(P.style, b.crit, P.flies)
+            : attack(P.style, false, b.crit);
     scene.aim(MIDDLE + (V2.x0 - MIDDLE) * (shot ? 0.12 : 0.3));
     scene.push = shot ? 0.02 : 0.045;
     const all = P.play(m, { reach, far: shot, cue });

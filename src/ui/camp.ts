@@ -7,7 +7,7 @@ import type { Def } from '../story/battles.ts';
 import { BATTLES } from '../story/battles.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { SCENES } from '../story/scenes.ts';
-import { joins } from '../rules/setup.ts';
+import { hurt, joins } from '../rules/setup.ts';
 import { equip, makesRoom, remedies, worry } from '../rules/ready.ts';
 import { suggest } from '../rules/suggest.ts';
 import { snapshot } from '../rules/supplies.ts';
@@ -268,7 +268,8 @@ function remedyPage(app: App, g: Game, u: Unit, rule: Rule | undefined, given: (
 /** who goes into a battle */
 export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null) => void, back: () => void) {
   const later = joins(d),
-    all = g.co.units.filter((u) => !later.has(u.id)),
+    ill = hurt(d, g.co.units),
+    all = g.co.units.filter((u) => !later.has(u.id) && u.id !== ill),
     fixed = Object.values(d.start),
     mine = new Set(all.map((u) => u.id)),
     must = new Set(fixed.filter((id) => mine.has(id))),
@@ -334,6 +335,8 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
           rule ? el('em', 'says', quotes(RULES[rule].sign)) : null,
           el('b', {}, d.goalText),
           d.how ? el('span', {}, quotes(d.how)) : null,
+          d.split !== undefined ? el('span', {}, 'You choose who stands on which bank once you are there.') : null,
+          ill ? el('span', {}, quotes(`${CAST[ill]!.name} is hurt and has to stay out of this one.`)) : null,
           el('span', 'losing', quotes(losing(d))),
         ),
         ...(said

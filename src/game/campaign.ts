@@ -5,13 +5,14 @@ import { Fight, type Outcome } from './fight.ts';
 import { frame } from './duel.ts';
 import { MOODS } from './moods.ts';
 import { talk } from './talk.ts';
-import { aside, damaged, erase, fresh, homecoming, keep, load, mended, newest, raw, settle, SLOTS, type Game } from './save.ts';
+import { aside, damaged, erase, fresh, homecoming, keep, load, mended, newest, part, raise, raw, reunited, settle, SLOTS, type Game } from './save.ts';
 import { bringIn, sendOut, sendRaw } from '../ui/transfer.ts';
 import { recall } from './said.ts';
 import { recapPage } from '../ui/help.ts';
 import { atHome } from '../story/script.ts';
 import { witnessed } from '../rules/battle.ts';
-import { hero, start } from '../rules/setup.ts';
+import { ITEMS } from '../rules/data.ts';
+import { carried, hero, start } from '../rules/setup.ts';
 import { BATTLES } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
 import type { Battle } from '../rules/types.ts';
@@ -25,6 +26,7 @@ import { settingsList } from '../ui/settings.ts';
 import { itemIcon, sign } from '../art/icons.ts';
 import { face } from '../art/faces.ts';
 import { play } from '../audio/music.ts';
+import { sfx } from '../audio/sfx.ts';
 import { GAME_NAME } from '../name.ts';
 import { arena, LINE, MIDDLE } from '../world/arena.ts';
 import type { Field } from '../world/field.ts';
@@ -297,19 +299,21 @@ export class Campaign {
   // ------------------------------------------------------------------ from battle to battle
   /** tells the scenes who is there and who is gone */
   private tell(g: Game) {
+    // whoever has gone their own way is neither here nor able to speak, except where they come back
+    const back = BATTLES[(g.battle ?? g.next)?.id ?? '']?.returns;
     atHome(
       [
-        ...g.co.units.map((u) => u.id),
+        ...[...g.co.units, ...(back ? g.away : [])].map((u) => u.id),
         ...g.lost.filter((id) => CAST[id]?.plot),
         ...Object.keys(CAST)
-          .filter((id) => !g.lost.includes(id) && !g.co.units.some((u) => u.id === id))
+          .filter((id) => !g.lost.includes(id) && ![...g.co.units, ...g.away].some((u) => u.id === id))
           .map((id) => `new:${id}`),
         ...g.done.map((id) => `won:${id}`),
         ...(g.next?.saw ?? []).map((q) => `saw:${q}`),
         ...g.seen.filter((q) => q.startsWith('saw:')),
         ...g.lost.filter((id) => CAST[id]?.plot).map((id) => `hurt:${id}`),
       ],
-      g.lost.filter((id) => !CAST[id]?.plot),
+      [...g.lost.filter((id) => !CAST[id]?.plot), ...(back ? [] : g.away.map((u) => u.id))],
     );
   }
   private async play(g: Game) {
@@ -381,10 +385,14 @@ export class Campaign {
         g.co.units.splice(i, 1);
       }
     }
-    if (!g.done.includes(id)) g.done.push(id);
+    const gone = part(g, p);
     g.next = undefined;
     if (p.at) g.at = p.id;
-    g.news = { id, came };
+    const raised = raise(g, p),
+      ring = p.raises && !raised && g.co.units.some((u) => u.id === p.raises) ? 'powerring' : undefined;
+    if (ring) g.co.convoy.push(carried(ring)); // a crest did it before, and nothing may be lost by that
+    if (!g.done.includes(id)) g.done.push(id);
+    g.news = { id, came, ...(gone.length && { gone }), ...(raised && { raised }), ...(ring && { ring }) };
     keep(g);
   }
   /** the game was closed for hours: the story so far comes first */
@@ -392,7 +400,7 @@ export class Campaign {
   /** the scene before this battle has been seen a moment ago, and the player only went back to bring other people */
   private heard: string | null = null;
   private async news(g: Game) {
-    const { id, came } = g.news ?? {};
+    const { id, came, gone: off, raised, ring } = g.news ?? {};
     if (!id) return;
     await this.app.wait(0.8);
     const d = BATTLES[id]!,
@@ -401,6 +409,25 @@ export class Campaign {
     if (d.prize) await notice(this.app, [itemIcon(d.prize.item), d.prize.text]);
     if (d.extra && g.seen.includes(`all:${id}`)) await notice(this.app, d.extra.text);
     if (came) await notice(this.app, `${nameOf(came)} is with the company now.`);
+    if (off?.length) {
+      const names = off.map(nameOf);
+      await notice(
+        this.app,
+        `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)} have` : `${names[0]} has`} gone their own way, with everything they were carrying.`,
+      );
+    }
+    if (raised) {
+      sfx('level');
+      await notice(
+        this.app,
+        `${nameOf(raised)} is a Banneret now. She rides, she may carry a lance as well, and she starts again at level 1 with better numbers.`,
+      );
+    }
+    if (ring)
+      await notice(this.app, [
+        itemIcon(ring),
+        `${nameOf(p.raises!)} has been riding for a while already, so the company gives her a ${ITEMS[ring]!.name} instead. It's in the wagon now.`,
+      ]);
     const gone = (p.leaves ?? []).filter((h) => CAST[h]);
     for (const h of gone) await notice(this.app, `${nameOf(h)} is no longer with the company. The things they carried are in the wagon.`);
     if (p.goods && p.battle) await notice(this.app, `The shops of ${place(p.id).name} are open to you now.`);
@@ -441,7 +468,7 @@ export class Campaign {
       const f = (this.fight = new Fight(
         this.app,
         b,
-        g.co,
+        reunited(g, id),
         (o) => void over(o),
         (q, dawn) => {
           g.battle = q;

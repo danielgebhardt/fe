@@ -353,7 +353,9 @@ export function wall(m: Mesh, g: Grid, tx: number, ty: number, y: number, s: Sty
     id = 240,
     is = (i: number, j: number) => WALL.includes(g.at(tx + i, ty + j)),
     out = (i: number, j: number) => tx + i < 0 || ty + j < 0 || tx + i >= g.w || ty + j >= g.h;
-  const h = s.cave ? 0.9 : s.inside ? 0.86 : 0.8,
+  // below a gate in a wall that runs away from the eye it is low, or it would hide the gate and whoever stands in it
+  const under = 'GO'.includes(g.at(tx, ty - 1)) && !WALL.includes(g.at(tx - 1, ty - 1)) && !out(0, -1);
+  const h = s.cave ? 0.9 : s.inside ? 0.86 : under ? 0.16 : 0.8,
     pa: Paint = { ramp: s.wall, pat: s.cave ? 'rock' : 'masonry', id };
   if (s.inside || s.cave) {
     // a wall below a room is cut down to its foot, one between two rooms is thin, so that whoever stands behind them is seen whole
@@ -928,6 +930,29 @@ export function portcullis(m: Mesh, x: number, y: number, z: number, open: boole
   if (!open) {
     m.box(x, y + 0.02, z, 1, 0.02, D * 0.6, { ramp: 'black', tone: 0.4, id: id + 2 });
     for (const h of [0.1, 0.33, 0.56]) m.box(x, y + h, f + 0.03, 1, 0.055, 0.04, ir(0.9));
+  }
+}
+/** the same in a wall that runs away from the eye: no arch, which would hide the way through; shut it is a heavy leaf across the road, open the leaf stands back against the wall */
+export function sidegate(m: Mesh, x: number, y: number, z: number, open: boolean, s: Style) {
+  const id = newId(),
+    st: Paint = { ramp: s.wall, pat: 'masonry', id },
+    wood = (tone: number): Paint => ({ ramp: 'wood', pat: 'planks', tone, id: id + 1 }),
+    iron = (tone: number): Paint => ({ ramp: 'steel', tone, id: id + 2 });
+  m.box(x, y - 0.03, z, 1.1, 0.05, D * 0.9, { ramp: 'dirt', pat: 'cobble', tone: 0.5, id: id + 3 });
+  for (const q of [-1, 1]) {
+    const h = q < 0 ? 0.94 : 0.2;
+    m.box(x, y - 0.3, z + q * D * 0.44, 1.1, h + 0.3, D * 0.16, st);
+    m.box(x, y + h, z + q * D * 0.44, 1.18, 0.08, D * 0.24, { ramp: s.wall, tone: 0.8, id });
+  }
+  if (open)
+    for (const q of [-1, 1]) {
+      m.box(x + q * 0.8, y - 0.02, z - D * 0.4, 0.5, 0.66, 0.08, wood(0.2), { top: wood(1) });
+      for (const h of [0.14, 0.46]) m.box(x + q * 0.8, y + h, z - D * 0.4 + 0.05, 0.5, 0.06, 0.03, iron(0.6));
+    }
+  else {
+    m.box(x, y - 0.02, z, 0.42, 0.62, D * 0.74, wood(-0.1), { top: wood(1.1) });
+    for (const q of [-0.26, 0, 0.26]) m.box(x, y + 0.6, z + q * D, 0.5, 0.05, 0.09, iron(0.8));
+    for (const q of [-1, 1]) m.box(x + q * 0.22, y + 0.6, z, 0.05, 0.05, D * 0.74, iron(1.1));
   }
 }
 /** carts, benches and sharpened poles piled up across a way; cracked, half of it lies on the ground */

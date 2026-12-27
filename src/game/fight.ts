@@ -10,7 +10,7 @@ import { play } from '../audio/music.ts';
 import { BATTLES, type Def, type Gift } from '../story/battles.ts';
 import * as R from '../rules/battle.ts';
 import { think, threat, type Order } from '../rules/ai.ts';
-import { bars, call, carryBar, coming, flowName, lasts, marked, pull, shift, smash, turns } from '../rules/ground.ts';
+import { bars, call, carryBar, coming, flowName, heir, lasts, marked, pull, shift, smash, turns } from '../rules/ground.ts';
 import { asleep } from '../rules/column.ts';
 import { gloomed, lights, unseen } from '../rules/dark.ts';
 import { arrivals, carried, expected, hero, places, start, type Arrival, type Company } from '../rules/setup.ts';
@@ -167,7 +167,8 @@ export class Fight implements Scene {
     if (this.away) return;
     const s = this.app.stage,
       z = s.zoom,
-      T = Math.floor(s.time * 2.2) % 2;
+      T = Math.floor(s.time * 2.2) % 2,
+      next = heir(this.b)?.id;
     for (const p of this.view.pieces.values()) {
       const u = p.u;
       if (p.hidden || u.hp <= 0 || p.fade) continue;
@@ -208,6 +209,38 @@ export class Fight implements Scene {
       else if (u.side === 'enemy' && u.items.some((i) => i.drop)) badge('#2a1020', '#ffe08a', ['.....', '.###.', '..#..', '.....'], 8, 2);
       if (marked(this.b) === u.id)
         badge('#7a1430', '#fff2d8', ['.......', '.#####.', '.#...#.', '.#####.', '.#...#.', '.#####.', '.......', '  ...  '], 0, -10 - T);
+      // the paper everybody is after, and a pale one over whoever gets it next
+      if (this.b.paper?.by === u.id)
+        badge(
+          '#5a3a10',
+          '#fff6d8',
+          [
+            '...........',
+            '.########..',
+            '.#......##.',
+            '.#.####..#.',
+            '.#.......#.',
+            '.#.#####.#.',
+            '.#.......#.',
+            '.#.####..#.',
+            '.#.......#.',
+            '.#########.',
+            '...........',
+            '    ...    ',
+          ],
+          0,
+          (u.boss ? -24 : -14) - T,
+        );
+      else if (next === u.id) badge('#3a2412', '#a8906a', ['.....', '.###.', '.#.#.', '.###.', '.....'], 0, -9);
+      // one flame for every turn alone
+      if (u.rage)
+        badge(
+          '#4a0f18',
+          '#ff8a3c',
+          ['.', '.', '#', '#', '.'].map((q, j) => '.' + Array.from({ length: u.rage! }, (_, i) => (j === 0 && i % 2 ? '#' : q)).join('.') + '.'),
+          0,
+          -17,
+        );
       if (u.carries) badge('#14203a', '#9fe0ff', ['.......', '.#...#.', '.##.##.', '..###..', '...#...', '.......'], 9, 4);
       if (asleep(u)) badge('#1b2440', '#a9c4ff', ['.....', '.###.', '..#..', '.###.', '.....'], 7, 1);
       else if (u.status?.some((s) => s.kind !== 'torch')) badge('#2b1440', '#d79bff', ['.....', '.#.#.', '..#..', '.#.#.', '.....'], -9, 4);
@@ -230,7 +263,7 @@ export class Fight implements Scene {
         R.tally(b) ? el('em', 'flow', R.tally(b)) : null,
         b.rule ? el('em', 'flow', RULES[b.rule].short) : null,
         this.def.flow ? this.flowing() : null,
-        marked(b) ? el('em', 'flow soon', `Named this turn: ${R.byId(b, marked(b)!)!.name}`) : null,
+        marked(b) ? el('em', 'flow soon', `${this.def.scent ? 'The dogs are after' : 'Named this turn:'} ${R.byId(b, marked(b)!)!.name}`) : null,
         expected(b).length && b.phase === 'player' && this.state !== 'place' ? el('em', 'flow soon', 'More foes arrive when this turn ends') : null,
       ),
       el(
@@ -257,9 +290,11 @@ export class Fight implements Scene {
     if (!f && !this.def.works) return;
     const { tiles, washed } = shift(b);
     if (!tiles.length) return;
-    const near = f?.kind === 'gate' ? tiles[0]! : null;
-    if (near) await this.view.show(...near);
-    await this.reshape(tiles, washed, f?.kind !== 'gate');
+    const own = this.def.works?.itself,
+      dry = f?.kind === 'gate' || (own && own.turn === b.turn);
+    if (own && own.turn === b.turn) await notice(this.app, own.note);
+    if (dry) await this.view.show(...tiles[0]!);
+    await this.reshape(tiles, washed, !dry);
   }
   /** shows ground that has just changed, and whom the water has carried off */
   private async reshape(tiles: [number, number][], washed: { id: string; hurt: number }[], wet: boolean) {
@@ -380,11 +415,14 @@ export class Fight implements Scene {
   private async placing(): Promise<void> {
     const walls = bars(this.def).all;
     if (walls.length) await teach(this.app, 'bars');
+    if (this.def.split !== undefined) await teach(this.app, 'banks');
     const free0 = (x: number, y: number) => walls.some(([i, j]) => i === x && j === y),
       barAt = (x: number, y: number) => free0(x, y) && this.b.rows[y]![x] === 'B';
     const { free } = places(this.def),
       own = this.b.units.filter((u) => u.side === 'player'),
-      spots = free.filter(([x, y]) => R.terrain(this.b, x, y).cost.foot < 99),
+      spots = [...free, ...(this.def.split === undefined ? [] : own.map((u): [number, number] => [u.x, u.y]))].filter(
+        ([x, y]) => R.terrain(this.b, x, y).cost.foot < 99,
+      ),
       can = new Set(spots.map(([x, y]) => R.key(this.b, x, y)));
     const movable = own.filter((u) => can.has(R.key(this.b, u.x, u.y)));
     if (movable.length < 2 && !walls.length) return;
@@ -415,7 +453,9 @@ export class Fight implements Scene {
                   ? 'Tap the gold tile where this barricade should stand.'
                   : walls.length
                     ? 'Tap two people to swap them. Tap a barricade and a gold tile to move it.'
-                    : 'Tap two people or places to swap them.',
+                    : this.def.split !== undefined
+                      ? 'The river parts the company. Tap two people or places to swap them, and choose who goes on which bank.'
+                      : 'Tap two people or places to swap them.',
             ),
           ),
           el(
@@ -545,6 +585,18 @@ export class Fight implements Scene {
     for (const n of news) {
       const u = R.byId(b, n.id)!;
       await this.view.show(u.x, u.y);
+      if (n.rage) {
+        this.fx.cast(this.at(u));
+        sfx('charge');
+        if (n.rage === 1) await notice(this.app, `${u.name} is alone now. They have never had to fight without each other before.`);
+        else await this.app.wait(0.7);
+        continue;
+      }
+      if (n.paper) {
+        sfx('open');
+        await notice(this.app, `The contract goes to ${u.name}.`);
+        continue;
+      }
       if (n.heal) (this.fx.heal(this.at(u)), sfx('heal'));
       this.fx.number(this.at(u), String(n.heal ?? n.hurt), n.heal ? 'heal' : 'hurt');
       await this.app.wait(0.55);
@@ -565,9 +617,12 @@ export class Fight implements Scene {
       if (b.turn === 1 && this.def.goal.kind === 'bring') await teach(this.app, 'bring');
       if (b.turn === 1 && R.views(b).size) await teach(this.app, 'views');
       if (b.turn === 1 && this.def.column) await teach(this.app, 'column');
+      if (b.turn === 1 && this.def.goal.kind === 'paper') await teach(this.app, 'paper');
+      if (this.def.scent && marked(b)) await teach(this.app, 'scent');
       if (b.turn === 1 && this.def.dark) await teach(this.app, this.def.dark.fog ? 'fog' : 'dark');
       if (b.turn === 1 && gloomed(b)) await teach(this.app, 'gloom');
-      if (b.turn === 2 && this.def.works) await teach(this.app, 'levers');
+      if (b.turn === 2 && this.def.works) await teach(this.app, this.def.split === undefined ? 'levers' : 'gates');
+      if (b.units.some((u) => u.side === 'player' && R.cls(u).plays)) await teach(this.app, 'pipe');
       if (b.read !== undefined) await teach(this.app, 'rising');
       if (b.turn === 1 && this.def.flow) await teach(this.app, this.def.flow.kind);
       if (this.def.hunter && R.byId(b, this.def.hunter)) await teach(this.app, 'hunter');
@@ -775,7 +830,8 @@ export class Fight implements Scene {
       pd = this.view.pieces.get(d.id)!;
     pa.turnTo(d.x, d.y);
     if (!pd.rides) pd.turnTo(a.x, a.y);
-    const f = R.fight(b, a, w, d);
+    const had = b.paper?.got.length,
+      f = R.fight(b, a, w, d);
     if (this.full) {
       this.away = true;
       this.bar.classList.add('gone');
@@ -790,6 +846,12 @@ export class Fight implements Scene {
     for (const id of f.dead) {
       const u = R.byId(b, id)!;
       await this.last(u);
+    }
+    if (b.paper && b.paper.got.length !== had && b.goal.kind === 'paper') {
+      const left = b.goal.pages - b.paper.got.length;
+      sfx('chest');
+      this.top();
+      if (left > 0) await notice(this.app, `That is one page! ${left > 1 ? `The other ${left} go` : 'The last one goes'} to ${R.byId(b, b.paper.by)!.name}.`);
     }
     if (woke.length) await this.woken(woke);
     if (f.roused?.length) {
@@ -1534,6 +1596,8 @@ export class Fight implements Scene {
     if (near.foes.length) push('attack', asleep(near.foes[0]!) ? 'Strike a sleeper' : 'Attack', () => this.toAim(near.foes[0]!, 'attack', near.foes), 'red');
     if (near.friends.length)
       push('staff', 'Heal', () => this.toAim(near.friends.sort((x, y) => x.hp / x.stats.hp - y.hp / y.stats.hp)[0]!, 'staff', near.friends), 'green');
+    const tunes = near.beside.filter((v) => R.canPlay(u, v));
+    if (tunes.length) push('play', 'Play', () => void this.pipe(tunes), 'green');
     for (const t of d.talks ?? [])
       if (t.a === u.id && !b.flags[t.scene] && near.beside.some((v) => v.id === t.b)) push('talk', 'Talk', () => void this.chat(t), 'gold');
     const gift = d.villages?.[here] ?? d.houses?.[here];
@@ -2046,6 +2110,34 @@ export class Fight implements Scene {
     R.rescue(u, v);
     this.view.sync(this.b.units);
     sfx('pick');
+    await this.after();
+  }
+  /** somebody beside the piper has heard it, and can walk and act once more */
+  private async pipe(list: Unit[]) {
+    const u = this.plan!.u;
+    let v = list[0]!;
+    if (list.length > 1) {
+      const p = await this.which(list, 'Who should act once more?');
+      if (!p) return this.toMenu();
+      v = p;
+    }
+    this.state = 'busy';
+    this.panel();
+    this.light(new Map());
+    const p = this.view.pieces.get(u.id)!;
+    p.turnTo(v.x, v.y);
+    p.keen = true;
+    this.fx.cast(this.at(u));
+    sfx('pipe');
+    await this.app.wait(0.6);
+    const r = R.pipe(this.b, u, v);
+    this.view.sync(this.b.units);
+    this.fx.heal(this.at(v));
+    await this.app.wait(0.45);
+    p.keen = false;
+    p.rest();
+    await this.learned(u, r.exp, r.up);
+    if (r.up) await this.grown(u, r.up);
     await this.after();
   }
   private which(list: Unit[], text: string): Promise<Unit | null> {

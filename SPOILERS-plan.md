@@ -1,6 +1,6 @@
 # The plan for chapters 7 to 26 (SPOILERS: Daniel plays without knowing any of this)
 
-> Part A is live (2026-12-26): chapters 7 to 9, side battles 4 and 5, tower floors 1 to 4, the western half of the map, friends' talks up to the third for everybody but Garrick. Next is part B. The story from 10 on was gone over on 2026-12-26 (STORY-1 to 24, all settled): the rules of the banners and who knows what when stand in `SPOILERS-story.md`, and they come first.
+> Parts A and B are live (2026-12-26): chapters 7 to 13, side battles 4 to 8, tower floors 1 to 4, the western half of the map, friends' talks up to the third for everybody but Garrick. Next is part C. The story from 10 on was gone over on 2026-12-26 (STORY-1 to 24, all settled): the rules of the banners and who knows what when stand in `SPOILERS-story.md`, and they come first.
 
 What happens and why stands in `SPOILERS-story.md`. This is the framework: battles, people, rewards, new rules, order of building.
 Asked for by Daniel on 2026-12-26: 15 to 20 hours, more variety in missions, bigger maps, a dozen side battles more, a challenge tower, **no split path**. Daniel said yes to the structure the same day.
@@ -11,9 +11,9 @@ Asked for by Daniel on 2026-12-26: 15 to 20 hours, more variety in missions, big
 |---|---|
 | Prologue to chapter 6 | 3.1 |
 | Chapters 7 to 26 | 12.2 |
-| 15 side battles (5 live) | 4.7 |
+| 15 side battles (8 live) | 4.7 |
 | Tower, 12 floors once each | 2.1 |
-| **Story alone / everything** | **15 / 22** |
+| **Story alone / everything** | **17 / 24** |
 
 Sizes in the tables are people of ours, foes in all (with those who arrive later), and turns a person will take. They are what makes the length: a chapter of 12 people and 26 foes lasts about 40 minutes. Keep to 12 people as a rule; more make each turn long and not better. Three or four short chapters (13, 18, 23) stand between the long ones on purpose.
 When a chapter is built its row in `PLAN` of the tool is replaced by the real battle (add the id to `ORDER`).
@@ -68,7 +68,7 @@ A hint before the battle, none during it, and a visible sign when something chan
 | 25 | nobody | |
 | 26 | The First Banner, a captain of cloth at each corner | Each corner has a word: "Stand!" (whoever begins the turn there can't leave that turn), "Stop!" (whoever comes near has one step left), "Swear." (whoever ends a turn there alone turns their back on the others: no help from friends), "Stay with me" (hits nobody, heals the other three). Someone with an answer (Garrick or Perpetua, Edda, anybody set free, Osric) isn't touched by theirs. A captain comes back unless all four corners are held; then the pole has three turns bare |
 
-## Side battles (5 live, 10 new)
+## Side battles (8 live, 7 new)
 Each belongs to one of the company, tells something about them, and gives a person or a weapon. Open until chapter 24, and never needed. If the person it belongs to has fallen, it stays closed (6, 8 and 13 can always be played).
 They are played in any order, long after they opened: their scenes name no next place, no "tonight we leave", and no reason that a later chapter has settled, or have an `if won:…` for it. Nothing the story needs is told only here.
 | Id | After | Name | Whose | Mission | Reward |
@@ -77,7 +77,7 @@ They are played in any order, long after they opened: their scenes name no next 
 | s5 | 9 | The Bird Who Flew | Finch, Linnet | Night: catch a thief before she is out of the town | **Wren**, rogue |
 | s6 | 10 | The Witch of the Meres | Emeric | Marsh in fog: find her before the villagers do | **Ysmay**, hexer |
 | s7 | 11 | Candles for Larkmoor | Hob | Escort a slow wagon past five ambushes | The Door: a shield worn as an item, turns arrows |
-| s8 | 13 | The Last Page | Nadira | A hall of hired blades: beat only the one who holds the contract | **Idris**, mercenary |
+| s8 | 13 | The Last Page | Nadira | A hall of hired blades: take three pages of a contract that they throw to each other | **Idris**, mercenary |
 | s9 | 14 | The Good Blanket | Corbin, Wystan | Horse thieves: a race over open country, 7 turns | Two halves of one weapon, stronger side by side |
 | s10 | 15 | The Marigold | Magnus | Keep the winch going for 8 turns until the ferry is up | Boat Hook: an axe that reaches two tiles |
 | s11 | 16 | Dinner at Ferrers | Lucan | A cousin has taken the house: take it back without killing the household | Warden's Lance |
@@ -95,7 +95,7 @@ Percival is "too ill" for an oath and lives in a ruined tower behind Fairlawn, w
 - Floor 8 is Percival himself: **he joins**. Floor 12 has the best of the tower, two at a time.
 - Whoever has been met in the tower stands in the crowd of chapter 22.
 
-## Company: 13 now, 24 at the end
+## Company: 18 now, 24 at the end
 | Who | Class | Level | Comes |
 |---|---|---|---|
 | Rhosyn Dacre | wyvern rider | 11 | 7, by talking to Signe or Tamsin; by herself afterwards if nobody did |
@@ -115,13 +115,13 @@ A living friend makes chapter 25 quicker for somebody, and is never needed: Osri
 ## Growth
 - About half a level per foe: who fights often is at 9 or 10 after chapter 6, promoted (level 10 or more) between chapters 9 and 14, and at about level 6 of the second class at the end of the story, 12 or so with everything. Newcomers come a little under the average of the best eight.
 - **Crests**: one a chapter from 7 to 16, two each in 19 and 22, and in shops from chapter 9 on: 14 by the way, enough for a whole company with the tower.
-- **Tamsin** is made a banneret at the end of chapter 13 without a crest. If a player has used one on her before, she gets a stat ring of the player's choice instead.
+- **Tamsin** is made a banneret at the end of chapter 13 without a crest. If a player has used one on her before, she gets a Ring of Might instead.
 - Weapons: steel to 9, rank B and strong-against weapons to 13, silver from 14, rank A with a rule of their own from 18 (from side battles and the tower), one famous weapon for each kind by 24. Foes are in their second class one by one from 12, all captains from 14, half of everybody from 20.
 - Gold: 3,000 to 6,000 a chapter, so that arming twelve people is possible and buying everything isn't.
 
 ## The country
 The map of the world has its western half since chapter 9 (18 columns; saves keep the name of a place and not its position; `way` in `atlas.ts` has the pass at a fixed tile). Roads, river, fen and capital are drawn; the places come with their battles, at about:
-Drowned Tomb (24,14, live), the Meres (10,13, live), West Road (16,16, live), Bee Hollow (17,28, live, side battle 7), Two Banks (14,19), Shepherds' Hill (12,22), Fenwick with the bells (13,11), towpath (9,18), Kingsmoot (20,14), Harrow Field (17,9), the wide water of the Ash (8,19), Calloway on its island (4,18).
+Drowned Tomb (24,14, live), the Meres (10,13, live), West Road (16,16, live), Bee Hollow (17,28, live, side battle 7), Two Banks (14,19, live), Shepherds' Hill (12,22, live), Penny Cross (9,28, live, side battle 8), Fenwick with the bells (13,11), towpath (9,18), Kingsmoot (20,14), Harrow Field (17,9), the wide water of the Ash (8,19), Calloway on its island (4,18).
 Old places are visited again: the Old Watch (17), Pomfret's Keep (18), Larkmoor (20). A place then needs more than one battle, which `PLACES` can't do yet.
 Shops stay open. The year goes on: June, July (9, 10), August (11 to 13), September (14 to 16), October (17 to 20), November (21 to 23), first snow (24).
 
@@ -130,9 +130,9 @@ In `src/rules/`, pure and tested like the others, each shown on the map and in t
 1. More than one place or goal at once, goals about allies (reach, protect, escape one by one), turn limits, a goal that counts (7, 8, 9, 14, 16, 20, 22). `Goal` today knows rout, seize, boss, hold and escape by the leader.
 2. Ground that changes by the turn or by a lever, shown a turn ahead (8, 10, 15, 21, 24).
 3. People who walk by themselves with a place to go to; a third side that fights nobody (8, 16, 19, 22).
-4. Dark and fog: sight per person, torches (10, 23, s6). Sentries' view (11, 23, s5).
-5. Two groups chosen before the battle (12). People who are away for a time **with everything they have**: `leaves` today throws the levels away and `then` starts from new (13, and Garrick).
-6. Setting somebody free by name (11, 15, 17, 22), standing still and being called (25), acting again (Jory), barricades before a battle (9), several battles at one place (17, 18, 20).
+4. Done: dark and fog, sentries' view.
+5. Done: two groups (12), people who are away for a time with everything they have (`parts`, `returns`; 13).
+6. Setting somebody free by name (11, 15, 17, 22), standing still and being called (25), acting again (Jory, done), barricades before a battle (9), several battles at one place (17, 18, 20).
 7. The tower: done.
 A battle kept in the middle by an older version must open after each of these: a default for every new field, a kept game per part in `tests/save.test.ts`.
 

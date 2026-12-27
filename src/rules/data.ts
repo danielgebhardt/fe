@@ -1,5 +1,5 @@
 /** Terrain, weapons, items and classes: numbers only. */
-export type Move = 'foot' | 'armor' | 'horse' | 'wild' | 'mage' | 'fly';
+export type Move = 'foot' | 'armor' | 'horse' | 'wild' | 'mage' | 'hound' | 'fly';
 export type Terrain = { name: string; def: number; avo: number; heal?: number; cost: Record<Move, number>; see?: boolean };
 const T = (
   name: string,
@@ -11,7 +11,13 @@ const T = (
   wild: number,
   mage: number,
   o: Partial<Terrain> = {},
-): Terrain => ({ name, def, avo, cost: { foot, armor, horse, wild, mage, fly: foot >= 99 && !o.see ? 99 : 1 }, ...o });
+): Terrain => ({
+  name,
+  def,
+  avo,
+  cost: { foot, armor, horse, wild, mage, hound: wild >= 99 ? 99 : wild > 2 ? 2 : 1, fly: foot >= 99 && !o.see ? 99 : 1 },
+  ...o,
+});
 const X = 99;
 /** by the letter used in the maps; whatever nobody can cross but a flier has `see` */
 export const TERRAIN: Record<string, Terrain> = {
@@ -179,6 +185,9 @@ W('nettle', 'Nettle Word', 'dark', 'D', 9, 90, 15, 5, R12, 35, 7000, 'A word tha
 // one of each: every town has a single one to sell (`special` in story/route.ts)
 W('oldfaithful', 'Old Faithful', 'lance', 'E', 8, 90, 5, 7, R1, 80, 1800, 'An old lance with a new shaft. It lasts almost twice as long as any other.');
 W('riverblade', 'River Blade', 'sword', 'D', 9, 90, 10, 6, R1, 45, 4000, 'Thin as reeds and hard to see coming. The smith made only one.');
+W('twicesigned', 'Twice-Signed Sword', 'sword', 'C', 7, 75, 0, 9, R1, 30, 9500, 'Whoever attacks with it strikes twice, one blow right after the other.', {
+  brave: true,
+});
 W('anchor', 'Little Anchor', 'axe', 'D', 13, 70, 0, 14, R1, 35, 6000, 'It held a boat once. Strong against armor and horses.', { eff: ['armor', 'horse'] });
 W('gatebow', 'Gatehouse Bow', 'bow', 'D', 9, 80, 5, 8, [2, 3], 40, 8000, 'Hits from up to three tiles away, and hard. Strong against fliers.', {
   eff: ['fly'],
@@ -191,6 +200,7 @@ W('undertow', 'Undertow', 'anima', 'D', 9, 85, 0, 7, R12, 35, 7500, 'A wave out 
 W('harpoon', 'Harpoon', 'lance', 'D', 10, 80, 5, 9, R12, 40, 9000, 'Can be thrown at a foe two tiles away, and hits harder than any javelin.', {
   look: 'javelin',
 });
+W('teeth', 'Teeth', 'sword', 'E', 6, 90, 5, 2, R1, 99, 0, 'They never wear out.', { lasting: true, look: 'teeth' });
 const S = (
   id: string,
   name: string,
@@ -266,6 +276,7 @@ export type Class = {
   crit?: number;
   power: number;
   canto?: boolean;
+  /** lets somebody beside them act once more */ plays?: boolean;
   steal?: boolean;
   lock?: boolean;
   magic?: boolean;
@@ -610,6 +621,9 @@ C('cleric', 'Cleric', 1, 5, 'mage', { staff: 1 }, [16, 2, 2, 3, 0, 0, 6, 4], [50
   magic: true,
   power: 2,
 });
+C('piper', 'Piper', 1, 5, 'foot', {}, [15, 1, 3, 8, 0, 1, 2, 5], [60, 10, 40, 65, 60, 20, 35, 0], "Doesn't fight. Whoever hears the pipe can act once more.", {
+  plays: true,
+});
 C(
   'almoner',
   'Almoner',
@@ -656,6 +670,9 @@ C(
 );
 C('cart', 'Cart', 1, 5, 'foot', {}, [30, 0, 0, 1, 0, 8, 5, 20], [80, 0, 0, 10, 20, 25, 20, 0], "A pony cart. It finds its own way and doesn't fight.", {
   power: 1,
+});
+C('hound', 'Hound', 1, 7, 'hound', { sword: 1 }, [16, 4, 5, 8, 0, 2, 0, 5], [60, 35, 45, 50, 20, 12, 10, 0], 'Runs through a forest as if it were a meadow.', {
+  power: 2,
 });
 C('brigand', 'Brigand', 1, 5, 'wild', { axe: 1 }, [20, 5, 1, 5, 0, 3, 0, 12], [80, 50, 25, 30, 15, 12, 5, 0], 'At home in the mountains. Burns villages.', {
   to: ['reaver'],

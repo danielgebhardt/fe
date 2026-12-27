@@ -120,7 +120,403 @@ tamsin: Tomorrow.
 edda: Tomorrow.
 black
 `,
+  c12a: `
+bg : green day
+song road
+> South again, to the river. There used to be a bridge here. Somebody has taken it apart and stacked the planks beside the road, sorted by length.
+left lucan
+right tamsin
+lucan: That's Hollis Trent's work. He's General Crane's second. He never burns anything. He puts it away tidily, so that he can use it later.
+tamsin: Is he here?
+lucan: He never is. He'll have left his sergeants at the ford, a mile down. There's a gate on either side, and a toll.
+left edda
+edda: Then we don't go to the ford. There's a ferry, look. It's a raft and a rope, and nobody's guarding it because nobody's stupid enough.
+> The rope goes over at noon. By three o'clock half of the company stands on the far side, wet to the knees and very pleased with itself.
+> Then the wind gets up. Somebody has to take the rope off the post, wade out with it, and hand it over at exactly the right moment.
+left wystan|hob|lucan
+right tamsin
+wystan|hob|lucan: I've got it! Tell me when!
+> The river pulls. The rope is as tight as a string on a fiddle. Everybody looks at Tamsin.
+> It is only one word. She has said it a thousand times.
+tamsin(shock): ...
+> She looks at the banner. There are ribbons on it, and they're moving, and it isn't only the wind.
+wystan|hob|lucan(shock): Tamsin? *Now?*
+tamsin(shock): I...
+sfx hit
+shake
+black
+bg ~ green day
+song grief
+> It isn't a long silence. Two breaths, or three. The rope tears in the third one.
+if perpetua
+left perpetua
+right tamsin
+perpetua: He's breathing. He hit his head on the post, and the rope has had most of the skin off his hands. He'll live. He won't be holding a weapon today.
+else
+left linnet
+right tamsin
+linnet: He's breathing. He hit his head on the post, and his hands... He'll live. But he can't hold anything, and he mustn't try to be brave.
+fi
+tamsin(sad): He asked me. He looked right at me and he asked.
+left edda
+edda(shut): I know. I was looking, too.
+sfx charge
+left rhosyn
+rhosyn: That horn was one of Trent's. Half of us are over there and half of us are here, and the raft is on its way to the sea.
+tamsin: Then we go to the ford. Both of us. On both sides. ...Both sides, I mean.
+rhosyn: It's the only place where a cart can get across, and he needs a cart.
+black
+`,
+  c12b: `
+edda(shock): Tamsin! Can you hear me?
+tamsin: Barely!
+edda: There's a gate in the way over here!
+tamsin: There's one here, too! And there's a lever! I can't see what it's for!
+edda: ...Pull it, and I'll tell you!
+tamsin: Rhosyn says that the two at the ford have never been apart in twenty years!
+edda: Then somebody ought to see to both of them at once! It would be the *polite* thing to do!
+`,
+  c12c: `
+bg ~ green dusk
+song grief
+> The cart goes over the ford at sunset. The water comes up to the axles, and everybody walks beside it with one hand on the boards.
+left wystan|hob|lucan
+right tamsin
+tamsin(sad): You asked me, and I didn't say anything.
+wystan|hob|lucan: It's all right. I should have let go of it by myself.
+tamsin: No. You should have been able to rely on me.
+wystan|hob|lucan(sad): ...What happened? You always know when.
+> Tamsin tries to answer. Edda puts down the bucket that she is carrying.
+black
+bg L green night
+song grief
+> They've made camp above the river. Nobody has started to sing. They all sit there and wait for something, without knowing what.
+left edda
+right tamsin
+edda: I said that I would, if you didn't.
+tamsin(sad): I know.
+edda: I'm not doing it against you.
+tamsin: I know that, too.
+> So Edda tells them. She tells it standing up. The gallery, the twenty steps, and the word.
+left edda
+right lucan
+edda: I didn't decide to stop. That's what I need you all to understand. She was frightened for me, and my legs weren't mine any more.
+lucan(shock): Because of the ribbon.
+edda: It was *warm*. It's the same cloth. It has always been the same cloth. It only needed enough of us on it.
+if signe
+left signe
+signe(angry): You tell me everything, you said. On the Salt Road. "I don't keep secrets, Signe." How long?
+right tamsin
+tamsin: Since the tomb.
+signe: That's *weeks*.
+tamsin(sad): Yes.
+fi
+right tamsin
+tamsin: Today I was afraid it would happen again. So I said nothing, and that was worse. I don't know what I'm allowed to say to you.
+if corbin
+left corbin
+> Corbin gets up. He walks over to the pole, and for once he doesn't hurry.
+corbin: Mine's the red one. I tied it on a horse, so it's a rotten knot.
+corbin: I'm not angry. I want that written down somewhere. I left home because my father only had to look at me and I'd sit. Never again, I said.
+corbin(sad): I'd like to know which of my good ideas were mine.
+else
+if magnus
+left magnus
+> Magnus gets up. He walks over to the pole and looks for his knot. It's a sailor's knot, and the best one on there.
+magnus: I've had captains. Good ones and bad ones. I could always get off at the next port.
+magnus(sad): I'd like to stand on a quay for a bit, lass. Just to see if I can.
+else
+if signe
+> Signe walks over to the pole. She has already got her gloves off.
+signe(sad): Butter goes where I point her. I've never once asked her what she thinks about it. I'm going to think about that somewhere else.
+else
+left rhosyn
+> Rhosyn walks over to the pole. Everybody makes room for her.
+rhosyn(sad): I left my own wing so that nobody could do this to me. I can't be in it again and not even notice. I'm sorry.
+fi
+fi
+fi
+> The ribbon hangs rather high. Tamsin looks at it for a moment. Then she pulls the pole out of the ground and tips it forward, so that it's easier to reach.
+if corbin
+corbin(shock): You could stop me, couldn't you?
+tamsin: I think so. Yes.
+corbin: And you're holding it for me.
+tamsin(sad): It's at a stupid height.
+fi
+> The knot comes undone. After that there's another one, and then another one. It takes a long time, because she holds the pole still for every single one.
+black
+bg L green night
+> They leave the same night, on the road to the south. Nobody makes a speech.
+if wystan
+> The cart goes with them. The first town on that road has a surgeon in it. Wystan holds up one bandaged hand, and it isn't quite a wave.
+fi
+left nadira|linnet
+right finch
+finch: They're coming back, though. Aren't they? They took the good frying pan.
+nadira|linnet: ...
+finch(sad): People come back for a frying pan.
+black
+bg L green night
+song home
+> Later. The fire is much too big for those who are left. Then somebody begins to play, not very loudly, on the other side of it.
+left jory
+right edda
+edda: Who are *you*?
+jory: I was on the raft. I'd paid for both ways.
+edda: That song's forbidden. In Calloway you get a month for it.
+jory: I got two. I wrote it.
+right tamsin
+jory: They said it made people cry in the street, and that it held up the traffic.
+jory(sad): Now there's a road up there with nine hundred people on it, and not one of them is humming. I couldn't bear it.
+tamsin(sad): I'm not good company tonight.
+jory: No. But it's quiet here, and you're all still awake. That's more of an audience than I've had since May.
+> He plays it to the end. Nobody asks him to stop. Then Tamsin counts who is still there, and gets it right the first time.
+black
+`,
+  c13a: `
+bg , green morning
+song home
+> Two days later. A hill with sheep on it, and a hut on top. For the first time in a week somebody has made a proper breakfast.
+left finch
+right linnet
+finch: Nine. There are still nine ribbons on there. I've counted them twice.
+linnet: One of those is the string that holds the banner to the pole, Finch.
+finch: It's tied on. It counts.
+if hob
+left hob
+right tamsin
+> Hob has a wick in his hand. He has carried it around for three days, and he's had it in four different pockets.
+hob: This one. It's from the last candle I made before I left home. It isn't a good one. It was leaning.
+tamsin: Hob, you heard what Edda said. You don't have to tie anything.
+hob: I know I don't. That's what took me so long. I wanted to be sure that it was me who wanted to.
+fi
+if nadira
+left nadira
+right tamsin
+> Nadira finishes her egg. She folds her napkin. Then she takes a sheet of paper out of her sleeve, rolls it up tightly, and gets to her feet.
+nadira: I said that I would not tie anything to that flag.
+tamsin: I remember.
+nadira: This is the last page of my contract. "Either side may leave after breakfast."
+> She ties it to the pole with a piece of yellow thread. She takes her time, and she pulls the knot tight.
+tamsin(shock): But that's the page with the way out on it. You need that one.
+nadira: No. *You* need it. When you hold that pole and you are frightened, you will have it in front of your nose.
+nadira(glad): And it is after breakfast, and here I am. Read it often.
+else
+left edda
+right tamsin
+> Edda gets up. She unties her own hair ribbon from the pole, and Tamsin stops breathing.
+edda: Don't look like that. It was too low. I tied it there when I was ten, and I couldn't reach any higher.
+> She ties it on again, a little farther up.
+edda: Last time I did it because you asked me to. This time nobody asked me anything. I want you to know the difference.
+tamsin(sad): I do.
+fi
+sfx growl
+song foe
+> Below the hill, all the sheep turn their heads at the same time.
+left lucan
+right rhosyn|perpetua
+lucan: Dogs. That's a hunting pack.
+rhosyn|perpetua: Then it's Brannoc. He finds people who have run away from the levy. He's never brought back an empty rope.
+left lucan
+right tamsin
+lucan: They say he doesn't look for footprints at all. His dogs want somebody who's bleeding, and then they don't care about anybody else.
+tamsin: Can we get off this hill before they're here?
+lucan: No. But it's a good hill.
+black
+`,
+  c13b: `
+edda: He's all the way down there by the road, and he isn't even running.
+tamsin: Everybody stays close. Nobody goes into those trees alone. ...I mean, I'd be glad if nobody did.
+edda: You can say it like an order. I'll tell you if I mind.
+tamsin: Stay together!
+edda: I don't mind.
+`,
+  c13r: `
+> Somebody is singing on the south road. It is loud, and it is terrible.
+tamsin(shock): That's the one about the goose. I know who that is!
+corbin|magnus|signe|rhosyn(glad): "...and the goose said NO, sir, the goose said NO!" Good morning! Are we late?
+tamsin(shock): You came *back*?
+corbin|magnus|signe|rhosyn: We got as far as the first inn. We had a very bad stew, and nobody said a word, and then we all looked at the door.
+corbin|magnus|signe|rhosyn: Nobody told us to come back. That was the nice part.
+tamsin: Come up here! Quickly! It's safer on the hill!
+corbin|magnus|signe|rhosyn: No!
+tamsin(shock): ...What?
+corbin|magnus|signe|rhosyn: They've all got their backs to us! We can get at them from down here!
+> Tamsin has the word ready. Everybody on the hill can see her have it. She holds on to the pole with both hands.
+tamsin(shut): ...
+tamsin(sad): I hate it! It's a good idea! Go on!
+`,
+  c13c: `
+bg , green gold
+song home
+> The hunters have gone, and so have most of the dogs. One of them has stayed. It is lying on Finch's feet and pretending that it lives here.
+left edda
+right tamsin
+edda: You turned quite white up there.
+tamsin: They were on the *road*, Edda. With nothing behind them. I'd have given anything to have them up here.
+edda: And you didn't.
+tamsin: No. It was the worst thing I ever didn't do.
+black
+bg , green dusk
+song home
+> In the evening everybody sits around one fire. It takes a while to find room for them all.
+right tamsin
+tamsin: I'm going to tell you everything now. All of it, from the wall in the tomb onwards. It's going to take some time, and some of it is about me.
+> She tells them. When the first king died, his army sat down and never got up. The regent is ill, and he has until the first snow.
+> She tells them about the forty thousand. She tells them what her own strip of cloth is, and what it did to Edda, and that it felt easy.
+left perpetua|linnet
+perpetua|linnet: Thank you. That can't have been a nice thing to carry around.
+left lucan
+lucan: Until the first snow. ...That's not even three months.
+tamsin: I don't know yet how we can stop it. I only know that we can't do it with an order.
+left corbin|magnus|signe|rhosyn
+corbin|magnus|signe|rhosyn: All right. Give me that pole for a moment.
+> Tamsin tips it forward again. This time the ribbon goes back on.
+corbin|magnus|signe|rhosyn: It's a bow, see? No knot. One pull and it's off. I'd like everybody's to be like that.
+left finch
+finch: Mine's a knot, and I'm *keeping* it a knot. I can cut it. I've got a knife.
+black
+bg , green dusk
+song keep
+> Lucan has been looking at the banner for some time.
+left lucan
+right tamsin
+lucan: You know that you aren't a banneret at all, don't you? By law, I mean. That flag has tails. It's a knight's flag.
+tamsin: Garrick just put it into my hand.
+lucan: A king cuts the tails off with his sword, in front of an army. Then it's square, and then you may lead people under it.
+left edda
+edda: We haven't got a king.
+lucan: No. I've been trying to remember whether it really says "king". I think it says, "by those with the right to give it."
+> There is a silence. Then Edda goes and gets the scissors that she cuts everybody's hair with.
+left emeric
+emeric: Wait! Let me look. ...The tails are ordinary linen. The old strip is up here. You can cut *there*, and there.
+> So they do it. Everybody holds the cloth by the edge, all the way around, and Edda cuts. It isn't very straight.
+left edda
+right tamsin
+edda: There. Now you're one, and it was us. No court, and nobody's sword.
+tamsin(sad): I can't promise you that I'll never be afraid again. I'm afraid of something every morning before I've got my boots on.
+tamsin: But I can promise you this. Anybody can say no to me. In the middle of a battle, or at breakfast. And I'll live with it.
+left corbin|magnus|signe|rhosyn
+corbin|magnus|signe|rhosyn(glad): We know. We've just tried it out!
+> Everybody laughs, and Tamsin laughs longest. Then she has to go and look at the sheep for a while.
+left corbin|magnus|signe|rhosyn
+right tamsin
+corbin|magnus|signe|rhosyn: Oh, and there's a horse. He was standing behind that inn. He bites, and nobody could ride him, so they gave him to us. He's white.
+tamsin(shock): For me?
+corbin|magnus|signe|rhosyn: Well, a banneret *rides*. You don't have to take him.
+tamsin(glad): No. I don't, do I?
+> She takes him. He bites her twice, and after that they get along.
+black
+`,
   // ================================================================ on the side
+  s8a: `
+bg i keep hall
+song road
+> Penny Cross. At the crossroads stands a long house with a sign over the door: "Blades for hire. Ask inside. Wipe your boots."
+left orrin
+right tamsin
+orrin: Good day! Do you need a caravan guarded, a wedding, or a bridge?
+if nadira
+left nadira
+right orrin
+nadira: A man. He is tall, he has a yellow sash, and he laughs too much. I saw him through the window.
+orrin: That'll be Idris Sool. He came two weeks ago without a coin in his pocket. He's looking for his sister.
+nadira(shut): She has been found.
+orrin: Then I'm happy for him! But he's signed on here. We gave him a bed and a pair of boots, and he gave us his name.
+nadira: Show me the contract.
+> She reads it standing up. She reads the first page twice, and the second page twice. Then she turns it over.
+nadira(shock): "The house may keep him for as long as it pleases." This is on the *back*.
+orrin: That's the last page. He didn't turn it over. They hardly ever do.
+else
+left orrin
+right tamsin
+tamsin: We only wanted to water the horses. Why is that man over there waving at us?
+orrin: That's Idris Sool. He came two weeks ago without a coin in his pocket. He waves at everybody. He's looking for his sister.
+tamsin(sad): ...Sool?
+orrin: You know her? It won't help him much. He's signed on here for as long as the house pleases. It's on the last page. He didn't turn it over.
+tamsin: Pomfret did that, too, with his guards. Is *everybody* doing it now?
+fi
+left orrin
+right tamsin
+tamsin: How does somebody get out of a contract like that?
+orrin: By our house rule. It's three pages. If you want them, you take them one by one, from whoever has got hold of them.
+tamsin: And the others?
+orrin(glad): You needn't bother with the others! But we throw well. It's this or cards on a rainy day, my dear, and nobody here can play cards.
+black
+`,
+  s8b: `
+orrin: The last page comes last! Blunt side for friends, sharp side for customers! Are you all ready?
+edda: Which side do *we* get?
+orrin: You haven't paid for anything yet, love!
+tamsin: Look at who has the paper. We don't have to fight the rest of them.
+idris: Good luck! I have to be against you! It's in the contract!
+`,
+  s8t: `
+nadira: Idris.
+idris(shock): *Nadira!* You are thin! You are holding your sword too low! I have come to bring you home!
+nadira: You came two thousand miles, and you signed a paper without turning it over.
+idris: It was a very short paper!
+nadira: What did our grandmother say about the back of a page?
+idris(sad): ...That it is where they keep the knife.
+nadira: Stand behind me. You are on my side now.
+idris: But I have given them my word until...
+nadira: Idris. I am going to get your word back. Hold this egg.
+idris(glad): You brought an *egg*?
+`,
+  s8u: `
+tamsin: Are you Idris Sool? Would you mind not hitting me?
+idris: I would like that! But I have signed something, and I think there was more of it than I saw.
+tamsin: We're getting it back for you. You could help us, if you want to. You don't have to.
+idris: Why would you do this for me? You don't know me.
+tamsin: No. But I know the name Sool. I'll tell you about it afterwards. All of it.
+idris(shock): You have *met* her?
+> He steps over a bench and stands beside her. Three of his friends in the hall clap politely.
+`,
+  s8c: `
+bg i keep hall
+song home
+> Mistress Orrin smooths out the paper on a table. It has two boot marks on it and a bite. Then she tears it across.
+left orrin
+right tamsin
+orrin: That's that. There's soup, if anybody can still chew. You'd be surprised how often we lose, and what it does for business.
+tamsin: Would you take that last page out? Of all of them?
+orrin: Out of the contracts?
+tamsin: You'd only keep the ones who want to be here.
+orrin: ...I'd have to buy better boots. Hm. I'll think about it. Eat your soup.
+if nadira
+black
+bg i keep hall
+left idris
+right nadira
+idris: Mother cries on every feast day. Your room is as you left it. I have saved up for two horses.
+nadira: You have no horses.
+idris: I had them until Tuesday. Come home, Nadira. You have sent enough. The roof is paid for. It has been paid for since the spring.
+nadira(shock): ...Since the spring?
+idris: I wrote it down. Every coin. We don't need you to be here any more.
+> Nadira doesn't say anything for some time. She looks across the hall. Somebody over there is trying to eat soup with a fork.
+nadira: I tied something to that flag. It was the page that lets me go.
+idris: Then you can't go?
+nadira: I can go after any breakfast. ...I find that I want to see tomorrow's.
+idris: Hm.
+idris(glad): Then I will wait until you have finished your breakfast. How long can that take?
+else
+black
+bg i keep hall
+song grief
+left idris
+right tamsin
+tamsin(sad): Idris. Your sister's name was Nadira.
+idris: ..."Was"?
+tamsin(sad): She guarded a cellar for a man who didn't deserve her. She told me that she should have read the last page. She isn't alive any more. I'm sorry.
+idris: ...
+idris(sad): I have a book here. I wrote down every coin that she sent us. I wanted to show her that the roof is paid for.
+tamsin: Do you want me to take you to her?
+idris: Yes. And then I would like to stay for a while with somebody who knew her name. Is that possible?
+tamsin: For as long as you like. And not one day longer.
+idris: That is a good contract. ...She would have liked it.
+fi
+black
+`,
   s6a: `
 bg mere marsh mist
 song mist
@@ -654,5 +1050,241 @@ finch: "Here lies number four hundred and six. He was never very good at it. He 
 tolly(glad): That's terrible.
 finch: I can do it in Latin.
 tolly: No. Say that one again. And then let's go and steal a proper spoon.
+`,
+
+  'jory+magnus:1': `
+bg L green dusk
+song home
+left magnus
+right jory
+magnus: Do you know "The Widow of the Weir"?
+jory: I know four versions of it.
+magnus: There's only the one. She drowns him.
+jory: In the second one she sells him.
+magnus(shock): For how much?
+jory: It doesn't say. That's the sad part.
+magnus(glad): ...Play me that one, lad.
+`,
+  'jory+magnus:2': `
+bg L green night
+song home
+left jory
+right magnus
+jory: You hum when you're splitting wood. It's always the same eight bars, and then you stop.
+magnus: Do I?
+jory: What comes after them?
+magnus: My wife knew. I had the low part, and she had the rest of it. We used to do it on the crossing, so that folk wouldn't look at the water.
+jory: ...Hum me the low part.
+> Magnus hums it. Jory listens with his eyes shut. Then he takes his pipe apart, and puts it together again, and doesn't play.
+jory: I can hear where she'd have been. I'm not going to put anything there.
+magnus(sad): No. Thank you.
+`,
+  'jory+magnus:3': `
+bg L green dusk
+song home
+left magnus
+right jory
+magnus: I've been thinking about that song. It had a line in it about a lantern.
+jory: You remembered the words?
+magnus: One line. "Leave the lantern, love, I know the stones." She sang that whenever I was late.
+jory(sad): That's better than anything I've ever written.
+magnus: Then write the rest. Not hers. Yours. I'd like folk to have something to look at that isn't the water.
+jory: It'll take me years.
+magnus(glad): I'm a ferryman, lad. I don't mind going back and forth.
+`,
+  'corbin+jory:1': `
+bg L green dusk
+song home
+left corbin
+right jory
+corbin: Write one about me!
+jory: What have you done?
+corbin: I've charged a fort! I've charged two forts! I charged a windmill, but I thought there was somebody in it.
+jory: Nothing rhymes with "windmill".
+corbin: ...I could charge something else.
+jory(glad): Something short, if you can. A barn would be good.
+`,
+  'corbin+jory:2': `
+bg L green night
+song home
+left jory
+right corbin
+jory: It's finished. "The Ballad of Corbin Vale." Eleven verses.
+corbin(glad): Eleven! What happens in the end?
+jory: You die on a hill at sunset, holding the flag.
+corbin: ...Oh.
+jory: They always end like that. People pay more.
+corbin(sad): What's in verse ten?
+jory: You eat an egg.
+corbin: Couldn't it stop there?
+`,
+  'corbin+jory:3': `
+bg L green dusk
+song home
+left corbin
+right jory
+jory: I've played it in public. The one with the egg.
+corbin: Did anybody cry?
+jory: No. They laughed at the windmill, and at the egg they all went quiet, and then a big man in the front said, "Good. Let him have it."
+corbin(shock): He said that?
+jory: I've written thirty songs where the hero dies. Nobody ever told me that they were glad about one of them.
+corbin(glad): Is there a twelfth verse?
+jory: Not yet. You'll have to do something. Take your time.
+`,
+  'jory+ysmay:1': `
+bg L green dusk
+song home
+left ysmay
+right jory
+ysmay: Stop that. You've put a curse in it.
+jory: It's a lullaby.
+ysmay: There's a fifth in the third bar, and it doesn't go anywhere. That's how you call something up.
+jory: What does it call up?
+ysmay: ...Mice, mostly.
+> In the morning somebody has eaten through three sacks of flour. Neither of them says a word about it.
+`,
+  'jory+ysmay:2': `
+bg L green night
+song home
+left jory
+right ysmay
+jory: People say that you sell curses that don't work.
+ysmay: People say that you got two months for a song.
+jory: Mine worked. That was the trouble with it.
+ysmay(glad): Ha. Mine never do, and I've never been in jail. Think about that, young man.
+jory: Why do they buy them, then?
+ysmay: They come in shaking. I ask who it's for and I write it all down very slowly. By the end they've mostly stopped shaking. Four coins.
+jory: ...That's what a song is.
+ysmay: Yours are too cheap, then.
+`,
+  'jory+ysmay:3': `
+bg L green night
+song home
+left ysmay
+right jory
+ysmay: I had one once that worked. A real one. I was younger than you.
+jory: What did it do?
+ysmay(sad): It made a man forget somebody. He'd asked me for it. He was so unhappy that I thought it was a kindness.
+ysmay(sad): He came by the week after and asked me why there were two cups on his table.
+jory: ...
+ysmay: Never make a sad thing go away. That's my advice, and it's free of charge. Give it a tune, or a bowl of soup. But leave it where it is.
+jory: I'll play you the forbidden one, if you like.
+ysmay: Go on, then. Slowly. I know somebody who has two cups.
+`,
+  'idris+nadira:1': `
+bg L green dusk
+song home
+left idris
+right nadira
+idris: You have a bow on your sword. What does it mean?
+nadira: Finch put it there. I am waiting to see whether it means something.
+idris: At home you cut a man's hat in half because he touched that sword.
+nadira: It was a small hat.
+idris(glad): And you talk with your mouth full now! Who are you? What have they done with my sister?
+nadira(shut): Eat your soup, Idris.
+`,
+  'idris+nadira:2': `
+bg L green night
+song home
+left nadira
+right idris
+nadira: Why did you really come? You could have written.
+idris: I did write. Four letters. You answered with money.
+nadira(shock): ...I thought that you needed the money.
+idris(sad): We did. The first year. After that I used to shake the envelope, and only coins came out.
+nadira: I am not good at letters. I sit there, and I read what I have written, and I find the mistakes in it.
+idris: So send me one with mistakes!
+> The next day there is a sheet of paper on his blanket. It says: "I am well. The food is bad. I missed you." One word has been crossed out three times.
+`,
+  'idris+nadira:3': `
+bg L green dusk
+song home
+left idris
+right nadira
+idris: I have thought about it. I'm not taking you home.
+nadira: You never were.
+idris: No. But I have stopped trying. I wanted to tell you, so that you can stop waiting for it.
+nadira: ...I packed my bag twice. Did you know that? Once for you and once for mother.
+idris: And?
+nadira(sad): And both times it was breakfast, and someone gave me the good cup.
+idris(glad): Then I'll write to her that you are not lost. You have moved.
+nadira: Write that I'll visit.
+idris: When?
+nadira(glad): I will send her a contract.
+`,
+  'idris+wren:1': `
+bg L green dusk
+song home
+left wren
+right idris
+wren: You're missing your purse.
+idris: No, no. It's in your left pocket.
+wren(shock): ...You noticed?
+idris: On Monday. I have put two more coins into it since then. You looked hungry.
+wren: That isn't how this *works*!
+`,
+  'idris+wren:2': `
+bg L green night
+song home
+left idris
+right wren
+idris: You send money home, too. And you don't write your name on it.
+wren: Who told you that?
+idris: You wrap it in a clean cloth. Nobody wraps up money that is for themselves.
+wren: They'd only ask where it came from.
+idris(sad): I was the one who opened the packets. For six years. Do you know what I asked? I asked whether she was warm.
+wren: ...
+wren(sad): I steal the cloths, too, if you must know.
+`,
+  'idris+wren:3': `
+bg L green dusk
+song home
+left wren
+right idris
+wren: I've written something. Don't laugh. It goes in with the money.
+idris: "This is from me. I'm warm. Wren."
+wren: Is it too long?
+idris(glad): It's the best letter I have ever read. My sister needs three days for less.
+wren: She can't see me from there, can she? If I just put it down and go?
+idris: You could wait behind the wall until somebody opens it. That's the part I always wanted to show to Nadira.
+wren: What part?
+idris: The face.
+`,
+  'idris+wystan:1': `
+bg L green dusk
+song home
+left idris
+right wystan
+idris: You are called Wystan! You don't talk, everybody says. I can talk for two people. We should walk together.
+wystan: ...
+idris: Good! So, I was born in a house with a blue door...
+> Four hours later they come back. Idris has no voice left. Wystan looks well rested.
+wystan: It was the blue door.
+idris(glad): He was *listening*!
+`,
+  'idris+wystan:2': `
+bg L green night
+song home
+left wystan
+right idris
+wystan: You didn't laugh today.
+idris: I did! I laughed twice.
+wystan: Not with your shoulders.
+idris(sad): ...It's my father's day. We cook too much on it, and everybody tells a story about him. I didn't want to trouble anybody.
+> Wystan gets up. He comes back with the big pot, and with far too many onions.
+wystan: Go on. I've got all night.
+`,
+  'idris+wystan:3': `
+bg L green dusk
+song home
+left idris
+right wystan
+idris: I've noticed something. You are always between them. Whoever the arrow would hit, that's where you're standing.
+wystan: Somebody has to.
+idris: Yes. I have a sister. I did it for years. And do you know what she told me? "Idris, I can't see anything. You're in the way."
+wystan: ...
+wystan: What did you do?
+idris: I went one step to the side. Now I stand *next* to her. It's worse! You see everything that's coming.
+wystan(glad): Show me where you put your feet.
 `,
 };

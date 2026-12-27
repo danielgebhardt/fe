@@ -24,7 +24,7 @@ describe('maps', () => {
       }
       for (const u of b.units) if (u.side === 'enemy' && !['heal', 'none', 'flee'].includes(u.ai ?? '')) expect(weapons(u).length, u.name).toBeGreaterThan(0);
       // open every door: the leader must be able to get to everything
-      const open = { ...b, rows: b.rows.map((r) => r.replaceAll('D', 'i')), units: [lead] },
+      const open = { ...b, rows: b.rows.map((r) => r.replaceAll('D', 'i').replaceAll('G', 'O')), units: [lead] },
         r = reach(open, { ...lead }, { steps: 98 }).all,
         get = (at: string) => {
           const [x, y] = at.split(',').map(Number) as [number, number];

@@ -1,6 +1,6 @@
 # The story (SPOILERS: Daniel plays without knowing any of this)
 
-A prologue and 26 chapters. The prologue to chapter 11 are live, so what they say is fixed (see "Already told" below). What each battle is and in what order it is built stands in `SPOILERS-plan.md`.
+A prologue and 26 chapters. The prologue to chapter 13 are live, so what they say is fixed (see "Already told" below). What each battle is and in what order it is built stands in `SPOILERS-plan.md`.
 
 ## The idea
 In the Marches of Estmark a knight who leads others carries a banner, and whoever follows ties a ribbon to it. The ribbon is tied by choice and may be untied at any hour.
@@ -86,7 +86,7 @@ Who knows what, and since when:
 5. **Crow Pass.** First battle against the Sworn. Emeric tells what the First Banner is.
 6. **The Gates of Ferrers.** Lucan's father dies free. Crane stands on the hill, and Garrick beside her has tin in his eyes. He gives them an hour.
 
-### Part two: what it is (7 to 13)
+### Part two: what it is (7 to 13, live)
 7. **The Salt Road.** Down the coast by night with Garrick behind them, who is slower than he could be and hates it. Rhosyn is sent to stop them and doesn't. In the last village there are only children: everyone of fifteen and over has gone to swear.
 8. **Low Water.** They take the children along. The sea lets them across for a few hours only, and the regent's ships lie off the shore. One of the children asks Hob whether somebody is counting them.
 9. **Saint Avis.** Finch and Linnet's home. Justiciar Locke has a list, and Finch is on it, because he is fifteen. They hold the abbey. Mother Perpetua tells them that Rosamund came here after Harrow Field, asked how one gets rid of a banner, and did not get an answer. The answer may lie with the man who wore it.
@@ -146,6 +146,7 @@ Whoever Tolly, Jory, Ottilie or Crane would talk to may be gone too: `if` ... `e
 - Perpetua keeps Rosamund's confession. She never breaks it, not in 10 and not in 19.
 
 - Chapter 11: the freed one is called back by Hob (or Edda) in the ditch south of the West Road, after the battle; he heard everything all the time. How many sleepers were struck down is kept as `saw:c11:struck:<n>`. Rhosyn has written down eleven names. Hob has not chosen a new wick. Tamsin has still told nobody but Edda. Side battle 7: Barnaby Tallow, Hob's father, drives the winter candles home and has taken the shop door off its hinges; if Hob has fallen he already knows.
+- Chapters 12 and 13: Wystan was the one at the rope (Hob or Lucan if he had fallen), and lives. Six went away with Corbin (those of Corbin, Wystan, Magnus, Signe, Wren and Ysmay who were there; Rhosyn too if none of Corbin, Magnus and Signe was left) and came back by the south road. Everybody knows what the tomb said, and Tamsin was made a banneret on the hill by those who stood there. One of the hunters' dogs stayed. Side battle 8 can be played any time later, so nothing may count on Idris.
 
 ## How it is told
 Short scenes. People want something in every scene. Jokes come from character. Nobody explains the theme. Enemies are people. No prophecy, no chosen one: Tamsin's blood means nothing, the cloth does.

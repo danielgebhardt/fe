@@ -52,6 +52,7 @@ export type Unit = {
   /** where somebody who walks by themselves is going */ to?: [number, number];
   /** no weapon does anything to this one */ iron?: boolean;
   /** came along in a column that walks in its sleep */ march?: boolean;
+  /** how many turns one of two sworn friends has been without the other: they grow stronger by it */ rage?: number;
   /** never takes the last point of health from anybody but the lead */ mild?: boolean;
 };
 export type Goal =
@@ -71,7 +72,9 @@ export type Goal =
   /** the lead gets to this tile, reads what is there, and leaves by one of the others */
   | { kind: 'fetch'; x: number; y: number; tiles: [number, number][] }
   /** somebody has to be talked to before they are gone */
-  | { kind: 'catch'; id: string };
+  | { kind: 'catch'; id: string }
+  /** a paper of so many pages passes from foe to foe: whoever has it has to fall, once for every page, and nobody else. `first` holds it at the start */
+  | { kind: 'paper'; first: string; pages: number };
 export type Battle = {
   id: string;
   rows: string[];
@@ -92,6 +95,7 @@ export type Battle = {
   turnsTotal?: number;
   found: string[];
   /** whom every foe is after this turn */ mark?: string;
+  /** who holds the paper (goal `paper`), and from whom a page was taken already */ paper?: { by: string; got: string[] };
   /** the sign on this floor of the tower, and everything people brought there */ rule?: Rule;
   aside?: Record<string, Carried[]>;
   /** the turn on which the lead reached what the company came for: the water rises from then on */ read?: number;
