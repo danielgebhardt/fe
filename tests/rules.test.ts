@@ -362,7 +362,7 @@ describe('from battle to battle', () => {
     for (const id of Object.keys(BATTLES))
       if (id !== 'p0')
         expect(
-          start(id, g.co, null, 1, undefined, g.lost).units.some((u) => u.id === 'garrick'),
+          start(id, g.co, null, 1, undefined, g.lost).units.some((u) => u.id === 'garrick' && u.side === 'player'), // (somebody the story can't lose may still be met on the other side)
           id,
         ).toBe(false);
   });

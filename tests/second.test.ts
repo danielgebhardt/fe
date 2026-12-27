@@ -12,6 +12,7 @@ import { BATTLES } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
 import { SCENES } from '../src/story/scenes.ts';
 import { linesFor } from '../src/story/script.ts';
+import { NOT_YET, theirs } from './present.ts';
 
 const box = new Map<string, string>();
 let full: (k: string) => boolean = () => false;
@@ -228,7 +229,8 @@ describe('no scene ends with a question that nobody is left to answer', () => {
   const may = all.filter((id) => !CAST[id]!.plot && !CAST[id]!.lead);
   for (const [id, text] of Object.entries(SCENES))
     it(id, () => {
-      const who = may.filter((q) => text.includes(q) && !talkers(id).includes(q)),
+      const sure = [...talkers(id), ...theirs(id), ...(NOT_YET.get(id) ?? [])],
+        who = may.filter((q) => text.includes(q) && !sure.includes(q)),
         last = (gone: string[]) =>
           linesFor(text, { here: new Set(all.filter((q) => !gone.includes(q))), gone: new Set(gone) })
             .filter((l) => /^[\w]+(\(\w+\))?: /.test(l))

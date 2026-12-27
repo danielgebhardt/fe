@@ -9,6 +9,7 @@ import { byBattle } from '../src/story/route.ts';
 import { SCENES } from '../src/story/scenes.ts';
 import { fresh, homecoming } from '../src/game/save.ts';
 import { atHome, company, linesFor, onField } from '../src/story/script.ts';
+import { NOT_YET, theirs } from './present.ts';
 
 const all = Object.keys(CAST),
   co = (ids = all): Company => ({ units: ids.map(hero), bonds: {}, ranks: {}, gold: 0, convoy: [], casual: false });
@@ -90,20 +91,6 @@ const COMES: Record<string, string[]> = {
   c16c: ['ottilie'],
   t8c: ['percival'],
 };
-/** a place that is only open while somebody is with the company: they are there in the scene before its battle */
-const theirs = (id: string): string[] =>
-  Object.values(BATTLES)
-    .filter((d) => d.before === id)
-    .flatMap((d) => byBattle(d.id)?.who ?? []);
-/** somebody who comes along after a battle that is about them can't have fallen in anything that has to be won before it */
-const NOT_YET = new Map<string, string[]>();
-for (const d of Object.values(BATTLES))
-  for (const id of d.then?.filter((q) => d.absent?.includes(q)) ?? []) {
-    const p = byBattle(d.id)!,
-      way = [...p.needs, ...(p.floors ? p.floors.slice(0, p.floors.indexOf(d.id) + 1) : [d.id]), ...(p.higher?.needs ?? [])];
-    for (const q of way)
-      for (const s of [BATTLES[q]?.before, ...(q === d.id ? [] : [BATTLES[q]?.after])]) if (s) NOT_YET.set(s, [...(NOT_YET.get(s) ?? []), id]);
-  }
 /** who can come along in a battle, fall in it, and it is won all the same: then the scene after it has to do without them */
 const fallible = (d: Def): string[] =>
   [
