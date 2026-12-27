@@ -1,12 +1,12 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
-import { cls, gain, grow, pair, perfect, promote, rested, witnessed } from '../rules/battle.ts';
+import { cls, gain, grow, pair, perfect, promote, rested, verdict, whyLost, witnessed } from '../rules/battle.ts';
 import { carried, hero, joined, onTheWay, start, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
 import { ITEMS, CLASSES } from '../rules/data.ts';
-import { latest, open, PLACES, type Place } from '../story/route.ts';
+import { latest, open, PLACES, promised, type Place } from '../story/route.ts';
 export type Game = {
   v: 1;
   slot: number;
@@ -85,6 +85,17 @@ export function repair(q: unknown, slot: number): Game | null {
   if (out.battle || !BATTLES[out.defeat?.id ?? '']) out.defeat = undefined;
   if (out.next?.part === 'after') out.defeat = undefined; // won: a version of 2026-12-26 wrote down a defeat beside it
   if (out.defeat) out.next = undefined;
+  // versions before 2026-12-28 could keep a turn that began with the battle lost already: it is a defeat, and the turn before it is the one to go back to
+  if (out.battle && !out.battle.over && verdict(out.battle) === 'lost') {
+    const q = out.battle;
+    out.defeat = { id: q.id, picked: out.picked ?? null, why: whyLost(q) };
+    out.battle = out.next = undefined;
+  }
+  for (let i = 0; i < 2; i++)
+    if (out.round && verdict(out.round) === 'lost') {
+      out.round = out.before;
+      out.before = undefined;
+    }
   const now = out.battle ?? (out.defeat && out.round);
   if (out.round && (out.round.id !== (out.battle?.id ?? out.defeat?.id) || out.round.turn !== (now?.turn ?? 0) - (now?.dawn ? 1 : 0))) out.round = undefined;
   if (out.before && (out.before.id !== out.round?.id || out.before.turn !== out.round.turn - 1)) out.before = undefined;
@@ -156,6 +167,7 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
     const was = base.units.find((v) => v.id === u.id);
     person(u, was);
     if (u.lord && !(Array.isArray(u.lord.heard) && typeof u.lord.words === 'number')) u.lord = was?.lord;
+    if (was?.post) u.post = true; // (kept before 2026-12-28, the first men at a gate weren't counted among those who hold it)
     if (u.side === 'player') joined(u);
     // (kept before 2026-12-27, a battle didn't say who in it had come back)
     if (u.side === 'player' && BATTLES[b.id]!.returns && g.away.some((v) => v.id === u.id)) u.back = true;
@@ -359,7 +371,8 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     before = new Set(co.units.map((u) => u.id)),
     fell: string[] = [],
     came: string[] = [],
-    casual = co.casual || !!BATTLES[b.id]!.friendly;
+    casual = co.casual || !!BATTLES[b.id]!.friendly,
+    sure = new Set(promised(b.id).filter((id) => !before.has(id)));
   for (const u of b.units) {
     if (u.side !== 'player') continue;
     const v = structuredClone(u);
@@ -373,7 +386,8 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     v.carries = v.carriedBy = undefined;
     joined(v);
     const i = co.units.findIndex((q) => q.id === u.id);
-    if (u.hp <= 0 && !casual && !u.lead) {
+    // (whoever comes along after this battle in any case can't be lost by having been asked to join in the middle of it)
+    if (u.hp <= 0 && !casual && !u.lead && !sure.has(u.id)) {
       fell.push(u.id);
       if (i >= 0) co.units.splice(i, 1);
       left.push(...v.items);

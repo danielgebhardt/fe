@@ -8,10 +8,12 @@ import {
   away,
   boatsNext,
   called,
+  callsLeft,
   canDismiss,
   canSway,
   drift,
   escape,
+  goodbye,
   hurry,
   listening,
   moor,
@@ -54,6 +56,13 @@ describe('bells', () => {
     expect([1, 2, 3, 4, 5, 6].map((t) => called(b, t).length)).toEqual([0, 3, 0, 3, 0, 3]);
     for (const [n, t] of [2, 4, 6, 8].entries()) expect(plan(t)).toEqual(Object.values(d.calls).map((q) => q[n]!.map((w) => w[0]).join('')));
     expect(called(b, 10)).toEqual([]);
+    // the goal says how many times they will still call, this turn included
+    for (let t = 1, left = 4; t < 14; t++) {
+      b.turn = t;
+      expect(callsLeft(b), `turn ${t}`).toBe(left);
+      expect(tally(b)).toContain(left > 1 ? `${left} more times` : left ? 'once more' : 'nobody is left');
+      if (called(b, t).length) left--;
+    }
     b.flags['seen:11,2'] = true;
     expect(called(b, 2).map((c) => c.at)).toEqual([
       [1, 11],
@@ -378,7 +387,8 @@ describe('the winch', () => {
     for (const [i, u] of [t, e, h, m, f].entries()) put(u, i, 16);
     expect(winds(b)).toBe(0);
     put(f, ...p);
-    expect(winds(b)).toBe(-1);
+    expect(winds(b)).toBe(0); // (there is nothing to turn back)
+    expect(tally(b)).not.toContain('when this turn ends');
     endTurn(b);
     expect(b.wound).toBe(0);
     put(f, 9, 16);
@@ -396,10 +406,12 @@ describe('the winch', () => {
     endTurn(b);
     expect(b.wound).toBe(2);
     expect(verdict(b)).toBeUndefined();
+    expect(winds(b)).toBe(-1);
     b.wound = 11;
     put(f, 9, 16);
     put(t, ...p);
     put(e, ...q);
+    expect(tally(b)).toContain('(+1 when this turn ends)');
     endTurn(b);
     expect(b.wound).toBe(12);
     expect(verdict(b)).toBe('won');
@@ -427,6 +439,22 @@ describe('a household', () => {
     expect(f.carriedBy).toBe(OUT);
     expect(struckHome(b)).toBe(0);
     expect(canDismiss(b, l, f)).toBe(false);
+  });
+  it('everybody says goodbye as who they are, and to whoever sent them', () => {
+    const b = hall(),
+      [l, s] = [byId(b, 'lucan')!, byId(b, 'signe')!],
+      said = new Map<string, string[]>();
+    for (const [i, v] of foes(b)
+      .filter((u) => u.home)
+      .entries()) {
+      const t = goodbye(b, i % 2 ? s : l, v);
+      expect(t).not.toContain('{');
+      expect(t, v.name).not.toContain(i % 2 ? 'my lord' : 'my lady');
+      if (/lance/.test(t)) expect(item(v.items[0]!).kind, t).toBe('lance');
+      said.set(v.name, [...(said.get(v.name) ?? []), t.replace('my lady', 'my lord')]);
+      perform(b, l, { k: 'dismiss', v });
+    }
+    for (const [name, all] of said) expect(new Set(all).size, name).toBe(all.length);
   });
   it('nobody of the company strikes back at them, but at everybody else', () => {
     const b = hall(),
@@ -458,17 +486,38 @@ describe('men at a gate', () => {
       d = BATTLES.c17!.post!,
       men = () => b.units.filter((u) => u.post);
     expect(relief(b, BATTLES.c17!, 1)).toEqual([]);
-    let n = 0;
+    // the first ones hold their places like any others: nobody is sent while they stand
+    let n = men().length;
+    expect(n).toBe(d.who.length);
+    b.turn = 2;
+    expect(relief(b)).toEqual([]);
+    expect(expected(b)).toEqual([]);
+    for (const u of men()) u.hp = 0;
     for (b.turn = 2; b.turn < 20; b.turn++) {
       const free = b.turn % 2 ? 0 : Math.min(d.who.length, d.most - n),
         came = relief(b);
       expect(came.length, `turn ${b.turn}`).toBe(free);
       for (const u of foes(b)) if (!u.boss && d.who.some(([, x, y]) => u.x === x && u.y === y)) u.hp = 0;
-      arrivals(b, 'enemy');
+      const shown = expected(b).map(String);
+      expect(
+        arrivals(b, 'enemy')
+          .flatMap((a) => a.units)
+          .map((u) => `${u.x},${u.y}`),
+      ).toEqual(shown);
       n += free;
       expect(men().length).toBe(n);
     }
     expect(n).toBe(d.most);
+  });
+  it('it is said how many come', () => {
+    for (const fallen of [1, 2]) {
+      const b = field('c17');
+      b.turn = 2;
+      for (const u of b.units.filter((q) => q.post).slice(0, fallen)) u.hp = 0;
+      const [a] = arrivals(b, 'enemy').filter((q) => q.units.some((u) => u.post));
+      expect(a!.units.length).toBe(fallen);
+      expect(a!.note).toMatch(fallen === 1 ? /^One man / : /^Two men /);
+    }
   });
   it('nobody comes for one who has only been pushed off his place', () => {
     const b = field('c17');
@@ -501,7 +550,7 @@ describe('men at a gate', () => {
     arrivals(b, 'enemy');
     b.turn = 4;
     expect(relief(b)).toEqual([]);
-    b.units.find((u) => u.post)!.hp = 0;
+    b.units.find((u) => u.post && u.hp > 0)!.hp = 0;
     expect(relief(b).length).toBe(1);
     byId(b, BATTLES.c17!.post!.by)!.hp = 0;
     expect(relief(b)).toEqual([]);

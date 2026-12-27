@@ -150,7 +150,7 @@ const c14: Def = {
     ],
   },
   goalText: 'Silence the three bells',
-  how: 'Move somebody onto a bell and choose Silence it. The order is up to you. As long as a bell rings, it calls more of them every second turn, so splitting up is worth a thought.',
+  how: 'Move somebody onto a bell and choose Silence it. The order is up to you. As long as a bell rings, it calls more of them every second turn, up to four times, so splitting up is worth a thought.',
   prize: { item: 'silversword', text: 'The captains kept their quarters very tidy. A silver sword hung on the wall there, and nobody had ever drawn it.' },
   mood: 'night',
   song: 'night',
@@ -544,7 +544,7 @@ const c16: Def = {
   ],
   goal: { kind: 'moot', ids: ['ottilie', 'osgood', 'cecily', 'thora', 'hugo'], need: 3, x: 10, y: 10 },
   goalText: 'Win over three lords, then speak to all',
-  how: 'Walk up to a lord and choose Persuade. It takes two good words from two different people, or a single one from the right person. The lords can be hurt, and the men in cloaks have come only for them.',
+  how: 'Walk up to a lord and choose Persuade. It takes two good words from two different people, or a single one from the right person. The lords can be hurt, and the men in cloaks have come for them. They also strike whoever stands in their way.',
   lose: 'Lost if fewer than three lords can still be won over, or if Tamsin falls.',
   lostText: 'There are not enough of them left to decide anything. The others get on their horses, and nobody looks at the stones.',
   prize: {
@@ -630,7 +630,7 @@ const c17: Def = {
     '               ',
     '               ',
     '      + +      ',
-    '    + +1+ +    ',
+    '    + +12 +    ',
     '    + + + +    ',
     '      + +      ',
   ],
@@ -669,8 +669,9 @@ const c17: Def = {
     ],
     first: 2,
     every: 2,
-    most: 8,
+    most: 10,
     note: 'Two men step up in front of the gate, where the last ones stood.',
+    one: 'One man steps up in front of the gate, where the last one stood.',
   },
   waves: [
     {
@@ -693,7 +694,7 @@ const c17: Def = {
   ],
   goal: { kind: 'boss' },
   goalText: 'Bring Garrick down',
-  how: 'Garrick stands behind the gate and never leaves his place. As long as he stands, two men take their places in front of him every other turn. The gate and the doors are locked, but each of them gives way to three blows. He will live.',
+  how: 'Garrick stands behind the gate and never leaves his place. As long as he stands, every empty place in front of him is filled again every other turn. The gate and the doors are locked, but each of them gives way to three blows. He will live.',
   prize: {
     item: 'talisman',
     text: 'In the armory of the fort there is a list of everything in it, in very neat writing. Under "Talisman, one" it says: "For Lady Hale, should she come by."',
@@ -1064,14 +1065,18 @@ const s11: Def = {
   house: {
     by: ['lucan', 'signe'],
     most: 2,
-    says: [
-      "Lord Lucan! Oh, thank heavens. I'll be in the kitchen, my lord.",
-      "He pays our wages, my lord. I didn't mean it with the lance.",
-      'Home? Yes, my lord. Gladly. My feet hurt.',
-      'I would have missed you on purpose, my lord. I was just working up to it.',
-      "You've grown! ...I mean, yes, my lord. At once.",
-      'Then who is going to watch the goose?',
-    ],
+    says: {
+      Footman: [
+        "He pays our wages, {lord}. I didn't mean it with the lance.",
+        'Home? Yes, {lord}. Gladly. My feet hurt.',
+        'I would have missed you on purpose, {lord}. I was just working up to it.',
+        "You're back! ...I mean, yes, {lord}. At once.",
+        'Nobody told us that it was you, {lord}. They only said that it was somebody.',
+        "The lance isn't even mine, {lord}. I'm the one who carries the soup.",
+      ],
+      Agnes: ["Oh, thank heavens. I'll be in the kitchen, {lord}. Somebody has to watch the goose."],
+      Gamekeeper: ["I've never shot at anything that could talk, {lord}. I didn't like it."],
+    },
     ask: '{name} belongs to the house, and only does what the master says. Strike all the same?',
   },
   goal: { kind: 'boss' },

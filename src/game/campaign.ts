@@ -10,13 +10,13 @@ import { bringIn, sendOut, sendRaw } from '../ui/transfer.ts';
 import { recall } from './said.ts';
 import { recapPage } from '../ui/help.ts';
 import { atHome } from '../story/script.ts';
-import { witnessed } from '../rules/battle.ts';
+import { whyLost, witnessed } from '../rules/battle.ts';
 import { ITEMS } from '../rules/data.ts';
 import { carried, hero, returning, start } from '../rules/setup.ts';
 import { BATTLES } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
 import type { Battle } from '../rules/types.ts';
-import { byBattle, nextOf, place } from '../story/route.ts';
+import { byBattle, nextOf, place, promised } from '../story/route.ts';
 import { nameOf } from '../story/people.ts';
 import { button, el, hide, quotes, show } from '../ui/dom.ts';
 import { sheet } from '../ui/pages.ts';
@@ -361,7 +361,7 @@ export class Campaign {
   private async settle(g: Game, id: string) {
     const p = byBattle(id);
     let came: string | undefined;
-    for (const h of [...(p.then ?? []), ...(BATTLES[id]!.then ?? [])])
+    for (const h of promised(id))
       if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) {
         g.co.units.push(returning(h)); // (`leaves` has emptied their bags before)
         came = h;
@@ -435,7 +435,7 @@ export class Campaign {
       // what to do now is asked again if the game is closed after this
       const fell = (q: Battle) => {
         g.battle = g.next = undefined;
-        g.defeat = { id, picked: who, why: q.units.some((u) => u.lead && u.hp <= 0) ? undefined : BATTLES[id]!.lostText };
+        g.defeat = { id, picked: who, why: whyLost(q) };
         keep(g);
       };
       const over = async (o: Outcome) => {

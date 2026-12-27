@@ -4,7 +4,7 @@ import { button, el, hide, show, type Kid } from './dom.ts';
 import { itemRow, weaponFacts } from './cards.ts';
 import { sign } from '../art/icons.ts';
 import { sfx } from '../audio/sfx.ts';
-import { armed, canDrink, canUse, cls, drink, isWeapon, item, promote } from '../rules/battle.ts';
+import { armed, canDrink, canUse, cls, drink, isWeapon, item, promote, trades } from '../rules/battle.ts';
 import { CLASSES, type Item } from '../rules/data.ts';
 import { CAST } from '../story/cast.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
@@ -162,15 +162,20 @@ export const why = (u: Unit, c: Carried) => {
               : `${u.name} has to reach level 10 first.`
           : 'Not now.';
 };
-/** which way to go at a promotion */
+/** which way to go at a promotion: what it brings, and also what it costs, before anybody says yes */
 export function choosePath(app: App, u: Unit, pick: (to: string) => void) {
   const to = cls(u).to ?? [],
-    body = el('div', 'paths');
+    body = el(
+      'div',
+      'paths',
+      el('p', 'forgood', `This is for good. ${u.name} gets stronger at once, starts again at level 1, and learns less than half as fast from then on.`),
+    );
   const s = sheet(app, `A new path for ${u.name}`, body, () => {});
   body.append(
     ...to.map((id) => {
       const c = CLASSES[id]!,
-        g = c.gain!;
+        g = c.gain!,
+        { less, more } = trades(u.cls, id);
       const e = el(
         'button',
         { class: 'path', type: 'button' },
@@ -190,17 +195,24 @@ export function choosePath(app: App, u: Unit, pick: (to: string) => void) {
             .map((k) => ({ sword: 'swords', lance: 'lances', axe: 'axes', bow: 'bows', anima: 'elements', light: 'light', dark: 'dark', staff: 'staves' })[k])
             .join(', ')}`,
         ),
+        more.length ? el('p', 'better', `${u.name} ${and(more)}.`) : null,
+        less.length ? el('p', 'worse', `${u.name} ${and(less)}.`) : null,
       );
       e.addEventListener('click', () => {
         sfx('pick');
-        void ask(app, `${u.name} becomes a ${c.name}?`, 'Yes', 'Not yet').then((ok) => {
-          if (ok) {
-            s.close();
-            pick(id);
-          }
-        });
+        const lost = less.filter((q) => q.startsWith('can no longer'));
+        void ask(app, `${u.name} becomes ${an(c.name)}?${lost.length ? ` ${u.name} ${and(lost)}.` : ''} This can't be taken back.`, 'Yes', 'Not yet').then(
+          (ok) => {
+            if (ok) {
+              s.close();
+              pick(id);
+            }
+          },
+        );
       });
       return e;
     }),
   );
 }
+export const an = (s: string) => `${/^[AEIOU]/i.test(s) ? 'an' : 'a'} ${s}`;
+const and = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`);

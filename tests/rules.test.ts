@@ -5,6 +5,7 @@ import {
   begin,
   byId,
   canRescue,
+  canRob,
   canSteal,
   doorLeft,
   drop,
@@ -25,13 +26,15 @@ import {
   seen,
   take,
   terrain,
+  trades,
   triangle,
   verdict,
 } from '../src/rules/battle.ts';
 import { CLASSES, ITEMS } from '../src/rules/data.ts';
-import { arrivals, carried, expected, foe, hero, start, type Company } from '../src/rules/setup.ts';
+import { arrivals, carried, expected, foe, hero, joins, places, standing, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
+import { CAST } from '../src/story/cast.ts';
 import { fresh, homecoming, repair } from '../src/game/save.ts';
 
 const field = (units: Unit[], rows = Array(9).fill('.........')): Battle => ({
@@ -391,6 +394,33 @@ describe('from battle to battle', () => {
       );
     }
   });
+  it('whoever has to come along has a tile of their own on the map', () => {
+    for (const d of Object.values(BATTLES)) expect(Object.keys(places(d).fixed).sort(), d.id).toEqual(Object.values(d.start).sort());
+  });
+  it('nobody who has fallen for good takes up a place: as many as ever can come along, each on a tile of their own', () => {
+    let short = 0;
+    for (const d of Object.values(BATTLES)) {
+      const fixed = Object.values(d.start),
+        who = Object.keys(CAST).filter((id) => id !== 'percival' && !joins(d).has(id) && !d.absent?.includes(id));
+      for (const gone of fixed
+        .filter((id) => id !== 'tamsin')
+        .map((id) => [id])
+        .concat([fixed.filter((id) => id !== 'tamsin')])) {
+        if (!gone.length) continue;
+        const co: Company = { ...fresh(1, false).co, units: who.filter((id) => !gone.includes(id)).map(hero) },
+          n = (lost: string[], units = co.units) => start(d.id, { ...co, units }, null, 1, undefined, lost).units.filter((u) => u.side === 'player').length;
+        expect(n(gone), `${d.id} without ${gone.join()}`).toBe(Math.min(n([], who.map(hero)), co.units.length));
+        // and whoever stands where one of them would have can be moved like anybody else
+        const b = start(d.id, co, null, 1, undefined, gone),
+          free = new Set(standing(b).map(String));
+        if (d.split === undefined)
+          for (const u of b.units)
+            if (u.side === 'player' && !fixed.includes(u.id)) expect(free.has(`${u.x},${u.y}`), `${d.id} without ${gone.join()}: ${u.id}`).toBe(true);
+        short++;
+      }
+    }
+    expect(short).toBeGreaterThan(20);
+  });
   it('a game survives being written down, also in the middle of a battle', () => {
     const g = fresh(2, false);
     g.battle = start('p0', g.co, null, 3);
@@ -503,4 +533,31 @@ describe('walking and arriving', () => {
     begin(b, 'player');
     expect(a.past).toBeUndefined();
   });
+});
+
+it('before a promotion it is said what gets lost by it, and nothing that stays', () => {
+  const seen = new Set<string>();
+  for (const c of Object.values(CLASSES))
+    for (const to of c.to ?? []) {
+      const d = CLASSES[to]!,
+        { less, more } = trades(c.id, to),
+        says = (t: string) => less.some((q) => q.includes(t));
+      expect(says('steal'), `${c.id} > ${to}`).toBe(!!c.steal && !d.steal);
+      expect(says('lockpick'), `${c.id} > ${to}`).toBe(!!c.lock && !d.lock);
+      expect(says('ride on'), `${c.id} > ${to}`).toBe(!!c.canto && !d.canto);
+      expect(more.some((q) => q.includes('ride on'))).toBe(!c.canto && !!d.canto);
+      for (const q of less) seen.add(q);
+    }
+  expect([...seen].some((q) => q.includes('steal')) && seen.size > 3).toBe(true);
+  expect(trades('thief', 'rogue').less).toEqual([]);
+});
+it('a full bag is the one thing that a thief can put right on the spot', () => {
+  const t = { ...hero('finch'), items: Array.from({ length: 4 }, () => carried('ironsword')) },
+    v = { ...hero('hob'), side: 'enemy' as const, items: [carried('vulnerary')] };
+  t.stats.spd = 30;
+  expect([canRob(t, v), canSteal(t, v)]).toEqual([true, true]);
+  t.items.push(carried('ironsword'));
+  expect([canRob(t, v), canSteal(t, v)]).toEqual([true, false]);
+  v.items = [carried('ironaxe')];
+  expect(canRob(t, v)).toBe(false);
 });

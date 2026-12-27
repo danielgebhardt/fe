@@ -49,7 +49,7 @@ import { call, coming, heir, pull, shift, smash } from '../src/rules/ground.ts';
 import { again, calls, escape, featsAt, perform, type Feat } from '../src/rules/feats.ts';
 import { FLOORS } from '../src/story/tower.ts';
 import { BATTLES } from '../src/story/battles.ts';
-import { arrivals, carried, hero, hurt, joined, joins, returning, start, type Company } from '../src/rules/setup.ts';
+import { arrivals, carried, hero, hurt, joined, joins, returning, seats, start, type Company } from '../src/rules/setup.ts';
 import { homecoming, fresh, part, raise, reunited, type Game } from '../src/game/save.ts';
 import { PLACES, byBattle, WHOLE } from '../src/story/route.ts';
 import { BONDS, CAST } from '../src/story/cast.ts';
@@ -1040,7 +1040,7 @@ export function choose(g: Life, w: W, id: string): string[] | null {
     fixed = Object.values(d.start),
     mine = new Set(all.map((u) => u.id)),
     must = fixed.filter((q) => mine.has(q)),
-    slots = (d.slots ?? 99) - (fixed.length - must.length);
+    slots = seats(d, g.lost) + must.length;
   if (all.length <= slots) return null;
   const list = d.rule
     ? [...all].sort((p, q) => Number(useful(d.rule!, q)) - Number(useful(d.rule!, p)) || (w.pick === 'strong' ? power(q) - power(p) : 0))

@@ -5,6 +5,8 @@
 import { launch } from './browser.ts';
 import type { Game } from '../src/game/save.ts';
 import { trial } from '../src/game/trial.ts';
+import { hurry } from '../src/rules/feats.ts';
+import { shift } from '../src/rules/ground.ts';
 import { start } from '../src/rules/setup.ts';
 import { KEY } from '../src/name.ts';
 import { before } from '../tests/parties.ts';
@@ -266,4 +268,129 @@ for (const past of ['ride', undefined] as const) {
     'also after opening the game again',
   );
 }
+// what the river takes at the start of a turn decides the battle there and then: nobody is given that turn, and the way back is the turn before
+const river: Game = { ...trial(before('c15'), 'c15'), slot: 1 },
+  late = start('c15', river.co, null, 5, undefined, river.lost);
+late.phase = 'player';
+while (hurry(late) !== 1) {
+  late.turn++;
+  shift(late);
+}
+river.battle = late;
+await p.evaluate(
+  ([k, t]) => {
+    (window as never as { __bn: { game: { g: unknown } } }).__bn.game.g = null;
+    for (const q of Object.keys(localStorage)) if (/save|stamp/.test(q)) localStorage.removeItem(q);
+    localStorage.setItem(k!, t!);
+  },
+  [`${KEY}.save1.v1`, JSON.stringify({ ...river, round: late })],
+);
+await p.reload();
+await cont();
+await p.evaluate(`(() => { for (const u of ${F}.b.units) if (u.side === 'enemy') u.ai = 'none'; })()`);
+const last = await p.evaluate(`${F}.b.turn`);
+await click('#end');
+if (await p.locator('#yes').count()) await click('#yes');
+let given = false;
+for (let i = 0; i < 200 && !(await p.locator('#retry').count()); i++) {
+  await go(0.5);
+  given ||= !!(await p.evaluate(`${F}?.state === 'idle' && ${F}.b.turn > ${last}`));
+}
+must(!given && (await p.locator('#retry').count()), 'a boat that gets away is a defeat at once, and not one more turn');
+must((await kept()).round?.turn === last && !(await kept()).battle, 'and the turn that could still have changed it is the one kept');
+await click('#round');
+await until(`${F}?.state === 'idle'`);
+must((await p.evaluate(`${F}.b.turn`)) === last && !(await p.evaluate(`${F}.b.flags.lost`)), 'from there it goes on');
+// a talk that changes something is over before it counts: whoever closes the game in the middle hears it again and has lost nothing
+const moot: Game = { ...trial(before('c16'), 'c16'), slot: 1 };
+moot.battle = start('c16', moot.co, null, 5, undefined, moot.lost);
+moot.battle.phase = 'player';
+const lord = moot.battle.units.find((u) => u.lord)!,
+  asks = moot.battle.units.find((u) => u.side === 'player' && u.id !== lord.lord!.ear)!;
+[asks.x, asks.y] = [lord.x, lord.y + 1];
+await p.evaluate(
+  ([k, t]) => {
+    (window as never as { __bn: { game: { g: unknown } } }).__bn.game.g = null;
+    for (const q of Object.keys(localStorage)) if (/save|stamp/.test(q)) localStorage.removeItem(q);
+    localStorage.setItem(k!, t!);
+  },
+  [`${KEY}.save1.v1`, JSON.stringify(moot)],
+);
+const heard = async () => (await kept()).battle!.units.find((u) => u.id === lord.id)!.lord!.heard.length,
+  spent = async () => !!(await kept()).battle!.units.find((u) => u.id === asks.id)!.done,
+  talkNow = async () => {
+    await p.evaluate(`(() => { const f = ${F}, u = f.b.units.find((q) => q.id === '${asks.id}'); f.pick(u); f.toMenu(); })()`);
+    await go(0.3);
+    await p.locator('.act', { hasText: 'Persuade' }).first().tap();
+    must(await until(`!!document.querySelector('.speech.in')`), 'a lord is being talked to');
+  };
+for (const close of [true, false]) {
+  await p.reload();
+  await cont();
+  await talkNow();
+  must((await heard()) === 0 && !(await spent()), 'nothing is kept while they still talk');
+  if (close) continue;
+  for (let i = 0; i < 60 && !(await heard()); i++) {
+    await p.touchscreen.tap(w / 2, h / 2);
+    await go(0.4);
+  }
+  must((await heard()) === 1 && (await spent()), 'and once it is said, it counts');
+}
+// whoever is sent home has no name of their own, but is called what they are, and not by the number they have on the field
+const put = async (q: Game) => {
+  await p.evaluate(
+    ([k, t]) => {
+      (window as never as { __bn: { game: { g: unknown } } }).__bn.game.g = null;
+      for (const o of Object.keys(localStorage)) if (/save|stamp/.test(o)) localStorage.removeItem(o);
+      localStorage.setItem(k!, t!);
+    },
+    [`${KEY}.save1.v1`, JSON.stringify(q)],
+  );
+  await p.reload();
+};
+const hall: Game = { ...trial(before('s11'), 's11'), slot: 1 };
+hall.battle = start('s11', hall.co, null, 5, undefined, hall.lost);
+hall.battle.phase = 'player';
+const master = hall.battle.units.find((u) => u.id === 'lucan')!,
+  servant = hall.battle.units.find((u) => u.home && u.name === 'Gamekeeper')!;
+[master.x, master.y] = [servant.x, servant.y + 1];
+hall.battle.units = hall.battle.units.filter((u) => u === master || u.x !== master.x || u.y !== master.y);
+await put(hall);
+await cont();
+await p.evaluate(`(() => { const f = ${F}, u = f.b.units.find((q) => q.id === 'lucan'); f.pick(u); f.toMenu(); })()`);
+await go(0.3);
+await p.locator('.act', { hasText: 'Send home' }).first().tap();
+must(await until(`!!document.querySelector('.speech.in .tag')`), 'somebody of the household answers');
+const tag = await p.locator('.speech.in .tag').first().textContent();
+await shot();
+must(
+  hall.battle.units.some((u) => u.home && u.name === tag),
+  `and is called what their card says (${tag})`,
+);
+// somebody stands where one who has fallen for good would have stood, and can be given another place like anybody else
+const herd: Game = { ...trial(before('s9'), 's9'), slot: 1 };
+herd.co.casual = false;
+herd.co.units = herd.co.units.filter((u) => u.id !== 'edda');
+herd.lost = ['edda'];
+herd.battle = undefined;
+herd.next = undefined;
+await put(herd);
+await cont();
+await p.evaluate(`(() => { const c = __bn.game; c.g.next = { id: 's9', part: 'before', picked: null }; void c.battle(c.g, false, null); })()`);
+for (let i = 0; i < 200 && (await p.evaluate(`${F}?.state`)) !== 'place'; i++) {
+  // (what is said and explained first)
+  if (await p.locator('.stage, .veil').count()) await p.touchscreen.tap(w / 2, h / 2);
+  await go(0.4);
+}
+must((await p.evaluate(`${F}?.state`)) === 'place', 'the company is being placed');
+await shot();
+const swap = (await p.evaluate(`(() => {
+  const f = ${F}, own = f.b.units.filter((u) => u.side === 'player' && u.id !== 'tamsin'), row = f.def.marks.findIndex((r) => r.includes('2')),
+    at = [f.def.marks[row].indexOf('2'), row], a = own.find((u) => u.x === at[0] && u.y === at[1]), b = own.find((u) => u !== a);
+  if (!a) return 'nobody';
+  const to = [b.x, b.y];
+  f.placeTap(...at); f.placeTap(...to);
+  return a.x === to[0] && a.y === to[1] && b.x === at[0] && b.y === at[1] ? 'swapped' : 'stuck';
+})()`)) as string;
+must(swap === 'swapped', `whoever stands in a fallen starter's place can be swapped (${swap})`);
 await b.close();

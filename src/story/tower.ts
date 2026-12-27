@@ -4,7 +4,7 @@ import type { Def, Foe } from './battles.ts';
 const f = (cls: string, lv: number, items: string[], o: Partial<Foe> = {}): Foe => ({ cls, lv, items, ai: 'wait', sight: 6, ...o });
 const floor = (
   n: number,
-  d: Omit<Def, 'id' | 'no' | 'place' | 'side' | 'friendly' | 'inside' | 'mood' | 'song' | 'slots' | 'start' | 'lose' | 'lostText'>,
+  d: Omit<Def, 'id' | 'no' | 'place' | 'side' | 'friendly' | 'inside' | 'mood' | 'song' | 'slots' | 'start' | 'lose' | 'lostText'> & Pick<Def, 'lose'>,
 ): Def => ({
   id: `t${n}`,
   no: `Floor ${n}`,
@@ -382,7 +382,7 @@ export const FLOORS: Def[] = [
     rule: 'mirror',
     goal: { kind: 'rout' },
     goalText: 'Beat yourselves',
-    how: 'For everybody you bring there is somebody who can do the same. Whoever is dangerous for others is dangerous for you up here. Choose people who know how to deal with each other.',
+    how: 'For everybody you bring there is somebody who can do the same. If you bring fewer than six, they also dress up as some of those who stayed downstairs. Choose people who know how to deal with each other.',
     before: 't7a',
     after: 't7c',
     gold: 1500,
@@ -425,6 +425,8 @@ export const FLOORS: Def[] = [
     goal: { kind: 'boss' },
     goalText: 'Defeat Sir Percival',
     how: 'Everybody may attack Sir Percival one single time. He may attack as often as he likes, and whoever is attacked by him still strikes back.',
+    lose: 'Lost if Tamsin has to sit down, or if nobody is left who can still hurt Sir Percival: everybody has had their one try, and nobody can strike back at him. Nobody gets hurt for good, and nothing you bring is used up.',
+    spentText: 'Sir Percival looks around, and nobody has anything left to try. "Well fought! Do bring somebody next time who can hit back." He sends for pie.',
     before: 't8a',
     after: 't8c',
     then: ['percival'],
