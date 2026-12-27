@@ -179,6 +179,18 @@ export function joined(u: Unit) {
 export const seats = (d: Def, lost: string[]): number => Math.max(0, (d.slots ?? 99) - Object.values(d.start).filter((h) => !lost.includes(h)).length);
 /** who was hurt in the scene before this battle and stays out of it */
 export const hurt = (d: Def, units: { id: string }[]): string | undefined => d.absent?.find((id) => units.some((u) => u.id === id));
+/** how many people this company is short of, at most seven: too few are left to fill the places of the battle. Only where there is a crowd, and whoever could come but stays at home doesn't count. */
+export function few(d: Def, units: { id: string }[], lost: string[]): number {
+  if (!d.crowd) return 0;
+  const there = new Set([...units.map((u) => u.id), ...Object.values(d.start)].filter((h) => !lost.includes(h))),
+    out = hurt(d, units);
+  if (out) there.delete(out);
+  return Math.min(7, Math.max(0, (d.slots ?? 0) - there.size));
+}
+/** two of the crowd stay away for each person the company is short of */
+const crowd = (l: [string, number, number][] | undefined, short = 0) => (l ?? []).slice(0, Math.max(0, (l ?? []).length - 2 * short));
+/** and all the others are a level weaker for each */
+const eased = (f: Foe, short = 0): Foe => (short && !f.hero && (f.side ?? 'enemy') === 'enemy' ? { ...f, lv: Math.max(1, f.lv - short) } : f);
 export function start(
   id: string,
   co: Company,
@@ -212,7 +224,8 @@ export function start(
       .slice(0, seats(d, lost));
   const open = spare(d, lost).filter((p) => !Object.values(spots ?? {}).some((q) => q[0] === p[0] && q[1] === p[1]));
   if (d.split !== undefined) deal(d.split, rest, open, Object.values(fixed));
-  const placed = new Set<string>();
+  const placed = new Set<string>(),
+    short = few(d, co.units, lost);
   for (const u of rest) {
     const own = spots?.[u.id],
       p = own ?? open.shift();
@@ -226,12 +239,13 @@ export function start(
       if (!' +=-*'.includes(c) && !d.start[c]) {
         const f = d.foes[c];
         if (!f) throw new Error(`${id}: no foe ${c}`);
-        const u = foe(f, x, y, c);
+        const u = foe(eased(f, short), x, y, c);
         if (d.post?.who.some(([k, px, py]) => k === c && px === x && py === y)) u.post = true;
         units.push(u);
       }
     }),
   );
+  for (const [c, x, y] of crowd(d.crowd, short)) units.push(foe(eased(d.foes[c]!, short), x, y, c));
   if (d.column)
     d.column.lanes.forEach((y, l) => {
       for (let x = 0; x < d.rows[0]!.length; x++)
@@ -253,6 +267,7 @@ export function start(
     bonds: { ...co.bonds },
     ranks: { ...co.ranks },
     convoy: co.convoy.map((c) => ({ ...c })),
+    ...(short && { few: short }),
     casual: co.casual,
     found: [],
   };
@@ -432,7 +447,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
   for (const w of d.waves ?? []) {
     if (comes(b, w) !== b.turn || (w.side ?? 'enemy') !== side) continue;
     const units: Unit[] = [];
-    for (const [k, x0, y0] of w.who) {
+    for (const [k, x0, y0] of [...w.who, ...crowd(w.crowd, b.few)]) {
       if (side === 'player' && d.returns && !co?.back?.includes(k)) continue; // stayed, fallen, or never met
       if (b.flags.awake && d.foes[k]?.sworn && !d.foes[k]!.iron) continue; // nobody is left to hold these
       const at = beside(b, x0, y0);
@@ -449,7 +464,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
                 past: undefined,
                 ...(d.returns && { back: true }),
               }
-            : foe(d.foes[k]!, x, y, `${k}w${b.turn}`);
+            : foe(eased(d.foes[k]!, b.few), x, y, `${k}w${b.turn}`);
       // nobody is struck by a foe who wasn't there a moment ago: they are seen first and act from the next turn
       if (u.side === 'enemy') u.done = true;
       b.units.push(u);

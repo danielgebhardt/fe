@@ -142,7 +142,7 @@ if (/STUCK|CRASH/.test(end) || !end) {
   await p.evaluate('__bn.app.frame(0.01, true)').catch(() => 0);
   await p.screenshot({ path: '/tmp/stuck.png' });
 }
-console.log(end || 'OUT OF TIME', g, `errors ${bad}`, `${((Date.now() - t0) / 1000).toFixed(0)}s`);
+console.log(end || 'OUT OF TIME', g, `errors ${bad} lost ${tries} times`, `${((Date.now() - t0) / 1000).toFixed(0)}s`);
 await b.close();
 // with --to that battle has to be won, and without it at least the way back to the map has to be found
 const won = ((JSON.parse(g as string) as { done?: string[] }).done ?? []).includes(to) || !to;

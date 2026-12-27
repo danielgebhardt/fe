@@ -14,7 +14,7 @@ import { shopPage } from '../ui/supplies.ts';
 import { campMenu, companyPage, friendsPage, prepare, talksOpen, towerPage } from '../ui/camp.ts';
 import { quotes } from '../ui/dom.ts';
 import { keep, ways } from './save.ts';
-import { teach } from '../ui/teach.ts';
+import { teach, untold } from '../ui/teach.ts';
 
 const LANDDEF: Def = {
   id: 'world',
@@ -106,6 +106,7 @@ export class Atlas implements Scene {
     this.view.look(...this.at.at, true);
     play('road');
   }
+  /** something has to be read first */ private telling = false;
   get busy() {
     return this.view.busy || this.walking;
   }
@@ -128,7 +129,7 @@ export class Atlas implements Scene {
     return ways(this.g);
   }
   tap(sx: number, sy: number) {
-    if (this.walking) return;
+    if (this.walking || this.telling) return;
     const [x, y] = this.view.tile(sx, sy);
     let best: Place | null = null,
       d = 2.4;
@@ -251,7 +252,10 @@ export class Atlas implements Scene {
   choose(): Promise<Pick> {
     const n = nextOf(this.g.done);
     void this.app.fade(0, 0.5);
-    if (n)
+    if (n) {
+      const g = this.g,
+        news = ['wear', ...(g.done.length > 1 ? ['friends'] : []), ...(g.done.includes('c4') && !g.done.includes('c5') ? ['steep'] : [])].filter(untold);
+      this.telling = news.length > 0; // (nobody sets out, and no page opens, before these have been read)
       void this.app
         .wait(0.5)
         .then(() => {
@@ -260,10 +264,12 @@ export class Atlas implements Scene {
           this.paint();
           return this.app.wait(0.8);
         })
-        .then(() => teach(this.app, 'wear'))
-        .then(() => (this.g.done.length > 1 ? teach(this.app, 'friends') : undefined))
-        .then(() => (this.g.done.includes('c4') && !this.g.done.includes('c5') ? teach(this.app, 'steep') : undefined));
-    else this.paint();
+        .then(async () => {
+          for (const id of news) await teach(this.app, id);
+          this.telling = false;
+          if (news.length) this.paint();
+        });
+    } else this.paint();
     return new Promise((r) => {
       this.done = r;
     });
@@ -275,7 +281,7 @@ export class Atlas implements Scene {
     const g = this.g,
       p = this.sel,
       d = p.battle && !g.done.includes(p.battle) ? BATTLES[p.battle]! : null,
-      shut = this.walking,
+      shut = this.walking || this.telling,
       talks = talksOpen(g).length;
     this.bar.replaceChildren(
       el('div', 'goal', el('b', {}, 'Estmark'), el('span', {}, `${g.co.gold.toLocaleString('en-US')} gold`)),

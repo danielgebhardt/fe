@@ -352,7 +352,11 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
         'The first four chapters were there to learn from. From chapter 5 on there are more foes, they carry better weapons, and they come at you together.',
       ),
       el('p', {}, 'Before you set out, see that everybody has a good weapon and a Tonic. In a battle, look at the danger tiles and let the foes come to you.'),
-      el('p', {}, "If a turn goes wrong, the battle's menu takes you back to its start."),
+      el(
+        'p',
+        {},
+        'Side battles help as well: they bring experience, gold and good weapons. If a turn goes wrong, the menu in a battle takes you back to the start of that turn.',
+      ),
     ],
   },
   friends: {
@@ -371,9 +375,11 @@ try {
 } catch {
   /* everything is new */
 }
+const read = new Set(told);
 /** forget it all, so that it's told again */
 export const again = () => {
   told.clear();
+  read.clear();
   try {
     localStorage.removeItem(k);
   } catch {
@@ -386,17 +392,19 @@ export const untold = (id: string) => settings.lessons && !told.has(id);
 export function teach(app: App, id: string): Promise<void> {
   if (!untold(id)) return Promise.resolve();
   told.add(id);
-  try {
-    localStorage.setItem(k, JSON.stringify([...told]));
-  } catch {
-    /* told again next time */
-  }
   const L = LESSONS[id]!;
   sfx('open');
   app.wake();
   return new Promise((r) => {
     const veil = show(app.ui, el('div', `veil low${id === 'odds' || id === 'wheel' ? ' high' : ''}`)),
       end = () => {
+        // it only counts once it has been closed: whoever leaves the game before that sees it again
+        read.add(id);
+        try {
+          localStorage.setItem(k, JSON.stringify([...read]));
+        } catch {
+          /* told again next time */
+        }
         hide(veil);
         r();
       };

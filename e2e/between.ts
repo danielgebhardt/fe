@@ -45,7 +45,9 @@ const tap = async (s: string) => {
 const kept = () => p.evaluate((k) => JSON.parse(localStorage.getItem(k)!), `${KEY}.save1.v1`) as Promise<Game>;
 const text = (s: string) => p.locator(s).last().innerText(),
   game = <T>(q: string) => p.evaluate(`(() => { const g = __bn.game.g; return ${q}; })()`) as Promise<T>;
-await p.addInitScript(`window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move"]')`);
+await p.addInitScript(
+  `window.__manual = true; localStorage.getItem('${KEY}.taught.v1') || localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move"]')`,
+);
 const g: Game = { ...trial(['p0', 'c1', 'c2', 's1', 'c3', 'c4', 'c5']), slot: 1 };
 g.last = [];
 g.known = [];
@@ -265,9 +267,22 @@ await p.goto('http://localhost:5210/src/name.ts');
 await p.evaluate(([k, t]) => localStorage.setItem(k!, t!), [`${KEY}.save1.v1`, JSON.stringify(early)]);
 await p.goto('http://localhost:5210/');
 await open();
-must(await until(`!!document.querySelector('.lesson')`), 'a notice on the map after chapter 4');
+let marched = false; // (nobody may set out before the notice has come: the page before the battle would cover it)
+for (let i = 0; i < 40 && !(await p.locator('.lesson').count()); i++) {
+  marched ||= (await p.locator('#march').count()) > 0;
+  await go(0.1);
+}
+must(await p.locator('.lesson').count(), 'a notice on the map after chapter 4');
+must(!marched && !(await p.locator('#march').count()), 'and nobody can set out before it has been read');
 must((await text('.lesson')).includes('harder'), 'it says that it gets harder from here');
 await shot('harder');
+await p.reload();
+await open();
+must(await until(`!!document.querySelector('.lesson')`), 'closed before it was read, it comes again');
 await tap('#got');
-must(!(await until(`!!document.querySelector('.lesson')`)), 'and only once');
+must(await until(`!!document.querySelector('#march')`), 'then the way is open');
+await p.reload();
+await open();
+must(await until(`!!document.querySelector('#march')`), 'the map once more');
+must(!(await until(`!!document.querySelector('.lesson')`)), 'and it was told only once');
 await b.close();

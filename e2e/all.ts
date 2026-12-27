@@ -24,7 +24,7 @@ const CHECKS: Record<string, string[]> = {
   moot: ['tools/through.ts', '/?done=p0,c1,c2,c3,c4,c5,c6,c7,s4,c8,c9,s5,c10,s6,c11,s7,c12,c13,s8&next=c14', '--to=c17', '--scenes'],
   tower: ['tools/through.ts', '/?done=p0,c1,c2,c3,s2,c4,c5,c6,c7,s4,c8,c9,s5,c10,s6,c11,s7,c12,c13,s8,c14,c15,t1,t2,t3,t4,t5&next=t6', '--to=t6', '--scenes'],
   ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [`closing${n}`, ['e2e/closing.ts', `--part=${n}/7`, '--each=1']])),
-  late: ['tools/through.ts', '/?done=p0,c1,c2,c3,c4,c5,c6&next=c7', '--to=c8', '--ahead=3'],
+  late: ['tools/through.ts', '/?done=p0,c1,c2,c3,c4,c5,c6&next=c7', '--to=c8', '--ahead=6'],
 };
 const names = process.argv.slice(2),
   unknown = names.filter((n) => !CHECKS[n]);
