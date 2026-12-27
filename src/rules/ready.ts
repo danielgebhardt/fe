@@ -38,27 +38,39 @@ function worries(u: Unit, rule?: Rule): string[] {
 function holding(u: Unit, c: Carried, out: Carried | null): Unit {
   return { ...u, items: [c, ...u.items.filter((q) => q !== out)] };
 }
-/** what goes into the wagon to make room: the tool that is most worn, or else the last thing that isn't theirs alone */
-export function makesRoom(u: Unit): Carried | null {
+/** what goes into the wagon to make room for this: the most worn thing of the same sort (weapon or staff), what they can't use anyway, a bottle or the like, and never the last staff for a weapon or the last weapon for a staff */
+export function makesRoom(u: Unit, c: Carried): Carried | null {
   if (!full(u)) return null;
-  const can = u.items.filter((c) => !item(c).only);
-  return [...can].filter((c) => tool(c)).sort((p, q) => p.uses - q.uses)[0] ?? can.at(-1) ?? null;
+  const staff = (q: Carried) => item(q).kind === 'staff',
+    can = u.items.filter((q) => !item(q).only),
+    worn = (l: Carried[]) => l.sort((p, q) => p.uses - q.uses)[0],
+    tools = can.filter(tool),
+    use = tools.filter((q) => canUse(u, item(q))),
+    others = use.filter((q) => staff(q) !== staff(c));
+  return (
+    worn(use.filter((q) => staff(q) === staff(c))) ??
+    worn(tools.filter((q) => !use.includes(q))) ??
+    can.filter((q) => !tool(q)).at(-1) ??
+    (others.length > 1 ? worn(others)! : null)
+  );
 }
 /** what in the wagon would help with at least one thing that is wrong, the strongest first, one of each kind */
 export function remedies(u: Unit, wagon: Carried[], rule?: Rule): Carried[] {
-  const out = makesRoom(u);
-  if (full(u) && !out) return [];
   const now = worries(u, rule).length,
     was = new Set(weapons(u).map((c) => item(c).kind)),
     seen = new Set<string>();
   return wagon
-    .filter((c) => tool(c) && canUse(u, item(c)) && worries(holding(u, c, out), rule).length < now)
+    .filter((c) => {
+      if (!tool(c) || !canUse(u, item(c))) return false;
+      const out = makesRoom(u, c);
+      return (!full(u) || !!out) && worries(holding(u, c, out), rule).length < now;
+    })
     .sort((p, q) => Number(was.has(item(q).kind)) - Number(was.has(item(p).kind)) || (item(q).mt ?? 0) - (item(p).mt ?? 0) || q.uses - p.uses)
     .filter((c) => !seen.has(c.id) && !!seen.add(c.id));
 }
 /** out of the wagon and into the hand */
 export function equip(u: Unit, wagon: Carried[], c: Carried): Carried | null {
-  const out = makesRoom(u);
+  const out = makesRoom(u, c);
   if (full(u) && !out) return null;
   if (out) {
     u.items.splice(u.items.indexOf(out), 1);

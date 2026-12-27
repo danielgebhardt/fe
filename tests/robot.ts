@@ -4,6 +4,7 @@ import * as R from '../src/rules/battle.ts';
 type Fight = import('../src/game/fight.ts').Fight;
 const shown = (q: string) => [...document.querySelectorAll<HTMLElement>(q)].filter((e) => !e.closest('.out')).pop();
 let stuck = 0,
+  waited = 0,
   last = '';
 /** the next tap; says what it did */
 export function step(bn: { app: import('../src/game/app.ts').App; game: import('../src/game/campaign.ts').Campaign }): string {
@@ -50,8 +51,10 @@ export function step(bn: { app: import('../src/game/app.ts').App; game: import('
       m.click();
       return did('march');
     }
-    return bn.game.g?.next ? '-' : 'MAP';
+    // the button takes a moment to come, and what a battle brought is told first
+    return bn.game.g?.next || ++waited < 200 ? '-' : 'MAP';
   }
+  waited = 0;
   if (!f || f.busy) return '-';
   const F = f as unknown as {
       b: import('../src/rules/types.ts').Battle;

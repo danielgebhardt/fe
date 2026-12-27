@@ -76,6 +76,7 @@ export function repair(q: unknown, slot: number): Game | null {
     out.picked = null;
   }
   if (out.battle || !BATTLES[out.defeat?.id ?? '']) out.defeat = undefined;
+  if (out.next?.part === 'after') out.defeat = undefined; // won: a version of 2026-12-26 wrote down a defeat beside it
   if (out.defeat) out.next = undefined;
   const now = out.battle ?? (out.defeat && out.round);
   if (out.round && (out.round.id !== (out.battle?.id ?? out.defeat?.id) || out.round.turn !== (now?.turn ?? 0) - (now?.dawn ? 1 : 0))) out.round = undefined;

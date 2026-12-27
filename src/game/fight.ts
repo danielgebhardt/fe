@@ -67,7 +67,7 @@ export class Fight implements Scene {
     public b: Battle,
     public co: Company,
     private done: (o: Outcome) => void,
-    private keep: (/** nothing: it is lost */ b: Battle | null, /** the player's turn begins with this */ dawn?: boolean) => void,
+    private keep: (b: Battle, /** the player's turn begins with this */ dawn?: boolean) => void,
   ) {
     this.def = BATTLES[b.id]!;
     app.stage.fade = 1;
@@ -703,7 +703,6 @@ export class Fight implements Scene {
     pa.turnTo(d.x, d.y);
     if (!pd.rides) pd.turnTo(a.x, a.y);
     const f = R.fight(b, a, w, d);
-    this.keep(null);
     if (this.full) {
       this.away = true;
       this.bar.classList.add('gone');
@@ -1985,7 +1984,9 @@ export class Fight implements Scene {
     this.light(new Map());
     this.view.unpoint();
     this.view.sync(this.b.units);
-    this.keep(v === 'won' ? this.b : null); // it counts from here on, whatever happens to the page
+    // it counts from here on, whatever happens to the page
+    if (v === 'won') this.keep(this.b);
+    else this.onLost?.();
     if (v === 'won') await this.report();
     await this.app.wait(0.4);
     play(v === 'won' ? 'won' : 'lost');
@@ -2067,6 +2068,8 @@ export class Fight implements Scene {
     this.onLeave?.(why);
   }
   onLeave?: (why: Leave) => void;
+  /** the battle is lost for certain: only `check` says so */
+  onLost?: () => void;
   /** how everything stood when the player's turn began, if that is known */
   dawn: () => Battle | undefined = () => undefined;
   /** and one turn before that */

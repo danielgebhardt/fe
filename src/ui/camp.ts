@@ -211,7 +211,7 @@ export function towerPage(app: App, g: Game, p: Place, go: (id: string, picked: 
 /** what in the wagon helps somebody who isn't ready; one more tap hands it over */
 function remedyPage(app: App, g: Game, u: Unit, rule: Rule | undefined, given: (say: string, undo: () => void) => void, company: () => void) {
   const list = remedies(u, g.co.convoy, rule),
-    out = makesRoom(u);
+    outs = [...new Set(list.map((c) => makesRoom(u, c)).filter((c) => !!c))];
   const row = (c: Carried) => {
     const e = el(
       'button',
@@ -244,7 +244,7 @@ function remedyPage(app: App, g: Game, u: Unit, rule: Rule | undefined, given: (
         'dim',
         quotes(
           list.length
-            ? `In the wagon. Tap one, and ${u.name} has it in hand.${out ? ` ${u.name}'s hands are full, so the ${item(out).name} goes into the wagon.` : ''}`
+            ? `In the wagon. Tap one, and ${u.name} has it in hand.${outs.length ? ` ${u.name}'s hands are full, so ${outs.length === 1 ? `the ${item(outs[0]!).name}` : 'what it takes the place of'} goes into the wagon.` : ''}`
             : 'Nothing in the wagon helps. Maybe somebody else can spare something, or a shop on the map has it.',
         ),
       ),
