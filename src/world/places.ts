@@ -326,7 +326,15 @@ export function shop(m: Mesh, x: number, y: number, z: number, kind: 'a' | 'o', 
 }
 
 const WALL = '#cCDGO';
-export type Style = { wall: Ramp; top: Ramp; floor: Ramp; inside: boolean; cave: boolean; banner: Ramp };
+export type Style = {
+  wall: Ramp;
+  top: Ramp;
+  floor: Ramp;
+  /** laid with boards instead of stones */ boards?: boolean;
+  inside: boolean;
+  cave: boolean;
+  banner: Ramp;
+};
 /** a tower stands where a wall turns, and where one ends unless a corner is right beside it */
 function towerAt(g: Grid, tx: number, ty: number) {
   const is = (x: number, y: number) => WALL.includes(g.at(x, y)),
@@ -518,7 +526,7 @@ export function floor(m: Mesh, tx: number, ty: number, y: number, s: Style) {
       [b, y, c],
       [a, y, c],
     ],
-    { ramp: s.floor, pat: 'floor', id: 0 },
+    s.boards ? { ramp: s.floor, pat: 'planks', tone: -0.5, id: 0 } : { ramp: s.floor, pat: 'floor', id: 0 },
     undefined,
     [0, 1, 0],
   );

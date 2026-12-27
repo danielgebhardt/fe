@@ -1,9 +1,9 @@
 /** A game as it might look after some battles, for looking at any part of it: `?done=p0,c1&next=c2`. Never kept in one of the player's books. */
 import { fresh, part, raise, type Game } from './save.ts';
-import { hero } from '../rules/setup.ts';
+import { hero, returning } from '../rules/setup.ts';
 import { gain } from '../rules/battle.ts';
 import type { Battle } from '../rules/types.ts';
-import { COMES as JOIN, PLACES, byBattle } from '../story/route.ts';
+import { COMES as JOIN, byBattle } from '../story/route.ts';
 import { BATTLES } from '../story/battles.ts';
 import { ITEMS } from '../rules/data.ts';
 import { BONDS } from '../story/cast.ts';
@@ -14,9 +14,9 @@ export function trial(done: string[], next?: string): Game {
   g.next = next ? { id: next, part: 'before', picked: null } : undefined;
   g.co.gold = 1500 * done.length;
   for (const d of done) {
-    for (const h of JOIN[d] ?? []) if (!g.co.units.some((u) => u.id === h)) g.co.units.push(hero(h));
+    for (const h of JOIN[d] ?? []) if (!g.co.units.some((u) => u.id === h)) g.co.units.push(d === 'p0' ? hero(h) : returning(h));
     for (const u of g.co.units) for (let i = 0; i < 2; i++) gain(b, u, u.id === 'garrick' ? 15 : 70);
-    const p = PLACES.find((q) => q.battle === d)!;
+    const p = byBattle(d);
     if (p.leaves) g.co.units = g.co.units.filter((u) => !p.leaves!.includes(u.id));
     if (BATTLES[d]?.returns) g.co.units.push(...g.away.splice(0));
     part(g, p);
@@ -25,6 +25,5 @@ export function trial(done: string[], next?: string): Game {
   }
   for (const k of Object.keys(BONDS)) g.co.bonds[k] = 5 * done.length;
   if (done.length) g.co.convoy = ['ironsword', 'vulnerary', 'steellance', 'swiftband'].map((id) => ({ id, uses: ITEMS[id]!.uses }));
-  void byBattle;
   return g;
 }

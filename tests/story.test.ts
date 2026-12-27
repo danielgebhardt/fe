@@ -37,11 +37,11 @@ describe('scenes', () => {
       .filter((x): x is string => !!x);
     expect(want.filter((w) => !SCENES[w])).toEqual([]);
   });
-  it('has all three talks for every pair of friends (Garrick is away for now)', () => {
+  it('has all three talks for every pair of friends', () => {
     expect(
       Object.keys(BONDS)
         .flatMap((k) => [1, 2, 3].map((n) => `${k}:${n}`))
-        .filter((k) => !SCENES[k] && !(k.includes('garrick') && !k.endsWith(':1'))),
+        .filter((k) => !SCENES[k]),
     ).toEqual([]);
     expect(Object.keys(SCENES).filter((k) => k.includes('+') && !BONDS[k.split(':')[0]!])).toEqual([]);
   });
@@ -74,9 +74,9 @@ describe('scenes', () => {
           open++;
           expect(
             r[0] === 'all' ||
-              /^saw:(\w+:)?(awake|boss|kept|back|fell:\w+|went:\w+|broken|struck:\d+)$/.test(r[0]!) ||
+              /^saw:(\w+:)?(awake|boss|kept|back|fell:\w+|went:\w+|lord:\w+|broken|struck:\d+)$/.test(r[0]!) ||
               Object.values(BATTLES).some((d) => d.talks?.some((t) => r[0] === `saw:heard:${t.scene}`)) ||
-              /^hurt:(garrick|rhosyn)$/.test(r[0]!) ||
+              (r[0]!.startsWith('hurt:') && !!CAST[r[0]!.slice(5)]?.plot) ||
               (r[0]!.startsWith('won:') ? !!BATTLES[r[0]!.slice(4)] : r[0]!.split(/[|&]/).every((q) => known(q.replace(/^(new|saw:fell):/, '')))),
             l,
           ).toBe(true);

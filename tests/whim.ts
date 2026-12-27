@@ -383,7 +383,7 @@ function battle(f: Fight): string {
   if (f.state === 'menu') {
     const l = acts(),
       by = (...t: string[]) => l.find((e) => t.includes(label(e))),
-      first = by('Read', 'Seize', 'Escape', 'Leave', 'Talk', 'Visit', 'Open'),
+      first = by('Read', 'Seize', 'Speak', 'Silence it', 'Stop the barge', 'Escape', 'Leave', 'Talk', 'Persuade', 'Send home', 'Visit', 'Open'),
       w = plan;
     plan = null;
     if (taps > 45) return click(by('Wait'));

@@ -264,6 +264,80 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
       el('p', {}, 'Bring Tamsin to a tile with gold corners and choose Leave. Everybody else gets out with her.'),
     ],
   },
+  bells: {
+    sign: 'bell',
+    title: 'Bells',
+    text: () => [
+      el('p', {}, 'Every second turn each bell that still rings calls more foes. Red corners show where they will come from.'),
+      el('p', {}, 'Bring anybody to a bell tower and choose Silence it. Whoever stands in the tower has to be beaten first. Any order will do.'),
+    ],
+  },
+  boats: {
+    sign: 'moor',
+    title: 'Barges on the river',
+    text: () => [
+      el('p', {}, 'The barges drift south at the end of every turn, with everybody aboard. Tiles with blue corners show where they will be.'),
+      el('p', {}, 'People can step across from a landing or a bank. Bring somebody to the red tiller and choose Stop the barge.'),
+      el('p', {}, 'A barge that has been stopped blocks the river for whatever comes behind it.'),
+    ],
+  },
+  pays: {
+    sign: 'danger',
+    title: 'Paid on the spot',
+    text: () => [
+      el(
+        'p',
+        {},
+        'He throws money to his people. Every foe with a gold coin beside them acts twice on the next enemy turn. They have to stand near him for that.',
+      ),
+      el('p', {}, 'He can only do it as long as he has his purse. A thief who is fast enough can take it from him.'),
+    ],
+  },
+  moot: {
+    sign: 'talk',
+    title: 'Winning people over',
+    text: () => [
+      el('p', {}, 'Walk up to a lord and choose Persuade. Two good words are enough, and the spots over their head show how many there have been.'),
+      el(
+        'p',
+        {},
+        'Everybody can talk to each lord once. If the right person does it, one word is enough. A lord who gets hurt by the others thinks about it, too.',
+      ),
+      el('p', {}, 'Three lords have to be with you. Then bring Tamsin to the stone in the middle.'),
+    ],
+  },
+  winch: {
+    sign: 'lever',
+    title: 'The winch',
+    text: () => [
+      el('p', {}, 'Anybody who stands on a gold tile when your turn ends turns the winch by one. With two people it goes twice as fast.'),
+      el('p', {}, 'A foe on one of those tiles turns it back instead.'),
+    ],
+  },
+  herd: {
+    sign: 'escape',
+    title: 'Riders who run',
+    text: () => [
+      el('p', {}, "They don't want to fight, they want to be gone. Each of them rides for the edge of the map on every enemy turn."),
+      el('p', {}, 'Whoever stands in the way makes them go around. Hold a finger on a rider to see how far that one gets.'),
+    ],
+  },
+  house: {
+    sign: 'talk',
+    title: 'People of the house',
+    text: () => [
+      el('p', {}, 'People with a small house over their head only do as they are told. When they strike, none of you strikes back.'),
+      el('p', {}, 'Lucan, or anybody else of his family, can walk up to them and choose Send home. The goal says how many may be hurt.'),
+    ],
+  },
+  clever: {
+    sign: 'fight',
+    title: 'Somebody who knows how to answer',
+    text: () => [
+      el('p', {}, 'He carries more than one weapon, and he always answers with the one that beats yours. The forecast shows which one it will be.'),
+      el('p', {}, 'Look at what he carries, and find something he has no answer to.'),
+    ],
+  },
   friends: {
     sign: 'talk',
     title: 'Friends',

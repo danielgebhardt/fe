@@ -72,6 +72,14 @@ export const TERRAIN: Record<string, Terrain> = {
   U: T('Burning brazier', 0, 0, X, X, X, X, X, { see: true }),
   Y: T('Lever', 0, 0, X, X, X, X, X),
   y: T('Lever', 0, 0, X, X, X, X, X),
+  E: T('Barge', 0, 0, 1, 1, 1, 1, 1),
+  J: T('Landing', 0, 0, 1, 1, 1, 1, 1),
+  Z: T('Hole', 0, 0, X, X, X, X, X, { see: true }),
+  t: T('Standing stone', 0, 0, X, X, X, X, X, { see: true }),
+  N: T('Speaking stone', 1, 10, 1, 1, 1, 1, 1),
+  l: T('Bell', 1, 10, 1, 1, 1, 1, 1),
+  W: T('Winch', 0, 10, 1, 1, 1, 1, 1),
+  I: T('Sunken ferry', 0, 0, X, X, X, X, X, { see: true }),
   L: T("Lord's tent", 2, 10, 1, 1, 1, 1, 1, { heal: 10 }),
 };
 
@@ -109,6 +117,7 @@ export type Item = {
   poison?: boolean;
   only?: string;
   /** never wears out */ lasting?: boolean;
+  /** the other half of it: stronger while somebody of one's own right beside has that one */ pair?: string;
   magic?: boolean;
   heal?: number;
   wexp?: number;
@@ -200,6 +209,25 @@ W('undertow', 'Undertow', 'anima', 'D', 9, 85, 0, 7, R12, 35, 7500, 'A wave out 
 W('harpoon', 'Harpoon', 'lance', 'D', 10, 80, 5, 9, R12, 40, 9000, 'Can be thrown at a foe two tiles away, and hits harder than any javelin.', {
   look: 'javelin',
 });
+W('lantern', "Watchman's Lantern", 'light', 'D', 8, 90, 0, 7, [1, 3], 35, 8500, 'Its light reaches foes up to three tiles away.', {
+  magic: true,
+  look: 'light',
+});
+W('crookedlance', 'Crooked Lance', 'lance', 'D', 11, 85, 5, 9, R1, 35, 7500, 'Nobody can tell where it will come from. Turns the weapon triangle around.', {
+  reverse: true,
+});
+// from side battles
+W('nearside', 'Nearside Lance', 'lance', 'D', 9, 85, 5, 7, R1, 45, 2400, 'Half of a pair. Stronger while somebody with the Offside Lance stands beside you.', {
+  pair: 'offside',
+});
+W('offside', 'Offside Lance', 'lance', 'D', 9, 85, 5, 7, R1, 45, 2400, 'Half of a pair. Stronger while somebody with the Nearside Lance stands beside you.', {
+  pair: 'nearside',
+});
+W('boathook', 'Boat Hook', 'axe', 'D', 11, 75, 0, 11, R12, 40, 6000, 'A long pole with an iron hook. It also reaches a foe two tiles away.');
+W('wardenlance', "Warden's Lance", 'lance', 'C', 12, 80, 10, 9, R1, 45, 6000, 'The lance of the lords of Ferrers. Strong against armor and horses.', {
+  eff: ['armor', 'horse'],
+});
+W('pan', 'Frying Pan', 'axe', 'E', 4, 75, 0, 6, R1, 60, 40, 'It was made for eggs.');
 W('teeth', 'Teeth', 'sword', 'E', 6, 90, 5, 2, R1, 99, 0, 'They never wear out.', { lasting: true, look: 'teeth' });
 const S = (
   id: string,
@@ -244,6 +272,7 @@ U('thedoor', 'The Door', 1, 4000, 'carry', 'The door of a candle shop. As long a
 U('crest', "Knight's Crest", 1, 10000, 'promote', 'Promotes any unit of level 10 or higher.');
 U('ruby', 'Ruby', 1, 5000, 'sell', 'Worth 2,500 gold in a shop.');
 U('bluegem', 'Sapphire', 1, 10000, 'sell', 'Worth 5,000 gold in a shop.');
+U('purse', "Purser's Purse", 1, 12000, 'sell', 'Very heavy, and none of it was his. Worth 6,000 gold in a shop.');
 
 export const STATS = ['hp', 'pow', 'skl', 'spd', 'lck', 'def', 'res', 'con'] as const;
 export type Stat = (typeof STATS)[number];

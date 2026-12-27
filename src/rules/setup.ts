@@ -1,13 +1,14 @@
 /** From a battle as it is written down to a battle that can be played. */
 import { BATTLES, type Def, type Foe, type Wave } from '../story/battles.ts';
-import { CAST } from '../story/cast.ts';
+import { CAST, type Hero } from '../story/cast.ts';
 import { CLASSES, ITEMS, STATS, type Kind } from './data.ts';
 import { threat } from './ai.ts';
 import { key, unitAt } from './battle.ts';
 import { doze, inStep, march } from './column.ts';
 import { bars } from './ground.ts';
+import { called, drift, relief } from './feats.ts';
 import { checkIn, useful } from './tower.ts';
-import type { Battle, Carried, Unit } from './types.ts';
+import type { Battle, Carried, Side, Unit } from './types.ts';
 
 export const carried = (id: string): Carried => {
   const drop = id.startsWith('!'),
@@ -16,9 +17,18 @@ export const carried = (id: string): Carried => {
   if (!i) throw new Error(`no item ${k}`);
   return drop ? { id: k, uses: i.uses, drop } : { id: k, uses: i.uses };
 };
+/** somebody as they are when they come */
 export function hero(id: string): Unit {
-  const h = CAST[id];
-  if (!h) throw new Error(`no hero ${id}`);
+  if (!CAST[id]) throw new Error(`no hero ${id}`);
+  return made(CAST[id]);
+}
+/** and when they come back after a long time */
+export function returning(id: string): Unit {
+  if (!CAST[id]) throw new Error(`no hero ${id}`);
+  return made({ ...CAST[id], ...CAST[id].again });
+}
+function made(h: Hero): Unit {
+  const id = h.id;
   return {
     id,
     name: h.name,
@@ -52,6 +62,11 @@ const own = (f: Foe): Partial<Unit> => ({
   ...(f.mild && { mild: true }),
   ...(f.mov && { mov: f.mov }),
   ...(f.hero && f.sworn && { sworn: true }),
+  ...(f.ear && { lord: { ear: f.ear, words: 0, heard: [] } }),
+  ...(f.hunts && { hunts: true }),
+  ...(f.leaves && { leaves: f.leaves }),
+  ...(f.clever && { clever: true }),
+  ...(f.home && { home: true }),
 });
 export function foe(f: Foe, x: number, y: number, key: string): Unit {
   if (f.hero) {
@@ -145,6 +160,7 @@ export function joined(u: Unit) {
   }
   u.side = 'player';
   u.ai = u.sight = u.to = u.iron = u.mild = u.sworn = undefined;
+  u.lord = u.hunts = u.leaves = u.clever = u.home = u.post = undefined;
 }
 /** who was hurt in the scene before this battle and stays out of it */
 export const hurt = (d: Def, units: { id: string }[]): string | undefined => d.absent?.find((id) => units.some((u) => u.id === id));
@@ -192,7 +208,7 @@ export function start(
   }
   d.marks.forEach((r, y) =>
     [...r].forEach((c, x) => {
-      if (!' +=-'.includes(c) && !d.start[c]) {
+      if (!' +=-*'.includes(c) && !d.start[c]) {
         const f = d.foes[c];
         if (!f) throw new Error(`${id}: no foe ${c}`);
         units.push(foe(f, x, y, c));
@@ -223,6 +239,11 @@ export function start(
     casual: co.casual,
     found: [],
   };
+  if (d.boats) {
+    b.boats = d.boats.list.map(() => ({}));
+    for (const i of drift(b).came) aboard(b, i);
+  }
+  if (d.goal.kind === 'winch') b.wound = 0;
   for (const [w, i] of d.gives ?? []) {
     const u = units.find((q) => q.id === w);
     if (u && u.items.length < 5 && !u.items.some((c) => c.id === i)) u.items.push(carried(i));
@@ -230,6 +251,7 @@ export function start(
   for (const [x, y] of bars(d).first) b.rows[y] = `${b.rows[y]!.slice(0, x)}B${b.rows[y]!.slice(x + 1)}`;
   if (d.waves?.some((w) => w.side !== 'player')) b.flags.more = true;
   if (d.rule) checkIn(b, d.rule);
+  if (d.rule === 'mirror') doubles(b, d);
   const own = units.filter((u) => placed.has(u.id));
   if (d.split === undefined) shelter(b, own);
   else
@@ -239,6 +261,37 @@ export function start(
         own.filter((u) => u.y < d.split! === north),
       );
   return b;
+}
+/** who is aboard a boat that has just come */
+export function aboard(b: Battle, i: number): Unit[] {
+  const o = BATTLES[b.id]!.boats!.list[i]!,
+    y = b.boats![i]!.y!;
+  n = b.units.length;
+  return o.crew.flatMap(([k, dx, dy]) => {
+    if (unitAt(b, o.x + dx, y + dy)) return [];
+    const u = foe(BATTLES[b.id]!.foes[k]!, o.x + dx, y + dy, `${k}b${i}`);
+    b.units.push(u);
+    return [u];
+  });
+}
+/** a floor of the tower: its people have dressed up as the company, one for each of them, on the tiles marked `*` */
+function doubles(b: Battle, d: Def) {
+  const at = d.marks.flatMap((r, y) => [...r].flatMap((c, x): [number, number][] => (c === '*' ? [[x, y]] : [])));
+  for (const [i, u] of b.units.filter((v) => v.side === 'player').entries()) {
+    const p = at[i];
+    if (!p) break;
+    const v = structuredClone(u);
+    Object.assign(v, { id: `double:${u.id}`, name: `Not ${u.name}`, side: 'enemy', x: p[0], y: p[1], lead: undefined, ai: 'charge' });
+    // (what belongs to one person alone would lie dead in another's hands)
+    v.items = v.items
+      .map((c) => (ITEMS[c.id]!.only === u.id ? carried('steelsword') : c))
+      .filter((c) => ITEMS[c.id]!.kind !== 'use' && ITEMS[c.id]!.kind !== 'key');
+    v.wexp.sword = v.wexp.sword && Math.max(v.wexp.sword, 31);
+    // (they have only been practicing for two weeks)
+    v.hp = v.stats.hp = Math.round(v.stats.hp * 0.75);
+    v.stats.pow = Math.round(v.stats.pow * 0.9);
+    b.units.push(v);
+  }
 }
 /** two banks: healers, those who are hard to hurt and all the others are dealt out one by one, so that neither side is helpless. The player can still change it. */
 function deal(row: number, who: Unit[], free: [number, number][], fixed: [number, number][]) {
@@ -291,16 +344,35 @@ const comes = (b: Battle, w: Wave) =>
 /** where foes will arrive as soon as the player's turn is over */
 export function expected(b: Battle): [number, number][] {
   const d = BATTLES[b.id]!;
+  const more = [...called(b, b.turn).flatMap((c) => c.who), ...relief(b)].map(([, x, y]): [number, number] => [x, y]);
   return (d.waves ?? [])
     .filter((w) => comes(b, w) === b.turn && (w.side ?? 'enemy') === 'enemy')
     .flatMap((w) =>
       w.who
         .filter(([k]) => (d.foes[k]?.side ?? 'enemy') === 'enemy' && !(b.flags.awake && d.foes[k]?.sworn && !d.foes[k]!.iron))
         .map(([, x, y]) => [x, y] as [number, number]),
-    );
+    )
+    .concat(more);
+}
+/** whether more foes are on the way: in the player's part of a turn those of the same turn still are (who comes to a bell or takes a place at a gate comes on and on, and doesn't count) */
+export const onTheWay = (b: Battle, side: Side = b.phase): boolean =>
+  (BATTLES[b.id]!.waves ?? []).some((w) => (w.side ?? 'enemy') === 'enemy' && (side === 'enemy' ? comes(b, w) > b.turn : comes(b, w) >= b.turn));
+/** this tile, or the nearest free one within three steps */
+function beside(b: Battle, x0: number, y0: number): [number, number] | null {
+  const free = (x: number, y: number) =>
+    y >= 0 &&
+    y < b.rows.length &&
+    x >= 0 &&
+    x < b.rows[0]!.length &&
+    !b.units.some((u) => u.hp > 0 && !u.carriedBy && u.x === x && u.y === y) &&
+    !'~^#KvcGBbRUYytZEI'.includes(b.rows[y]![x]!);
+  for (let r = 0; r < 4; r++)
+    for (let dx = -r; dx <= r; dx++) for (let dy = -(r - Math.abs(dx)); dy <= r - Math.abs(dx); dy++) if (free(x0 + dx, y0 + dy)) return [x0 + dx, y0 + dy];
+  return null;
 }
 export type Arrival = {
   units: Unit[];
+  /** the bell they came to */ bell?: [number, number];
   note?: string;
   scene?: string;
   /** the steps of a column that goes on marching */ ways?: { id: string; way: [number, number][]; off: boolean }[];
@@ -325,23 +397,28 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
     });
     out.push({ units, ways });
   }
+  if (side === 'enemy') {
+    const send = (who: [string, number, number][], tag: string, post = false): Unit[] =>
+      who.flatMap(([k, x0, y0]) => {
+        const at = beside(b, x0, y0);
+        if (!at) return [];
+        const u = foe(d.foes[k]!, ...at, `${k}${tag}${b.turn}`);
+        u.done = true;
+        if (post) u.post = true;
+        b.units.push(u);
+        return [u];
+      });
+    for (const { at, who } of called(b, b.turn)) out.push({ units: send(who, 'r'), bell: at });
+    const men = relief(b);
+    if (men.length) out.push({ units: send(men, 'g', true), note: d.post!.note });
+  }
   for (const w of d.waves ?? []) {
     if (comes(b, w) !== b.turn || (w.side ?? 'enemy') !== side) continue;
     const units: Unit[] = [];
     for (const [k, x0, y0] of w.who) {
       if (side === 'player' && d.returns && !co?.back?.includes(k)) continue; // stayed, fallen, or never met
       if (b.flags.awake && d.foes[k]?.sworn && !d.foes[k]!.iron) continue; // nobody is left to hold these
-      const free = (x: number, y: number) =>
-        y >= 0 &&
-        y < b.rows.length &&
-        x >= 0 &&
-        x < b.rows[0]!.length &&
-        !b.units.some((u) => u.hp > 0 && !u.carriedBy && u.x === x && u.y === y) &&
-        !'~^#KvcGBbRUYy'.includes(b.rows[y]![x]!);
-      let at: [number, number] | null = null;
-      for (let r = 0; r < 4 && !at; r++)
-        for (let dx = -r; dx <= r && !at; dx++)
-          for (let dy = -(r - Math.abs(dx)); dy <= r - Math.abs(dx) && !at; dy++) if (free(x0 + dx, y0 + dy)) at = [x0 + dx, y0 + dy];
+      const at = beside(b, x0, y0);
       if (!at && !'~^'.includes(b.rows[y0]![x0]!)) continue;
       const [x, y] = at ?? [x0, y0],
         u =
@@ -365,6 +442,6 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
     out.push({ units, note: w.note, scene: w.scene });
   }
   // the foes of this turn come after the player's part of it: until then more are on the way
-  if (!(d.waves ?? []).some((w) => (w.side ?? 'enemy') === 'enemy' && (side === 'enemy' ? comes(b, w) > b.turn : comes(b, w) >= b.turn))) b.flags.more = false;
+  if (!onTheWay(b, side)) b.flags.more = false;
   return out;
 }

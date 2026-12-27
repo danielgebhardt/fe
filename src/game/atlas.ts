@@ -3,7 +3,7 @@ import type { App, Scene } from './app.ts';
 import { MapView, picture } from './mapview.ts';
 import { finish } from '../world/land.ts';
 import { Groundwork, type MapPicture } from '../world/field.ts';
-import { LAND, place, nextOf, type Place } from '../story/route.ts';
+import { LAND, latest, nextOf, place, shopOf, type Place } from '../story/route.ts';
 import { BATTLES, type Def } from '../story/battles.ts';
 import type { Game } from './save.ts';
 import { button, el } from '../ui/dom.ts';
@@ -95,7 +95,7 @@ export class Atlas implements Scene {
   ) {
     app.haste = 1;
     this.view = new MapView(app.stage, LANDDEF, LAND, 22, undefined, 0, country);
-    this.at = this.sel = place(g.at);
+    this.at = this.sel = latest(place(g.at), g.done, [...g.lost, ...g.away.map((u) => u.id)]);
     const L = g.co.units.find((u) => u.lead)!;
     this.view.sync([{ ...L, x: this.at.at[0], y: this.at.at[1], done: false }]);
     const p = this.view.pieces.get(L.id)!;
@@ -176,7 +176,7 @@ export class Atlas implements Scene {
             }
           }),
         );
-      if (p.goods && won)
+      if (shopOf(p) && (won || p.over))
         BAG.forEach((r, j) =>
           [...r].forEach((q, i) => {
             if (q !== '.') {
@@ -330,7 +330,8 @@ export class Atlas implements Scene {
           { class: 'red go', id: 'tower' },
         ),
       );
-    else if (p.goods)
+    const shop = d && !p.over ? undefined : shopOf(p);
+    if (shop)
       keys.push(
         button(
           [sign('shop'), here ? 'Shop' : 'Go and shop'],
@@ -341,28 +342,28 @@ export class Atlas implements Scene {
                 this.app,
                 g.co,
                 g.co.units,
-                p.goods!,
+                shop.goods!,
                 () => {
                   keep(g);
                   this.paint();
                 },
                 () => keep(g),
-                p.special
+                shop.special
                   ? {
-                      id: p.special,
-                      sold: () => g.seen.includes(`sold:${p.id}`),
+                      id: shop.special,
+                      sold: () => g.seen.includes(`sold:${shop.id}`),
                       mark: (sold) => {
-                        g.seen = g.seen.filter((q) => q !== `sold:${p.id}`);
-                        if (sold) g.seen.push(`sold:${p.id}`);
+                        g.seen = g.seen.filter((q) => q !== `sold:${shop.id}`);
+                        if (sold) g.seen.push(`sold:${shop.id}`);
                       },
                     }
                   : undefined,
               );
             }),
-          { class: 'main go', id: 'shop' },
+          { class: d ? 'go' : 'main go', id: 'shop' },
         ),
       );
-    else if (!here) keys.push(button('Go there', () => void this.travel(p).then(() => this.paint()), { class: 'go', id: 'walk' }));
+    if (!keys.length && !here) keys.push(button('Go there', () => void this.travel(p).then(() => this.paint()), { class: 'go', id: 'walk' }));
     this.dock.replaceChildren(
       el(
         'div',

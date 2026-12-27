@@ -157,27 +157,36 @@ export function companyPage(app: App, g: Game, back: () => void) {
 /** the floors of the tower, one above the other: what the sign says, what can be won, and which one to climb to next */
 export function towerPage(app: App, g: Game, p: Place, go: (id: string, picked: string[] | null) => void, back: () => void) {
   const won = (id: string) => g.done.includes(id),
-    next = p.floors!.find((id) => !won(id));
+    next = p.floors!.find((id) => !won(id)),
+    wants = p.higher?.needs.filter((id) => !won(id)) ?? [],
+    above = wants.length ? p.floors!.indexOf(p.higher!.floor) : 99;
   const row = (id: string, n: number) => {
     const d = BATTLES[id]!,
-      open = won(id) || id === next,
+      left = !!d.absent?.some((h) => g.lost.includes(h)), // whoever waits up there has come along, and has fallen since
+      shut = n > above || left,
+      open = !shut && (won(id) || id === next),
+      why = left
+        ? 'Nobody is waiting up here any more.'
+        : shut
+          ? `This door opens after ${wants.map((q) => (BATTLES[q]!.no.startsWith('Chapter') ? BATTLES[q]!.no : `“${BATTLES[q]!.name}”`)).join(' and ')}.`
+          : `Opens once floor ${n - 1} is won.`,
       prize = d.prize && item({ id: d.prize.item, uses: 1 });
     const e = el(
       'button',
-      { type: 'button', class: `row floor${open ? '' : ' none'}${id === next ? ' ready' : ''}`, id: `floor${n}` },
+      { type: 'button', class: `row floor${open ? '' : ' none'}${open && id === next ? ' ready' : ''}`, id: `floor${n}` },
       el('b', 'no', String(n)),
       el(
         'span',
         'label',
         el('b', {}, open ? quotes(d.name) : 'Closed'),
-        el('small', {}, open ? quotes(RULES[d.rule!].sign) : `Opens once floor ${n - 1} is won.`),
+        el('small', {}, open ? quotes(RULES[d.rule!].sign) : why),
         open && prize ? el('span', 'win', itemIcon(prize.id), won(id) ? `${prize.name}: won` : prize.name) : null,
       ),
     );
     e.addEventListener('click', () => {
       if (!open) {
         sfx('warn');
-        void notice(app, `This floor opens once floor ${n - 1} is won.`);
+        void notice(app, shut ? why : `This floor opens once floor ${n - 1} is won.`);
         return;
       }
       sfx('tap');
@@ -343,7 +352,17 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
           el('b', {}, d.goalText),
           d.how ? el('span', {}, quotes(howOf(d))) : null,
           d.split !== undefined ? el('span', {}, 'You choose who stands on which bank once you are there.') : null,
-          ill ? el('span', {}, quotes(`${CAST[ill]!.name} can't come along this time. You'll see why before the battle begins.`)) : null,
+          ill
+            ? el(
+                'span',
+                {},
+                quotes(
+                  d.friendly
+                    ? `${CAST[ill]!.name} is up there already, and waits for you.`
+                    : `${CAST[ill]!.name} can't come along this time. You'll see why before the battle begins.`,
+                ),
+              )
+            : null,
           el('span', 'losing', quotes(losing(d))),
         ),
         ...(said

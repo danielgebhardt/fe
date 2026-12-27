@@ -7,11 +7,11 @@
 import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { reunited } from '../src/game/save.ts';
-import { battle, choose, KIND, life, WHOLE } from './person.ts';
+import { battle, choose, KIND, life, way } from './person.ts';
 
 type Line = { id: string; kind: string; won: boolean; turns: number; fell: number; first: number; low: number; quiet: number; tail: number; who: string[] };
 const [want = 'all', games = '12', fights = '3'] = process.argv.slice(2),
-  ids = [...WHOLE, 't1', 't2', 't3', 't4'].filter((id) => want === 'all' || want.split(',').includes(id));
+  ids = way({ sides: true, tower: true }).filter((id) => want === 'all' || want.split(',').includes(id));
 
 if (process.send) {
   const part = Number(process.env.PART),

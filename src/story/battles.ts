@@ -5,7 +5,9 @@ import type { Ai, Battle } from '../rules/types.ts';
 import { CLASSES } from '../rules/data.ts';
 import type { Flow, Works } from '../rules/ground.ts';
 import type { Rule } from '../rules/tower.ts';
+import type { Boats } from '../rules/feats.ts';
 import { LATER } from './battles2.ts';
+import { PART_C } from './battles3.ts';
 import { FLOORS } from './tower.ts';
 
 /** a foe: class, level, what it carries (`!` in front = falls to whoever beats it) */
@@ -28,6 +30,11 @@ export type Foe = {
   iron?: boolean;
   mild?: boolean;
   mov?: number;
+  /** a lord of the moot: whose word counts twice with them */ ear?: string;
+  hunts?: boolean;
+  leaves?: number;
+  clever?: boolean;
+  home?: boolean;
 };
 export type Wave = {
   turn: number;
@@ -73,12 +80,13 @@ export type Def = {
   chests?: Record<string, string>;
   shops?: Record<string, string[]>;
   talks?: { a: string; b: string; scene: string; join?: boolean }[];
-  quotes?: Record<string, { fight?: string; dies?: string }>;
+  quotes?: Record<string, { fight?: string; dies?: string; /** when they have had enough and ride off */ leaves?: string }>;
   mood: string;
   ground?: string;
   song: string;
   foeSong?: string;
   before?: string;
+  /** come along once it is won, if they aren't there already */ then?: string[];
   after?: string;
   opening?: string;
   gold?: number;
@@ -99,10 +107,40 @@ export type Def = {
   /** the scene when the lead reads what the company came for */ reads?: string;
   /** what is said when it was lost some other way than by Tamsin's fall */ lose?: string;
   lostText?: string;
-  /** a thank-you if nothing at all was lost */ /** what the company finds afterwards, whatever happened */ prize?: { item: string; text: string };
-  extra?: { text: string; item?: string; gold?: number };
+  /** what the company finds afterwards, whatever happened */ prize?: {
+    item: string;
+    /** its other half */ also?: string;
+    text: string;
+  };
+  /** a thank-you if nothing at all was lost */ extra?: { text: string; item?: string; gold?: number };
   /** `by` reads out a name each turn, and every foe goes for that person; `first` on the first turn */ names?: { by: string; first?: string };
   /** dogs: while this one stands, every foe goes for whoever of the company has lost most of their health, once it is a quarter or more */ scent?: string;
+  /** who comes when a bell of the goal is rung (`every` so many turns, from `first` on), by its tile: one group after the other, as long as it isn't silent */ bells?: {
+    first: number;
+    every: number;
+    calls: Record<string, [foe: string, x: number, y: number][][]>;
+  };
+  /** boats that drift down the river, `pace` tiles a turn; see `rules/feats.ts` */ boats?: Boats;
+  /** as long as this one has a purse, everybody of theirs this near acts twice */ pays?: { by: string; range: number };
+  /** as long as this one stands, men are sent to these places again and again: those that have fallen, every so many turns, and no more than `most` in all */ post?: {
+    by: string;
+    who: [foe: string, x: number, y: number][];
+    first: number;
+    every: number;
+    most: number;
+    note: string;
+  };
+  /** people of a house who fight for the wrong side: these of the company can send them home, and no more than `most` may be struck down */ house?: {
+    by: string[];
+    most: number;
+    /** what they say as they go, one after the other */ says: string[];
+    /** the question before one of them is struck, with `{name}` */ ask: string;
+  };
+  /** the scenes of a lord at a moot: the first good word of anybody, that of the one they listen to most, a blow by the other side, and their mind made up */ lords?: Record<
+    string,
+    { first: string; ear: string; stung: string; won: string }
+  >;
+  /** the size of the map, a digit where the floor falls away at the start of that turn */ falls?: string[];
   /** one foe that comes on and can't be stopped: the tiles it reaches next turn always show */ hunter?: string;
 };
 const brig = (lv: number, o: Partial<Foe> = {}): Foe => ({ cls: 'brigand', lv, items: ['ironaxe'], ...o });
@@ -1728,9 +1766,9 @@ add({
   ],
   quotes: {},
 });
-for (const d of LATER) add(d);
+for (const d of [...LATER, ...PART_C]) add(d);
 for (const d of FLOORS) add(d);
-export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13'];
+export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13', 'c14', 'c15', 'c16', 'c17'];
 
 const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 /** how a battle works, with numbers as they are in this very battle: one that was kept by an older version may have others */

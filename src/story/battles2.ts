@@ -347,6 +347,8 @@ const c11: Def = {
     l: { cls: 'soldier', lv: 18, items: ['steellance'], ai: 'watch', sight: 3 },
     m: { cls: 'mercenary', lv: 18, items: ['steelsword'], ai: 'watch', sight: 3 },
     a: { cls: 'archer', lv: 17, items: ['steelbow'], ai: 'watch', sight: 4 },
+    c: { cls: 'cavalier', lv: 18, items: ['steellance'], ai: 'charge' },
+    q: { cls: 'cavalier', lv: 18, items: ['steelsword'], ai: 'charge' },
     z: { cls: 'soldier', lv: 11, items: ['ironlance'], ai: 'charge', sworn: true, name: 'Sleeper' },
     S: {
       cls: 'paladin',
@@ -361,6 +363,16 @@ const c11: Def = {
       plus: { hp: 6, def: 2 },
     },
   },
+  waves: [
+    {
+      turn: 4,
+      who: [
+        ['c', 6, 23],
+        ['q', 14, 23],
+      ],
+      note: 'Two riders of the escort are coming back up the lanes from the south!',
+    },
+  ],
   column: { lanes: [11, 12], pace: 2, foe: 'z', beat: ['zz zzz  zzz zz   ', 'zzz  zz zzzz   zz z '], by: 'sorrel' },
   goal: {
     kind: 'leave',
@@ -377,7 +389,7 @@ const c11: Def = {
     text: 'One of the baggage carts lost a wheel, and nobody stopped for it. There is a Physic staff in it, and it is in the wagon now.',
   },
   extra: {
-    text: 'Nobody on that road will ever know that you were there. In the ditch stood a cash box with 2,000 gold, and nobody is awake to miss it.',
+    text: 'Nobody on that road raised the alarm. In the ditch stood a cash box with 2,000 gold, and nobody is awake to miss it.',
     gold: 2000,
   },
   mood: 'night',

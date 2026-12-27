@@ -16,6 +16,7 @@ jobs:
       - run: npm ci
       - run: npx prettier --check .
       - run: npm test
+      - run: npx tsx tools/levels.ts
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npx tsx e2e/phone.ts
@@ -26,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        checks: [turns turns-small, round, books pace top, between between-small, supplies battery speech, marks, through late, tomb column, apart pages, closing1, closing2, closing3, closing4, closing5]
+        checks: [turns turns-small, round, books pace top, between between-small, supplies battery speech, marks, through late, tomb column, apart pages, moot tower, closing1, closing2, closing3, closing4, closing5, closing6, closing7]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

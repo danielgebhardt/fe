@@ -10,11 +10,13 @@ import { play } from '../audio/music.ts';
 import { BATTLES, type Def, type Gift } from '../story/battles.ts';
 import * as R from '../rules/battle.ts';
 import { think, threat, type Order } from '../rules/ai.ts';
-import { bars, call, carryBar, coming, flowName, heir, lasts, marked, pull, shift, smash, turns } from '../rules/ground.ts';
+import { bars, call, carryBar, coming, flowName, heir, lasts, marked, pull, shift, smash, turns, type Sailed } from '../rules/ground.ts';
+import { again, aloof, canDismiss, canSway, escape, listening, moor, payday, ringing, sway, tillers, winds, wonOver, WORDS } from '../rules/feats.ts';
 import { asleep } from '../rules/column.ts';
 import { gloomed, lights, unseen } from '../rules/dark.ts';
 import { arrivals, carried, expected, hero, joined, places, start, type Arrival, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
+import { OUT } from '../rules/battle.ts';
 import { CAST } from '../story/cast.ts';
 import { keepSettings, settings } from './settings.ts';
 import { clearArenas, duel } from './duel.ts';
@@ -78,6 +80,7 @@ export class Fight implements Scene {
     app.stage.fade = 1;
     app.haste = 1;
     this.view = new MapView(app.stage, this.def, b.rows, undefined, R.seen(b));
+    this.view.float(b);
     this.view.sync(b.units);
     this.fx = new Fx(app.stage);
     this.cover();
@@ -175,7 +178,8 @@ export class Fight implements Scene {
     const s = this.app.stage,
       z = s.zoom,
       T = Math.floor(s.time * 2.2) % 2,
-      next = heir(this.b)?.id;
+      next = heir(this.b)?.id,
+      rich = payday(this.b);
     for (const p of this.view.pieces.values()) {
       const u = p.u,
         hp = this.shown.get(u.id) ?? u.hp;
@@ -253,6 +257,19 @@ export class Fight implements Scene {
       if (asleep(u)) badge('#1b2440', '#a9c4ff', ['.....', '.###.', '..#..', '.###.', '.....'], 7, 1);
       else if (u.status?.some((s) => s.kind !== 'torch')) badge('#2b1440', '#d79bff', ['.....', '.#.#.', '..#..', '.#.#.', '.....'], -9, 4);
       if (u.status?.some((s) => s.kind === 'torch')) badge('#3a1c10', '#ffc25e', ['.....', '..#..', '.###.', '.###.', '..#..', '.....'], -9, 10);
+      // how far a lord has come: one spot for every good word it takes
+      if (u.lord && u.side === 'ally')
+        badge(
+          aloof(u) ? '#3a2412' : '#1f4a2a',
+          aloof(u) ? '#ffe08a' : '#c8ffb0',
+          ['.', '#', '#', '.'].map(
+            (q, j) => '.' + Array.from({ length: WORDS }, (_, i) => (j % 3 === 0 ? '..' : i < u.lord!.words ? q + q : '--')).join('.') + '.',
+          ),
+          0,
+          -11,
+        );
+      if (rich.has(u.id) || u.paid) badge('#5a3a10', '#ffd23c', ['.....', '..#..', '.###.', '.###.', '..#..', '.....'], 9, 4 - T);
+      if (u.home && u.side === 'enemy') badge('#20304a', '#dfe9ff', ['.......', '...#...', '..###..', '.#####.', '.##.##.', '.......'], 0, -9);
       if (this.talkTo.has(u.id)) badge('#fff6dc', '#3a2436', ['.........', '...#.#.#.', '.........', '  ..     '], 0, -6 - T);
     }
     this.fx.over(c, k);
@@ -296,14 +313,56 @@ export class Fight implements Scene {
   private async turnGround() {
     const b = this.b,
       f = this.def.flow;
-    if (!f && !this.def.works) return;
-    const { tiles, washed } = shift(b);
+    if (!f && !this.def.works && !this.def.falls && !this.def.boats) return;
+    const { tiles, washed, boats } = shift(b);
+    if (boats) return this.sail(boats);
     if (!tiles.length) return;
+    if (this.def.falls) return this.crumble(tiles, washed);
     const own = this.def.works?.itself,
       dry = f?.kind === 'gate' || (own && own.turn === b.turn);
     if (own && own.turn === b.turn) await notice(this.app, own.note);
     if (dry) await this.view.show(...tiles[0]!);
     await this.reshape(tiles, washed, !dry);
+  }
+  /** the river carries the boats on, and new ones come in from the north */
+  private async sail(s: Sailed) {
+    const b = this.b;
+    this.view.relay(b.rows, true);
+    if (s.moved.length) {
+      const o = this.def.boats!.list[s.moved[0]!.i]!;
+      await this.view.show(o.x, b.boats![s.moved[0]!.i]!.y! + o.h - 1);
+      sfx('wash');
+      await this.view.sail(b, s.moved, s.ways, (t, f) => this.app.tween(t, f));
+    }
+    this.view.field.change(b.rows, R.seen(b));
+    this.view.float(b);
+    this.view.sync(b.units);
+    this.top();
+    for (const i of s.came) {
+      const o = this.def.boats!.list[i]!;
+      await this.view.show(o.x, b.boats![i]!.y! + 1);
+      sfx('wash');
+      if (o.scene) await this.tell(o.scene);
+      else await notice(this.app, 'Another barge comes down the river.');
+    }
+    if (s.ways.some((w) => w.from[0] !== w.to[0] && R.byId(b, w.id)!.side === 'player')) sfx('miss');
+  }
+  /** part of the floor is gone; whoever stood there has climbed up again beside it */
+  private async crumble(tiles: [number, number][], hurt: { id: string; hurt: number }[]) {
+    const b = this.b;
+    await this.view.show(...tiles[Math.floor(tiles.length / 2)]!);
+    for (const [x, y] of tiles) this.fx.dust([x + 0.5, 0.1, y + 0.9], 1, 1);
+    sfx('door');
+    this.view.field.change(b.rows, R.seen(b));
+    this.top();
+    this.view.sync(b.units);
+    for (const w of hurt) this.fx.number(this.at(R.byId(b, w.id)!), String(w.hurt), 'hurt');
+    await this.app.wait(0.7 / settings.speed);
+    if (hurt.length)
+      await notice(
+        this.app,
+        `${hurt.length === 1 ? R.byId(b, hurt[0]!.id)!.name : `${hurt.length} people`} fell through the floor and climbed back up a ladder.`,
+      );
   }
   /** shows ground that has just changed, and whom the water has carried off */
   private async reshape(tiles: [number, number][], washed: { id: string; hurt: number }[], wet: boolean) {
@@ -348,6 +407,8 @@ export class Fight implements Scene {
     const soft = this.danger ? this.threats() : this.always();
     this.view.hint([...coming(this.b), ...this.levers]);
     if (this.b.goal.kind === 'fetch' && this.b.read !== undefined) this.view.aims(this.b.goal.tiles);
+    if (this.def.goal.kind === 'bells') this.view.aims(ringing(this.b));
+    if (this.def.goal.kind === 'boats') this.view.aims(tillers(this.b));
     this.view.expect(this.b.phase === 'player' && this.state !== 'place' ? expected(this.b) : []);
     if (this.def.goal.kind === 'free') this.view.aims(R.shut(this.b));
     // deep water says something only if somebody it concerns can be over it: ours for danger, the other side for a blow
@@ -533,7 +594,7 @@ export class Fight implements Scene {
           note();
         } else if (u) {
           this.panel(
-            unitCard(u),
+            unitCard(u, { b: this.b }),
             el(
               'div',
               'keys',
@@ -630,6 +691,10 @@ export class Fight implements Scene {
       if (this.def.scent && marked(b)) await teach(this.app, 'scent');
       if (b.turn === 1 && this.def.dark) await teach(this.app, this.def.dark.fog ? 'fog' : 'dark');
       if (b.turn === 1 && gloomed(b)) await teach(this.app, 'gloom');
+      if (b.turn === 1 && ['bells', 'boats', 'moot', 'winch', 'herd'].includes(b.goal.kind)) await teach(this.app, b.goal.kind);
+      if (b.turn === 1 && this.def.house) await teach(this.app, 'house');
+      if (payday(b).size) await teach(this.app, 'pays');
+      if (b.turn === 1 && b.units.some((u) => u.clever && u.side === 'enemy')) await teach(this.app, 'clever');
       if (b.turn === 2 && this.def.works) await teach(this.app, this.def.split === undefined ? 'levers' : 'gates');
       if (b.units.some((u) => u.side === 'player' && R.cls(u).plays)) await teach(this.app, 'pipe');
       if (b.read !== undefined) await teach(this.app, 'rising');
@@ -672,7 +737,14 @@ export class Fight implements Scene {
     if (a.ways) return this.tramp(a);
     if (!a.units.length) return;
     const [u] = a.units;
+    if (a.bell) {
+      await this.view.show(...a.bell);
+      sfx('bell');
+      this.fx.cast(this.spot(...a.bell));
+      await this.app.wait(0.9 / settings.speed);
+    }
     await this.view.show(u!.x, u!.y);
+    if (a.bell && this.b.turn <= this.def.bells!.first) await notice(this.app, 'The bell has called more of them.');
     if (a.note) await notice(this.app, a.note);
     this.view.sync(this.b.units);
     this.cover();
@@ -696,12 +768,14 @@ export class Fight implements Scene {
     const tip = show(this.app.ui, el('div', 'hurry', 'Hold a finger down to speed this up'));
     for (const u of [...b.units]) {
       if (u.side !== side || u.hp <= 0 || u.done || u.carriedBy) continue;
-      await this.carry(u, think(b, u));
+      do {
+        await this.carry(u, think(b, u));
+        if (await this.check()) {
+          hide(tip);
+          return;
+        }
+      } while (again(u) && (await this.encore(u)));
       u.done = true;
-      if (await this.check()) {
-        hide(tip);
-        return;
-      }
     }
     hide(tip);
     this.hurry = false;
@@ -714,6 +788,15 @@ export class Fight implements Scene {
     b.dawn = true;
     this.keep(b);
     await this.phase('player');
+  }
+  /** paid in advance: a coin over the head, and the same again */
+  private async encore(u: Unit) {
+    u.spent = 0;
+    if (this.hides(u)) return true;
+    this.fx.number(this.at(u), 'Again!', 'exp');
+    sfx('gold');
+    await this.app.wait(0.35 / settings.speed);
+    return true;
   }
   private async carry(u: Unit, o: Order) {
     const b = this.b,
@@ -786,8 +869,9 @@ export class Fight implements Scene {
       await notice(this.app, this.def.flow ? `${u.name} made it across.` : `${u.name} got through.`);
     } else if (A.kind === 'leave') {
       await this.vanish(u);
-      u.hp = 0;
+      escape(b, u);
       this.view.sync(b.units);
+      this.top();
       await notice(this.app, `${u.name} got away.`);
     } else await this.app.wait(0.08);
   }
@@ -855,6 +939,16 @@ export class Fight implements Scene {
     for (const id of f.dead) {
       const u = R.byId(b, id)!;
       await this.last(u);
+      if (u.lord && b.goal.kind === 'moot') {
+        const won = wonOver(b);
+        this.top();
+        await notice(
+          this.app,
+          won.includes(id)
+            ? `${u.name} is out of the fight, but the promise still counts.`
+            : `${u.name} is out of the fight, and can't be asked any more. You need ${b.goal.need} lords, and ${listening(b) < b.goal.need ? `only ${listening(b)} are left` : `${listening(b)} can still say yes`}.`,
+        );
+      }
     }
     for (const v of woke) this.view.pieces.get(v.id)!.hidden = this.view.unseen.has(v.id); // they are still seen for a moment
     if (b.paper && b.paper.got.length !== had && b.goal.kind === 'paper') {
@@ -862,6 +956,17 @@ export class Fight implements Scene {
       sfx('chest');
       this.top();
       if (left > 0) await notice(this.app, `That is one page! ${left > 1 ? `The other ${left} go` : 'The last one goes'} to ${R.byId(b, b.paper.by)!.name}.`);
+    }
+    if (f.stung) await this.stung(R.byId(b, f.stung.id)!, f.stung.won);
+    if (f.left) {
+      const u = R.byId(b, f.left)!,
+        say = this.def.quotes?.[u.id]?.leaves;
+      if (say) await talk(this.app, [[u.id, say]], this);
+      const p = this.view.pieces.get(u.id)!;
+      p.hidden = false;
+      await this.vanish(u);
+      this.view.sync(b.units);
+      await notice(this.app, `${u.name} rides off.`);
     }
     if (woke.length) await this.woken(woke);
     if (f.roused?.length) {
@@ -878,7 +983,7 @@ export class Fight implements Scene {
     for (const e of f.exp) {
       const u = R.byId(b, e.id)!;
       const up = f.ups.find((x) => x.id === e.id);
-      await this.learned(u, e.n, up);
+      await this.learned(u, { exp: e.n, from: e.from, up });
       if (up) await this.grown(u, up);
     }
     for (const r of f.ranks)
@@ -900,8 +1005,8 @@ export class Fight implements Scene {
     }
   }
   /** without battle scenes a number over the head has to do */
-  private async learned(u: Unit, n: number, up?: R.LevelUp) {
-    if (this.full) return gained(this.app, u, n, up);
+  private async learned(u: Unit, { exp: n, from, up }: R.Earned) {
+    if (this.full) return gained(this.app, u, n, from);
     if (n > 0 && u.hp > 0) {
       this.fx.number(this.at(u), `+${n} EXP`, 'exp');
       if (up) await this.app.wait(0.5);
@@ -929,6 +1034,28 @@ export class Fight implements Scene {
     if (!list?.length) return;
     await reportPage(this.app, this.b, list);
     delete this.b.report;
+  }
+  /** a lord has been struck by the wrong people, and thinks about it */
+  private async stung(v: Unit, won: boolean) {
+    const s = this.def.lords![v.id]!;
+    this.top();
+    await this.tell(s.stung);
+    if (won) await this.persuaded(v);
+  }
+  /** one more lord has heard enough */
+  private async persuaded(v: Unit) {
+    const g = this.def.goal,
+      n = wonOver(this.b).length,
+      need = g.kind === 'moot' ? g.need : 0;
+    this.top();
+    this.light();
+    sfx('join');
+    this.fx.cast(this.at(v));
+    await this.tell(this.def.lords![v.id]!.won);
+    await notice(
+      this.app,
+      `${v.name} is with you.${n === need ? ` That is enough. ${this.first().lead ? this.first().name : 'Tamsin'} can speak from the stone in the middle now.` : n < need ? ` ${need - n} more.` : ''}`,
+    );
   }
   /** their captain has fallen: the tin goes out of their eyes, and they leave the field */
   private async woken(list: Unit[]) {
@@ -967,7 +1094,7 @@ export class Fight implements Scene {
   /** last words, and gone */
   private async last(u: Unit) {
     const q = this.def.quotes?.[u.id]?.dies,
-      own = u.side === 'player' ? (this.b.casual || this.def.friendly ? CAST[u.id]?.hurts : (CAST[u.id]?.dies ?? CAST[u.id]?.hurts)) : undefined;
+      own = u.side === 'player' && !this.b.casual && !this.def.friendly ? (CAST[u.id]?.dies ?? CAST[u.id]?.hurts) : CAST[u.id]?.hurts;
     if (q) await talk(this.app, [[u.id, q]], this);
     else if (own) await talk(this.app, [[u.id, own ?? '', 'sad']], this);
     await this.vanish(u);
@@ -1055,7 +1182,7 @@ export class Fight implements Scene {
     p.keen = false;
     p.rest();
     if (r.exp) {
-      await this.learned(u, r.exp, r.up);
+      await this.learned(u, r);
       if (r.up) await this.grown(u, r.up);
     }
     if (r.broke) await this.news(u.id, `${u.name}'s ${r.broke} is used up.`);
@@ -1152,7 +1279,15 @@ export class Fight implements Scene {
     this.state = 'busy';
     this.waited = null;
     if (sure) await this.app.wait(0.25);
+    const turned = winds(this.b);
     R.endTurn(this.b);
+    if (turned) {
+      this.top();
+      sfx('door');
+      for (const [x, y] of R.spots(this.b.goal)) if (R.unitAt(this.b, x, y)) this.fx.dust([x + 0.5, 0.1, y + 0.6], 1, 1);
+      await this.app.wait(0.6 / settings.speed);
+      if (await this.check()) return;
+    }
     for (const u of this.b.units) if (u.side === 'player') u.done = false;
     this.view.sync(this.b.units);
     await this.phase('enemy');
@@ -1243,7 +1378,7 @@ export class Fight implements Scene {
     sfx('tap');
     if (u) {
       this.reachOf(u);
-      this.quiet(unitCard(u));
+      this.quiet(unitCard(u, { b: this.b }));
     } else {
       this.levers = 'Yy'.includes(R.letter(this.b, x, y)) ? turns(this.b, x, y) : [];
       this.light(new Map());
@@ -1303,7 +1438,7 @@ export class Fight implements Scene {
     this.view.point(u.x, u.y);
     this.light(m);
     this.view.arrow.mesh.visible = false;
-    const card = unitCard(u);
+    const card = unitCard(u, { b: this.b });
     if (!canto && this.toMove().length > 1) this.withNext(card);
     this.panel(
       card,
@@ -1564,7 +1699,9 @@ export class Fight implements Scene {
       all = this.b.units.filter((v) => v !== u && v.hp > 0 && !v.carriedBy && !this.hides(v));
     return {
       // whoever is asleep comes last: nobody is offered a sleeper while somebody else is there to strike
-      foes: all.filter((v) => R.foes(u, v) && R.weapons(u).some((w) => near(R.item(w).range!, v))).sort((p, q) => Number(asleep(p)) - Number(asleep(q))),
+      foes: all
+        .filter((v) => R.foes(u, v) && R.weapons(u).some((w) => near(R.item(w).range!, v)))
+        .sort((p, q) => Number(asleep(p) || !!p.home) - Number(asleep(q) || !!q.home)),
       friends: all.filter((v) => !R.foes(u, v) && R.staves(u).some((s) => near(R.item(s).range!, v) && R.canHelp(s, v))),
       beside: all.filter((v) => R.dist(u, v) === 1),
     };
@@ -1604,6 +1741,13 @@ export class Fight implements Scene {
     const g = b.goal,
       d = this.def;
     if (g.kind === 'seize' && u.lead && g.x === u.x && g.y === u.y) push('seize', 'Seize', () => void this.seize(), 'gold');
+    if (g.kind === 'bells' && ringing(b).some(([x, y]) => x === u.x && y === u.y)) push('bell', 'Silence it', () => void this.silence(), 'gold');
+    if (g.kind === 'boats' && tillers(b).some(([x, y]) => x === u.x && y === u.y)) push('moor', 'Stop the barge', () => void this.moor(), 'gold');
+    if (g.kind === 'moot' && u.lead && g.x === u.x && g.y === u.y && wonOver(b).length >= g.need) push('talk', 'Speak', () => void this.seize(), 'gold');
+    const lords = near.beside.filter((v) => canSway(u, v));
+    if (lords.length) push('talk', 'Persuade', () => void this.persuade(lords), 'gold');
+    const homely = near.beside.filter((v) => canDismiss(b, u, v));
+    if (homely.length) push('talk', 'Send home', () => void this.dismiss(homely), 'gold');
     if (g.kind === 'escape' && u.lead && g.x === u.x && g.y === u.y)
       push(
         'escape',
@@ -1751,6 +1895,79 @@ export class Fight implements Scene {
     if (await this.check()) return;
     this.keep(b);
     this.idle();
+  }
+  /** the rope is cut or tied up: nobody else is called from here */
+  private async silence() {
+    const u = this.plan!.u,
+      b = this.b;
+    this.state = 'busy';
+    this.panel();
+    this.light(new Map());
+    b.flags[`seen:${u.x},${u.y}`] = true;
+    this.seal();
+    this.view.field.change(b.rows, R.seen(b));
+    this.fx.dust([u.x + 0.5, 0.1, u.y + 0.9], 1, 1);
+    sfx('block');
+    this.top();
+    await this.app.wait(0.5);
+    const n = ringing(b).length;
+    if (n) await notice(this.app, n === 1 ? 'This bell is silent. One more still rings.' : `This bell is silent. ${n} more still ring.`);
+    await this.after();
+  }
+  private async moor() {
+    const u = this.plan!.u,
+      b = this.b;
+    this.state = 'busy';
+    this.panel();
+    this.light(new Map());
+    moor(b, u.x, u.y);
+    this.seal();
+    sfx('block');
+    this.top();
+    await this.app.wait(0.4);
+    if (!R.verdict(b)) await notice(this.app, `${u.name} throws the tiller over, and the barge runs onto the bank. It stays where it is now.`);
+    await this.after();
+  }
+  /** a word with a lord, who makes up their mind after two of them */
+  private async persuade(list: Unit[]) {
+    const u = this.plan!.u,
+      b = this.b,
+      v = list.length > 1 ? await this.which(list, 'Whom do you talk to?') : list[0]!;
+    if (!v) return this.toMenu();
+    this.state = 'busy';
+    this.panel();
+    this.light(new Map());
+    const s = this.def.lords![v.id]!,
+      own = u.id === v.lord!.ear,
+      won = sway(b, v, u.id);
+    this.seal();
+    this.top();
+    if (own || !won) await this.tell(own ? s.ear : s.first);
+    if (won) await this.persuaded(v);
+    else await notice(this.app, `${v.name} is listening. One more good word, and it is enough. ${u.name} has said what there is to say.`);
+    await this.after();
+  }
+  /** somebody of the household puts down the pan and goes */
+  private async dismiss(list: Unit[]) {
+    const u = this.plan!.u,
+      b = this.b,
+      v = list.length > 1 ? await this.which(list, 'Who should go home?') : list[0]!;
+    if (!v) return this.toMenu();
+    this.state = 'busy';
+    this.panel();
+    this.light(new Map());
+    R.depart(b, v);
+    const e = R.earn(b, u, 10);
+    this.seal();
+    const n = b.units.filter((q) => q.home && q.carriedBy === OUT).length,
+      say = this.def.house!.says;
+    await talk(this.app, [[v.id, say[(n - 1) % say.length]!]], this);
+    await this.vanish(v);
+    this.view.sync(b.units);
+    this.top();
+    await this.learned(u, e);
+    if (e.up) await levelUp(this.app, u, e.up);
+    await this.after();
   }
   private async seize() {
     this.state = 'busy';
@@ -1905,6 +2122,10 @@ export class Fight implements Scene {
       this.state = 'aim';
       return this.showAim();
     }
+    if (A.kind === 'attack' && A.d.home && !(await this.ask(this.def.house!.ask.replace('{name}', A.d.name), 'Strike', 'No'))) {
+      this.state = 'aim';
+      return this.showAim();
+    }
     this.state = 'busy';
     this.panel();
     this.left = true;
@@ -1922,12 +2143,12 @@ export class Fight implements Scene {
     this.panel();
     d.items.splice(d.items.indexOf(c), 1);
     u.items.push({ id: c.id, uses: c.uses });
-    const up = R.gain(this.b, u, 10);
+    const e = R.earn(this.b, u, 10);
     this.seal();
     sfx('gold');
     await notice(this.app, [itemIcon(c.id), `${u.name} took ${an(R.item(c).name)}.`]);
-    await this.learned(u, 10, up);
-    if (up) await levelUp(this.app, u, up);
+    await this.learned(u, e);
+    if (e.up) await levelUp(this.app, u, e.up);
     await this.after();
   }
   private async chat(t: NonNullable<Def['talks']>[number]) {
@@ -2188,7 +2409,7 @@ export class Fight implements Scene {
     await this.app.wait(0.45);
     p.keen = false;
     p.rest();
-    await this.learned(u, r.exp, r.up);
+    await this.learned(u, r);
     if (r.up) await this.grown(u, r.up);
     await this.after();
   }
@@ -2381,7 +2602,7 @@ export class Fight implements Scene {
     this.view.point(u.x, u.y);
     this.watched = u.id;
     this.reachOf(u);
-    this.quiet(unitCard(u));
+    this.quiet(unitCard(u, { b: this.b }));
   }
   /** gives up on this battle */
   leave(why: Leave) {

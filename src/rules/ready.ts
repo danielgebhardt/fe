@@ -15,7 +15,7 @@ const left = (u: Unit, l: Carried[]) => {
 /** what is wrong, in a sentence; nothing if they are ready */
 export const worry = (u: Unit, rule?: Rule): string | null => worries(u, rule)[0] ?? null;
 /** everything that is wrong, a sentence each */
-function worries(u: Unit, rule?: Rule): string[] {
+export function worries(u: Unit, rule?: Rule): string[] {
   const own = u.items.filter((c) => tool(c) && canUse(u, item(c))),
     l = rule ? brings(rule, u).filter(tool) : own;
   if (!l.length && cls(u).plays) return [];

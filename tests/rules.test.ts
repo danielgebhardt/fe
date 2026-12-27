@@ -8,14 +8,17 @@ import {
   canSteal,
   doorLeft,
   drop,
+  earn,
   expFor,
   fell,
   fight,
   forecast,
   gain,
+  heals,
   item,
   landing,
   path,
+  pipe,
   promote,
   reach,
   rescue,
@@ -241,6 +244,36 @@ describe('people', () => {
       expect(Object.keys(up.gains).length).toBeGreaterThan(0);
     }
   });
+  it('are told only what they really learned: nothing at level 20, and never from below zero', () => {
+    for (const cls of ['soldier', 'general'])
+      for (const [level, exp] of [
+        [20, 0],
+        [19, 99],
+        [19, 5],
+        [5, 40],
+      ] as const) {
+        const u = Object.assign(at(hero('hob'), 0, 0), { level, exp }),
+          v = at(hero('edda'), 0, 1),
+          foe = bad(cls, ['ironlance'], 1, 0, 12),
+          b = field([u, v, foe]),
+          staff = { id: 'heal', uses: 9 };
+        foe.hp = 1;
+        const told = [
+          () => fight(b, u, u.items[0]!, foe).exp.map((e) => ({ exp: e.n, from: e.from })),
+          () => [heals(b, u, staff, v)],
+          () => [pipe(b, u, v)],
+          () => [earn(b, u, 10)],
+        ];
+        for (const f of told) {
+          Object.assign(u, { level, exp });
+          for (const e of f()) {
+            expect(e.from).toBe(level === 20 ? 0 : exp);
+            if (level === 20) expect(e.exp).toBe(0);
+            else expect((e.from + e.exp) % 100).toBe(u.exp);
+          }
+        }
+      }
+  });
   it('learn less from weak foes, more from kills and from bosses', () => {
     const u = hero('edda'),
       weak = bad('soldier', ['ironlance'], 0, 0, 1),
@@ -249,6 +282,18 @@ describe('people', () => {
     expect(expFor(u, weak, true, true)).toBeGreaterThan(expFor(u, weak, true, false));
     u.level = 19;
     expect(expFor(u, weak, true, false)).toBeLessThan(10);
+  });
+  it('learn at two fifths of the pace once they are promoted, whatever they do, and always something', () => {
+    const b = start('c2', { units: [hero('tamsin'), hero('edda')], bonds: {}, ranks: {}, gold: 0, convoy: [], casual: true }, null, 1),
+      u = hero('edda');
+    for (const n of [1, 2, 12, 26, 60, 100]) {
+      Object.assign(u, { cls: 'swordmaster', level: 5, exp: 0 });
+      expect(CLASSES[u.cls]!.tier).toBe(2);
+      expect(earn(b, u, n).exp).toBe(Math.ceil(n * 0.4));
+      Object.assign(u, { cls: hero('edda').cls, level: 5, exp: 0 });
+      expect(earn(b, u, n).exp).toBe(n);
+    }
+    expect(earn(b, u, 0).exp).toBe(0);
   });
   it('may choose between two classes, and never pass what a class allows', () => {
     for (const c of Object.values(CLASSES)) {
@@ -329,7 +374,7 @@ describe('from battle to battle', () => {
     for (const id of Object.keys(BATTLES))
       if (id !== 'p0')
         expect(
-          start(id, g.co, null, 1, undefined, g.lost).units.some((u) => u.id === 'garrick'),
+          start(id, g.co, null, 1, undefined, g.lost).units.some((u) => u.id === 'garrick' && u.side === 'player'), // (somebody the story can't lose may still be met on the other side)
           id,
         ).toBe(false);
   });
@@ -438,7 +483,7 @@ describe('walking and arriving', () => {
         const said = expected(b).length,
           came = arrivals(b, 'enemy')
             .flatMap((x) => x.units)
-            .filter((u) => u.side === 'enemy');
+            .filter((u) => u.side === 'enemy' && !u.march); // sleepers of a column come every turn, as the line under the goal says
         expect(said, d.id).toBeGreaterThanOrEqual(came.length);
         expect(
           came.every((u) => u.done),

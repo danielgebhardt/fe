@@ -12,16 +12,16 @@ export const LAND = [
   '^^f......fff^^^ff.^^^^^ff..:..f^^ff:s~',
   '^f...mm.....ff....^^^^ff...::..fff.:s~',
   '^f..mmmm.m....H...^^^ff....T::::::::Hs',
-  'f..mm~mmmm.......f^^^f~~....:....f.:s~',
+  'f..mm~mmmm...::..f^^^f~~....:....f.:s~',
   'f...mm~mm.:::::...^^f~~~f...:...ff.:~~',
-  '......~mm...ff:.f.^^f~~~:...:..ccc.:~~',
-  '.f..~~~~~.....:...^ff..f:...:..cCc.:s~',
+  '......~mm...ff:.f.^^:~~~:...:..ccc.:~~',
+  '.f..~~~~~.....:...^f:..f:...:..cCc.:s~',
   '..~~~~~~~~....:::::::::::::::::::..:s~',
   '~~scccs~~~....:.f.ff..ff....:......:s~',
   '~~scCcs~~::::::...f....f....:...f..:fs',
   '~~~s|s~~~~~~~~|~~~~~~~~~~~~~|~~~~~~z~~',
   '~~~~|~~~~~~~~~|~~~~~~~~~~~~~|~~~~~~z~~',
-  '.~~~|~~~~..f..:..ff..ff.....:..H::::H~',
+  '.~~~|~~~~..f..::::::.ff.....:..H::::H~',
   '..s.:...f.hh:::.....f.....H.::::...f.s',
   '....:::::::::::.f...........:..:..LL..',
   '.f..:...f..hh......k.M......:..:::....',
@@ -58,6 +58,8 @@ export type Place = {
   /** whose story it is: nobody else can go there without them */ who?: string;
   /** one of these has to be there */ any?: string[];
   /** a tower: small battles one above the other, which can be fought again */ floors?: string[];
+  /** the first floor that stays shut until these battles are won */ higher?: { floor: string; needs: string[] };
+  /** another battle at a place that has had one: once it can be fought, the older entry isn't shown any more, but its shop stays */ over?: string;
 };
 export const PLACES: Place[] = [
   {
@@ -328,11 +330,90 @@ export const PLACES: Place[] = [
     after: 'A wooded valley with bees in it. The honey is for sale again, and nobody has to hand it over.',
   },
   {
+    id: 'fenwick',
+    name: 'Fenwick',
+    at: [14, 12],
+    battle: 'c14',
+    needs: ['c13'],
+    special: 'lantern',
+    goods: ['steelsword', 'steellance', 'steelaxe', 'steelbow', 'silversword', 'silverbow', 'blaze', 'bolt', 'dawnray', 'physic', 'mend', 'elixir', 'torch'],
+    text: 'A market town with three bell towers. They ring at every second hour, and nobody in the town has slept for weeks.',
+    after: 'A market town with three bell towers. They ring for bread, for the ferry and hardly ever for a fire.',
+  },
+  {
+    id: 'towpath',
+    name: 'The Towpath',
+    at: [9, 18],
+    battle: 'c15',
+    needs: ['c14'],
+    then: ['ambrose'],
+    text: 'Barges go down the river to Calloway here, and come back empty. They used to carry turnips.',
+    after: 'Three barges lie at the bank here. They belong to the people who built them again.',
+  },
+  {
+    id: 'moot',
+    name: 'Kingsmoot',
+    at: [20, 14],
+    battle: 'c16',
+    needs: ['c15'],
+    then: ['ottilie'],
+    special: 'crookedlance',
+    goods: ['silversword', 'silverlance', 'silveraxe', 'silverbow', 'horselance', 'halberd', 'frost', 'leech', 'dawnray', 'physic', 'restore', 'elixir'],
+    text: 'A ring of old stones on a hill. The lords of the Marches meet here when one of them calls, and argue about who sits where.',
+    after: 'A ring of old stones on a hill. A few traders have stayed, because wherever lords have been, somebody forgets a purse.',
+  },
+  {
+    id: 'watch2',
+    name: 'The Old Watch',
+    at: [28, 11],
+    over: 'watch',
+    battle: 'c17',
+    needs: ['c16'],
+    then: ['garrick'],
+    text: 'The old fort on the north road. One knight holds the gate for the regent, and not even a hen has got past him.',
+    after: 'The gate of the old fort stands open, and wagons go through it all day. Somebody has oiled the hinges.',
+  },
+  {
+    id: 'fallow',
+    name: 'Fallow Farm',
+    at: [7, 23],
+    battle: 's9',
+    needs: ['c14'],
+    side: true,
+    any: ['corbin', 'wystan'],
+    text: 'The best horses in the south come from here. Somebody has left all the stable doors open.',
+    after: 'The best horses in the south come from here. A brown mare with one white foot is not for sale.',
+  },
+  {
+    id: 'willow',
+    name: 'Willow Landing',
+    at: [19, 21],
+    battle: 's10',
+    needs: ['c15'],
+    side: true,
+    who: 'magnus',
+    text: 'An old landing on the Ash, with a winch that nobody uses. A pole sticks out of the water there.',
+    after: 'An old landing on the Ash. A ferry lies on the bank, and somebody has begun to nail new boards on her.',
+  },
+  {
+    id: 'ferrers2',
+    name: 'Ferrers',
+    at: [29, 3],
+    over: 'ferrers',
+    battle: 's11',
+    needs: ['c16'],
+    who: 'lucan',
+    side: true,
+    text: 'There is a light in every window of the hall, and the whole market smells of roast goose. Lucan has not invited anybody.',
+    after: "Lucan's home. The hall is open to everybody now, and the big chair belongs to a cat.",
+  },
+  {
     id: 'tower',
     name: "Percival's Tower",
     at: [33, 27],
     needs: ['c9'],
-    floors: ['t1', 't2', 't3', 't4'],
+    floors: ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'],
+    higher: { floor: 't5', needs: ['s2', 'c15'] },
     text: 'A ruined tower behind Fairlawn, full of people who would rather not go to Calloway. They fight each other for pie.',
   },
 ];
@@ -340,10 +421,47 @@ export const place = (id: string) => PLACES.find((p) => p.id === id)!;
 export const byBattle = (id: string) => PLACES.find((p) => p.battle === id || p.floors?.includes(id))!;
 export const open = (p: Place, done: string[], /** fallen for good, or gone their own way for now */ missing: string[] = []) =>
   p.needs.every((n) => done.includes(n)) && !((p.who ? missing.includes(p.who) : p.any?.every((id) => missing.includes(id))) && !done.includes(p.battle!));
+/** what can be bought here, also when something else is going on at the same place */
+export const shopOf = (p: Place): Place | undefined => (p.goods ? p : p.over ? shopOf(place(p.over)) : undefined);
+/** the entry that stands for a place now */
+export const latest = (p: Place, done: string[], missing: string[] = []): Place => {
+  const q = PLACES.find((o) => o.over === p.id && open(o, done, missing));
+  return q ? latest(q, done, missing) : p;
+};
 /** the story's next battle, if there is one */
 export const nextOf = (done: string[]) => PLACES.find((p) => p.battle && !p.side && !done.includes(p.battle) && open(p, done));
 /** everything there is to play, in the order somebody plays it who leaves nothing out */
-export const WHOLE = ['p0', 'c1', 's1', 'c2', 'c3', 's2', 'c4', 's3', 'c5', 'c6', 'c7', 's4', 'c8', 'c9', 's5', 'c10', 's6', 'c11', 's7', 'c12', 'c13', 's8'];
+export const WHOLE = [
+  'p0',
+  'c1',
+  's1',
+  'c2',
+  'c3',
+  's2',
+  'c4',
+  's3',
+  'c5',
+  'c6',
+  'c7',
+  's4',
+  'c8',
+  'c9',
+  's5',
+  'c10',
+  's6',
+  'c11',
+  's7',
+  'c12',
+  'c13',
+  's8',
+  'c14',
+  's9',
+  'c15',
+  's10',
+  'c16',
+  's11',
+  'c17',
+];
 /** who comes to the company in which battle */
 export const COMES: Record<string, string[]> = {
   p0: ['tamsin', 'garrick', 'edda'],
@@ -359,4 +477,8 @@ export const COMES: Record<string, string[]> = {
   c11: ['tolly'],
   c12: ['jory'],
   s8: ['idris'],
+  c15: ['ambrose'],
+  c16: ['ottilie'],
+  c17: ['garrick'],
+  t8: ['percival'],
 };

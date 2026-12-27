@@ -6,6 +6,7 @@ import { gloomed } from './dark.ts';
 import { heir, scent, snatch } from './ground.ts';
 import { CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
+import { aloof, away, hurry, listening, payday, ringing, runners, struckHome, sway, wind, winds, wonOver } from './feats.ts';
 
 export const cls = (u: Unit) => CLASSES[u.cls]!;
 export const item = (c: Carried | string): Item => {
@@ -157,6 +158,8 @@ export function aid(b: Battle, u: Unit, x = u.x, y = u.y): Aid {
 
 export type Odds = { dmg: number; hit: number; crit: number; times: number; can: boolean; tri: -1 | 0 | 1; eff: boolean; as: number; weapon?: Carried };
 export type Forecast = { a: Odds; d: Odds; dist: number };
+/** what each half of a pair gains beside the other */
+export const PAIR = { dmg: 4, hit: 10 };
 function odds(b: Battle, u: Unit, w: Carried | undefined, v: Unit, vw: Carried | undefined, d: number, ux: number, uy: number): Odds {
   const i = w && item(w),
     vi = vw && item(vw),
@@ -170,11 +173,14 @@ function odds(b: Battle, u: Unit, w: Carried | undefined, v: Unit, vw: Carried |
     h = aid(b, u, at.x, at.y),
     g = aid(b, v),
     t = has(v, 'fly') ? { def: 0, avo: 0 } : terrain(b, v.x, v.y);
+  // the two halves of one weapon, side by side
+  const both =
+    !!i.pair && b.units.some((q) => q !== u && q.hp > 0 && !q.carriedBy && !foes(u, q) && dist(q, at) === 1 && q.items.some((c) => c.id === i.pair)) ? 1 : 0;
   const near = !!i.magic && !(i.kind === 'sword' && d === 1),
     wrank = i.kind !== 'use' && i.kind !== 'key' && rankOf(u.wexp[i.kind] ?? 0) === 'S';
-  const atk = stat(u, 'pow') + (i.mt! + tri) * (eff ? 3 : 1) + h.atk,
+  const atk = stat(u, 'pow') + (i.mt! + tri) * (eff ? 3 : 1) + h.atk + both * PAIR.dmg,
     def = (near ? stat(v, 'res') : stat(v, 'def')) + t.def + g.def;
-  const hit = i.hit! + stat(u, 'skl') * 2 + Math.floor(stat(u, 'lck') / 2) + tri * 15 + h.hit + (wrank ? 5 : 0),
+  const hit = i.hit! + stat(u, 'skl') * 2 + Math.floor(stat(u, 'lck') / 2) + tri * 15 + h.hit + both * PAIR.hit + (wrank ? 5 : 0),
     avo = vas * 2 + stat(v, 'lck') + t.avo + g.avo;
   const crit = i.crit! + Math.floor(stat(u, 'skl') / 2) + (cls(u).crit ?? 0) + h.crit + (wrank ? 5 : 0) - stat(v, 'lck') - g.dodge;
   const asleep = v.status?.some((s) => s.kind === 'sleep');
@@ -193,13 +199,16 @@ function odds(b: Battle, u: Unit, w: Carried | undefined, v: Unit, vw: Carried |
 /** what a fight would look like, from a given tile */
 export function forecast(b: Battle, a: Unit, w: Carried, d: Unit, x = a.x, y = a.y): Forecast {
   const n = dist({ x, y }, d),
+    better = d.clever ? weapons(d).find((c) => inRange(item(c), n) && triangle(item(c), item(w)) > 0) : undefined,
     dw = d.status?.some((s) => s.kind === 'sleep')
       ? undefined
-      : armed(d) && inRange(item(armed(d)!), n)
-        ? armed(d)
-        : weapons(d).find((c) => inRange(item(c), n)) && d.side === 'enemy'
-          ? weapons(d).find((c) => inRange(item(c), n))
-          : armed(d);
+      : better
+        ? better
+        : armed(d) && inRange(item(armed(d)!), n)
+          ? armed(d)
+          : weapons(d).find((c) => inRange(item(c), n)) && d.side === 'enemy'
+            ? weapons(d).find((c) => inRange(item(c), n))
+            : armed(d);
   const A = odds(b, a, w, d, dw, n, x, y);
   // the defender's own ground counts for them, the attacker's for the attacker
   const px = a.x,
@@ -209,8 +218,13 @@ export function forecast(b: Battle, a: Unit, w: Carried, d: Unit, x = a.x, y = a
   const D = odds(b, d, dw, a, w, n, d.x, d.y);
   a.x = px;
   a.y = py;
+  // on some floors of the tower nobody strikes back, and nobody of the company lifts a hand against people who only do as they are told
+  if (b.rule === 'polite' || (a.home && d.side === 'player')) Object.assign(D, { can: false, dmg: 0, hit: 0, crit: 0, times: 0, tri: 0, eff: false });
+  if (metBoss(b, a, d)) A.dmg = 0;
   return { a: A, d: D, dist: n };
 }
+/** the top floor: everybody may attack the host only once, and any more attacks do nothing */
+export const metBoss = (b: Battle, a: Unit, d: Unit) => b.rule === 'once' && a.side === 'player' && !!d.boss && !!b.flags[`met:${a.id}`];
 
 export type Blow = { by: 'a' | 'd'; hit: boolean; crit: boolean; dmg: number; hpA: number; hpD: number; broke?: string; heal?: number };
 export type LevelUp = { id: string; level: number; gains: Partial<Record<Stat, number>> };
@@ -218,7 +232,7 @@ export type Fight = {
   a: string;
   d: string;
   blows: Blow[];
-  exp: { id: string; n: number }[];
+  /** `from` = what they had before */ exp: { id: string; n: number; from: number }[];
   ups: LevelUp[];
   dead: string[];
   far: boolean;
@@ -230,6 +244,8 @@ export type Fight = {
   ranks: { id: string; kind: Kind; rank: string }[];
   /** the Sworn who woke up because their captain fell */ woke?: string[];
   /** who was woken by the noise */ roused?: string[];
+  /** has had enough, and rides off */ left?: string;
+  /** a lord who was struck by the other side: that is a good word, too. `won`: it was enough */ stung?: { id: string; won: boolean };
   drop?: { to: string; item: string; /** the hands were full, and this went to the wagon instead */ wagon?: string };
 };
 
@@ -391,11 +407,9 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
     if (v.hp <= 0) u.wins = (u.wins ?? 0) + 1;
     if (u.side !== 'player') continue;
     const n = x && !slept ? expFor(u, v, dealt > 0, v.hp <= 0) : 0; // nobody learns anything from striking a sleeper
-    if (n) {
-      out.exp.push({ id: u.id, n });
-      const up = gain(b, u, n);
-      if (up) out.ups.push(up);
-    }
+    const e = earn(b, u, n);
+    if (e.exp) out.exp.push({ id: u.id, n: e.exp, from: e.from });
+    if (e.up) out.ups.push(e.up);
   }
   for (const u of [a, d])
     if (u.hp <= 0) {
@@ -408,6 +422,13 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
       if (w.length) out.woke = w;
     }
   snatch(b);
+  if (b.rule === 'once' && a.side === 'player' && d.boss) b.flags[`met:${a.id}`] = true;
+  if (aloof(d) && d.hp > 0 && a.hunts && dealtA && !d.lord!.heard.includes('*blow')) out.stung = { id: d.id, won: sway(b, d, '*blow') };
+  for (const u of [a, d])
+    if (u.leaves && u.hp > 0 && u.hp <= u.stats.hp * u.leaves) {
+      out.left = u.id;
+      depart(b, u);
+    }
   const roused = a.side === 'player' ? startle(b, [a, d]).map((v) => v.id) : [];
   if (roused.length) out.roused = roused;
   if (a.side === 'player' && d.side !== 'player')
@@ -466,7 +487,7 @@ export function wake(b: Battle, u: Unit): string[] {
     for (const v of near) depart(b, v);
     return near.map((v) => v.id);
   }
-  if (!u.boss || !u.sworn || u.side !== 'enemy') return [];
+  if (!u.boss || !u.sworn || u.side !== 'enemy' || b.goal.kind === 'bells') return []; // (a bell holds them as well as a captain does)
   b.flags.awake = true;
   const free = b.units.filter((v) => v.sworn && v.side === 'enemy' && v.hp > 0 && !v.iron && !v.carriedBy);
   for (const v of free) depart(b, v);
@@ -524,6 +545,17 @@ export function gain(b: Battle, u: Unit, n: number): LevelUp | undefined {
     }
   return g;
 }
+/** what somebody really learned, and from where the bar starts: nothing at all once they are as far as they can get, and no more than the last level takes */
+export type Earned = { exp: number; from: number; up?: LevelUp };
+/** those of the second class have less left to learn: without this the best are at the last level two thirds into the story (`tools/levels.ts`) */
+const SETTLED = 0.4;
+export function earn(b: Battle, u: Unit, full: number): Earned {
+  const from = u.exp,
+    n = cls(u).tier === 2 ? Math.ceil(full * SETTLED) : full;
+  if (u.level >= 20 || n <= 0) return { exp: 0, from };
+  const up = gain(b, u, n);
+  return { exp: u.level >= 20 ? Math.min(n, 100 - from) : n, from, up };
+}
 export function promote(u: Unit, to: string): Partial<Stats> {
   const c = CLASSES[to]!,
     g = c.gain!,
@@ -558,7 +590,7 @@ export const grow = (b: Battle, a: string, c: string, n: number) => {
 };
 
 // ------------------------------------------------------------------ helping and other deeds
-export function heals(b: Battle, u: Unit, c: Carried, v: Unit): { n: number; exp: number; up?: LevelUp; rank?: string; broke?: string } {
+export function heals(b: Battle, u: Unit, c: Carried, v: Unit): { n: number; rank?: string; broke?: string } & Earned {
   const i = item(c),
     before = v.hp;
   if (i.staff === 'heal' || i.staff === 'mend' || i.staff === 'physic') v.hp = Math.min(v.stats.hp, v.hp + i.heal! + stat(u, 'pow'));
@@ -568,7 +600,7 @@ export function heals(b: Battle, u: Unit, c: Carried, v: Unit): { n: number; exp
     broke = wear(b, u, c),
     exp = u.side === 'player' ? Math.min(100, 25 + Math.floor(i.price / i.uses / 20) + (cls(u).tier === 1 ? 1 : 0)) : 0;
   grow(b, u.id, v.id, 2);
-  return { n: v.hp - before, exp, up: exp ? gain(b, u, exp) : undefined, rank, broke };
+  return { n: v.hp - before, ...earn(b, u, exp), rank, broke };
 }
 export const canHelp = (c: Carried, v: Unit) => {
   const i = item(c);
@@ -615,7 +647,7 @@ export function drink(b: Battle, u: Unit, c: Carried): { hp: number; stat?: stri
 }
 /** how heavy a person somebody can carry */
 export const strength = (u: Unit) => (cls(u).traits?.some((t) => t === 'horse' || t === 'fly') ? 25 - u.stats.con : u.stats.con - 1);
-export const canRescue = (u: Unit, v: Unit) => u !== v && !u.carries && !v.carries && !v.carriedBy && !foes(u, v) && strength(u) >= v.stats.con;
+export const canRescue = (u: Unit, v: Unit) => u !== v && !v.lord && !u.carries && !v.carries && !v.carriedBy && !foes(u, v) && strength(u) >= v.stats.con;
 export function rescue(u: Unit, v: Unit) {
   u.carries = v.id;
   v.carriedBy = u.id;
@@ -672,6 +704,7 @@ export function rested(u: Unit) {
   u.done = false;
   u.spent = 0;
   u.past = undefined;
+  u.paid = undefined;
 }
 /** what every turn alone gives to one of two who have never fought alone */
 export const RAGE = { pow: 2, skl: 2, spd: 1, most: 5 };
@@ -683,10 +716,10 @@ function widowed(b: Battle): Unit | undefined {
 /** a piper lets somebody beside them who has finished act once more */
 export const canPlay = (u: Unit, v: Unit) =>
   !!cls(u).plays && v !== u && v.side === u.side && v.hp > 0 && v.done && !v.carriedBy && !cls(v).plays && !asleep(v) && dist(u, v) === 1;
-export function pipe(b: Battle, u: Unit, v: Unit): { exp: number; up?: LevelUp } {
+export function pipe(b: Battle, u: Unit, v: Unit): Earned {
   rested(v);
   grow(b, u.id, v.id, 1);
-  return { exp: PIPE, up: gain(b, u, PIPE) };
+  return earn(b, u, PIPE);
 }
 const PIPE = 12;
 /** a side's turn begins: forts heal, poison bites, sleepers wake, and guards notice who stands before them */
@@ -727,9 +760,11 @@ export function begin(b: Battle, side: Side): Dawn {
     for (const k of ['pow', 'skl', 'spd'] as const) alone.stats[k] += RAGE[k];
     out.push({ id: alone.id, rage: alone.rage });
   }
+  const rich = side === 'enemy' ? payday(b) : new Set<string>();
   for (const u of b.units) {
     if (u.side !== side || u.hp <= 0) continue;
     rested(u);
+    if (rich.has(u.id)) u.paid = true;
     const t = terrain(b, u.x, u.y);
     if (t.heal && u.hp < u.stats.hp && !u.carriedBy) {
       const n = Math.min(u.stats.hp - u.hp, Math.max(1, Math.floor((u.stats.hp * t.heal) / 100)));
@@ -752,8 +787,9 @@ export function begin(b: Battle, side: Side): Dawn {
   }
   return out;
 }
-/** at the end of the player's turn, those who stand side by side come to know each other */
+/** at the end of the player's turn, those who stand side by side come to know each other, and a winch goes as far as it was turned */
 export function endTurn(b: Battle) {
+  wind(b);
   const p = b.units.filter((u) => u.side === 'player' && u.hp > 0);
   for (let i = 0; i < p.length; i++)
     for (let j = i + 1; j < p.length; j++)
@@ -768,6 +804,7 @@ export function behind(b: Battle): Unit[] {
 }
 export function verdict(b: Battle): 'won' | 'lost' | undefined {
   if (b.units.some((u) => u.lead && u.hp <= 0) || b.flags.lost) return 'lost';
+  if (struckHome(b) > (BATTLES[b.id]?.house?.most ?? 99)) return 'lost';
   const g = b.goal,
     foesLeft = b.units.filter((u) => u.side === 'enemy' && u.hp > 0 && !u.carriedBy);
   if (g.kind === 'rout' && !foesLeft.length && !b.flags.more) return 'won';
@@ -789,6 +826,14 @@ export function verdict(b: Battle): 'won' | 'lost' | undefined {
     const v = unitAt(b, g.x, g.y);
     if (v?.side === 'enemy') return 'lost';
     if (b.turn > g.turns || (!foesLeft.length && !b.flags.more)) return 'won';
+  }
+  if (g.kind === 'bells' && !ringing(b).length) return 'won';
+  if (g.kind === 'boats' && b.boats?.every((s) => s.still)) return 'won';
+  if (g.kind === 'winch' && (b.wound ?? 0) >= g.need) return 'won';
+  if (g.kind === 'moot' && listening(b) < g.need) return 'lost';
+  if (g.kind === 'herd') {
+    if (away(b) > g.spare) return 'lost';
+    if (!runners(b).some((u) => u.hp > 0 && !u.carriedBy)) return 'won';
   }
   if (g.kind === 'paper' && b.paper && (b.paper.got.length >= g.pages || (byId(b, b.paper.by)?.hp ?? 0) <= 0)) return 'won';
   if (g.kind === 'catch') {
@@ -821,6 +866,9 @@ export function pens(b: Battle): { open: number; lost: number; left: number } {
 /** nothing was lost that could have been: every cart across, every pen opened, no guard any the wiser */
 export function perfect(b: Battle): boolean {
   const g = b.goal;
+  if (g.kind === 'moot') return wonOver(b).length === g.ids.length;
+  if (g.kind === 'herd') return !away(b);
+  if (BATTLES[b.id]?.house) return !struckHome(b);
   return g.kind === 'paper'
     ? !b.units.some((u) => u.side === 'enemy' && u.hp <= 0 && !b.paper?.got.includes(u.id))
     : g.kind === 'bring'
@@ -840,9 +888,12 @@ export const witnessed = (b: Battle): string[] => [
   ...(BATTLES[b.id]?.returns && b.units.some((u) => u.side === 'player' && u.back) ? ['back'] : []),
   // who has talked to whom in it
   ...(BATTLES[b.id]?.talks ?? []).filter((t) => b.flags[t.scene]).map((t) => `heard:${t.scene}`),
-  // somebody who might have come along, and whom the company struck down
-  ...b.units.filter((u) => u.side === 'enemy' && u.hp <= 0 && CAST[u.id]).map((u) => `fell:${u.id}`),
-  ...((b.goal.kind === 'bring' || b.goal.kind === 'free') && !perfect(b) ? ['broken'] : []),
+  // somebody who might have come along and was struck down, by the company or, a lord, by the others; and one of a household whom everybody knows by name
+  ...(BATTLES[b.id]?.friendly ? [] : b.units)
+    .filter((u) => u.hp <= 0 && (u.lord || (u.side === 'enemy' && (CAST[u.id] || (u.home && u.face)))))
+    .map((u) => `fell:${u.id}`),
+  ...wonOver(b).map((id) => `lord:${id}`),
+  ...((b.goal.kind === 'bring' || b.goal.kind === 'free' || BATTLES[b.id]?.house) && !perfect(b) ? ['broken'] : []),
 ];
 /** how it stands in a battle where something is counted */
 export function tally(b: Battle): string {
@@ -865,6 +916,32 @@ export function tally(b: Battle): string {
     const p = pens(b);
     return `${p.open} open, ${p.left} to go${p.lost ? `, ${p.lost} lost` : ''}`;
   }
+  if (g.kind === 'bells') {
+    const n = ringing(b).length;
+    return n === 1 ? 'One bell still rings' : `${n} bells still ring`;
+  }
+  if (g.kind === 'boats') {
+    const n = b.boats?.filter((s) => s.still).length ?? 0,
+      t = hurry(b);
+    return `${n} of ${b.boats?.length} made fast${t === undefined ? '' : t === 1 ? '. One is gone when this turn ends!' : `. The next one is gone in ${t} turns`}`;
+  }
+  if (g.kind === 'moot') {
+    const n = wonOver(b).length,
+      left = listening(b) - n;
+    return `${n} of ${g.need} lords won over${n < g.need && b.units.some((u) => u.lord && u.hp <= 0) ? `, ${left} still to ask` : ''}`;
+  }
+  if (g.kind === 'herd') {
+    const n = runners(b).filter((u) => u.hp > 0 && !u.carriedBy).length;
+    return `${n} still running${away(b) ? `, ${away(b)} got away` : ''}`;
+  }
+  if (g.kind === 'winch') {
+    const n = winds(b);
+    return `${b.wound ?? 0} of ${g.need} turns of the winch${n ? ` (${n > 0 ? '+' : '−'}${Math.abs(n)} when this turn ends)` : ''}`;
+  }
+  if (BATTLES[b.id]?.house) {
+    const n = struckHome(b);
+    return n ? `${n} of the household struck down` : 'Nobody of the household was struck down';
+  }
   if (g.kind === 'paper') return `Page ${Math.min(g.pages, (b.paper?.got.length ?? 0) + 1)} of ${g.pages}: ${byId(b, b.paper?.by ?? g.first)?.name} has it`;
   if (g.kind === 'catch' && b.units.some((u) => u.ai === 'watch')) return b.flags.alarm ? 'The guards are after you' : 'Nobody has seen you yet';
   return '';
@@ -882,7 +959,8 @@ export function depart(b: Battle, u: Unit) {
 }
 export const gone = (b: Battle, u: Unit): boolean => u.carriedBy === OUT || (!!u.carriedBy && byId(b, u.carriedBy)?.carriedBy === OUT);
 /** the tiles this battle is about */
-export const spots = (g: Battle['goal']): [number, number][] => ('x' in g ? [[g.x, g.y]] : g.kind === 'leave' || g.kind === 'bring' ? g.tiles : []);
+export const spots = (g: Battle['goal']): [number, number][] =>
+  'x' in g ? [[g.x, g.y]] : g.kind === 'leave' || g.kind === 'bring' || g.kind === 'winch' || g.kind === 'bells' || g.kind === 'herd' ? g.tiles : [];
 /** where somebody has been already: houses, villages and chests, as "x,y" */
 export const seen = (b: Battle) =>
   new Set(

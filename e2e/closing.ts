@@ -6,7 +6,7 @@
  * and that must be the same as if nobody had closed anything. From one to the next this covers every moment between the first tap and the last.
  * Along the way: what a screen tells about is kept before it is shown, the battle on the field is the kept one whenever the player may choose, nothing that was
  * reached is lost, and at the end the battle has to be won and written down as won.
- * `--part=1/5` plays a quarter of `CASES`. `--all` opens every kept game, otherwise only as many of each kind as `--each` says (2). `--pages=3` side by side. `--scenes` with fights from the side, `--lessons` with the explanations.
+ * `--part=1/7` plays a part of `CASES`. `--all` opens every kept game, otherwise only as many of each kind as `--each` says (2). `--pages=3` side by side. `--scenes` with fights from the side, `--lessons` with the explanations.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import type { Page } from 'playwright';
@@ -26,7 +26,7 @@ const arg = (k: string) => {
   each = arg('all') ? Infinity : Number(arg('each') || 2),
   width = Number(arg('pages') || 3),
   SAVE = `${KEY}.save1.v1`;
-if (!cases.length) throw new Error('nothing to play: name a battle, or --part=1/5');
+if (!cases.length) throw new Error('nothing to play: name a battle, or --part=1/7');
 const b = await launch();
 /** a window of its own, with a clock that is stepped and luck that is always the same */
 async function open(seed: number): Promise<{ p: Page; errors: string[] }> {

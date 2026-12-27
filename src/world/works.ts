@@ -1,0 +1,338 @@
+/** Things that single battles are about: a bell in its frame, standing stones, a winch, a hole in a floor, and barges. */
+import { DZ as D } from '../gfx/stage.ts';
+import { newId, type Mesh, type Paint, type V3 } from '../gfx/mesh.ts';
+import { hash2 } from '../gfx/noise.ts';
+import type { Ramp } from '../gfx/palette.ts';
+
+const pole = (m: Mesh, a: V3, b: V3, r: number, p: Paint, seg = 6) => m.tube([a, b], [r, r * 0.9], p, { seg });
+
+/** a bell under a small roof on four posts, with its rope tied up once it is silent; people stand in front of it */
+export function belfry(m: Mesh, x: number, y: number, z: number, quiet: boolean, roof: Ramp) {
+  const id = newId(),
+    wd: Paint = { ramp: 'timber', tone: 0.3, id },
+    back = z - 0.36,
+    top = 1.42;
+  // a foot of stone, and the frame
+  m.box(x, y, back, 0.98, 0.12, 0.44, { ramp: 'stone', pat: 'masonry', id }, { top: { ramp: 'stone', tone: 0.8, id } });
+  for (const s of [-1, 1]) for (const t of [-0.15, 0.15]) pole(m, [x + s * 0.4, y + 0.1, back + t], [x + s * 0.34, y + top, back + t * 0.7], 0.042, wd);
+  for (const s of [-1, 1]) pole(m, [x + s * 0.4, y + 0.5, back + 0.12], [x + s * 0.36, y + 0.96, back - 0.12], 0.026, { ...wd, tone: -0.2 });
+  pole(m, [x - 0.42, y + top, back], [x + 0.42, y + top, back], 0.05, wd);
+  // the roof: two slopes with a ridge along it
+  const r = newId();
+  for (const s of [-1, 1])
+    m.face(
+      [
+        [x - 0.58, y + top + 0.02, back + s * 0.38],
+        [x + 0.58, y + top + 0.02, back + s * 0.38],
+        [x + 0.5, y + top + 0.42, back],
+        [x - 0.5, y + top + 0.42, back],
+      ],
+      { ramp: roof, pat: 'tiles', tone: s > 0 ? 0.2 : -0.6, id: r },
+      undefined,
+      [0, 0.7, s],
+    );
+  for (const s of [-1, 1])
+    m.face(
+      [
+        [x + s * 0.55, y + top + 0.03, back - 0.34],
+        [x + s * 0.55, y + top + 0.03, back + 0.34],
+        [x + s * 0.5, y + top + 0.4, back],
+      ],
+      { ramp: 'wood', pat: 'planks', tone: -0.2, id: r },
+      undefined,
+      [s, 0, 0.2],
+    );
+  // the bell
+  const b = newId();
+  m.lathe(
+    x,
+    y + 0.72,
+    back + 0.02,
+    [
+      [0.27, 0],
+      [0.245, 0.04],
+      [0.2, 0.16],
+      [0.165, 0.34],
+      [0.13, 0.46],
+      [0.05, 0.53],
+      [0.012, 0.56],
+    ],
+    { ramp: quiet ? 'iron' : 'gold', tone: quiet ? -0.3 : 0.3, id: b },
+    { seg: 14 },
+  );
+  m.ball(x, y + 0.7, back + 0.02, 0.055, 0.06, 0.055, { ramp: 'iron', tone: -0.4, id: b }, 7, 5);
+  // its rope: hanging down to the ringer, or wound around a post
+  const rope: Paint = { ramp: 'linen', tone: -0.1, id: newId() };
+  if (quiet) for (let i = 0; i < 4; i++) m.ball(x + 0.385, y + 0.42 + i * 0.055, back + 0.13, 0.07, 0.026, 0.07, rope, 8, 4);
+  else
+    m.tube(
+      [
+        [x + 0.06, y + 0.7, back + 0.04],
+        [x + 0.1, y + 0.4, back + 0.12],
+        [x + 0.06, y + 0.16, back + 0.16],
+      ],
+      [0.016, 0.016, 0.022],
+      rope,
+      { seg: 5 },
+    );
+}
+/** how high somebody stands on the flat stone */
+export const SLAB = 0.13;
+/** the flat stone in the middle of the ring, from which one speaks to all of them; worn hollow where they stood */
+export function slab(m: Mesh, tx: number, ty: number, y: number) {
+  const id = newId(),
+    x = tx + 0.5,
+    z = (ty + 0.54) * D;
+  m.lathe(
+    x,
+    y - 0.08,
+    z,
+    [
+      [0.62, 0],
+      [0.6, SLAB + 0.03],
+      [0.55, SLAB + 0.08],
+      [0.02, SLAB + 0.075],
+    ],
+    { ramp: 'rock', pat: 'crag', tone: 0.9, id },
+    { seg: 9, flat: true, sz: 0.66 },
+  );
+  for (let i = 0; i < 7; i++) {
+    const a = 2.2 + i * 0.9,
+      r = 0.6 + hash2(tx, i, 3) * 0.08;
+    m.ball(x + Math.cos(a) * r, y + 0.01, z + Math.sin(a) * r * 0.66, 0.07, 0.05, 0.06, { ramp: i % 2 ? 'olive' : 'rock', tone: -0.2, id: id + 1 }, 5, 3);
+  }
+}
+/** one of the old stones, a head taller than a rider and never quite straight */
+export function monolith(m: Mesh, tx: number, ty: number, y: number, k = 1, moss = true) {
+  const id = newId(),
+    h = (q: number) => hash2(tx, ty, q),
+    x = tx + 0.5 + (h(1) - 0.5) * 0.1,
+    z = (ty + 0.56) * D,
+    H = (1.35 + h(2) * 0.55) * k,
+    w = (0.3 + h(3) * 0.08) * k;
+  m.lathe(
+    x,
+    y - 0.1,
+    z,
+    [
+      [w * 1.12, 0],
+      [w * 1.06, H * 0.3],
+      [w * 0.96, H * 0.62],
+      [w * 0.8, H * 0.9],
+      [w * 0.42, H * 1.03],
+      [0.02, H * 1.05],
+    ],
+    { ramp: 'rock', pat: 'crag', tone: 0.2, id },
+    { seg: 7, flat: true, sz: 0.62 },
+  );
+  if (moss)
+    for (let i = 0; i < 6; i++)
+      m.ball(
+        x + (h(i + 5) - 0.5) * w * 1.5,
+        y + H * (0.86 + h(i + 11) * 0.08),
+        z + w * 0.3,
+        0.09 * k,
+        0.035 * k,
+        0.07 * k,
+        { ramp: 'olive', tone: h(i) - 0.4, id },
+        6,
+        4,
+      );
+  for (let i = 0; i < 4; i++)
+    m.ball(
+      x + (i - 1.5) * 0.2 * k,
+      y + 0.01,
+      z + (0.24 + h(i + 20) * 0.08) * k,
+      0.07 * k,
+      0.05 * k,
+      0.06 * k,
+      { ramp: 'rock', pat: 'rock', tone: -0.3, id: id + 1 },
+      6,
+      4,
+    );
+}
+/** a drum on two trestles with a long handle; the rope goes down into the water */
+export function winch(m: Mesh, x: number, y: number, z: number) {
+  const id = newId(),
+    wd: Paint = { ramp: 'timber', tone: 0.4, id },
+    back = z - 0.3;
+  for (const s of [-1, 1]) {
+    pole(m, [x + s * 0.32, y, back - 0.2], [x + s * 0.32, y + 0.5, back], 0.045, wd);
+    pole(m, [x + s * 0.32, y, back + 0.2], [x + s * 0.32, y + 0.5, back], 0.045, wd);
+  }
+  pole(m, [x - 0.42, y + 0.48, back], [x + 0.42, y + 0.48, back], 0.04, { ramp: 'iron', id }, 7);
+  for (let i = 0; i < 7; i++) {
+    const a = x - 0.21 + i * 0.07;
+    m.tube(
+      [
+        [a, y + 0.48, back],
+        [a + 0.066, y + 0.48, back],
+      ],
+      [0.15 + (i % 2) * 0.012, 0.15 + (i % 2) * 0.012],
+      { ramp: 'linen', tone: i % 2 ? 0.1 : -0.5, id: id + 1 },
+      { seg: 10 },
+    );
+  }
+  for (const s of [-1, 1]) {
+    pole(m, [x + s * 0.42, y + 0.48, back], [x + s * 0.42, y + 0.68, back + 0.17], 0.026, { ramp: 'iron', tone: 0.4, id }, 6);
+    pole(m, [x + s * 0.42, y + 0.68, back + 0.17], [x + s * 0.56, y + 0.68, back + 0.17], 0.032, { ...wd, tone: 1 }, 6);
+  }
+}
+/** what can be seen of a ferry that lies on the bottom: her mast, a corner of the stern, and the rope that goes down to her */
+export function wreck(m: Mesh, tx: number, ty: number) {
+  const id = newId(),
+    x = tx + 0.5,
+    z = (ty + 0.5) * D,
+    wd: Paint = { ramp: 'timber', tone: -0.6, id };
+  pole(m, [x, -0.3, z], [x + 0.26, 1.35, z - 0.05], 0.055, wd, 7);
+  pole(m, [x - 0.18, 0.86, z], [x + 0.56, 1.06, z - 0.06], 0.035, wd);
+  pole(m, [x - 0.16, 0.86, z], [x - 0.3, -0.1, z + 0.12], 0.012, { ramp: 'linen', tone: -0.4, id: id + 1 }, 4);
+  pole(m, [x + 0.54, 1.05, z], [x + 0.72, -0.1, z + 0.14], 0.012, { ramp: 'linen', tone: -0.4, id: id + 1 }, 4);
+  // the stern
+  for (const [i, h] of [0.2, 0.28, 0.24].entries())
+    pole(m, [x - 0.95 + i * 0.13, -0.2, z + 0.1 + i * 0.03], [x - 1.02 + i * 0.13, h, z + 0.08 + i * 0.03], 0.05, { ...wd, tone: -0.2, id: id + 2 });
+  pole(m, [x - 1.08, 0.17, z + 0.12], [x - 0.68, 0.24, z + 0.2], 0.035, { ...wd, tone: 0.3, id: id + 2 });
+}
+/** where a floor has fallen away: the dark below, broken boards around it */
+export function hole(m: Mesh, tx: number, ty: number, y: number, open: (dx: number, dy: number) => boolean) {
+  const id = newId(),
+    e = 0.02,
+    x0 = tx + (open(-1, 0) ? 0 : 0.05),
+    x1 = tx + 1 - (open(1, 0) ? 0 : 0.05),
+    z0 = (ty + (open(0, -1) ? 0 : 0.05)) * D,
+    z1 = (ty + 1 - (open(0, 1) ? 0 : 0.05)) * D;
+  m.face(
+    [
+      [x0, y + e, z1],
+      [x1, y + e, z1],
+      [x1, y + e, z0],
+      [x0, y + e, z0],
+    ],
+    { ramp: 'black', tone: -2, id },
+    undefined,
+    [0, 1, 0],
+  );
+  if (!open(0, -1)) {
+    // the thickness of the floor shows on the far side
+    m.face(
+      [
+        [x0, y + e + 0.002, z0 + 0.16],
+        [x1, y + e + 0.002, z0 + 0.16],
+        [x1, y + e + 0.002, z0],
+        [x0, y + e + 0.002, z0],
+      ],
+      { ramp: 'timber', pat: 'planks', tone: -1, id },
+      undefined,
+      [0, 1, 0],
+    );
+    for (let i = 0; i < 4; i++) {
+      const a = x0 + 0.1 + i * 0.24,
+        l = 0.12 + hash2(tx * 4 + i, ty, 41) * 0.2;
+      m.box(a, y + 0.01, z0 + l / 2, 0.13, 0.03, l, { ramp: 'wood', tone: 0.3 - (i % 2) * 0.5, id: id + 1 });
+    }
+  }
+  if (!open(0, 1))
+    for (let i = 0; i < 3; i++) {
+      const l = 0.07 + hash2(tx * 3 + i, ty, 43) * 0.1;
+      m.box(x0 + 0.16 + i * 0.3, y + 0.01, z1 - l / 2, 0.15, 0.03, l, { ramp: 'wood', tone: 0.5 - (i % 2) * 0.4, id: id + 1 });
+    }
+}
+/** a landing: planks on posts from the bank out over the water, open at its end, with a bollard and a coil of rope */
+export function landing(m: Mesh, tx: number, ty: number, /** which side the land is on */ west: boolean) {
+  const id = newId(),
+    s = west ? -1 : 1,
+    cx = tx + 0.5 + s * 0.09,
+    cz = (ty + 0.5) * D,
+    d = D * 0.78,
+    w = 1.12;
+  m.box(cx, 0.02, cz, w, 0.06, d, { ramp: 'timber', tone: -0.3, id }, { top: { ramp: 'wood', pat: 'planks', tone: 0.1, id } });
+  for (const t of [-1, 1]) {
+    m.box(cx, -0.05, cz + t * d * 0.46, w, 0.1, 0.07, { ramp: 'timber', id });
+    for (const u of [-0.38, 0.3])
+      pole(m, [cx - s * u, -0.7, cz + t * d * 0.44], [cx - s * u, 0.05, cz + t * d * 0.44], 0.055, { ramp: 'timber', tone: -0.3, id });
+  }
+  // the bollard at the end, and what is always lying about beside it
+  const x = tx + 0.5 - s * 0.36,
+    z = cz - d * 0.4,
+    q = newId();
+  pole(m, [x, -0.5, z], [x, 0.36, z], 0.07, { ramp: 'timber', tone: 0.5, id: q });
+  m.box(x, 0.36, z, 0.17, 0.04, 0.17, { ramp: 'timber', tone: 0.8, id: q });
+  for (let k = 0; k < 2; k++)
+    m.box(x + s * 0.24, 0.08 + k * 0.045, z + 0.03, 0.24 - k * 0.06, 0.04, 0.17 - k * 0.04, { ramp: 'linen', tone: -0.6 - k * 0.3, id: newId() });
+}
+
+/** how high the deck of a barge lies over the ground's zero */
+export const BARGE = 0.02;
+/** a long flat river barge around its own middle: planks, a low rail with gaps to step over, bundles and shoes, and a tiller on the tile where it is steered */
+export function barge(m: Mesh, w: number, l: number, tiller: [number, number], seed: number) {
+  const id = newId(),
+    L = l * D,
+    hw = w / 2,
+    hl = L / 2,
+    lo = -0.44,
+    dk = BARGE,
+    hull: Paint = { ramp: 'timber', pat: 'planks', tone: -0.5, id };
+  // the hull: straight sides, both ends drawn in and up
+  const ring = (h: number, k: number, up: number): V3[] => [
+    [-hw * k, h, -hl + 0.16],
+    [-hw * k * 0.7, h + up, -hl - 0.2],
+    [hw * k * 0.7, h + up, -hl - 0.2],
+    [hw * k, h, -hl + 0.16],
+    [hw * k, h, hl - 0.16],
+    [hw * k * 0.7, h + up, hl + 0.26],
+    [-hw * k * 0.7, h + up, hl + 0.26],
+    [-hw * k, h, hl - 0.16],
+  ];
+  const bands: [V3[], V3[], Paint][] = [
+    [ring(lo, 0.86, 0.1), ring(-0.12, 0.99, 0.08), hull],
+    [ring(-0.12, 0.99, 0.08), ring(dk, 1.02, 0.08), { ramp: 'navy', tone: 0.3, id }],
+    [ring(dk, 1.02, 0.08), ring(dk + 0.09, 1.02, 0.1), { ramp: 'wood', tone: 0.9, id }],
+  ];
+  for (const [a, b, p] of bands)
+    for (let i = 0; i < 8; i++) {
+      const j = (i + 1) % 8,
+        mid: V3 = [(a[i]![0] + a[j]![0]) / 2, 0, (a[i]![2] + a[j]![2]) / 2];
+      m.face([a[j]!, a[i]!, b[i]!, b[j]!], p, undefined, [mid[0], 0.05, mid[2]]);
+    }
+  m.face([...ring(dk + 0.005, 0.98, 0.02)].reverse(), { ramp: 'wood', pat: 'planks', tone: 0.35, id: id + 1 }, undefined, [0, 1, 0]);
+  // ribs across the deck, so that one sees where a tile ends
+  for (let i = 1; i < l; i++) m.box(0, dk, -hl + i * D, w * 0.96, 0.02, 0.05, { ramp: 'timber', tone: 0.2, id: id + 1 });
+  const at = (i: number, j: number): [number, number] => [-hw + i + 0.5, -hl + (j + 0.5) * D];
+  // bundles, baskets and a heap of shoes, on the corners and never in the middle of a tile
+  let n = seed;
+  for (let j = 0; j < l; j++)
+    for (const i of [0, w - 1]) {
+      n++;
+      if ((i === tiller[0] && j === tiller[1]) || hash2(n, seed, 7) < 0.35) continue;
+      const [x, z] = at(i, j),
+        s = i ? 1 : -1,
+        q = newId();
+      if (n % 3 === 0)
+        for (let k = 0; k < 5; k++)
+          m.ball(
+            x + s * (0.2 + (k % 2) * 0.12),
+            dk + 0.04 + (k >> 2) * 0.05,
+            z - 0.28 + k * 0.05,
+            0.075,
+            0.04,
+            0.04,
+            { ramp: k % 2 ? 'horsebay' : 'leather', tone: k * 0.15 - 0.2, id: q },
+            7,
+            4,
+          );
+      else if (n % 3 === 1) {
+        m.ball(x + s * 0.27, dk + 0.12, z - 0.24, 0.17, 0.14, 0.13, { ramp: 'cloth', tone: -0.2, id: q }, 9, 6);
+        m.ball(x + s * 0.27, dk + 0.26, z - 0.23, 0.05, 0.05, 0.05, { ramp: 'cloth', tone: 0.4, id: q }, 6, 4);
+      } else {
+        m.box(x + s * 0.26, dk, z - 0.24, 0.32, 0.2, 0.24, { ramp: 'wood', pat: 'planks', id: q }, { top: { ramp: 'wood', tone: 0.8, id: q } });
+        m.box(x + s * 0.26, dk + 0.08, z - 0.235, 0.33, 0.035, 0.25, { ramp: 'iron', tone: 0.2, id: q }, { noTop: true });
+      }
+    }
+  // the tiller: a long beam on a post, painted at its end
+  const [tx, tz] = at(...tiller),
+    q = newId(),
+    end = tiller[1] === 0 ? -1 : 1;
+  pole(m, [tx + 0.3, dk, tz + end * 0.22], [tx + 0.3, dk + 0.44, tz + end * 0.22], 0.05, { ramp: 'timber', tone: 0.6, id: q });
+  pole(m, [tx + 0.3, dk + 0.42, tz + end * 0.5], [tx + 0.12, dk + 0.5, tz - end * 0.2], 0.04, { ramp: 'wood', tone: 0.9, id: q });
+  pole(m, [tx + 0.12, dk + 0.5, tz - end * 0.2], [tx + 0.09, dk + 0.515, tz - end * 0.32], 0.05, { ramp: 'crimson', tone: 0.6, id: q });
+}

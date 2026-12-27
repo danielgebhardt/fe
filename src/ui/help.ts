@@ -65,6 +65,16 @@ export const TOPICS: Topic[] = [
     ],
   },
   {
+    id: 'exp',
+    sign: 'support',
+    title: 'Experience and promotion',
+    text: () => [
+      p('A new level takes 100 experience. The stronger the foe, the more there is to learn, and whoever strikes the last blow learns the most.'),
+      p('Somebody of level 10 or higher can be promoted with a ', b("Knight's Crest"), '. They get better at everything at once, and begin again at level 1.'),
+      p('After a promotion people learn less than half as fast, so those who joined late can still catch up.'),
+    ],
+  },
+  {
     id: 'after',
     sign: 'next',
     title: 'Riders and thieves',

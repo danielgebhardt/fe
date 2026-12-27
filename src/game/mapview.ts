@@ -10,7 +10,9 @@ import { rng } from '../gfx/noise.ts';
 import { Figure } from '../figure/figure.ts';
 import { march, styleOf, wait } from '../figure/motion.ts';
 import { lookOf, toolOf } from '../story/looks.ts';
-import type { Unit } from '../rules/types.ts';
+import type { Battle, Unit } from '../rules/types.ts';
+import type { Drift } from '../rules/feats.ts';
+import { SLAB, BARGE, barge } from '../world/works.ts';
 import type { Def } from '../story/battles.ts';
 import { isWeapon, item, canUse, spots } from '../rules/battle.ts';
 import { MOODS } from './moods.ts';
@@ -471,7 +473,7 @@ export class MapView {
     this.arrow = new Flat(stage, 0.07);
     this.arrow.mesh.visible = false;
     const top = (x: number, y: number) => this.field.land.height(x + 0.5, y + 0.5);
-    if (def.goal.kind === 'leave' || def.goal.kind === 'bring') {
+    if (def.goal.kind === 'leave' || def.goal.kind === 'bring' || def.goal.kind === 'winch' || def.goal.kind === 'herd') {
       const f = new Flat(stage, 0.05);
       f.frames(
         def.goal.tiles.map(([x, y]) => [x + 0.5, top(x, y) + 0.06, y + 0.5]),
@@ -481,7 +483,7 @@ export class MapView {
         0.085,
       );
       this.goals.push(f);
-    } else
+    } else if (def.goal.kind !== 'bells')
       for (const [x, y] of spots(def.goal)) {
         const f = new Flat(stage, 0.05);
         f.corners('gold', 0.46, 0.05, 0.92);
@@ -576,21 +578,70 @@ export class MapView {
   }
   /** bridges and floors lie a little above the ground */
   deck(x: number, y: number) {
+    const raft = this.rafts.find((q) => q && x > q.x - 0.99 && x < q.x + q.w - 0.01 && y > q.y - 0.99 && y < q.y + q.h - 0.01);
+    if (raft && x === Math.round(x)) return BARGE - this.field.land.height(x + 0.5, y + FEET);
     const f = (a: number, b: number) => {
+      if (this.rafts.some((q) => q && a >= q.x && a < q.x + q.w && b >= q.y && b < q.y + q.h)) return BARGE - this.field.land.height(a + 0.5, b + FEET);
       const c = this.field.g.at(a, b);
       return c === 'P'
         ? deckAt(this.field.g.tidal) - this.field.land.height(a + 0.5, b + FEET)
-        : c === '|' || c === '='
+        : c === '|' || c === '=' || c === 'J'
           ? 0.1 - this.field.land.height(a + 0.5, b + FEET)
-          : 'iXxDpuS'.includes(c)
-            ? 0.02
-            : 0;
+          : c === 'N'
+            ? SLAB
+            : 'iXxDpuS'.includes(c)
+              ? 0.02
+              : 0;
     };
     const x0 = Math.floor(x),
       y0 = Math.floor(y),
       u = x - x0,
       v = y - y0;
     return (f(x0, y0) * (1 - u) + f(Math.ceil(x), y0) * u) * (1 - v) + (f(x0, Math.ceil(y)) * (1 - u) + f(Math.ceil(x), Math.ceil(y)) * u) * v;
+  }
+  /** the boats of a battle: where each one lies now, and the thing itself */
+  private rafts: ({ x: number; y: number; w: number; h: number; prop: Prop } | null)[] = [];
+  private sailing = false;
+  float(b: Battle) {
+    const d = this.def.boats;
+    if (!d || !b.boats) return;
+    d.list.forEach((o, i) => {
+      const s = b.boats![i]!;
+      if (s.y === undefined || s.off) {
+        this.rafts[i]?.prop.mesh.geometry.dispose();
+        this.rafts[i]?.prop.remove();
+        this.rafts[i] = null;
+        return;
+      }
+      if (!this.rafts[i]) {
+        const m = new Mesh();
+        barge(m, o.w, o.h, o.tiller, i * 5 + 2);
+        this.rafts[i] = { x: o.x, y: s.y, w: o.w, h: o.h, prop: new Prop(this.stage, m.build(), 2) };
+      }
+      this.moveRaft(i, s.y);
+    });
+  }
+  private moveRaft(i: number, y: number) {
+    const q = this.rafts[i];
+    if (!q) return;
+    q.y = y;
+    q.prop.at.set(q.x + q.w / 2, 0, (y + q.h / 2) * DZ);
+    q.prop.update();
+  }
+  /** the river takes them on, with everybody aboard; those who made room go where there is some */
+  async sail(b: Battle, moved: { i: number; from: number }[], ways: Drift, tween: (s: number, f: (k: number) => void) => Promise<void>) {
+    const on = ways.flatMap((w) => {
+      const p = this.pieces.get(w.id);
+      return p ? [{ p, w }] : [];
+    });
+    this.sailing = true;
+    await tween(0.9 / Math.max(1, this.haste), (k) => {
+      const e = k * k * (3 - 2 * k);
+      for (const { i, from } of moved) this.moveRaft(i, from + (b.boats![i]!.y! - from) * e);
+      for (const { p, w } of on) p.place(w.from[0] + (w.to[0] - w.from[0]) * e, w.from[1] + (w.to[1] - w.from[1]) * e);
+    });
+    this.sailing = false;
+    this.float(b);
   }
   sync(units: Unit[]) {
     const live = new Set<string>();
@@ -732,7 +783,7 @@ export class MapView {
 
   /** something moves that has to be smooth */
   get busy() {
-    if (this.want) return true;
+    if (this.want || this.sailing) return true;
     for (const p of this.pieces.values()) if (p.moving || p.hurt || p.fade || p.nudge.lengthSq() > 0) return true;
     return false;
   }
@@ -776,5 +827,9 @@ export class MapView {
   dispose() {
     for (const p of this.pieces.values()) p.remove();
     this.pieces.clear();
+    for (const q of this.rafts) {
+      q?.prop.mesh.geometry.dispose();
+      q?.prop.remove();
+    }
   }
 }

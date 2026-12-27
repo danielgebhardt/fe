@@ -2,12 +2,14 @@
 import { describe, expect, it } from 'vitest';
 import { fight, byId, verdict, witnessed } from '../src/rules/battle.ts';
 import { threat } from '../src/rules/ai.ts';
-import { arrivals, hero, joined, start, type Company } from '../src/rules/setup.ts';
+import { aboard, arrivals, hero, joined, start, type Company } from '../src/rules/setup.ts';
 import { BATTLES, type Def } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
+import { byBattle } from '../src/story/route.ts';
 import { SCENES } from '../src/story/scenes.ts';
-import { fresh, homecoming } from '../src/game/save.ts';
+import { fresh, homecoming, told } from '../src/game/save.ts';
 import { atHome, company, linesFor, onField } from '../src/story/script.ts';
+import { NOT_YET, theirs } from './present.ts';
 
 const all = Object.keys(CAST),
   co = (ids = all): Company => ({ units: ids.map(hero), bonds: {}, ranks: {}, gold: 0, convoy: [], casual: false });
@@ -25,11 +27,19 @@ for (const d of Object.values(BATTLES)) {
         ? ['emeric']
         : d.id === 'c9'
           ? ['perpetua']
-          : [...(d.start ? Object.values(d.start) : []).filter((q) => CAST[q]?.plot), ...Object.values(d.foes).flatMap((f) => f.hero ?? [])]),
+          : [
+              ...(d.start ? Object.values(d.start) : []).filter((q) => CAST[q]?.plot || byBattle(d.id)?.who === q),
+              ...Object.values(d.foes).flatMap((f) => f.hero ?? []),
+            ]),
   );
   put(d.reads);
   for (const w of d.waves ?? []) put(w.scene, ...w.who.map(([k]) => d.foes[k]?.hero ?? k));
   for (const t of d.talks ?? []) put(t.scene, t.a, t.b);
+  for (const o of d.boats?.list ?? []) put(o.scene);
+  for (const [id, l] of Object.entries(d.lords ?? {})) {
+    for (const s of [l.first, l.stung, l.won]) put(s, id);
+    put(l.ear, id, Object.values(d.foes).find((f) => (f.hero ?? f.id) === id)!.ear!);
+  }
   for (const g of [...Object.values(d.houses ?? {}), ...Object.values(d.villages ?? {})]) put(g.scene, ...(g.join ? [g.join] : []));
 }
 /** every line with a speaker who may be missing there, by the text alone */
@@ -71,7 +81,16 @@ const safe = Object.values(CAST)
     .map((h) => h.id),
   pair = (id: string) => (id.includes('+') ? id.split(':')[0]!.split('+') : []);
 /** whoever comes along because of a scene is there in it; about those who come along in the middle of a battle see `fallible` */
-const COMES: Record<string, string[]> = { c1a: ['hob'], s4a: ['signe'], s5c: ['wren'], s6c: ['ysmay'], c11c: ['tolly'], c12c: ['jory'] };
+const COMES: Record<string, string[]> = {
+  c1a: ['hob'],
+  s4a: ['signe'],
+  s5c: ['wren'],
+  s6c: ['ysmay'],
+  c11c: ['tolly'],
+  c12c: ['jory'],
+  c16c: ['ottilie'],
+  t8c: ['percival'],
+};
 /** who can come along in a battle, fall in it, and it is won all the same: then the scene after it has to do without them */
 const fallible = (d: Def): string[] =>
   [
@@ -130,13 +149,80 @@ describe('who speaks', () => {
     }
     expect(text([], 'saw:heard:s8t')).toBe(text([]));
   });
+  /** foes and allies with a name of their own who can be struck down without losing the battle, and aren't what it is about */
+  const struck = (d: Def): string[] =>
+    d.friendly
+      ? []
+      : start(d.id, co([]), null, 1)
+          .units.concat(...(d.boats?.list ?? []).map((_, i) => aboard({ ...start(d.id, co([]), null, 1), boats: d.boats!.list.map(() => ({ y: 0 })) }, i)))
+          .filter((u) => u.side !== 'player' && !u.iron && !u.boss && (u.lord || CAST[u.id] || (u.face && d.house)))
+          .map((u) => u.id)
+          .filter((id) => {
+            const b = start(d.id, co([]), null, 1),
+              u = byId(b, id);
+            if (u) u.hp = 0;
+            return verdict(b) !== 'lost';
+          });
+  it('whoever was struck down as a foe or an ally and speaks afterwards has something to show for it', () => {
+    const seen: string[] = [];
+    for (const d of Object.values(BATTLES)) {
+      const text = SCENES[d.after ?? ''] ?? '';
+      for (const id of new Set(struck(d))) {
+        if (!new RegExp(`^(\\w+\\|)*${id}[(:|]`, 'm').test(text)) continue;
+        const read = (hp: number, ...flags: string[]) => {
+          const b = start(d.id, co(), null, 1),
+            g = fresh(1, true);
+          let u = b.units.find((q) => q.id === id && q.side !== 'player');
+          if (!u) b.units.push((u = { ...structuredClone(hero(id)), side: 'enemy' as const, x: 0, y: 0 }));
+          u.hp = hp;
+          for (const q of flags) b.flags[q] = true;
+          g.co.units = all.filter((q) => q !== id).map(hero);
+          g.next = { id: d.id, part: 'after', picked: null, saw: witnessed(b) };
+          const [here, gone] = told(g);
+          return linesFor(text, { here: new Set(here), gone: new Set(gone) }).join('\n');
+        };
+        for (const flags of [[], ...Object.keys(d.lords ?? {}).map((q) => [`lord:${q}`])]) {
+          const down = read(0, ...flags);
+          if (!new RegExp(`^${id}[(:]`, 'm').test(down)) continue; // (says nothing then)
+          expect(down, `${d.after}: ${id}`).not.toBe(read(20, ...flags));
+          seen.push(id);
+        }
+      }
+    }
+    expect([...new Set(seen)].sort()).toEqual(expect.arrayContaining(['agnes', 'ambrose', 'hugo', 'idris', 'ottilie', 'thora']));
+  });
+  it('everybody with a name has a last word when they are struck down', () => {
+    for (const d of Object.values(BATTLES))
+      for (const f of Object.values(d.foes)) {
+        const id = f.hero ?? f.id;
+        if (id && !f.iron) expect(d.quotes?.[id]?.dies ?? CAST[id]?.hurts, `${d.id}: ${id}`).toBeTruthy();
+      }
+  });
+  it('what is written about a battle, its goal and its prize names nobody who may have fallen', () => {
+    for (const d of Object.values(BATTLES)) {
+      const text = [
+        d.how,
+        d.goalText,
+        d.lose,
+        d.lostText,
+        d.prize?.text,
+        d.extra?.text,
+        d.house?.ask,
+        ...(d.house?.says ?? []),
+        ...(d.waves ?? []).map((w) => w.note),
+      ].join('\n');
+      for (const h of Object.values(CAST))
+        if (!h.plot && !h.lead && !d.absent?.includes(h.id)) expect(text, d.id).not.toMatch(new RegExp(`\\b(${h.name.split(' ').join('|')})\\b`));
+    }
+  });
   it('before a battle is over somebody on the hill always answers, or the beat is told without an answer', () => {
     const only = (ids: string[]) => linesFor(SCENES.c13r!, { here: new Set(ids), gone: new Set(all.filter((id) => !ids.includes(id))) });
     expect(only(['tamsin', 'corbin', 'emeric']).some((l) => l.startsWith('emeric') && l.includes('Tamsin'))).toBe(true);
     expect(only(['tamsin', 'corbin', 'perpetua']).at(-1)).toMatch(/^tamsin/);
   });
   for (const id of Object.keys(SCENES).filter((q) => !during.has(q)))
-    it(`${id}: nobody speaks who may have fallen before`, () => expect(loose(SCENES[id]!, new Set([...safe, ...pair(id), ...(COMES[id] ?? [])]))).toEqual([]));
+    it(`${id}: nobody speaks who may have fallen before`, () =>
+      expect(loose(SCENES[id]!, new Set([...safe, ...pair(id), ...(COMES[id] ?? []), ...theirs(id), ...(NOT_YET.get(id) ?? [])]))).toEqual([]));
   for (const [id, sure] of during) it(`${id}: every line has somebody to say it`, () => expect(loose(SCENES[id]!, sure)).toEqual([]));
   it('the first who can says a line meant for several, and nobody says it if none can', () => {
     const t = 'if hob\nhob: Here.\nelse\nedda: He was here.\nfi\nhob|edda(sad): One of us.\nleft hob|edda\nhob: Alone.',

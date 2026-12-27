@@ -21,6 +21,7 @@ export type Hero = {
   /** last words, and what is said by whoever will be back */ dies?: string;
   hurts?: string;
   tool?: Partial<Record<Kind, [Tool, ToolLook]>>;
+  /** what is different when they come back after a long time */ again?: Partial<Pick<Hero, 'cls' | 'level' | 'stats' | 'wexp' | 'items'>>;
 };
 const s = stats;
 const it = (id: string, uses: number): Carried => ({ id, uses });
@@ -67,6 +68,12 @@ export const CAST: Record<string, Hero> = {
     grow: s(50, 20, 25, 20, 15, 15, 20, 0),
     wexp: { sword: 121, lance: 181 },
     items: [it('silverlance', 20), it('javelin', 20), it('vulnerary', 3)],
+    again: {
+      level: 8,
+      stats: s(36, 14, 16, 14, 8, 14, 10, 11),
+      wexp: { sword: 181, lance: 251 },
+      items: [it('silverlance', 20), it('silversword', 20), it('javelin', 20), it('elixir', 3)],
+    },
     text: "Carried her mother's banner for twenty years.",
     hurts: "My leg is done for. I can still stand, my lady. I just can't fight.",
     plot: true,
@@ -536,7 +543,7 @@ export const CAST: Record<string, Hero> = {
     wexp: { lance: 71 },
     items: [it('steellance', 30), it('javelin', 20), it('vulnerary', 3)],
     text: "The baker's boy from Larkmoor. Hops around the camp to make sure that it's him.",
-    dies: 'I walked here by myself... That was me... Tell Mum...',
+    dies: 'I walked here by myself... That was me... Tell Mom...',
     hurts: "It's all right. It hurts. I can say that now.",
     look: {
       skin: 'skin',
@@ -617,6 +624,101 @@ export const CAST: Record<string, Hero> = {
       broad: 1.08,
     },
   },
+  ambrose: {
+    id: 'ambrose',
+    name: 'Ambrose',
+    full: 'Ambrose Pell',
+    cls: 'monk',
+    level: 12,
+    stats: s(28, 14, 14, 13, 9, 6, 14, 6),
+    grow: s(60, 60, 55, 55, 45, 18, 50, 0),
+    wexp: { light: 71 },
+    items: [it('dawnray', 25), it('gleam', 35), it('vulnerary', 3)],
+    text: 'Used to copy out lectures. He has the neatest handwriting in the country, and remembers every name he ever wrote down.',
+    hurts: "I'm all right. I'm only bleeding a little. Could somebody hold this pen?",
+    plot: true,
+    look: {
+      skin: 'skin',
+      hair: 'hairbrown',
+      style: 'curly',
+      main: 'linen',
+      second: 'navy',
+      trim: 'bronze',
+      skirt: 'robe',
+      scarf: 'navy',
+      sash: 'navy',
+      boots: 'leather',
+      tall: 0.98,
+      broad: 0.9,
+    },
+  },
+  ottilie: {
+    id: 'ottilie',
+    name: 'Ottilie',
+    full: 'Dame Ottilie Brandt',
+    cls: 'general',
+    level: 4,
+    stats: s(45, 18, 15, 8, 9, 22, 9, 14),
+    grow: s(75, 45, 45, 25, 30, 45, 25, 0),
+    wexp: { lance: 181, axe: 71, sword: 71 },
+    items: [it('silverlance', 20), it('hammer', 20), it('vulnerary', 3)],
+    text: 'A lord of the Marches who always asks first what it will cost.',
+    dies: 'So this is what it costs... Tell them that I asked... and that I paid it...',
+    hurts: "I've buried better armor than this. Somebody help me get out of it.",
+    look: {
+      skin: 'skin',
+      hair: 'hairsilver',
+      style: 'braids',
+      female: true,
+      main: 'teal',
+      second: 'linen',
+      trim: 'steel',
+      armor: 3,
+      metal: 'iron',
+      skirt: 'tassets',
+      cape: 'teal',
+      capeLen: 0.8,
+      fur: 'white',
+      boots: 'iron',
+      gloves: 'iron',
+      tall: 1.02,
+      broad: 1.28,
+    },
+  },
+  percival: {
+    id: 'percival',
+    name: 'Percival',
+    full: 'Sir Percival Fairlawn',
+    cls: 'champion',
+    level: 6,
+    stats: s(46, 18, 19, 17, 16, 14, 7, 13),
+    grow: s(80, 45, 50, 45, 50, 30, 20, 0),
+    wexp: { sword: 181, axe: 121 },
+    items: [it('silversword', 20), it('handaxe', 20), it('vulnerary', 3)],
+    text: 'Owner of a tourney field. He was ill all summer, and has never felt better.',
+    dies: 'Oh... I dropped my left hand again... What a splendid day it was...',
+    hurts: "I believe I'm really ill this time! How interesting! I'd better sit down.",
+    look: {
+      skin: 'skin',
+      hair: 'hairblond',
+      style: 'swept',
+      beard: 'mustache',
+      main: 'orange',
+      second: 'white',
+      trim: 'gold',
+      metal: 'steel',
+      boots: 'leather',
+      gloves: 'leather',
+      armor: 2,
+      skirt: 'tabard',
+      hat: 'plume',
+      hatTrim: 'orange',
+      shield: 'kite',
+      shieldRamp: 'orange',
+      cape: 'orange',
+      capeLen: 0.6,
+    },
+  },
 };
 /** how fast two people grow close: C, B and A at these numbers */
 export const BONDS: Record<string, [number, number, number]> = {};
@@ -658,3 +760,11 @@ bond('jory', 'ysmay');
 bond('idris', 'nadira', [5, 22, 46]);
 bond('idris', 'wren');
 bond('idris', 'wystan');
+bond('ambrose', 'emeric', [5, 22, 46]);
+bond('ambrose', 'linnet');
+bond('ambrose', 'tolly');
+bond('ottilie', 'lucan');
+bond('ottilie', 'garrick', [5, 22, 46]);
+bond('ottilie', 'percival');
+bond('percival', 'corbin', [5, 22, 46]);
+bond('percival', 'hob');

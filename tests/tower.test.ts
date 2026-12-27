@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { homecoming, repair } from '../src/game/save.ts';
 import { trial } from '../src/game/trial.ts';
-import { byId, forecast, item } from '../src/rules/battle.ts';
+import { byId, cls, fight, forecast, item, key, reach, terrain, witnessed } from '../src/rules/battle.ts';
+import { coming, shift } from '../src/rules/ground.ts';
+import { lookOf } from '../src/story/looks.ts';
 import { hero, start } from '../src/rules/setup.ts';
 import { brings, useful } from '../src/rules/tower.ts';
 import { FLOORS } from '../src/story/tower.ts';
 import { PLACES, byBattle } from '../src/story/route.ts';
 import { play } from './sim.ts';
-const WAY = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'],
-  game = () => ({ ...trial([...WAY]), slot: 1 });
+const WAY = ['p0', 'c1', 'c2', 'c3', 's2', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'],
+  HIGH = [...WAY, 'c10', 'c11', 'c12', 'c13', 'c14', 'c15'],
+  game = (floor = 1) => ({ ...trial([...(floor > 4 ? HIGH : WAY)]), slot: 1 });
 const ids = (l: { id: string }[]) => l.map((c) => c.id);
 
 describe('the tower', () => {
@@ -62,7 +65,7 @@ describe('the tower', () => {
   });
   for (const d of FLOORS)
     it(`gives everything back after ${d.id}, the prize once and experience every time`, () => {
-      const g = game(),
+      const g = game(FLOORS.indexOf(d) + 1),
         before = new Map(g.co.units.map((u) => [u.id, JSON.stringify(u.items)])),
         wagon = JSON.stringify(g.co.convoy),
         gold = g.co.gold;
@@ -87,6 +90,90 @@ describe('the tower', () => {
       expect(g.co.gold).toBe(gold + d.gold!);
       expect(g.co.convoy.length).toBe(JSON.parse(wagon).length + 1);
     });
+  it('lets nobody strike back on the fifth floor, on either side', () => {
+    const b = start('t5', game(5).co, null, 1),
+      t = byId(b, 'tamsin')!,
+      f = b.units.find((u) => u.cls === 'champion')!;
+    f.x = t.x + 1;
+    f.y = t.y;
+    for (const [a, d] of [
+      [t, f],
+      [f, t],
+    ] as const) {
+      const q = forecast(b, a, a.items[0]!, d);
+      expect([q.a.can, q.d.can]).toEqual([true, false]);
+      b.rule = undefined;
+      expect(forecast(b, a, a.items[0]!, d).d.can).toBe(true);
+      b.rule = 'polite';
+    }
+  });
+  it('takes the floor away from the edges on the sixth: shown a turn before, never under anybody for good, and enough of it stays', () => {
+    const b = start('t6', game(6).co, null, 1);
+    const all = () => b.rows.join('').split('Z').length - 1;
+    let was = all();
+    expect(was).toBe(0);
+    for (let turn = 1; turn < 12; turn++) {
+      const next = coming(b).filter(([x, y]) => b.rows[y]![x] !== 'Z');
+      b.turn = turn + 1;
+      shift(b);
+      expect(all()).toBe(was + next.length);
+      was = all();
+      for (const u of b.units.filter((v) => v.hp > 0 && !v.carriedBy)) expect(b.rows[u.y]![u.x], `${u.id}, turn ${turn}`).not.toBe('Z');
+    }
+    expect(was).toBeGreaterThan(50);
+    expect(b.rows.join('').split(/[ip]/).length - 1).toBeGreaterThanOrEqual(24);
+    // what is left is one piece: nobody may stand safe on the stairs while the others wait in the middle
+    const u = b.units.find((v) => v.lead)!,
+      ground = b.rows.flatMap((r, y) => [...r].flatMap((_, x) => (terrain(b, x, y).cost[cls(u).type] < 90 ? [key(b, x, y)] : [])));
+    expect(ground.filter((k) => !reach(b, u, { steps: 98, ignore: true }).all.has(k))).toEqual([]);
+  });
+  it('has a double for everybody on the seventh, with the same weapons but nothing that belongs to one person alone', () => {
+    const b = start('t7', game(7).co, null, 1),
+      mine = b.units.filter((u) => u.side === 'player'),
+      foes = b.units.filter((u) => u.side === 'enemy');
+    expect(foes.map((u) => u.id)).toEqual(mine.map((u) => `double:${u.id}`));
+    for (const u of foes) {
+      expect(u.lead).toBeFalsy();
+      expect(u.items.some((c) => item(c).only)).toBe(false);
+      expect(lookOf(u).hair).toBe(lookOf(byId(b, u.id.slice(7))!).hair);
+    }
+  });
+  it('lets everybody attack the host once, and the host whomever he likes', () => {
+    const b = start('t8', game(8).co, null, 1),
+      t = byId(b, 'tamsin')!,
+      h = byId(b, 'host')!;
+    h.x = t.x + 1;
+    h.y = t.y;
+    h.hp = h.stats.hp = 500;
+    b.units = [t, h];
+    expect(forecast(b, t, t.items[0]!, h).a.dmg).toBeGreaterThan(0);
+    fight(b, t, t.items[0]!, h);
+    t.hp = t.stats.hp;
+    expect(forecast(b, t, t.items[0]!, h).a.dmg).toBe(0);
+    const before = h.hp;
+    for (let i = 0; i < 12; i++) {
+      t.hp = t.stats.hp;
+      fight(b, t, t.items[0]!, h);
+    }
+    expect(h.hp).toBe(before);
+    // (whoever is attacked by him still strikes back)
+    expect(forecast(b, h, h.items[0]!, t).d.dmg).toBeGreaterThan(0);
+  });
+  it('is the host of the top floor who comes along, but only once, and never while he is up there himself', () => {
+    const g = game(8);
+    expect(g.co.units.some((u) => u.id === 'percival')).toBe(false);
+    const c = trial([...HIGH, 't1', 't2', 't3', 't4', 't5', 't6', 't7', 't8']);
+    expect(c.co.units.filter((u) => u.id === 'percival').length).toBe(1);
+    const b = start('t8', c.co, ['percival', 'edda'], 3);
+    expect(b.units.some((u) => u.id === 'percival')).toBe(false);
+    expect(b.units.filter((u) => u.name === 'Sir Percival').length).toBe(1);
+    // to have beaten him with blunted weapons isn't to have struck him down
+    byId(b, 'host')!.hp = 0;
+    expect(witnessed(b).filter((q) => q.startsWith('fell:'))).toEqual([]);
+    const s = start('s2', game().co, null, 3);
+    byId(s, 'percival')!.hp = 0;
+    expect(witnessed(s).filter((q) => q.startsWith('fell:'))).toEqual([]);
+  });
   it('is the only thing that can be fought again', () => {
     const g = game();
     expect(repair({ ...g, battle: start('c9', g.co, null) }, 1)!.battle).toBeUndefined();

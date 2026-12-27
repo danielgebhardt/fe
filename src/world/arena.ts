@@ -6,6 +6,7 @@ import { noise2, rng } from '../gfx/noise.ts';
 import { bush, pine, tree } from './plants.ts';
 import { camp, cave, cellar, crags, crossing, crypt, feast, goods, hall, hay, home, pavilion, rampart, ruin } from './rooms.ts';
 import { chapel, mill, pen, sails } from './places.ts';
+import { barge, monolith } from './works.ts';
 
 const W = 19,
   H = 21;
@@ -16,7 +17,7 @@ type Deco = NonNullable<MapPicture['decor']>;
 /** how things shrink towards the horizon: the rows behind the fighters stand for ground that is much farther away */
 const far = (y: number) => (y < 0.9 ? 0.4 : y < 1.9 ? 0.55 : y < 2.9 ? 0.75 : 1);
 /** pictures for talks only, by name: none of them is a letter of the map */
-export const VIEWS = ['sea', 'sands', 'cliff', 'pens', 'bridge', 'mill', 'fort', 'ruin', 'feast', 'cellar', 'mere'];
+export const VIEWS = ['sea', 'sands', 'cliff', 'pens', 'bridge', 'mill', 'fort', 'ruin', 'feast', 'cellar', 'mere', 'stones', 'barge'];
 /** what lies behind and before the two who fight, by the ground they stand on */
 export function backdrop(c: string, ground: string, seed: number): MapPicture {
   const m = Array.from({ length: H }, () => Array(W).fill('.') as string[]),
@@ -35,7 +36,7 @@ export function backdrop(c: string, ground: string, seed: number): MapPicture {
     deco.push((q, a) => cellar(q, 1.4 * DZ, a.style.wall, a.lamps, rng(seed + 5)));
     return done();
   }
-  if (ground === 'keep' || ground === 'tower') {
+  if (ground === 'keep' || ground === 'tower' || ground === 'loft') {
     for (let y = 0; y < H; y++) put(y, 'i');
     if (c === 'S') m[2]![9] = 'S';
     else if (c === 'X' || c === 'x') m[3]![12] = c;
@@ -266,6 +267,33 @@ export function backdrop(c: string, ground: string, seed: number): MapPicture {
     deco.push((q, a) => rampart(q, 1.9 * DZ, 'stone', 'slate', up(a, 9.5, 2), true));
     return done();
   }
+  if (c === 'stones' || c === 't' || c === 'N') {
+    // the old stones, each a good deal taller than a rider
+    line(0.4);
+    some(0, 'f', 0.3);
+    deco.push((q, a) => {
+      for (const [x, y, k] of [
+        [1.2, 2.6, 1.7],
+        [4.1, 1.7, 1.5],
+        [7, 1.1, 1.35],
+        [9.6, 0.9, 1.3],
+        [12.2, 1.1, 1.35],
+        [15.1, 1.7, 1.5],
+        [18, 2.6, 1.7],
+      ] as const)
+        monolith(q, x, y, up(a, x + 0.5, y), k, !a.snow);
+    });
+    return done();
+  }
+  if (c === 'barge') {
+    // the towpath, the river, and a barge that lies in it
+    line(0.3);
+    for (let y = 2; y < 5; y++) put(y, '~');
+    put(5, 's');
+    put(6, ':');
+    deco.push((q) => q.at(9.6, 0.06, 3.1 * DZ, Math.PI / 2, 1.5, () => barge(q, 2, 4, [0, 0], 3)));
+    return done();
+  }
   if (c === 'ruin') {
     line(0.35);
     put(6, ':');
@@ -295,12 +323,12 @@ export function backdrop(c: string, ground: string, seed: number): MapPicture {
       home(q, x, up(a, x, 1.6), 1.6 * DZ, 0.78, a.roof, false, n, a.lamps, seed);
       hay(q, x + 2, up(a, x + 2, 2.3), 2.3 * DZ, 0.8);
     });
-  } else if (c === '=' || c === '|') {
+  } else if (c === '=' || c === '|' || c === 'J') {
     for (let y = 3; y < H; y++) put(y, '~');
     put(6, '=');
     some(1, 'f', 0.3);
     line(0.36);
-  } else if (c === '~' || c === 'w') {
+  } else if (c === '~' || c === 'w' || c === 'I') {
     for (let y = 2; y < 5; y++) put(y, '~');
     put(5, (x) => (x % 3 ? 's' : '~'));
     put(6, 's');
@@ -310,9 +338,9 @@ export function backdrop(c: string, ground: string, seed: number): MapPicture {
   } else if (c === 'z') {
     for (let y = 1; y < 3; y++) put(y, '~');
     for (let y = 3; y < H; y++) put(y, 'z');
-  } else if (c === 'P') {
+  } else if (c === 'P' || c === 'E') {
     for (let y = 0; y < H; y++) put(y, y === 5 || y === 6 || y === 7 ? '=' : '~');
-  } else if (c === 's') {
+  } else if (c === 's' || c === 'W') {
     line(0.3);
     for (let y = 1; y < 4; y++) put(y, '~');
     for (let y = 4; y < 9; y++) put(y, 's');
@@ -330,7 +358,7 @@ export function backdrop(c: string, ground: string, seed: number): MapPicture {
     some(4, 'g', 0.4);
     some(1, 'f', 0.4);
     line(0.3);
-  } else if ('HVaorMQqj'.includes(c)) {
+  } else if ('HVaorMQqjl'.includes(c)) {
     put(5, ':');
     put(6, ':');
     line(0.35);
