@@ -14,7 +14,7 @@ import { suggest } from '../rules/suggest.ts';
 import { snapshot } from '../rules/supplies.ts';
 import { brings, RULES, type Rule } from '../rules/tower.ts';
 import { armed, cls, item, staves } from '../rules/battle.ts';
-import type { Place } from '../story/route.ts';
+import { pressing, season, type Place } from '../story/route.ts';
 import { itemIcon } from '../art/icons.ts';
 import { losing } from './battlemenu.ts';
 import { button, el, hide, quotes, show } from './dom.ts';
@@ -52,6 +52,7 @@ const asBattle = (g: Game): Battle => ({
 export type Talk = { key: string; rank: number; a: string; b: string };
 /** pairs who have something to say to each other now */
 export function talksOpen(g: Game): Talk[] {
+  if (pressing(g.done)) return [];
   const here = new Set(g.co.units.map((u) => u.id)),
     out: Talk[] = [];
   for (const [key, at] of Object.entries(BONDS)) {
@@ -64,6 +65,7 @@ export function talksOpen(g: Game): Talk[] {
 export function friendsPage(app: App, g: Game, back: () => void) {
   const body = el('div', 'friends'),
     here = new Map(g.co.units.map((u) => [u.id, u]));
+  const hurry = pressing(g.done);
   const paint = () => {
     const open = new Set(talksOpen(g).map((t) => t.key)),
       rows = Object.entries(BONDS)
@@ -72,6 +74,7 @@ export function friendsPage(app: App, g: Game, back: () => void) {
         .sort((x, y) => Number(open.has(y.k)) - Number(open.has(x.k)) || y.r - x.r || y.n / y.at[Math.min(2, y.r)]! - x.n / x.at[Math.min(2, x.r)]!);
     body.replaceChildren(
       el('p', 'dim', 'People who fight side by side grow close. Friends within three tiles of each other hit and dodge better.'),
+      hurry ? el('p', 'dim', 'There is no time for a talk before the next battle.') : '',
       el(
         'div',
         'list pals',
@@ -91,7 +94,7 @@ export function friendsPage(app: App, g: Game, back: () => void) {
               'label',
               el('b', {}, `${here.get(a)!.name} and ${here.get(b)!.name}`),
               el('div', 'heart', el('i', { style: `width:${part * 100}%` })),
-              !ready && r < 3 && part >= 0.4 ? el('small', {}, part >= 0.75 ? 'Almost ready to talk' : 'Getting closer') : null,
+              !ready && !hurry && r < 3 && part >= 0.4 ? el('small', {}, part >= 0.75 ? 'Almost ready to talk' : 'Getting closer') : null,
             ),
             ready ? el('span', 'talkit', sign('talk'), 'Talk') : el('b', 'rk', RANK[r]!),
           );
@@ -102,7 +105,9 @@ export function friendsPage(app: App, g: Game, back: () => void) {
                 app,
                 r >= 3
                   ? `${here.get(a)!.name} and ${here.get(b)!.name} have told each other everything.`
-                  : `${here.get(a)!.name} and ${here.get(b)!.name} need more time side by side first.`,
+                  : hurry
+                    ? 'There is no time for a talk before the next battle.'
+                    : `${here.get(a)!.name} and ${here.get(b)!.name} need more time side by side first.`,
               );
               return;
             }
@@ -111,7 +116,7 @@ export function friendsPage(app: App, g: Game, back: () => void) {
             page.veil.style.display = 'none';
             void (async () => {
               await app.fade(1, 0.25);
-              await talk(app, `${k}:${t.rank}`);
+              await talk(app, `${k}:${t.rank}`, undefined, season(g.done));
               g.co.ranks[k] = t.rank;
               keep(g);
               void app.fade(0, 0.3);

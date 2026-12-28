@@ -17,7 +17,7 @@ export const might = ({ stats: s }: Pick<Unit, 'stats'>) => s.pow + s.skl + s.sp
 /**
  * The might of the best eight of a company that plays nothing but the story when it gets to this battle (`tools/levels.ts` measures it); a side battle or a floor of the tower counts as the chapter that comes next. A battle that isn't here is the same for everybody:
  * everything before chapter 10, tales with people of their own, and the floor where the company meets itself.
- * The second number is how much the foes make of it: less where somebody has to be kept alive who doesn't grow along, more where a strong company had it too easy (`tools/measure.ts`).
+ * The second number is how much the foes make of it: less in the first chapters that have it, more where a strong company had it too easy (`tools/measure.ts`).
  */
 export const PACE: Record<string, [at: number, share?: number]> = {
   c10: [68, 0.4],
@@ -34,13 +34,13 @@ export const PACE: Record<string, [at: number, share?: number]> = {
   t5: [97.5],
   t6: [97.5],
   t8: [97.5],
-  c16: [97.5, 1.4],
+  c16: [97.5, 1.2],
   s11: [100],
   c17: [100],
   c18: [104],
   s13: [105.5],
-  c19: [105.5, 0.4],
-  c20: [107.5, 2],
+  c19: [105.5],
+  c20: [107.5, 1.5],
   s14: [109, 1.5],
   c21: [109],
   s15: [111, 0.4],
@@ -67,9 +67,15 @@ export const ahead = (id: string, units: Unit[], /** people the battle has place
 /** The stretch that is hardest for whoever goes straight through the story: below this, a side battle first is good advice (halfway between a company that has played everything and one that hasn't). */
 export const HARD: Record<string, number> = { c5: 48, c6: 52, c7: 58, c8: 64, c9: 68 };
 export const behind = (id: string, units: Unit[]): boolean => best(units, might) < (HARD[id] ?? 0);
-/** what a foe gets for each step: about what somebody of the company learns with a level */
+/**
+ * From chapter 16 on a company has more people than any battle has places for, and one empty place is no hardship yet: of so many places nobody can fill, this is how many count (`few` in `setup.ts`): all but one, and from five on all of them.
+ * On paper that leaves nine battles of ten won. Letting off two of three or four leaves some that hardly anybody wins, and chapter 15 is hard enough as it is: there everybody counts. So they do where there are fewer than ten places, since one of eight is more than one of thirteen.
+ */
+export const missed = (id: string, gap: number, places: number): number =>
+  (PACE[id]?.[0] ?? 0) >= PACE.c16![0] && places >= 10 && gap < 5 ? Math.max(0, gap - 1) : gap;
+/** what a foe gets for each step: about what somebody of the company learns with a level. People of nobody's side get the same, or a strong company could protect them worse than a weak one. */
 export function harden(u: Unit, n = 0): Unit {
-  if (!n || u.side !== 'enemy' || u.iron) return u;
+  if (!n || u.side === 'player' || u.iron) return u;
   const half = Math.ceil(n / 2);
   u.stats.hp += 2 * n;
   u.stats.skl += n;

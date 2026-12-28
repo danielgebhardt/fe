@@ -10,6 +10,7 @@ const upTo = (id: string) => WHOLE.slice(0, WHOLE.indexOf(id)).join(',');
 const CHECKS: Record<string, string[]> = {
   turns: ['e2e/turns.ts', '412x892'],
   'turns-small': ['e2e/turns.ts', '360x640'],
+  'turns-wide': ['e2e/turns.ts', '740x360'],
   round: ['e2e/round.ts'],
   books: ['e2e/books.ts'],
   pace: ['e2e/pace.ts', '360x640'],

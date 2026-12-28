@@ -1,6 +1,7 @@
 /** Battles in the dark, levers, rising water and what the lead has come to read. */
 import { describe, expect, it } from 'vitest';
 import { begin, byId, canDrink, dist, drink, item, key, reach, terrain, verdict } from '../src/rules/battle.ts';
+import { think } from '../src/rules/ai.ts';
 import { gloomed, lamplit, lights, unseen } from '../src/rules/dark.ts';
 import { coming, pull, shift, turns } from '../src/rules/ground.ts';
 import { arrivals, carried, expected, hero, start, type Company } from '../src/rules/setup.ts';
@@ -57,6 +58,29 @@ describe('the dark', () => {
     expect(unseen(b).has('ysmay')).toBe(true);
     y.hp--;
     expect(unseen(b).has('ysmay')).toBe(false);
+  });
+  it('keeps the witch hidden from all who only stand about, until those who know the way are there', () => {
+    const { id, until } = BATTLES.s6!.hidden!,
+      b = start('s6', co(), null, 1),
+      y = byId(b, id)!,
+      t = byId(b, 'tamsin')!,
+      f = byId(b, 'tranter')!;
+    b.units = [y, t, f];
+    expect(until).toBe(Math.max(...BATTLES.s6!.waves!.map((w) => w.turn)));
+    // he stands right beside her, and Tamsin is as far away as he can see
+    Object.assign(f, { x: y.x, y: y.y + 1 });
+    Object.assign(t, { x: f.x - f.sight!, y: f.y });
+    for (let n = 1; n <= until; n++) {
+      b.turn = n;
+      const o = think(b, f);
+      if (n < until) {
+        expect(o.act.kind, `turn ${n}`).toBe('wait');
+        expect(dist({ x: o.path.at(-1)![0], y: o.path.at(-1)![1] }, t), `turn ${n}`).toBeLessThan(dist(f, t));
+      } else expect(o.act, `turn ${n}`).toMatchObject({ kind: 'attack', target: id });
+    }
+    // whoever is sent for her finds her at any time
+    b.turn = 1;
+    expect(think(b, { ...f, ai: 'seek', to: [y.x, y.y] }).act).toMatchObject({ kind: 'attack', target: id });
   });
 });
 describe('the wheels', () => {

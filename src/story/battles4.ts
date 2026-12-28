@@ -242,7 +242,7 @@ const c19: Def = {
       ['q', 5, 11],
       ['q', 9, 11],
       ['q', 3, 12],
-      ['q', 11, 12],
+      ['q', 12, 12],
     ],
     note: [
       "One of Lord Maule's old knights has seen how few of you there are. He gets off his horse and stands beside you, so that the others can run.",
@@ -604,7 +604,7 @@ const c20: Def = {
     '2,19': {
       as: 'm0',
       text: [
-        'Is it true that Tolly Birch was asleep the whole time? With his eyes open? For *months?*',
+        'Is it true that those people marched in their sleep? With their eyes open? For *months?*',
         "My brother's at the bridge. He's the tall one. Could you please hit somebody else?",
       ],
       gold: 500,

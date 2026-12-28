@@ -1,7 +1,6 @@
 /** Plays a battle by tapping, as a person would, with the choices of the player on paper. Run in the page by tools/through.ts. */
 import { decide, inTurn, type Plan } from './sim.ts';
 import { wise, type Pl } from '../tools/person.ts';
-import { unseen } from '../src/rules/dark.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 type Fight = import('../src/game/fight.ts').Fight;
 const shown = (q: string) => [...document.querySelectorAll<HTMLElement>(q)].filter((e) => !e.closest('.out')).pop();
@@ -116,13 +115,11 @@ export function step(bn: { app: import('../src/game/app.ts').App; game: import('
     return did('begin');
   }
   if (F.state === 'aim') {
-    const A = (f as unknown as { aim: { d: { id: string }; w: unknown } }).aim,
+    const A = (f as unknown as { aim: { d: { id: string }; list: { id: string }[] } }).aim,
       w = want;
-    // (the player on paper sees in the dark; on the screen it is somebody else then)
-    if (w && w.act.k !== 'wait' && 'v' in w.act && A.d.id !== w.act.v.id && !unseen(b).has(w.act.v.id)) {
-      const v = w.act.v;
-      tile(v.x, v.y);
-    }
+    // (the player on paper sees in the dark, and at once what is lit from the tile somebody only thinks of going to; on the screen it is somebody else then, and a tap on whoever can't be struck would only put the forecast away)
+    const v = w && w.act.k !== 'wait' && 'v' in w.act ? w.act.v : null;
+    if (v && A.d.id !== v.id && A.list.some((q) => q.id === v.id)) tile(v.x, v.y);
     const go = shown('#go');
     if (!go) {
       // nobody to strike from here after all

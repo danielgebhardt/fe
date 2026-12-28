@@ -111,5 +111,41 @@ for (const [what, there] of [
   if (!there) bad++;
   console.log(there ? 'ok' : 'NO', what, there ? '' : rare);
 }
+// what the foes of all battles are called can be read in the forecast, and the turn stands on one line
+for (const [width, height] of [
+  [320, 568],
+  [360, 780],
+  [412, 780],
+  [740, 360],
+] as const) {
+  await p.setViewportSize({ width, height });
+  await p.goto(`${HOME}/?map=c18&mid`);
+  await p.waitForFunction('window.__bn?.ready');
+  const [names, cut, high] = (await p.evaluate(`(async () => {
+    // (a weight that nothing has used yet is only fetched once something does, and until then another, wider typeface stands in for it)
+    await Promise.all([...document.fonts].map((q) => q.load()));
+    const [{ forecastCard }, R, S, { BATTLES }, { button, el }, { sign }] = await Promise.all(['/src/ui/cards.ts', '/src/rules/battle.ts', '/src/rules/setup.ts', '/src/story/battles.ts', '/src/ui/dom.ts', '/src/art/icons.ts'].map((q) => import(q)));
+    const keys = el('div', 'keys', button([sign('back'), 'Back'], () => {}), button([sign('next'), 'Next'], () => {}), button([sign('fight'), 'Attack'], () => {}, { class: 'main go red' })); // (as many as there ever are)
+    const dock = document.querySelector('.dock'), cut = [];
+    let n = 0;
+    for (const id of Object.keys(BATTLES)) {
+      const b = S.start(id, { units: [S.hero('tamsin')], convoy: [], gold: 0, bonds: {}, ranks: {}, casual: true }, null, 1),
+        a = S.hero('tamsin');
+      for (const name of new Set(Object.values(BATTLES[id].foes).map((f) => f.name).filter(Boolean))) {
+        const d = { ...S.hero('hob'), side: 'enemy', name, x: a.x, y: a.y - 1 };
+        dock.replaceChildren(forecastCard(b, a, d, R.forecast(b, a, a.items[0], d)), keys);
+        n++;
+        const e = dock.querySelector('.names b'), lines = Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight));
+        const [mine, theirs] = [...dock.querySelectorAll('.fc .health')].map((q) => q.getBoundingClientRect().top),
+          off = [...dock.querySelectorAll('*')].some((q) => { const r = q.getBoundingClientRect(); return r.right > innerWidth || r.left < 0 || r.height > innerHeight - 140; }); // (weapons and buttons stand below it)
+        if (e.scrollWidth > e.clientWidth || lines > ${width < 380 ? 3 : 2} || Math.abs(mine - theirs) > 1 || off) cut.push(id + ' ' + name);
+      }
+    }
+    return [n, cut, document.querySelector('.goal b').getClientRects().length && Math.round(document.querySelector('.goal b').getBoundingClientRect().height)];
+  })()`)) as [number, string[], number];
+  const fine = names > 100 && !cut.length && high > 0 && high < 30;
+  if (!fine) bad++;
+  console.log(fine ? 'ok' : 'NO', `${width}: ${names} names of foes in the forecast`, cut.join(', '), `the turn is ${high} high`);
+}
 await b.close();
 if (bad) process.exit(1);

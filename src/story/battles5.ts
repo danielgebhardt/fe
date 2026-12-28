@@ -378,7 +378,7 @@ c22.foes = {
   w: seeks('A Girl with a List', 'brother'),
   n: seeks('Tobias Mott', 'joanmott', { face: 'mott' }),
   v: seeks('The Miller of Thorley', 'millboy'),
-  y: seeks('A Schoolteacher', 'pupil'),
+  y: seeks('A Teacher', 'pupil'),
   g: f22('general', ['silverlance', 'javelin'], { ai: 'wait', sight: 5 }),
   k: f22('champion', ['silversword'], { ai: 'wait', sight: 7 }),
   m: f22('marksman', ['steelbow'], { ai: 'wait', sight: 7 }),
@@ -953,7 +953,7 @@ const c26: Def = {
       ['d', 13, 17],
       ['e', 3, 17],
       ['f', 14, 17],
-      ['n', 6, 18],
+      ['n', 8, 19],
     ],
     note: [
       'Somebody from the bridges steps up beside you. He untied his ribbon this morning, and he came back anyway.',

@@ -9,7 +9,7 @@ import { CALLS } from './names.ts';
 import { doze, inStep, march } from './column.ts';
 import { bars } from './ground.ts';
 import { called, drift, relief } from './feats.ts';
-import { ahead, harden } from './pace.ts';
+import { ahead, harden, missed } from './pace.ts';
 import { checkIn, useful } from './tower.ts';
 import type { Battle, Carried, Side, Unit } from './types.ts';
 
@@ -216,16 +216,21 @@ export function few(d: Def, units: { id: string }[], lost: string[]): number {
     there = new Set([...units.map((u) => u.id), ...Object.values(d.start)].filter((h) => !gone.includes(h))),
     out = hurt(d, units);
   if (out) there.delete(out);
-  return Math.min(MOST_SHORT, Math.max(0, (d.slots ?? 0) - there.size));
+  return Math.min(MOST_SHORT, missed(d.id, Math.max(0, (d.slots ?? 0) - there.size), d.slots ?? 0));
 }
 /** how a battle works, as the page before it says it: with the numbers it will begin with for this company */
 export const howAhead = (d: Def, units: { id: string }[], lost: string[]): string => howOf(d, { id: d.id, few: few(d, units, lost) });
 /** two of the crowd stay away for each person the company is short of */
 const crowd = (l: [string, number, number][] | undefined, short = 0) => (l ?? []).slice(0, Math.max(0, (l ?? []).length - 2 * short));
-/** so many of those who only step in where hardly anybody is left (`Def.aid`): one for every second person the company is short of */
-const helpers = (short: number) => Math.ceil(short / 2);
-/** what is said about them: when the battle begins, and in the menu for as long as it lasts */
-export const aided = (d: Def, b: Pick<Battle, 'few'>): string | undefined => (d.aid && b.few ? d.aid.note[helpers(b.few) > 1 ? 1 : 0] : undefined);
+/** so many of those who only step in where hardly anybody is left (`Def.aid`): one for every second person the company is short of, or as many as have been called by then */
+const helpers = ({ who, from }: NonNullable<Def['aid']>, short: number) =>
+  Math.min(who.length, from ? from.filter((n) => short >= n).length : Math.ceil(short / 2));
+/** what is said about them: when the battle begins, and in the menu for as long as it lasts. It goes by who has really come: a battle kept by an older version may have begun without them. */
+export const aided = (d: Def, b: Pick<Battle, 'units'>): string | undefined => {
+  const names = new Set(d.aid?.who.map(([c]) => (d.along?.[c] ?? d.foes[c])!.name)),
+    n = b.units.filter((u) => (u.guest || u.side === 'ally') && names.has(u.name)).length;
+  return n ? d.aid!.note[n > 1 ? 1 : 0] : undefined;
+};
 /** what somebody with full hands has put into the wagon to take what they were given (`Def.gives`) */
 export const stowed = (b: Battle): string[] =>
   (BATTLES[b.id]!.gives ?? []).flatMap(([w, i]) => {
@@ -319,7 +324,7 @@ export function start(
     }),
   );
   for (const [c, x, y] of crowd(d.crowd, short)) units.push(enlist(band, d.foes[c]!, x, y, c));
-  for (const [c, x, y] of (d.aid?.who ?? []).slice(0, helpers(short)))
+  for (const [c, x, y] of d.aid?.who.slice(0, helpers(d.aid, short)) ?? [])
     if (d.along?.[c]) put(guest(d, c), x, y);
     else units.push(foe(d.foes[c]!, x, y, c));
   if (d.column)
