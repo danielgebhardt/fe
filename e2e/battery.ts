@@ -1,4 +1,5 @@
 /** What the game costs while nobody needs anything from it: pictures a second, music that is turned off, and the world map, which is worked out beforehand. `npx tsx e2e/battery.ts` (needs `npm run dev`) */
+import { readFileSync } from 'node:fs';
 import { HOME, launch } from './browser.ts';
 import { trial } from '../src/game/trial.ts';
 import { KEY } from '../src/name.ts';
@@ -96,5 +97,31 @@ must(r > 50 && r < 63, `without it ${r.toFixed(0)}`);
 await js('(__bn.app.scene.walking = false, __bn.app.touched = -1e9)');
 r = await rate();
 must(r < 12, `and ${r.toFixed(0)} once the phone has been left alone`);
+// a talk among friends is told in the season the story has come to, whatever its scene says
+const pair = await js<string>(
+  `import('/src/story/cast.ts').then(async ({ BONDS }) => { const { SCENES } = await import('/src/story/scenes.ts'), { season } = await import('/src/story/route.ts'), g = __bn.game.g, here = new Set(g.co.units.map((u) => u.id)); const k = Object.keys(BONDS).find((q) => q.split('+').every((id) => here.has(id)) && /bg \\S+ green/.test(SCENES[q + ':1'])); g.co.ranks = {}; g.co.bonds = { [k]: 999 }; window.NOW = season(g.done); return k; })`,
+);
+await js('(__bn.app.scene.walking = false)');
+await js(`import('/src/ui/camp.ts').then((C) => C.friendsPage(__bn.app, __bn.game.g, () => {}))`);
+await p.locator('.pair.ready').click();
+await p.waitForFunction('document.querySelector(".stage .cast *") && __bn.app.scene.field');
+await p.waitForTimeout(1500);
+const [ground, now] = await js<[string, string]>('[__bn.app.scene.field.map.ground, NOW]');
+must(now === 'autumn' && ground === now, `the talk of ${pair} is told in the season of the story (${ground})`);
+// another game than the newest one, which goes on in a battle: its country is worked out during that battle
+const old = JSON.parse(readFileSync('tests/kept/after-c2-in-c3.json', 'utf8')) as object;
+await p.evaluate(([k, t]) => localStorage.setItem(k!, t!), [`${KEY}.save2.v1`, JSON.stringify({ ...old, slot: 2, saved: 1000 })]);
+await p.reload();
+await p.waitForFunction('window.__bn?.ready');
+await p.waitForFunction('!__bn.app.spare', undefined, { timeout: 20000 });
+await p.locator('#load').click();
+await p.locator('#slot2').click();
+await p.waitForFunction('__bn.game.fight');
+await js('(__bn.app.stage.render = () => {})'); // (without a graphics card there would be no time left between two pictures)
+await p.waitForFunction('!__bn.app.spare', undefined, { timeout: 60000 });
+must(
+  await js(`import('/src/game/atlas.ts').then((A) => { A.expectCountry(__bn.app, __bn.game.g.done); return __bn.app.spare() === true; })`),
+  'the country of an older game is worked out while its battle goes on',
+);
 must(!wrong.length, `no errors ${wrong.join(' ')}`);
 await b.close();

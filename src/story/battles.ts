@@ -94,9 +94,9 @@ export type Def = {
   /** what somebody finds in their bag at the start, if there is room */ gives?: [who: string, item: string][];
   waves?: Wave[];
   /** the foes don't know where this one is before that turn; those who are sent to them (`ai: 'seek'`) do */ hidden?: { id: string; until: number };
-  /** people of nobody's who step in beside a company that has lost most of its own: one of them for every second place it can't fill, or two of them once it is short of `from` people and one more for each after that. The note says so when the battle begins. */ aid?: {
+  /** people of nobody's who step in beside a company that has lost most of its own: one of them for every second place it can't fill, or with `from` the first of them once it is short of so many people, the second once it is short of so many, and so on. The note says so when the battle begins. */ aid?: {
     who: [foe: string, x: number, y: number][];
-    from?: number;
+    from?: number[];
     /** for one of them, and for several */ note: [string, string];
   };
   /** more foes, beside those in `marks`: they are there for a company that can fill its places. For whoever has lost too many people some of them stay away, and all the others are weaker (`few` in `rules/setup.ts`) */ crowd?: [
@@ -1371,8 +1371,10 @@ add({
   chests: { '1,1': 'boots', '12,1': 'silverbow', '1,9': 'physic', '12,9': 'longbow' },
   quotes: { philippa: { fight: 'Wipe your feet, dears. This is a family business.', dies: 'Not on... the good rug...' } },
 });
-const FISHERS =
-  "Some of the fishermen from the harbor have seen how few of you there are. They know every step of these sands. They have brought their axes, and until the carts are across, they'll go where you send them.";
+const FISHERS: [string, string] = [
+  "One of the fishermen from the harbor has seen how few of you there are. He knows every step of these sands. He has brought his ax, and until the carts are across, he'll go where you send him.",
+  "Some of the fishermen from the harbor have seen how few of you there are. They know every step of these sands. They have brought their axes, and until the carts are across, they'll go where you send them.",
+];
 {
   const rows = [
     'ff.....:...f.szz~~',
@@ -1456,8 +1458,8 @@ const FISHERS =
         ['fisher3', 3, 2],
         ['fisher4', 10, 2],
       ],
-      from: 7,
-      note: [FISHERS, FISHERS],
+      from: [5, 7, 8, 9],
+      note: FISHERS,
     },
     foes: {
       7: { cls: 'cart', lv: 5, items: [], side: 'ally', ai: 'walk', to: [12, 21], id: 'cart1', name: "Nia's Cart", face: 'nia' },

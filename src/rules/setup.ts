@@ -216,18 +216,19 @@ export function few(d: Def, units: { id: string }[], lost: string[]): number {
     there = new Set([...units.map((u) => u.id), ...Object.values(d.start)].filter((h) => !gone.includes(h))),
     out = hurt(d, units);
   if (out) there.delete(out);
-  return Math.min(MOST_SHORT, missed(d.id, Math.max(0, (d.slots ?? 0) - there.size)));
+  return Math.min(MOST_SHORT, missed(d.id, Math.max(0, (d.slots ?? 0) - there.size), d.slots ?? 0));
 }
 /** how a battle works, as the page before it says it: with the numbers it will begin with for this company */
 export const howAhead = (d: Def, units: { id: string }[], lost: string[]): string => howOf(d, { id: d.id, few: few(d, units, lost) });
 /** two of the crowd stay away for each person the company is short of */
 const crowd = (l: [string, number, number][] | undefined, short = 0) => (l ?? []).slice(0, Math.max(0, (l ?? []).length - 2 * short));
-/** so many of those who only step in where hardly anybody is left (`Def.aid`): one for every second person the company is short of, or, from so many on, two and one more for each */
+/** so many of those who only step in where hardly anybody is left (`Def.aid`): one for every second person the company is short of, or as many as have been called by then */
 const helpers = ({ who, from }: NonNullable<Def['aid']>, short: number) =>
-  Math.min(who.length, !from ? Math.ceil(short / 2) : short >= from ? short - from + 2 : 0);
-/** what is said about them: when the battle begins, and in the menu for as long as it lasts */
-export const aided = (d: Def, b: Pick<Battle, 'few'>): string | undefined => {
-  const n = d.aid && b.few ? helpers(d.aid, b.few) : 0;
+  Math.min(who.length, from ? from.filter((n) => short >= n).length : Math.ceil(short / 2));
+/** what is said about them: when the battle begins, and in the menu for as long as it lasts. It goes by who has really come: a battle kept by an older version may have begun without them. */
+export const aided = (d: Def, b: Pick<Battle, 'units'>): string | undefined => {
+  const names = new Set(d.aid?.who.map(([c]) => (d.along?.[c] ?? d.foes[c])!.name)),
+    n = b.units.filter((u) => (u.guest || u.side === 'ally') && names.has(u.name)).length;
   return n ? d.aid!.note[n > 1 ? 1 : 0] : undefined;
 };
 /** what somebody with full hands has put into the wagon to take what they were given (`Def.gives`) */

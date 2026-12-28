@@ -69,9 +69,10 @@ export const HARD: Record<string, number> = { c5: 48, c6: 52, c7: 58, c8: 64, c9
 export const behind = (id: string, units: Unit[]): boolean => best(units, might) < (HARD[id] ?? 0);
 /**
  * From chapter 16 on a company has more people than any battle has places for, and one empty place is no hardship yet: of so many places nobody can fill, this is how many count (`few` in `setup.ts`): all but one, and from five on all of them.
- * On paper that leaves nine battles of ten won. Letting off two of three or four leaves some that hardly anybody wins, and chapter 15 is hard enough as it is: there everybody counts.
+ * On paper that leaves nine battles of ten won. Letting off two of three or four leaves some that hardly anybody wins, and chapter 15 is hard enough as it is: there everybody counts. So they do where there are fewer than ten places, since one of eight is more than one of thirteen.
  */
-export const missed = (id: string, gap: number): number => ((PACE[id]?.[0] ?? 0) >= PACE.c16![0] && gap < 5 ? Math.max(0, gap - 1) : gap);
+export const missed = (id: string, gap: number, places: number): number =>
+  (PACE[id]?.[0] ?? 0) >= PACE.c16![0] && places >= 10 && gap < 5 ? Math.max(0, gap - 1) : gap;
 /** what a foe gets for each step: about what somebody of the company learns with a level. People of nobody's side get the same, or a strong company could protect them worse than a weak one. */
 export function harden(u: Unit, n = 0): Unit {
   if (!n || u.side === 'player' || u.iron) return u;

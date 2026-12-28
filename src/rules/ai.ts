@@ -59,9 +59,9 @@ function worth(b: Battle, u: Unit, w: Carried, v: Unit, x: number, y: number): n
   const t = terrain(b, x, y);
   return s + t.avo * 0.06 + t.def * 0.8;
 }
-/** whom somebody would go for at all: lords who haven't made up their mind are left alone, except by those who came for them */
 /** nobody but those who are sent for this one knows yet where they are (`Def.hidden`) */
 const hidden = (b: Battle, v: Unit) => BATTLES[b.id]?.hidden?.id === v.id && b.turn < BATTLES[b.id]!.hidden!.until;
+/** whom somebody would go for at all: lords who haven't made up their mind are left alone, except by those who came for them */
 const after = (b: Battle, u: Unit, v: Unit) => {
   if (v.iron || v.held || v.seeks === u.id) return false; // (nobody strikes somebody who only stands there, or their own mother)
   if (hidden(b, v) && u.ai !== 'seek') return false;

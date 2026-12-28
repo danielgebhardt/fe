@@ -88,7 +88,11 @@ describe('those who step in where hardly anybody is left', () => {
             standing(b).filter(([x, y]) => b.units.some((u) => names.has(u.name) && u.x === x && u.y === y)),
             d.id,
           ).toEqual([]);
-          return b.units.filter((u) => names.has(u.name) && (u.guest || u.side === 'ally')).length;
+          const come = b.units.filter((u) => names.has(u.name) && (u.guest || u.side === 'ally')).length;
+          expect(aided(d, b), d.id).toBe(come ? d.aid!.note[come > 1 ? 1 : 0] : undefined);
+          // (one that was kept before anybody stepped in here says nothing about them, however few there are)
+          expect(aided(d, { ...b, units: b.units.filter((u) => !names.has(u.name)) }), d.id).toBeUndefined();
+          return come;
         },
         all = [...FEW, 'finch', 'wystan', 'garrick', 'perpetua', 'emeric', 'nadira'];
       expect(there(all), d.id).toBe(0);
@@ -99,10 +103,10 @@ describe('those who step in where hardly anybody is left', () => {
           short = few(d, co(all.slice(0, left)).units, lost),
           come = there(all.slice(0, left), lost);
         expect(come, `${d.id}, ${short} short`).toBe(
-          Math.min(d.aid!.who.length, d.aid!.from ? (short < d.aid!.from ? 0 : short - d.aid!.from + 2) : Math.ceil(short / 2)),
+          // (chapter 8: one for five or four people, two for three, three for two and four for somebody alone)
+          Math.min(d.aid!.who.length, d.id === 'c8' ? [0, 0, 0, 0, 0, 1, 1, 2, 3, 4][short]! : Math.ceil(short / 2)),
         );
         expect(come).toBeGreaterThanOrEqual(last);
-        expect(aided(d, { few: short }), d.id).toBe(come ? d.aid!.note[come > 1 ? 1 : 0] : undefined);
         last = come;
       }
       expect(last, d.id).toBeGreaterThan(3);

@@ -631,11 +631,11 @@ export const latest = (p: Place, done: string[], missing: string[] = []): Place 
   const q = PLACES.find((o) => o.over === p.id && open(o, done, missing));
   return q ? latest(q, done, missing) : p;
 };
-/** the story's next battle, if there is one */
 /** what the country looks like by now: the story begins in summer, and the last of it is told in the snow */
 export const season = (done: string[]) => (done.includes('c24') ? 'snow' : done.includes('c16') ? 'autumn' : 'green');
 /** the story's next battle can't wait: until it is over nobody goes anywhere, and friends have no time to talk */
 export const pressing = (done: string[]) => !!nextOf(done)?.now;
+/** the story's next battle, if there is one */
 export const nextOf = (done: string[]) => PLACES.find((p) => p.battle && !p.side && !done.includes(p.battle) && open(p, done));
 /** everything there is to play, in the order somebody plays it who leaves nothing out */
 export const WHOLE = [
