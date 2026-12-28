@@ -155,8 +155,10 @@ it('somebody is promoted by the story, once, and not if a crest did it before', 
     p = place('c13'),
     u = g.co.units.find((v) => v.id === p.raises)!;
   expect(cls(u).tier).not.toBe(2);
+  Object.assign(u, { level: 20, exp: 0, stored: 230 });
   expect(raise(g, p)).toBe(p.raises);
   expect(cls(u).tier).toBe(2);
+  expect([u.level, u.exp, u.stored, u.hp]).toEqual([3, 30, undefined, u.stats.hp]);
   const kept = structuredClone(u);
   expect(raise(g, p)).toBeUndefined();
   expect(u).toEqual(kept);

@@ -29,6 +29,7 @@ import {
   trades,
   triangle,
   verdict,
+  unstore,
 } from '../src/rules/battle.ts';
 import { CLASSES, ITEMS } from '../src/rules/data.ts';
 import { aboard, arrivals, carried, expected, foe, hero, howAhead, joins, places, standing, start, type Company } from '../src/rules/setup.ts';
@@ -279,6 +280,50 @@ describe('people', () => {
           }
         }
       }
+  });
+  it('put aside what the lead learns at level 20, whatever she learns it from, and nobody else does', () => {
+    for (const [who, level, cls, keeps] of [
+      ['tamsin', 20, 'squire', true],
+      ['tamsin', 19, 'squire', false],
+      ['tamsin', 20, 'banneret', false],
+      ['hob', 20, 'soldier', false],
+    ] as const) {
+      const u = Object.assign(at(hero(who), 0, 0), { level, cls, exp: 0 }),
+        v = at(hero('edda'), 0, 1),
+        foe = bad('soldier', ['ironlance'], 1, 0, 12),
+        b = field([u, v, foe]);
+      foe.hp = 1;
+      const told = [() => fight(b, u, u.items[0]!, foe).exp, () => [heals(b, u, { id: 'heal', uses: 9 }, v)], () => [pipe(b, u, v)], () => [earn(b, u, 10)]];
+      let all = 0;
+      for (const f of told) {
+        const e = f();
+        if (keeps) {
+          expect(e.length).toBe(1);
+          expect(e[0]!.stored).toBeGreaterThan(0);
+          all += e[0]!.stored!;
+          expect([u.stored, u.level, u.exp]).toEqual([all, 20, 0]);
+        } else {
+          expect(e[0]?.stored).toBeUndefined();
+          expect(u.stored).toBeUndefined();
+        }
+      }
+    }
+  });
+  it('get back what was put aside, a level at a time and with what is left over', () => {
+    for (const [stored, level, exp] of [
+      [30, 1, 30],
+      [100, 2, 0],
+      [444, 5, 44],
+      [99999, 20, 0],
+    ] as const) {
+      const u = Object.assign(hero('tamsin'), { level: 20, exp: 0, stored });
+      promote(u, 'banneret');
+      const { pow } = u.stats;
+      unstore(u);
+      expect([u.level, u.exp, u.stored]).toEqual([level, exp, undefined]);
+      expect(u.stats.pow).toBeGreaterThanOrEqual(pow);
+      for (const [k, n] of Object.entries(u.stats)) expect(n).toBeLessThanOrEqual(CLASSES.banneret!.cap[k as 'pow']);
+    }
   });
   it('learn less from weak foes, more from kills and from bosses', () => {
     const u = hero('edda'),

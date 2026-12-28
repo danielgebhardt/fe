@@ -43,7 +43,7 @@ import { promised } from '../story/route.ts';
 import { voice } from '../story/people.ts';
 import { onField } from '../story/script.ts';
 import { teach, untold } from '../ui/teach.ts';
-import { gained, levelUp, notice, reportPage } from '../ui/notes.ts';
+import { gained, levelUp, notice, putAside, reportPage } from '../ui/notes.ts';
 import { battleMenu } from '../ui/battlemenu.ts';
 import { itemsPage } from '../ui/pages.ts';
 import { shopPage, tradePage } from '../ui/supplies.ts';
@@ -718,6 +718,7 @@ export class Fight implements Scene {
       if (b.turn === 1 && b.units.some((u) => u.clever && u.side === 'enemy')) await teach(this.app, 'clever');
       if (b.turn === 2 && this.def.works) await teach(this.app, this.def.split === undefined ? 'levers' : 'gates');
       if (b.units.some((u) => u.side === 'player' && R.cls(u).plays)) await teach(this.app, 'pipe');
+      if (b.units.some((u) => u.side === 'player' && u.stored)) await teach(this.app, 'stored');
       if (b.read !== undefined) await teach(this.app, 'rising');
       if (b.turn === 1 && this.def.flow) await teach(this.app, this.def.flow.kind);
       if (this.def.hunter && R.byId(b, this.def.hunter)) await teach(this.app, 'hunter');
@@ -1004,7 +1005,7 @@ export class Fight implements Scene {
     for (const e of f.exp) {
       const u = R.byId(b, e.id)!;
       const up = f.ups.find((x) => x.id === e.id);
-      await this.learned(u, { exp: e.n, from: e.from, up });
+      await this.learned(u, { exp: e.n, from: e.from, up, stored: e.stored });
       if (up) await this.grown(u, up);
     }
     for (const r of f.ranks)
@@ -1026,8 +1027,9 @@ export class Fight implements Scene {
     }
   }
   /** without battle scenes a number over the head has to do */
-  private async learned(u: Unit, { exp: n, from, up }: R.Earned) {
-    if (this.full) return gained(this.app, u, n, from);
+  private async learned(u: Unit, { exp: n, from, up, stored }: R.Earned) {
+    if (this.full) return stored ? putAside(this.app, u, stored) : gained(this.app, u, n, from);
+    if (stored && u.hp > 0) this.fx.number(this.at(u), `+${stored} EXP`, 'exp');
     if (n > 0 && u.hp > 0) {
       this.fx.number(this.at(u), `+${n} EXP`, 'exp');
       if (up) await this.app.wait(0.5);
@@ -1208,7 +1210,7 @@ export class Fight implements Scene {
     this.watched = null;
     p.keen = false;
     p.rest();
-    if (r.exp) {
+    if (r.exp || r.stored) {
       await this.learned(u, r);
       if (r.up) await this.grown(u, r.up);
     }

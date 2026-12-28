@@ -13,6 +13,7 @@ import type { Page } from 'playwright';
 import { launch } from './browser.ts';
 import { differs, plain } from './same.ts';
 import type { Game } from '../src/game/save.ts';
+import { stores } from '../src/rules/battle.ts';
 import { KEY } from '../src/name.ts';
 import { CASES, party } from '../tests/parties.ts';
 import type { Kept, Run } from '../tests/whim.ts';
@@ -102,6 +103,8 @@ for (const c of cases) {
   for (const k of whole.kept) for (const w of k.wrong) say(`${c}: ${w} (${k.when})`);
   for (const e of one.errors) say(`${c}: ${e}`);
   if (whole.end !== 'won') say(`${c}: ${id} was not won: ${whole.end}\n         ${whole.log.join(' | ')}`);
+  // (luck that never brings it up would say nothing about it)
+  if (JSON.parse(first.text).co.units.some(stores) && !whole.kept.some((k) => k.text.includes('"stored":'))) say(`${c}: the lead has put nothing aside`);
   await one.p.context().close();
   // the page is opened again on each of them, and the next thing that is kept must be the same
   const all: Kept[] = [first, ...whole.kept],

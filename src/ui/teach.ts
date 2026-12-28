@@ -43,6 +43,14 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
       el('p', {}, "The better weapon hits more often and a little harder. A green arrow in the forecast means that it's yours."),
     ],
   },
+  stored: {
+    sign: 'support',
+    title: 'Level 20',
+    text: () => [
+      el('p', {}, "Level 20 is as far as anybody gets in the same class. A Knight's Crest helps the others then, but not Tamsin."),
+      el('p', {}, 'What she learns from now on is saved up for her and counts later. Her page shows how much it is.'),
+    ],
+  },
   spots: {
     sign: 'attack',
     title: 'Attacking from somewhere else',

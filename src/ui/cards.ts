@@ -23,6 +23,7 @@ import {
   terrain,
   toll,
   type Forecast,
+  stores,
 } from '../rules/battle.ts';
 import { CLASSES, rankOf, STATS, type Kind, type Stat, type Terrain } from '../rules/data.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
@@ -349,7 +350,10 @@ export function unitPage(b: Battle | null, u: Unit, extra?: Kid) {
         el('h2', {}, u.name),
         el('p', {}, `${c.name} · Level ${u.level}`),
         el('div', 'line', el('span', 'hp', el('small', {}, 'HP'), el('b', {}, u.hp), el('small', {}, `/${u.stats.hp}`)), hpBar(u.hp, u.stats.hp)),
-        u.side === 'player' && el('div', 'line xp', el('small', {}, `Experience ${u.exp}`), el('div', 'xpbar', el('i', { style: `width:${u.exp}%` }))),
+        u.side === 'player' &&
+          (stores(u)
+            ? el('div', 'line xp', el('small', {}, `Experience saved up: ${u.stored ?? 0}`))
+            : el('div', 'line xp', el('small', {}, `Experience ${u.exp}`), el('div', 'xpbar', el('i', { style: `width:${u.exp}%` })))),
       ),
     ),
     ((g) =>
