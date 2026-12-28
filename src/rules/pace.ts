@@ -51,7 +51,7 @@ export const PACE: Record<string, [at: number, share?: number]> = {
   c22: [111, 0.6],
   c23: [112.5],
   c24: [113.5, 1.3],
-  c25: [115.5, 1.3],
+  c25: [115.5],
   c26: [116],
 };
 /** so much more of it makes the foes one step better, and more than so many steps would make other people of them */

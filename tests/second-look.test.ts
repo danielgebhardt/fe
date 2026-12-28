@@ -93,6 +93,13 @@ describe('what a battle hands out', () => {
       // with a hand free nobody puts anything away
       for (const [w] of d.gives!) c.units.find((u) => u.id === w)?.items.pop();
       expect(stowed(start(d.id, c, null, 1))).toEqual([]);
+      // and whoever has one already isn't given another
+      for (const [w, i] of d.gives!) {
+        const u = c.units.find((q) => q.id === w);
+        if (!u) continue;
+        u.items = [u.items[0]!, { id: i, uses: 3 }];
+        expect(who(start(d.id, c, null, 1), w).items, `${w} in ${d.id}`).toEqual(u.items);
+      }
     }
   });
 });

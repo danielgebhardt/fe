@@ -32,7 +32,7 @@ import {
   unstore,
 } from '../src/rules/battle.ts';
 import { CLASSES, ITEMS } from '../src/rules/data.ts';
-import { aboard, arrivals, carried, expected, foe, hero, howAhead, joins, places, standing, start, type Company } from '../src/rules/setup.ts';
+import { aboard, arrivals, carried, expected, foe, hero, howAhead, joins, missing, places, standing, start, type Company } from '../src/rules/setup.ts';
 import { drift } from '../src/rules/feats.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES, howOf } from '../src/story/battles.ts';
@@ -470,7 +470,11 @@ describe('from battle to battle', () => {
         continue;
       }
       expect(mine.length, d.id).toBe(
-        Math.min((d.slots ?? 3) - Object.values(d.start).filter((q) => !co.units.some((u) => u.id === q)).length, co.units.length),
+        // (the place of whoever was never won over is free for somebody else)
+        Math.min(
+          (d.slots ?? 3) - Object.values(d.start).filter((q) => !co.units.some((u) => u.id === q) && !missing(d, co.units, []).includes(q)).length,
+          co.units.length,
+        ),
       );
     }
   });

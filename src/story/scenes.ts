@@ -2034,8 +2034,13 @@ nadira: That was the wrist. You have been doing it since yesterday. I did not te
 corbin(shock): ...I can do the *wrist*?
 nadira: My brother needed two years. He broke more eggs than you did. He laughed about every one of them, just like you.
 if won:s8
+if idris
 corbin(shock): Idris did? He never said a word about eggs!
 nadira: He is still ashamed of the carpet. ...Give me that one. I will boil it, and I will tell you about the carpet.
+else
+corbin(sad): You mean Idris.
+nadira(sad): Yes. There was a carpet, and he never forgave himself for it. ...Give me that egg. I will boil it, and I will tell you about him.
+fi
 else
 corbin: You never said you had a brother.
 nadira(sad): No. I never said it to anyone here. ...Give me that egg. I will boil it, and I will tell you about him.

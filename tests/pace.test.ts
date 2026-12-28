@@ -4,9 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { think } from '../src/rules/ai.ts';
 import { byId, dist, foes, reach, unkey } from '../src/rules/battle.ts';
 import { ahead, behind, best, harden, HARD, might, MOST_AHEAD, PACE, rank, STEP } from '../src/rules/pace.ts';
-import { arrivals, hero, returning, start, type Company } from '../src/rules/setup.ts';
+import { CLASSES } from '../src/rules/data.ts';
+import { arrivals, hero, joined, returning, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
-import { arrive, fresh, repair, reunited, type Game } from '../src/game/save.ts';
+import { arrive, fresh, homecoming, repair, reunited, welcome, type Game } from '../src/game/save.ts';
 import { advice } from '../src/ui/advice.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
@@ -128,6 +129,41 @@ describe('people who join late', () => {
       expect(arrive(game(9, 1), returning(id)).stats).toEqual(base.stats);
     }
   });
+  it('have practiced however they come: at the side of the company, after a battle, or in the middle of one', () => {
+    const lone = (id: string) => {
+      const g = game(12, 18);
+      g.co.units = g.co.units.filter((u) => u.id !== id);
+      return g;
+    };
+    for (const as of [hero, returning]) {
+      const g = lone('ambrose'),
+        want = Math.floor(best(g.co.units)) - 2;
+      expect(rank(as('ambrose'))).toBeLessThan(want);
+      expect(welcome(g, ['ambrose', 'edda'], as)).toEqual(['ambrose']);
+      expect(rank(g.co.units.find((u) => u.id === 'ambrose')!)).toBe(want);
+      expect(welcome({ ...lone('ambrose'), lost: ['ambrose'] }, ['ambrose'])).toEqual([]);
+    }
+    const g = lone('nadira'),
+      b = start('c3', g.co, null, 1),
+      n = b.units.find((u) => u.id === 'nadira')!,
+      want = Math.floor(best(g.co.units)) - 2;
+    expect(rank(n)).toBeLessThan(want);
+    joined(n);
+    homecoming(g, b);
+    expect(rank(g.co.units.find((u) => u.id === 'nadira')!)).toBeGreaterThanOrEqual(want);
+  });
+  it('whoever gets to level 20 by practice has nothing left over toward the next one, and is well', () => {
+    const g = game(9, 20);
+    for (const u of g.co.units) Object.assign(u, { cls: CLASSES[u.cls]!.to?.[0] ?? u.cls, level: 18 });
+    g.co.units = g.co.units.filter((u) => u.id !== 'wren');
+    const w = Object.assign(returning('wren'), { exp: 60, hp: 1 });
+    arrive(g, w);
+    expect([w.level, w.exp, w.hp]).toEqual([20, 0, w.stats.hp]);
+    // somebody who isn't there yet keeps what they had
+    const k = game(9, 17);
+    k.co.units = k.co.units.filter((u) => u.id !== 'wren');
+    expect(arrive(k, Object.assign(returning('wren'), { exp: 60 })).exp).toBe(60);
+  });
   it('nobody is lifted by a handful of veterans', () => {
     const g = game(5, 20);
     expect(arrive(g, returning('ambrose')).stats).toEqual(returning('ambrose').stats);
@@ -190,7 +226,7 @@ describe('nobody makes it too easy, or stands still for ever', () => {
       expect(dist(boss, { x, y }), `${x},${y}`).toBeGreaterThan(3);
     }
   });
-  it('somebody who walks by themselves goes around a foe who stands on the bridge', () => {
+  it.each(['halt', 'hold'] as const)('somebody who walks by themselves goes around a foe who stands on the bridge (%s)', (ai) => {
     const b = start('c19', party('c19', 'plain').co, null, 1),
       crane = b.units.find((u) => u.ai === 'halt')!,
       man = Object.assign(
@@ -201,7 +237,7 @@ describe('nobody makes it too easy, or stands still for ever', () => {
       [7, 16],
       [7, 15],
     ] as const) {
-      Object.assign(crane, { x, y });
+      Object.assign(crane, { x, y, ai });
       Object.assign(man, { x: 7, y: y === 16 ? 14 : 13, to: [7, 25] });
       b.units = [byId(b, 'tamsin')!, crane, man];
       Object.assign(b.units[0]!, { x: 8, y: 14 });

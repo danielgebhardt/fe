@@ -52,8 +52,8 @@ import { again, burned, calls, escape, featsAt, perform, type Feat } from '../sr
 import { FLOORS } from '../src/story/tower.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { found, pairs } from '../src/rules/names.ts';
-import { arrivals, carried, hero, hurt, joined, joins, reads, returning, seats, start, type Company } from '../src/rules/setup.ts';
-import { arrive, homecoming, fresh, newcomers, part, raise, reunited, type Game } from '../src/game/save.ts';
+import { arrivals, carried, hero, hurt, joined, joins, missing, reads, seats, start, type Company } from '../src/rules/setup.ts';
+import { homecoming, fresh, newcomers, part, raise, reunited, welcome, type Game } from '../src/game/save.ts';
 import { ones, PLACES, byBattle, WHOLE } from '../src/story/route.ts';
 import { BONDS, CAST } from '../src/story/cast.ts';
 import { ITEMS, CLASSES } from '../src/rules/data.ts';
@@ -1037,6 +1037,8 @@ export function camp(g: Life, w: W, next: string) {
       const c = co.convoy.find((q) => item(q).kind === 'staff' && item(q).heal && canUse(u, item(q)));
       if (c) {
         co.convoy.splice(co.convoy.indexOf(c), 1);
+        // (nobody has more than two hands and a bag)
+        if (u.items.length >= 5) co.convoy.push(...u.items.splice(u.items.map((q) => item(q).kind !== 'staff').lastIndexOf(true), 1));
         u.items.push(c);
       } else for (const id of ['mend', 'heal']) if (canUse(u, item(id)) && u.items.length < 5 && buy(id, u.items)) break;
     }
@@ -1096,7 +1098,7 @@ export function choose(g: Life, w: W, id: string): string[] | null {
     fixed = Object.values(d.start),
     mine = new Set(all.map((u) => u.id)),
     must = fixed.filter((q) => mine.has(q)),
-    slots = seats(d, g.lost) + must.length;
+    slots = seats(d, missing(d, g.co.units, g.lost)) + must.length;
   if (all.length <= slots) return null;
   const list = d.rule
     ? [...all].sort((p, q) => Number(useful(d.rule!, q)) - Number(useful(d.rule!, p)) || (w.pick === 'strong' ? power(q) - power(p) : 0))
@@ -1112,14 +1114,14 @@ export function newLife(casual: boolean): Life {
   return { ...fresh(1, casual), log: [], bought: {}, spent: 0, earned: 0, promoted: {} } as Life;
 }
 export function before(g: Life, id: string) {
-  for (const h of byBattle(id).joins ?? []) if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) g.co.units.push(arrive(g, hero(h)));
+  welcome(g, byBattle(id).joins ?? [], hero);
 }
 export function after(g: Life, id: string, r: Rec) {
   const p = byBattle(id),
     gold0 = g.co.gold;
   homecoming(g, r.b);
   g.earned += g.co.gold - gold0;
-  for (const h of newcomers(g, id)) g.co.units.push(arrive(g, returning(h)));
+  welcome(g, newcomers(g, id));
   for (const h of p.leaves ?? []) {
     const i = g.co.units.findIndex((u) => u.id === h);
     if (i >= 0) {

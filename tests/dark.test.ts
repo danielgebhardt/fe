@@ -114,7 +114,7 @@ describe('reading the wall', () => {
       expect(arrivals(b, 'enemy').flatMap((a) => a.units).length).toBe(n);
     }
   });
-  it('nobody is given a torch who has no room for it', () => {
+  it('nobody has more than five things in their hands, whatever the battle gives out', () => {
     const c = co();
     c.units.find((u) => u.id === 'edda')!.items = Array.from({ length: 5 }, () => carried('ironbow'));
     expect(start('c10', c, null, 1).units.find((u) => u.id === 'edda')!.items.length).toBe(5);

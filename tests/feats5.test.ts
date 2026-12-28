@@ -28,7 +28,7 @@ import { ALONE, cornersOf, DOWN, holding, MENDS, owed, spread, vacant, zone } fr
 import { calls, featsAt, perform } from '../src/rules/feats.ts';
 import { coming, shift } from '../src/rules/ground.ts';
 import { canCall, canName, chill, close, freeze, reunions, snuffed, still } from '../src/rules/names.ts';
-import { arrivals, hero, reads, spare, start, type Company } from '../src/rules/setup.ts';
+import { arrivals, few, hero, missing, MOST_SHORT, reads, seats, spare, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { byBattle, open, PLACES } from '../src/story/route.ts';
@@ -379,6 +379,33 @@ describe('a company that stands still', () => {
     homecoming(g, b);
     // nobody is in the company twice, or well again by it
     expect([g.lost, g.co.units.some((u) => u.id === 'edda')]).toEqual([['edda'], false]);
+  });
+  it('whoever was never won over doesn’t stand there either: nobody waits for them, somebody else is awake first, and nobody comes home who never came along', () => {
+    let kept = 0;
+    for (const d of Object.values(BATTLES))
+      for (const h of Object.values(d.start)) {
+        const others = Object.values(BATTLES).some((q) => q !== d && Object.values(q.foes).some((f) => f.hero === h));
+        if (!others || h === 'tamsin') continue;
+        const g = fresh(1, true);
+        g.co.units = ALL.filter((q) => q !== h).map(hero);
+        const b = start(d.id, g.co, null, 1);
+        kept++;
+        expect(byId(b, h), `${h} in ${d.id}`).toBeUndefined();
+        // their place is free for somebody else
+        expect(seats(d, missing(d, g.co.units, []))).toBe(seats(d, []) + 1);
+        // and they aren't counted among those who are there, on the page before it as little as in it
+        const some = g.co.units.filter((u) => Object.values(d.start).includes(u.id)),
+          there = new Set([...some.map((u) => u.id), ...Object.values(d.start).filter((q) => q !== h)]);
+        if (d.crowd) expect(few(d, some, [])).toBe(Math.min(MOST_SHORT, (d.slots ?? 0) - there.size));
+        homecoming(g, b);
+        expect(
+          g.co.units.some((u) => u.id === h),
+          `${h} after ${d.id}`,
+        ).toBe(false);
+      }
+    expect(kept).toBeGreaterThan(0);
+    const b = start('c25', { ...fresh(1, true).co, units: ALL.filter((q) => q !== 'nadira').map(hero) }, null, 1);
+    expect([byId(b, 'lucan')!.held, byId(b, 'hob')!.held]).toEqual([undefined, 2]);
   });
   it('nobody strikes those who stand still, and they do nothing in their turn', () => {
     const b = field('c25'),

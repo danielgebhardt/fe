@@ -155,6 +155,18 @@ export function places(d: Def): { fixed: Record<string, [number, number]>; free:
   );
   return { fixed, free };
 }
+/** who isn't there for the places a battle keeps for them: whoever has fallen for good (`lost`), and whoever only comes along if the company has won them over in another battle, and never did. (A company of nobody at all is a look at the map.) */
+export const missing = (d: Def, units: { id: string }[], lost: string[]): string[] => [
+  ...lost,
+  ...Object.values(d.start).filter(
+    (h) =>
+      units.length &&
+      !d.along?.[h] &&
+      !lost.includes(h) &&
+      !units.some((u) => u.id === h) &&
+      Object.values(BATTLES).some((q) => q !== d && Object.values(q.foes).some((f) => f.hero === h)),
+  ),
+];
 /** has been hurt too badly to fight, but stands there all the same until somebody calls them */
 const heldLast = (d: Def, h: string) => d.held?.last === h;
 /** the tiles people may be put on before a battle: also the one of somebody who would always stand there, but has fallen for good */
@@ -200,7 +212,8 @@ export const MOST_SHORT = 9;
 /** how many people this company is short of, at most `MOST_SHORT`: too few are left to fill the places of the battle. Only where there is a crowd, and whoever could come but stays at home doesn't count. Those who come back in the middle of it (`Company.back`) fill no place at the beginning. */
 export function few(d: Def, units: { id: string }[], lost: string[]): number {
   if (!d.crowd) return 0;
-  const there = new Set([...units.map((u) => u.id), ...Object.values(d.start)].filter((h) => !lost.includes(h))),
+  const gone = missing(d, units, lost),
+    there = new Set([...units.map((u) => u.id), ...Object.values(d.start)].filter((h) => !gone.includes(h))),
     out = hurt(d, units);
   if (out) there.delete(out);
   return Math.min(MOST_SHORT, Math.max(0, (d.slots ?? 0) - there.size));
@@ -246,10 +259,11 @@ export function start(
   picked: string[] | null,
   seed = 1,
   spots?: Record<string, [number, number]>,
-  /** who has fallen for good and doesn't come back, whatever the plan says */ lost: string[] = [],
+  /** who has fallen for good and doesn't come back, whatever the plan says */ fallen: string[] = [],
 ): Battle {
   const d = BATTLES[id];
   if (!d) throw new Error(`no battle ${id}`);
+  const lost = missing(d, co.units, fallen);
   n = 0;
   const { fixed } = places(d),
     units: Unit[] = [];

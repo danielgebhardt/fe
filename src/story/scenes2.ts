@@ -1385,9 +1385,17 @@ right idris
 wren: I've written something. Don't laugh. It goes in with the money.
 idris: "This is from me. I'm warm. Wren."
 wren: Is it too long?
+if nadira
 idris(glad): It's the best letter I have ever read. My sister needs three days for less.
+else
+idris(glad): It's the best letter I have ever read. My sister needed three days for less.
+fi
 wren: She can't see me from there, can she? If I just put it down and go?
+if nadira
 idris: You could wait behind the wall until somebody opens it. That's the part I always wanted to show to Nadira.
+else
+idris(sad): You could wait behind the wall until somebody opens it. That's the part I always wanted to show to my sister.
+fi
 wren: What part?
 idris: The face.
 `,
@@ -1422,10 +1430,18 @@ left idris
 right wystan
 idris: I've noticed something. You are always between them. Whoever the arrow would hit, that's where you're standing.
 wystan: Somebody has to.
+if nadira
 idris: Yes. I have a sister. I did it for years. And do you know what she told me? "Idris, I can't see anything. You're in the way."
+else
+idris(sad): Yes. I had a sister. I did it for years. And do you know what she told me? "Idris, I can't see anything. You're in the way."
+fi
 wystan: ...
 wystan: What did you do?
+if nadira
 idris: I went one step to the side. Now I stand *next* to her. It's worse! You see everything that's coming.
+else
+idris: I went one step to the side. After that I stood *next* to her. It was worse! You see everything that's coming.
+fi
 wystan(glad): Show me where you put your feet.
 `,
 };

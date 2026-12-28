@@ -1,7 +1,7 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
 import { gain, grow, pair, perfect, promote, rested, unstore, verdict, whyLost, witnessed } from '../rules/battle.ts';
-import { carried, hero, joined, MOST_SHORT, onTheWay, start, type Company } from '../rules/setup.ts';
+import { carried, hero, joined, MOST_SHORT, onTheWay, returning, start, type Company } from '../rules/setup.ts';
 import { best, MOST_AHEAD, rank } from '../rules/pace.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
@@ -317,6 +317,12 @@ export function arrive(g: Game, u: Unit): Unit {
   const others = g.co.units.filter((v) => v.id !== u.id);
   if (others.length >= 8) practice(u, Math.floor(best(others)) - 2, { seed: (g.done.length * 7919 + u.id.length * 104729 + u.id.charCodeAt(0)) >>> 0 });
   return u;
+}
+/** they come along from now on, unless they are there already or have fallen; says who is new (`returning`: whoever left before has emptied their bags then) */
+export function welcome(g: Game, ids: string[], as: (id: string) => Unit = returning): string[] {
+  const news = ids.filter((h) => !g.co.units.some((u) => u.id === h) && !g.lost.includes(h));
+  for (const h of news) g.co.units.push(arrive(g, as(h)));
+  return news;
 }
 /** whoever stays at home practices: never more than two levels behind the others, as far as their level goes */
 export function catchUp(g: Game, fought: Set<string>, b: Battle) {

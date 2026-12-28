@@ -262,12 +262,12 @@ describe('who speaks', () => {
     it(`${id}: nobody speaks who may have fallen before`, () =>
       expect(loose(SCENES[id]!, new Set([...safe, ...pair(id), ...(COMES[id] ?? []), ...theirs(id), ...(NOT_YET.get(id) ?? [])]))).toEqual([]));
   for (const [id, sure] of during) it(`${id}: every line has somebody to say it`, () => expect(loose(SCENES[id]!, sure)).toEqual([]));
-  it('from chapter 21 on nobody is mentioned by name who may be gone, unless the scene asks first', () => {
+  it('nobody is mentioned by name who may be gone, unless the scene asks first: from chapter 21 on, and in what friends tell each other at any time', () => {
     const mortal = Object.keys(CAST).filter((h) => !CAST[h]!.plot && h !== 'tamsin'),
       called = (h: string) => new RegExp(`\\b${CAST[h]!.name.replace(/^(Sir|Dame|Lord|Lady) /, '').split(' ')[0]}\\b`),
       wrong: string[] = [];
     let asked = 0;
-    for (const [id, text] of Object.entries(PART_E_SCENES)) {
+    for (const [id, text] of [...Object.entries(PART_E_SCENES), ...Object.entries(SCENES).filter(([q]) => q.includes('+'))]) {
       const ifs: string[] = [];
       for (const l of text.split('\n')) {
         if (l.startsWith('if ')) ifs.push(l);
@@ -275,7 +275,7 @@ describe('who speaks', () => {
         const m = /^([\w:|]+)(?:\(\w+\))?: (.*)/.exec(l),
           said = m ? m[2]! : l.startsWith('> ') ? l : '';
         for (const h of mortal)
-          if (called(h).test(said) && !(m && m[1]!.split('|').includes(h)))
+          if (called(h).test(said) && !(m && m[1]!.split('|').includes(h)) && !id.split(/[+:]/).includes(h) /* (the two friends are both there) */)
             if (ifs.some((q) => q.includes(h))) asked++;
             else if (!during.get(id)?.has(h)) wrong.push(`${id}: ${l}`);
       }
