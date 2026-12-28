@@ -604,7 +604,7 @@ const c20: Def = {
     '2,19': {
       as: 'm0',
       text: [
-        'Is it true that Tolly Birch was asleep the whole time? With his eyes open? For *months?*',
+        'Is it true that those people marched in their sleep? With their eyes open? For *months?*',
         "My brother's at the bridge. He's the tall one. Could you please hit somebody else?",
       ],
       gold: 500,

@@ -3,7 +3,7 @@ import type { App, Scene } from './app.ts';
 import { MapView, picture } from './mapview.ts';
 import { finish } from '../world/land.ts';
 import { Groundwork, type MapPicture } from '../world/field.ts';
-import { LAND, latest, nextOf, ones, place, shopOf, type Place } from '../story/route.ts';
+import { LAND, latest, nextOf, ones, place, season, shopOf, type Place } from '../story/route.ts';
 import { BATTLES, type Def } from '../story/battles.ts';
 import type { Game } from './save.ts';
 import { button, el } from '../ui/dom.ts';
@@ -17,7 +17,7 @@ import { quotes } from '../ui/dom.ts';
 import { keep, ways } from './save.ts';
 import { teach, untold } from '../ui/teach.ts';
 
-const LANDDEF: Def = {
+const COUNTRY: Def = {
   id: 'world',
   no: '',
   name: '',
@@ -31,6 +31,7 @@ const LANDDEF: Def = {
   mood: 'day',
   song: 'road',
 };
+const country = (done: string[]): Def => ({ ...COUNTRY, ground: season(done) });
 const FLAG = [
   '.oooooo.',
   'oaaaabbo',
@@ -54,13 +55,13 @@ let kept: { ground: Groundwork; work: Generator<void, Groundwork> | null } | nul
 const fits = (m: MapPicture) => {
   const [a, b] = m.margin!,
     [x, y] = kept?.ground.map.margin ?? [0, 0];
-  return !!kept && a <= x && b <= y;
+  return !!kept && kept.ground.map.ground === m.ground && a <= x && b <= y;
 };
 const begin = (map: MapPicture) => {
   const ground = new Groundwork({ ...map });
   kept = { ground, work: ground.work() };
 };
-function country(map: MapPicture): Groundwork {
+function ready(map: MapPicture): Groundwork {
   if (!fits(map)) begin(map);
   const { ground, work } = kept!;
   if (work) finish(work);
@@ -70,8 +71,8 @@ function country(map: MapPicture): Groundwork {
   map.margin = ground.map.margin;
   return ground;
 }
-export function expectCountry(app: App) {
-  const map = picture(app.stage, LANDDEF, LAND, 22);
+export function expectCountry(app: App, done: string[]) {
+  const map = picture(app.stage, country(done), LAND, 22);
   if (!fits(map)) begin(map);
   app.spare = () => {
     const k = kept;
@@ -107,7 +108,7 @@ export class Atlas implements Scene {
     private g: Game,
   ) {
     app.haste = 1;
-    this.view = new MapView(app.stage, LANDDEF, LAND, 22, undefined, 0, country);
+    this.view = new MapView(app.stage, country(g.done), LAND, 22, undefined, 0, ready);
     this.at = this.sel = latest(place(g.at), g.done, [...g.lost, ...g.away.map((u) => u.id)]);
     const L = g.co.units.find((u) => u.lead)!;
     this.view.sync([{ ...L, x: this.at.at[0], y: this.at.at[1], done: false }]);

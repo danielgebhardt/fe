@@ -271,7 +271,11 @@ right nia
 maud: Why have you got only one mitten?
 nia: I gave the other one to Sam. He says that one is enough, if you change hands.
 maud: Hm. ...And who does the counting here?
+if hob
 nia: They've got somebody. But he counts everything twice.
+else
+nia(sad): They had somebody. He counted everything twice. Now they all do it.
+fi
 maud(glad): That's how it's done.
 black
 bg : city night
@@ -782,7 +786,7 @@ edda(glad): Good. Then I'll stay until I don't want to any more. I'll tell you w
 `,
   // ================================================================ Side battle 15
   s15a: `
-bg : green smoke
+bg : autumn smoke
 song road
 > The college of Calloway stands on a hill across the river. It has a famous library, and today it can be seen from very far away.
 left emeric
@@ -813,7 +817,7 @@ emeric: That was in the *spring!*
 tamsin: Get the crates out! And watch where it burns!
 `,
   s15c: `
-bg : green dusk
+bg : autumn dusk
 song home
 if saw:broken
 > The roof has come down. In the grass stand the crates that they could get out, and all around them people are sitting, black in the face.
@@ -980,7 +984,7 @@ export const WOKEN: Record<string, string> = {
   perpetua: 'Mother Perpetua unties the cord of her habit. “Nine hundred years old, and no manners,” she says. “Nobody tells *me* when to sit down.”',
   tolly: "“It's the same as before,” says Tolly, and shivers. “Only this time I could reach it. Mom'll be so mad that I haven't got a scarf.”",
   jory: 'Jory whistles two notes to see if it works. It works. The string of the pipe comes off the pole with the second one.',
-  ambrose: 'Ambrose undoes the strip from his sleeve, very neatly. “Second time, sir,” he says to nobody in particular. “One gets better at it.”',
+  ambrose: 'Ambrose undoes the strip from his sleeve, very neatly. “Second time, sir,” he says to nobody in particular. “I am getting better at it.”',
   ottilie: 'Dame Ottilie unties a small black ribbon. “I am too old for that sort of thing,” she says, “and so is *it*.”',
   lucan: "Lucan finds the end and pulls. “I was just going to say something important,” he says. “It's gone. I think it was about lunch.”",
   garrick:

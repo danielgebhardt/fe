@@ -228,9 +228,11 @@ button {
 .goal b {
   color: var(--gold2);
   font-weight: 700;
+  white-space: nowrap;
 }
 .goal span {
   font-size: 16px;
+  text-wrap: balance;
 }
 .goal:has(.flow) {
   flex-wrap: wrap;
@@ -577,9 +579,13 @@ b.max {
 .fc .names > b {
   display: block;
   font-size: 18px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+@media (max-width: 380px) {
+  .fc .names > b {
+    font-size: 16px;
+  }
 }
 .wp {
   display: flex;

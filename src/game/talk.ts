@@ -86,7 +86,12 @@ class Speaker {
   }
 }
 
-export async function talk(app: App, what: string | Line[], over?: Scene): Promise<void> {
+export async function talk(
+  app: App,
+  what: string | Line[],
+  over?: Scene,
+  /** what the country looks like by now, for a talk that can come up at any time */ country = 'green',
+): Promise<void> {
   const list = typeof what === 'string' ? linesFor(SCENES[what] ?? '') : what.map(([w, t, m]) => (t.startsWith('> ') ? t : `${w}${m ? `(${m})` : ''}: ${t}`));
   if (!list.length) return;
   hear('', '');
@@ -216,7 +221,7 @@ export async function talk(app: App, what: string | Line[], over?: Scene): Promi
       field = arena(
         s,
         r[0]!,
-        r[1] ?? 'green',
+        (r[1] ?? 'green') === 'green' ? country : r[1]!,
         r[2] ?? 'day',
         Number(r[3] ?? [...(typeof what === 'string' ? what : 'talk')].reduce((n, q) => n * 5 + q.charCodeAt(0), 1) % 211),
       );

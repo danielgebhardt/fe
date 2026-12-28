@@ -37,7 +37,7 @@ import { carried, hero, start } from '../rules/setup.ts';
 import { BATTLES } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
 import type { Battle } from '../rules/types.ts';
-import { byBattle, nextOf, place } from '../story/route.ts';
+import { byBattle, nextOf, place, season } from '../story/route.ts';
 import { nameOf } from '../story/people.ts';
 import { button, el, hide, quotes, show } from '../ui/dom.ts';
 import { sheet } from '../ui/pages.ts';
@@ -115,7 +115,7 @@ export class Campaign {
   fight: Fight | null = null;
   atlas: Atlas | null = null;
   constructor(public app: App) {
-    expectCountry(app);
+    expectCountry(app, newest()?.done ?? []);
     setInterval(() => {
       if (this.g && !document.hidden && !app.manual) this.g.seconds++;
     }, 1000);
@@ -353,6 +353,8 @@ export class Campaign {
           keep(g);
           continue;
         } // a floor of the tower, fought again
+        // (the country changes with the season: it is worked out while the scene is told)
+        if (season([...g.done, id]) !== season(g.done)) expectCountry(this.app, [...g.done, id]);
         if (d.after) await talk(this.app, d.after);
         await this.settle(g, id);
         continue;

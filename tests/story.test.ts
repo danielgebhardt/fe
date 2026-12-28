@@ -3,7 +3,9 @@ import { SCENES } from '../src/story/scenes.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { BONDS, CAST } from '../src/story/cast.ts';
 import { PEOPLE, nameOf } from '../src/story/people.ts';
-import { LAND, PLACES, WHOLE } from '../src/story/route.ts';
+import { LAND, nextOf, PLACES, pressing, season, WHOLE } from '../src/story/route.ts';
+import { talksOpen } from '../src/ui/camp.ts';
+import { trial } from '../src/game/trial.ts';
 import { fresh, ways } from '../src/game/save.ts';
 import { VIEWS } from '../src/world/arena.ts';
 import { MOODS as MOOD } from '../src/game/moods.ts';
@@ -132,6 +134,31 @@ describe('the country', () => {
     const w = Math.max(...LAND.map((r) => r.length));
     expect(LAND.map((r, i) => [i, r.length]).filter(([, n]) => n !== w)).toEqual([]);
     for (const p of PLACES) expect(':C|HT='.includes(LAND[p.at[1]]![p.at[0]]!), p.id).toBe(true);
+  });
+  it('looks like the season that the battles are fought in', () => {
+    let last = '';
+    const seen: string[] = [];
+    for (let n = 0; n < WHOLE.length; n++) {
+      const now = season(WHOLE.slice(0, n)),
+        g = BATTLES[WHOLE[n]!]!.ground;
+      if (now !== last) seen.push(now);
+      last = now;
+      if (g === 'autumn') expect(now, WHOLE[n]).toBe('autumn');
+      if (g === 'snowcity') expect(now, WHOLE[n]).toBe('snow');
+    }
+    expect(seen).toEqual(['green', 'autumn', 'snow']);
+  });
+  it('friends have no talks while the next battle cannot wait, and all of them again afterwards', () => {
+    let shut = 0;
+    for (let n = 3; n <= WHOLE.length; n++) {
+      const g = trial(WHOLE.slice(0, n));
+      if (pressing(g.done)) {
+        shut++;
+        expect(nextOf(g.done)!.now).toBe(true);
+        expect(talksOpen(g), WHOLE[n - 1]).toEqual([]);
+      } else expect(talksOpen(g).length, WHOLE[n - 1]).toBeGreaterThan(0);
+    }
+    expect(shut).toBe(2);
   });
   it('a tap on a flag means this place, however far the story is', () => {
     for (let n = 1; n <= WHOLE.length; n++) {

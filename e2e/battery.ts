@@ -2,6 +2,7 @@
 import { HOME, launch } from './browser.ts';
 import { trial } from '../src/game/trial.ts';
 import { KEY } from '../src/name.ts';
+import { WHOLE } from '../src/story/route.ts'; // (as late as the first autumn, so that the country of this very game has to be the one worked out)
 const b = await launch('--autoplay-policy=no-user-gesture-required');
 const p = await b.newPage({ viewport: { width: 412, height: 892 } }),
   wrong: string[] = [];
@@ -17,7 +18,7 @@ await p.addInitScript(
 await p.goto(`${HOME}/src/name.ts`);
 await p.evaluate(
   ([k, t]) => localStorage.setItem(k!, t!),
-  [`${KEY}.save1.v1`, JSON.stringify({ ...trial(['p0', 'c1', 'c2']), slot: 1, saved: Date.now(), news: undefined })],
+  [`${KEY}.save1.v1`, JSON.stringify({ ...trial(WHOLE.slice(0, WHOLE.indexOf('c17'))), slot: 1, saved: Date.now(), news: undefined })],
 );
 await p.goto(`${HOME}/`);
 await p.waitForFunction('window.__bn?.ready');
@@ -44,7 +45,7 @@ const opens = await js<number>(
 );
 must(opens < 150, `so the map opens at once (${opens.toFixed(0)} ms)`);
 await p.waitForFunction('!__bn.app.spare', undefined, { timeout: 20000 });
-const faces = await js<boolean[]>(`import('/src/art/faces.ts').then((m) => __bn.game.g.co.units.map((u) => m.painted(u.id)))`);
+const faces = await js<boolean[]>(`import('/src/art/faces.ts').then((m) => __bn.game.g.co.units.map((u) => m.painted(u.face ?? u.id)))`);
 must(faces.length > 4 && faces.every(Boolean), `and all ${faces.length} faces of the company are painted before anybody opens their page`);
 await p.reload();
 await p.waitForFunction('window.__bn?.ready');

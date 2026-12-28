@@ -264,7 +264,9 @@ describe('who speaks', () => {
   for (const [id, sure] of during) it(`${id}: every line has somebody to say it`, () => expect(loose(SCENES[id]!, sure)).toEqual([]));
   it('nobody is mentioned by name who may be gone, unless the scene asks first: from chapter 21 on, and in what friends tell each other at any time', () => {
     const mortal = Object.keys(CAST).filter((h) => !CAST[h]!.plot && h !== 'tamsin'),
-      called = (h: string) => new RegExp(`\\b${CAST[h]!.name.replace(/^(Sir|Dame|Lord|Lady) /, '').split(' ')[0]}\\b`),
+      // (words that mean one person without naming them)
+      meant: Record<string, string> = { hob: 'count(s|ed) everything twice' },
+      called = (h: string) => new RegExp(`\\b(${CAST[h]!.name.replace(/^(Sir|Dame|Lord|Lady) /, '').split(' ')[0]}${meant[h] ? `|${meant[h]}` : ''})\\b`),
       wrong: string[] = [];
     let asked = 0;
     for (const [id, text] of [...Object.entries(PART_E_SCENES), ...Object.entries(SCENES).filter(([q]) => q.includes('+'))]) {

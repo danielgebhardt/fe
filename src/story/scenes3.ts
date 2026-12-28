@@ -184,7 +184,7 @@ song keep
 left emeric
 right linnet
 linnet: It's him, isn't it? Your Ambrose.
-emeric: It takes a ribbon. One's own. And do you know what I tied on there in June? A *bookmark*. It's torn. I had nothing else in my pocket.
+emeric: It takes a ribbon. It has to be your own. And do you know what I tied on there in June? A *bookmark*. It's torn. I had nothing else in my pocket.
 linnet: What did it mark?
 emeric: The page that I was reading when they threw me out.
 emeric(sad): It isn't worth anything, Linnet. It isn't even mine. It was in the book when I got it.

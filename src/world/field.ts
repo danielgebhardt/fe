@@ -94,7 +94,7 @@ export const GROUNDS: Record<
   },
   /** streets and a square, with trees in it here and there */
   city: {
-    g: { ground: 'grass', road: 'floor', sand: 'sand', bank: 'stone', cliff: 'stone', floor: 'floor' },
+    g: { ground: 'grassdry', road: 'floor', sand: 'sand', bank: 'stone', cliff: 'stone', floor: 'floor' },
     leaf: ['autumn', 'leaf', 'autumn'],
     pine: 'pine',
     rock: 'rock',
@@ -307,7 +307,7 @@ export class Groundwork {
             }
           } else if (c === 'z') P.strand(m, rnd, x, y, up, near('~P'));
           else if (c === 'e') P.fence(m, g, x, y, up(x + 0.5, y + 0.5));
-          else if (c === 'k') P.crops(m, rnd, up, x, y, g);
+          else if (c === 'k' && !k.snow) P.crops(m, rnd, up, x, y, g);
           else if (c === 'g') P.graves(m, rnd, ...put(0.5, 0.5));
           else if (c === 'd') for (let i = 0; i < 4; i++) P.seated(m, ...put(0.27 + (i % 2) * 0.48, 0.24 + (i >> 1) * 0.46), 0.86, x * 13 + y * 29 + i);
           else if (c === 'R' || c === 'U') {

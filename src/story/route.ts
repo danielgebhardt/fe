@@ -339,7 +339,7 @@ export const PLACES: Place[] = [
       'elixir',
       'mend',
     ],
-    text: "A crossroads with a long house full of swords for hire. It says over the door that one should wipe one's boots.",
+    text: 'A crossroads with a long house full of swords for hire. It says over the door that guests have to wipe their boots.',
     after: 'A crossroads with a long house full of swords for hire. Their contracts have only one page now.',
   },
   {
@@ -573,7 +573,7 @@ export const PLACES: Place[] = [
     battle: 'c24',
     needs: ['c23'],
     closes: true,
-    text: "The regent is waiting in the Long Hall. Whoever still has something to do elsewhere should do it first: once the company goes in there, there won't be time for anything else.",
+    text: "The regent is waiting in the Long Hall. Whoever still has something to do elsewhere, or something to tell a friend, should do it first: once the company goes in there, there won't be time for anything else.",
     after: 'The Long Hall is empty.',
   },
   {
@@ -584,7 +584,7 @@ export const PLACES: Place[] = [
     battle: 'c25',
     needs: ['c24'],
     now: true,
-    text: 'The square in front of the palace. It is snowing, and nobody is moving.',
+    text: 'The square in front of the palace. It is snowing, and nobody is moving. The shops are open, but there is nobody behind the counters. The company leaves its money there.',
     after: 'The square in front of the palace. It is still snowing.',
   },
   {
@@ -632,6 +632,10 @@ export const latest = (p: Place, done: string[], missing: string[] = []): Place 
   return q ? latest(q, done, missing) : p;
 };
 /** the story's next battle, if there is one */
+/** what the country looks like by now: the story begins in summer, and the last of it is told in the snow */
+export const season = (done: string[]) => (done.includes('c24') ? 'snow' : done.includes('c16') ? 'autumn' : 'green');
+/** the story's next battle can't wait: until it is over nobody goes anywhere, and friends have no time to talk */
+export const pressing = (done: string[]) => !!nextOf(done)?.now;
 export const nextOf = (done: string[]) => PLACES.find((p) => p.battle && !p.side && !done.includes(p.battle) && open(p, done));
 /** everything there is to play, in the order somebody plays it who leaves nothing out */
 export const WHOLE = [
