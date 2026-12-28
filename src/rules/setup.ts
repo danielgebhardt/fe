@@ -321,7 +321,7 @@ function doubles(b: Battle, d: Def, co: Company) {
     const p = at[i];
     if (!p) break;
     const v = structuredClone(u);
-    Object.assign(v, { id: `double:${u.id}`, name: `Not ${u.name}`, side: 'enemy', x: p[0], y: p[1], lead: undefined, ai: 'charge' });
+    Object.assign(v, { id: `double:${u.id}`, name: `Not ${u.name}`, side: 'enemy', x: p[0], y: p[1], lead: undefined, stored: undefined, ai: 'charge' });
     // (what belongs to one person alone would lie dead in another's hands)
     v.items = v.items
       .map((c) => (ITEMS[c.id]!.only === u.id ? carried('steelsword') : c))

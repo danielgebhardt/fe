@@ -309,6 +309,20 @@ describe('people', () => {
       }
     }
   });
+  it('put aside what is left over from the blow that brings the last level, too', () => {
+    for (const [who, exp, n, learned, stored] of [
+      ['tamsin', 90, 60, 10, 20],
+      ['tamsin', 90, 11, 10, 1],
+      ['tamsin', 90, 10, 10, undefined],
+      ['tamsin', 10, 60, 60, undefined],
+      ['hob', 90, 60, 10, undefined],
+    ] as const) {
+      const u = Object.assign(at(hero(who), 0, 0), { level: 19, exp }),
+        e = earn(field([u]), u, n);
+      expect([e.from, e.exp, e.stored, u.stored]).toEqual([exp, learned, stored, stored]);
+      expect(!!e.up).toBe(exp + n >= 100);
+    }
+  });
   it('get back what was put aside, a level at a time and with what is left over', () => {
     for (const [stored, level, exp] of [
       [30, 1, 30],

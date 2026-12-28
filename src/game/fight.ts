@@ -1006,7 +1006,6 @@ export class Fight implements Scene {
       const u = R.byId(b, e.id)!;
       const up = f.ups.find((x) => x.id === e.id);
       await this.learned(u, { exp: e.n, from: e.from, up, stored: e.stored });
-      if (up) await this.grown(u, up);
     }
     for (const r of f.ranks)
       if (R.byId(b, r.id)!.side === 'player')
@@ -1026,14 +1025,17 @@ export class Fight implements Scene {
       else await this.got(u, f.drop.item, f.drop.wagon);
     }
   }
-  /** without battle scenes a number over the head has to do */
+  /** what somebody has learned, the level it brought and what was put aside; without battle scenes a number over the head has to do */
   private async learned(u: Unit, { exp: n, from, up, stored }: R.Earned) {
-    if (this.full) return stored ? putAside(this.app, u, stored) : gained(this.app, u, n, from);
-    if (stored && u.hp > 0) this.fx.number(this.at(u), `+${stored} EXP`, 'exp');
-    if (n > 0 && u.hp > 0) {
+    if (this.full) await gained(this.app, u, n, from);
+    else if (n > 0 && u.hp > 0) {
       this.fx.number(this.at(u), `+${n} EXP`, 'exp');
       if (up) await this.app.wait(0.5);
     }
+    if (up) await this.grown(u, up);
+    if (!stored) return;
+    if (this.full) await putAside(this.app, u, stored);
+    else if (u.hp > 0) this.fx.number(this.at(u), `+${stored} EXP`, 'exp');
   }
   /** a new level: at once, or in the report */
   private async grown(u: Unit, up: R.LevelUp) {
@@ -1210,10 +1212,7 @@ export class Fight implements Scene {
     this.watched = null;
     p.keen = false;
     p.rest();
-    if (r.exp || r.stored) {
-      await this.learned(u, r);
-      if (r.up) await this.grown(u, r.up);
-    }
+    await this.learned(u, r);
     if (r.broke) await this.news(u.id, `${u.name}'s ${r.broke} is used up.`);
   }
 
@@ -1998,7 +1997,6 @@ export class Fight implements Scene {
     this.view.sync(b.units);
     this.top();
     await this.learned(u, e);
-    if (e.up) await levelUp(this.app, u, e.up);
     await this.after();
   }
   private async seize() {
@@ -2180,7 +2178,6 @@ export class Fight implements Scene {
     sfx('gold');
     await notice(this.app, [itemIcon(c.id), `${u.name} took ${an(R.item(c).name)}.`]);
     await this.learned(u, e);
-    if (e.up) await levelUp(this.app, u, e.up);
     await this.after();
   }
   private async chat(t: NonNullable<Def['talks']>[number]) {
@@ -2442,7 +2439,6 @@ export class Fight implements Scene {
     p.keen = false;
     p.rest();
     await this.learned(u, r);
-    if (r.up) await this.grown(u, r.up);
     await this.after();
   }
   private which(list: Unit[], text: string): Promise<Unit | null> {

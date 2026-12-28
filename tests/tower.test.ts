@@ -132,12 +132,15 @@ describe('the tower', () => {
     expect(ground.filter((k) => !reach(b, u, { steps: 98, ignore: true }).all.has(k))).toEqual([]);
   });
   it('has a double for everybody on the seventh, with the same weapons but nothing that belongs to one person alone', () => {
-    const b = start('t7', game(7).co, null, 1),
+    const { co } = game(7);
+    co.units.find((u) => u.lead)!.stored = 230;
+    const b = start('t7', co, null, 1),
       mine = b.units.filter((u) => u.side === 'player'),
       foes = b.units.filter((u) => u.side === 'enemy');
     expect(foes.map((u) => u.id)).toEqual(mine.map((u) => `double:${u.id}`));
     for (const u of foes) {
       expect(u.lead).toBeFalsy();
+      expect(u.stored).toBeUndefined();
       expect(u.items.some((c) => item(c).only)).toBe(false);
       expect(lookOf(u).hair).toBe(lookOf(byId(b, u.id.slice(7))!).hair);
     }

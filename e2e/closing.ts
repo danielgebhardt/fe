@@ -14,6 +14,7 @@ import { launch } from './browser.ts';
 import { differs, plain } from './same.ts';
 import type { Game } from '../src/game/save.ts';
 import { stores } from '../src/rules/battle.ts';
+import type { Unit } from '../src/rules/types.ts';
 import { KEY } from '../src/name.ts';
 import { CASES, party } from '../tests/parties.ts';
 import type { Kept, Run } from '../tests/whim.ts';
@@ -91,6 +92,12 @@ function older(id: string): string {
   if (!f) throw new Error(`no game kept in ${id}`);
   return JSON.stringify({ ...(JSON.parse(readFileSync(new URL(f, at), 'utf8')) as Game), slot: 1 });
 }
+/** the lead as this kept game has her, in a battle or at home */
+function leadOf(text: string): Unit {
+  const g = JSON.parse(text) as Game;
+  return [...(g.battle?.units ?? []), ...g.co.units].find((u) => u.lead)!;
+}
+const skill = (u: Unit) => Object.values(u.wexp).reduce((n, x) => n + x, 0);
 const moments = new Set<string>();
 for (const c of cases) {
   const [id, kind = 'plain', s = '1'] = c.split(':') as [string, string?, string?],
@@ -103,8 +110,13 @@ for (const c of cases) {
   for (const k of whole.kept) for (const w of k.wrong) say(`${c}: ${w} (${k.when})`);
   for (const e of one.errors) say(`${c}: ${e}`);
   if (whole.end !== 'won') say(`${c}: ${id} was not won: ${whole.end}\n         ${whole.log.join(' | ')}`);
-  // (luck that never brings it up would say nothing about it)
-  if (JSON.parse(first.text).co.units.some(stores) && !whole.kept.some((k) => k.text.includes('"stored":'))) say(`${c}: the lead has put nothing aside`);
+  // whoever learns from a blow of their own gets better with the weapon too, so a lead who did has put something aside (a floor may leave her without a weapon)
+  const before = leadOf(first.text),
+    // (once she has been promoted it is paid out)
+    learned = whole.kept.map((k) => ({ when: k.when, u: leadOf(k.text) })).filter(({ u }) => stores(u) && skill(u) > skill(before));
+  if (stores(before)) for (const { when, u } of learned) if (!u.stored) say(`${c}: the lead has learned something and put nothing aside (${when})`);
+  // (luck that never brings it up would say nothing about it: this company is there for it)
+  if (kind === 'high' && stores(before) && !learned.length) say(`${c}: the lead never struck anybody`);
   await one.p.context().close();
   // the page is opened again on each of them, and the next thing that is kept must be the same
   const all: Kept[] = [first, ...whole.kept],

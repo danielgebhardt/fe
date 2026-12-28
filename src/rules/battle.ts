@@ -585,14 +585,17 @@ export const stores = (u: Unit) => !!u.lead && u.level >= 20 && cls(u).tier === 
 export function earn(b: Battle, u: Unit, full: number): Earned {
   const from = u.exp,
     n = cls(u).tier === 2 ? Math.ceil(full * SETTLED) : full;
-  if (stores(u) && n > 0) {
-    const stored = Math.ceil(full * SETTLED); // (as much as she would learn in the second class)
-    u.stored = (u.stored ?? 0) + stored;
-    return { exp: 0, from, stored };
+  if (n <= 0) return { exp: 0, from };
+  let exp = 0,
+    up: LevelUp | undefined;
+  if (u.level < 20) {
+    up = gain(b, u, n);
+    exp = u.level >= 20 ? Math.min(n, 100 - from) : n;
   }
-  if (u.level >= 20 || n <= 0) return { exp: 0, from };
-  const up = gain(b, u, n);
-  return { exp: u.level >= 20 ? Math.min(n, 100 - from) : n, from, up };
+  if (!stores(u) || n <= exp) return { exp, from, up };
+  const stored = Math.ceil((n - exp) * SETTLED); // (as much as she would learn in the second class; also what is left over from the blow that brought the last level)
+  u.stored = (u.stored ?? 0) + stored;
+  return { exp, from, up, stored };
 }
 /** what was put aside comes back at once, a level at a time */
 export function unstore(u: Unit) {

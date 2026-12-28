@@ -81,6 +81,14 @@ describe('every company in every battle', () => {
         }
         expect(g.co.units.find((u) => u.lead)!.stored, `${at}: what was put aside`).toBe(230);
         expect(repair(plain(g), 1)!.co.units.find((u) => u.lead)!.stored, `${at}: and in the kept game`).toBe(230);
+        for (const no of [null, -5, 0, 'x', {}]) {
+          const h = plain(g);
+          Object.assign(
+            h.co.units.find((u) => u.lead)!,
+            { stored: no },
+          );
+          expect(repair(h, 1)!.co.units.find((u) => u.lead)!.stored, `${at}: ${JSON.stringify(no)} put aside`).toBeUndefined();
+        }
         for (const id2 of people) expect([...g.co.units, ...g.away].filter((u) => u.id === id2).length, `${at}: ${id2} is home once`).toBe(1);
       }
     });
