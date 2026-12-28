@@ -304,7 +304,7 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
     let e = memo.get(k);
     if (e === undefined) {
       const q = M.risk(u, x, y),
-        m = u.lead ? w.leadFear : 1;
+        m = u.lead || u.guest ? w.leadFear : 1;
       e = (q >= u.hp * 0.85 ? 60 * m + (q - u.hp * 0.85) * 2 : q * 0.8 * m * (0.5 + 0.8 * (1 - (u.hp - q) / u.stats.hp))) * w.fear;
       memo.set(k, e);
     }

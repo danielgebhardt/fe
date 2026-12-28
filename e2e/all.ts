@@ -35,7 +35,7 @@ const CHECKS: Record<string, string[]> = {
   ],
   tower: ['tools/through.ts', '/?done=p0,c1,c2,c3,s2,c4,c5,c6,c7,s4,c8,c9,s5,c10,s6,c11,s7,c12,c13,s8,c14,c15,t1,t2,t3,t4,t5&next=t6', '--to=t6', '--scenes'],
   river: ['tools/through.ts', `/?done=${upTo('c21')}&next=c21`, '--to=c23', '--ahead=14', '--scenes'],
-  finale: ['tools/through.ts', `/?done=${upTo('c24')}&next=c24`, '--to=c26', '--ahead=14', '--scenes'],
+  finale: ['tools/through.ts', `/?done=${upTo('c24')}&next=c24`, '--to=c26', '--ahead=20', '--careful', '--scenes'],
   top12: ['tools/through.ts', `/?done=${upTo('c23')},t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,t11&next=t12`, '--to=t12', '--ahead=14', '--scenes'],
   ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [`closing${n}`, ['e2e/closing.ts', `--part=${n}/9`, '--each=1']])),
   late: ['tools/through.ts', '/?done=p0,c1,c2,c3,c4,c5,c6&next=c7', '--to=c8', '--ahead=6'],

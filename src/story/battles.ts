@@ -43,7 +43,15 @@ export type Foe = {
   /** the one of the company who knows this person's name */ heeds?: string;
 };
 /** somebody out of a tale: their look and face stand under their id with everybody else's */
-export type Guest = { name: string; cls: string; lv: number; items: string[]; lead?: boolean; plus?: Foe['plus'] };
+export type Guest = {
+  name: string;
+  cls: string;
+  lv: number;
+  items: string[];
+  /** somebody without a face of their own */ face?: string;
+  lead?: boolean;
+  plus?: Foe['plus'];
+};
 export type Wave = {
   turn: number;
   /** comes once somebody who walks by themselves has got as far as this row, whatever turn it is */ past?: { id: string; y: number };
@@ -1577,7 +1585,29 @@ add({
     ['a', 17, 6],
     ['k', 10, 16],
   ],
+  aid: {
+    who: [
+      ['u', 7, 4],
+      ['u', 9, 4],
+      ['u', 6, 7],
+      ['u', 11, 6],
+    ],
+    note: [
+      "One of the fishermen from the harbor has seen how few of you there are. He stands in front of the chapel with an ax and says that he's only here to mend the door.",
+      "Some of the fishermen from the harbor have seen how few of you there are. They stand in front of the chapel with their axes and say that they're only here to mend the door.",
+    ],
+  },
   foes: {
+    u: {
+      cls: 'warrior',
+      lv: 3,
+      items: ['steelaxe', 'handaxe'],
+      side: 'ally',
+      ai: 'wait',
+      sight: 4,
+      name: 'One of the Fishermen',
+      plus: { hp: 6, def: 4, res: 5 },
+    },
     l: { cls: 'soldier', lv: 20, items: ['steellance'], ai: 'seek', to: [8, 3], sworn: true },
     x: { cls: 'fighter', lv: 19, items: ['steelaxe'], ai: 'seek', to: [8, 3] },
     q: { cls: 'mercenary', lv: 19, items: ['keensword'], ai: 'seek', to: [8, 3] },

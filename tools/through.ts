@@ -1,5 +1,5 @@
 /**
- * Plays through the game in a browser by tapping: `npx tsx tools/through.ts "/?done=p0&next=c1" [--to=c2] [--scenes] [--shots=<dir>] [--ahead=<levels>]` (needs `npm run dev`).
+ * Plays through the game in a browser by tapping: `npx tsx tools/through.ts "/?done=p0&next=c1" [--to=c2] [--scenes] [--shots=<dir>] [--ahead=<levels>] [--careful]` (needs `npm run dev`).
  * Stops at the map once the battle `--to` (or the first one) is won, or when something hangs.
  */
 import { ahead } from './ahead.ts';
@@ -35,6 +35,7 @@ if (url === '/') {
     await p.locator(k).click({ force: true });
   }
 }
+if (process.argv.includes('--careful')) await p.evaluate('window.__careful = true');
 if (arg('ahead')) await ahead(p, Number(arg('ahead')));
 const t0 = Date.now(),
   log: string[] = [],

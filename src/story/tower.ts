@@ -557,7 +557,7 @@ export const FLOORS: Def[] = [
     rule: 'apart',
     goal: { kind: 'rout' },
     goalText: 'Beat the other team',
-    how: 'Keep one tile between your own people before you strike. When it is their turn it works the other way round: whoever stands beside a friend can only strike back half as hard, but neither can they, if they come two at a time.',
+    how: 'Whoever strikes or strikes back does only half the damage while a friend of their own stands right beside them. That goes for both teams. So keep a tile between your own people, and look for those of the others who stand close together.',
     before: 't10a',
     after: 't10c',
     gold: 2000,

@@ -549,6 +549,8 @@ export class Fight implements Scene {
       await this.phase('player');
     } else {
       await this.app.fade(0, 0.5);
+      // (the game may have been closed before the words about a corner were over)
+      if (b.phase === 'player' && !b.dawn && (await this.holds())) this.keep(b);
       if (await this.check()) return;
       if (b.dawn) await this.phase('player');
       else if (b.phase === 'player') this.idle();
@@ -784,6 +786,8 @@ export class Fight implements Scene {
         await notice(this.app, `${by.name} reads out a name: ${named.name}.`);
         if (b.turn === 1) await teach(this.app, 'names');
       }
+      // one of the helpers may have walked to a corner
+      await this.holds();
       if (await this.check()) return;
       delete b.dawn;
       this.keep(b, true);
@@ -2187,16 +2191,18 @@ export class Fight implements Scene {
     await this.learned(u, e);
     await this.after();
   }
-  /** somebody holds a corner for the first time */
-  private async holds() {
+  /** somebody holds a corner for the first time: tells about it, and says whether there was anything to tell */
+  private async holds(): Promise<boolean> {
+    let any = false;
     for (const c of cornersOf(this.b)) {
       const f = `held:${c.by}`;
       if (this.b.flags[f] || !holder(this.b, c)) continue;
       await this.view.show(...c.at);
       await this.tell(c.scene);
-      this.b.flags[f] = true;
+      this.b.flags[f] = any = true;
       this.top();
     }
+    return any;
   }
   private async seize() {
     this.state = 'busy';

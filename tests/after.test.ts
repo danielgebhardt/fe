@@ -24,6 +24,11 @@ describe('after the end', () => {
     const said = words(game(all));
     for (const t of [...Object.values(FATES).map((f) => f.text), ...Object.values(TOGETHER)]) expect(said.filter((q) => q === t)).toHaveLength(1);
   });
+  it('says who signs for the king, whether she ever came along or not', () => {
+    const others = all.filter((h) => h !== 'isaura');
+    expect(words(game(others))).toContain(FATES.isaura!.text);
+    expect(words(game(others, ['isaura']))).not.toContain(FATES.isaura!.text);
+  });
   it('gives everybody who is named as a friend a face of their own', () => {
     for (const p of after(game(all))) expect(p.faces.length).toBeGreaterThanOrEqual(p.text.length);
   });
@@ -35,7 +40,7 @@ describe('after the end', () => {
         fell = after(game(others, [h]));
       expect(fell.filter((p) => p.gone).map((p) => p.faces[0])).toEqual([h]);
       for (const p of fell) if (!p.gone) expect([p.name, ...p.text].filter((t) => about.test(t))).toEqual([]);
-      expect(words(game(others)).filter((t) => about.test(t))).toEqual([]);
+      if (h !== 'isaura') expect(words(game(others)).filter((t) => about.test(t))).toEqual([]); // (she is chosen by the city, not by the company)
     }
   });
   it('counts whoever the story needs as hurt, not as gone', () => {

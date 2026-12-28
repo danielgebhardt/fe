@@ -9,6 +9,7 @@ import { BOSSES } from '../src/story/looks.ts';
 import { byBattle, COMES as JOINS, promised, WHOLE } from '../src/story/route.ts';
 import { nameOf, PEOPLE, voice } from '../src/story/people.ts';
 import { SCENES } from '../src/story/scenes.ts';
+import { PART_E_SCENES } from '../src/story/scenes5.ts';
 import { fresh, homecoming, told } from '../src/game/save.ts';
 import { atHome, company, linesFor, onField } from '../src/story/script.ts';
 import { NOT_YET, theirs } from './present.ts';
@@ -260,6 +261,27 @@ describe('who speaks', () => {
     it(`${id}: nobody speaks who may have fallen before`, () =>
       expect(loose(SCENES[id]!, new Set([...safe, ...pair(id), ...(COMES[id] ?? []), ...theirs(id), ...(NOT_YET.get(id) ?? [])]))).toEqual([]));
   for (const [id, sure] of during) it(`${id}: every line has somebody to say it`, () => expect(loose(SCENES[id]!, sure)).toEqual([]));
+  it('from chapter 21 on nobody is mentioned by name who may be gone, unless the scene asks first', () => {
+    const mortal = Object.keys(CAST).filter((h) => !CAST[h]!.plot && h !== 'tamsin'),
+      called = (h: string) => new RegExp(`\\b${CAST[h]!.name.replace(/^(Sir|Dame|Lord|Lady) /, '').split(' ')[0]}\\b`),
+      wrong: string[] = [];
+    let asked = 0;
+    for (const [id, text] of Object.entries(PART_E_SCENES)) {
+      const ifs: string[] = [];
+      for (const l of text.split('\n')) {
+        if (l.startsWith('if ')) ifs.push(l);
+        else if (l === 'fi') ifs.pop();
+        const m = /^([\w:|]+)(?:\(\w+\))?: (.*)/.exec(l),
+          said = m ? m[2]! : l.startsWith('> ') ? l : '';
+        for (const h of mortal)
+          if (called(h).test(said) && !(m && m[1]!.split('|').includes(h)))
+            if (ifs.some((q) => q.includes(h))) asked++;
+            else if (!during.get(id)?.has(h)) wrong.push(`${id}: ${l}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(asked).toBeGreaterThan(5);
+  });
   it('the first who can says a line meant for several, and nobody says it if none can', () => {
     const t = 'if hob\nhob: Here.\nelse\nedda: He was here.\nfi\nhob|edda(sad): One of us.\nleft hob|edda\nhob: Alone.',
       who = (gone: string[]) => ({ here: new Set(all.filter((q) => !gone.includes(q))), gone: new Set(gone) });

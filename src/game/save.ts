@@ -398,7 +398,19 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     sure = new Set(promised(b.id).filter((id) => !before.has(id)));
   const tale = !!BATTLES[b.id]!.guests; // it was only told: nobody of the company was in it
   for (const u of b.units) {
-    if (u.side !== 'player' || tale || u.guest) continue;
+    if (u.side !== 'player' || tale) continue;
+    if (u.guest) {
+      // they go home with what they came with, and whatever else they were given or found goes into the wagon
+      const own = [...(BATTLES[b.id]!.along?.[u.id]?.items ?? [])];
+      left.push(
+        ...u.items.filter((c) => {
+          const i = own.indexOf(c.id);
+          if (i >= 0) own.splice(i, 1);
+          return i < 0;
+        }),
+      );
+      continue;
+    }
     const v = structuredClone(u);
     if (b.aside?.[u.id]) v.items = b.aside[u.id]!.map((c) => ({ ...c }));
     v.hp = v.stats.hp;

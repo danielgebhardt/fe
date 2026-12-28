@@ -66,7 +66,8 @@ export function vacant(b: Battle, u: Unit): [number, number] | undefined {
 export function owed(b: Battle): Corner[] {
   if (b.turn <= (BATTLES[b.id]?.rest?.turn ?? 0)) return [];
   const all = cornersOf(b),
-    left = b.units.filter((u) => u.side !== 'enemy' && u.hp > 0 && !u.lead && u.carriedBy !== OUT),
+    // (one of the helpers who has no corner of their own never goes to one)
+    left = b.units.filter((u) => u.side !== 'enemy' && u.hp > 0 && !u.lead && u.carriedBy !== OUT && (u.side === 'player' || u.to)),
     free = all.filter((c) => !holder(b, c) && !left.some((u) => u.to?.[0] === c.at[0] && u.to[1] === c.at[1]));
   return free.slice(0, Math.max(0, all.length - left.length));
 }

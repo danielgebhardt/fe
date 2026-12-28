@@ -250,6 +250,8 @@ export function after(g: Pick<Game, 'co' | 'lost' | 'away' | 'seen'>): Page[] {
         const close = ties(h);
         return { faces: [h, ...close.map((q) => q.o)], name: FATES[h]!.as, text: [FATES[h]!.text, ...close.map((q) => q.text)] };
       }),
+    // the city chooses her, whether she ever came along or not
+    ...(there.has('isaura') || g.lost.includes('isaura') ? [] : [{ faces: ['isaura'], name: FATES.isaura!.as, text: [FATES.isaura!.text] }]),
     ...order
       .filter((h) => !there.has(h) && g.lost.includes(h) && GONE[h])
       .map((h): Page => ({ faces: [h], name: CAST[h]!.name, text: [GONE[h]!], gone: true })),

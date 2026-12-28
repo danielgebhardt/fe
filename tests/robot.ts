@@ -8,7 +8,7 @@ const shown = (q: string) => [...document.querySelectorAll<HTMLElement>(q)].filt
 let stuck = 0,
   /** gets nowhere in this battle and begins it again */ anew = false,
   waited = 0,
-  /** defeats; from the third battle on the careful player taps instead of the simple one */ fell = 0,
+  /** defeats; from the third battle on (or from the first one with `__careful`) the careful player taps instead of the simple one */ fell = 0,
   last = '';
 export type View = { tile: (sx: number, sy: number) => [number, number]; field: { land: { height: (x: number, y: number) => number } } };
 /** where on the screen a finger meets this tile: a little below the middle, or higher where the bank in front covers that (deep water) */
@@ -205,9 +205,11 @@ export function step(bn: { app: import('../src/game/app.ts').App; game: import('
       shown('#end')?.click();
       return did('end');
     }
+    // a battle begun again has the same dice, so after every further defeat somebody else goes first
+    open.push(...open.splice(0, Math.max(0, fell - 2) % open.length));
     for (let pass = 0; pass < 3; pass++)
       for (const u of open) {
-        const p = (fell < 2 ? decide : careful)(b, u, pass);
+        const p = (fell < 2 && !(window as unknown as { __careful?: boolean }).__careful ? decide : careful)(b, u, pass);
         if (pass < 2 && p.s < 0) continue;
         want = p;
         who = u.id;

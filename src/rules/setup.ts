@@ -129,7 +129,7 @@ export function foe(f: Foe, x: number, y: number, key: string): Unit {
 /** somebody out of a tale (`Def.guests`) or of another story (`Def.along`), on the company's side for as long as it lasts */
 function guest(d: Def, id: string): Unit {
   const { lead, ...f } = (d.guests ?? d.along)![id]!,
-    u = foe({ ...f, id, face: id }, 0, 0, id);
+    u = foe({ ...f, id, face: f.face ?? id }, 0, 0, id);
   return { ...u, side: 'player', lead, ...(d.along && { guest: true, ai: undefined }), grow: { ...CLASSES[f.cls]!.grow } };
 }
 export type Company = {
@@ -153,10 +153,12 @@ export function places(d: Def): { fixed: Record<string, [number, number]>; free:
   );
   return { fixed, free };
 }
+/** has been hurt too badly to fight, but stands there all the same until somebody calls them */
+const heldLast = (d: Def, h: string) => d.held?.last === h;
 /** the tiles people may be put on before a battle: also the one of somebody who would always stand there, but has fallen for good */
 export const spare = (d: Def, lost: string[]): [number, number][] => {
   const { fixed, free } = places(d);
-  return [...free, ...Object.keys(fixed).flatMap((h) => (lost.includes(h) ? [fixed[h]!] : []))];
+  return [...free, ...Object.keys(fixed).flatMap((h) => (lost.includes(h) && !heldLast(d, h) ? [fixed[h]!] : []))];
 };
 /** the same in a battle that has been set up */
 export const standing = (b: Battle): [number, number][] => {
@@ -238,6 +240,8 @@ export function start(
   for (const [h, [x, y]] of Object.entries(fixed))
     if (d.guests || d.along?.[h]) put(guest(d, h), x, y);
     else if (!lost.includes(h)) put(structuredClone(co.units.find((u) => u.id === h) ?? hero(h)), x, y);
+    // whoever has to be called last stands there also if they are too badly hurt to fight, and only for this: nothing of it comes home
+    else if (heldLast(d, h)) put({ ...hero(h), items: [], guest: true }, x, y);
   const later = joins(d),
     out = hurt(d, co.units),
     rest = co.units
@@ -272,7 +276,9 @@ export function start(
     }),
   );
   for (const [c, x, y] of crowd(d.crowd, short)) units.push(foe(eased(d.foes[c]!, short), x, y, c));
-  for (const [c, x, y] of (d.aid?.who ?? []).slice(0, helpers(short))) units.push(foe(d.foes[c]!, x, y, c));
+  for (const [c, x, y] of (d.aid?.who ?? []).slice(0, helpers(short)))
+    if (d.along?.[c]) put(guest(d, c), x, y);
+    else units.push(foe(d.foes[c]!, x, y, c));
   if (d.column)
     d.column.lanes.forEach((y, l) => {
       for (let x = 0; x < d.rows[0]!.length; x++)

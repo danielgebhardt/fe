@@ -157,7 +157,7 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
   };
   const fear = (x: number, y: number, extra = 0) => {
     const e = risk(u, x, y) + extra,
-      k = u.lead ? 2.2 : 1;
+      k = u.lead || u.guest ? 2.2 : 1;
     return e >= u.hp * 0.85 ? 60 * k + (e - u.hp * 0.85) * 2 : e * 0.8 * k * (0.5 + 0.8 * (1 - (u.hp - e) / u.stats.hp));
   };
   const near = b.units.filter((v) => v.side === 'player' && v.hp > 0 && !v.carriedBy).filter((v) => v !== u);

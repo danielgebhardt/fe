@@ -482,6 +482,7 @@ export const PLACES: Place[] = [
     id: 'widewater',
     name: 'The Wide Water',
     at: [9, 18],
+    over: 'towpath',
     battle: 'c21',
     needs: ['c20'],
     text: "The Ash is a mile wide here, and the regent's river fleet lies right across it, one boat beside the other.",

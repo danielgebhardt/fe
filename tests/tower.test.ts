@@ -112,6 +112,50 @@ describe('the tower', () => {
       b.rule = 'polite';
     }
   });
+  it('lets every blow land on the ninth, counts neighbors on the tenth and the triangle threefold on the eleventh', () => {
+    const two = (floor: number) => {
+      const g = game(floor),
+        b = start(`t${floor}`, g.co, null, 3),
+        u = b.units.find((q) => q.side === 'player' && q.items.some((c) => item(c).kind === 'sword' && !item(c).range?.includes(2)))!,
+        v = b.units.find((q) => q.side === 'enemy' && q.items[0] && item(q.items[0]).range?.[0] === 1)!,
+        w = u.items.find((c) => item(c).kind === 'sword')!;
+      b.units = b.units.filter((q) => q === u || q === v || q === mate);
+      Object.assign(u, { x: 8, y: 8 });
+      Object.assign(v, { x: 8, y: 7 });
+      return { b, u, v, w };
+    };
+    let mate: Unit | undefined;
+    // the ninth: whatever could land at all, lands
+    const a = two(9);
+    a.v.stats.spd = 25;
+    const plain = { ...a.b, rule: undefined };
+    expect(forecast(plain, a.u, a.w, a.v).a.hit).toBeLessThan(100);
+    expect(forecast(a.b, a.u, a.w, a.v).a.hit).toBe(100);
+    expect(forecast(a.b, a.u, a.w, a.v).d.hit).toBe(100);
+    // the tenth: with a friend beside them they do half of it, whoever attacks
+    const c = two(10);
+    c.u.stats.pow = 40;
+    c.v.stats.pow = 40;
+    const full = forecast(c.b, c.u, c.w, c.v);
+    mate = { ...structuredClone(c.u), id: 'mate', x: 7, y: 8 };
+    c.b.units.push(mate);
+    const beside = forecast(c.b, c.u, c.w, c.v);
+    expect([beside.a.dmg, beside.d.dmg]).toEqual([Math.ceil(full.a.dmg / 2), full.d.dmg]);
+    mate.x = 6;
+    expect(forecast(c.b, c.u, c.w, c.v).a.dmg).toBe(full.a.dmg);
+    Object.assign(mate, { side: 'enemy', x: 7, y: 7 });
+    expect(forecast(c.b, c.u, c.w, c.v).d.dmg).toBe(Math.ceil(full.d.dmg / 2));
+    // the eleventh
+    const e = two(11);
+    e.v.items = [{ id: 'ironaxe', uses: 40 }];
+    Object.assign(e.v.stats, { spd: 20, def: 0 });
+    e.u.stats.skl = 0;
+    const once = forecast({ ...e.b, rule: undefined }, e.u, e.w, e.v).a,
+      thrice = forecast(e.b, e.u, e.w, e.v).a;
+    expect(once.tri).toBe(1);
+    expect(thrice.dmg - once.dmg).toBe(2);
+    expect(thrice.hit - once.hit).toBeGreaterThan(0);
+  });
   it('takes the floor away from the edges on the sixth: shown a turn before, never under anybody for good, and enough of it stays', () => {
     const b = start('t6', game(6).co, null, 1);
     const all = () => b.rows.join('').split('Z').length - 1;

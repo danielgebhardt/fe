@@ -31,6 +31,8 @@ What would help before starting, and was left alone on purpose while this game i
 - **Taking a rule out on purpose** and seeing whether a test notices. Most new rules went unnoticed the first time.
 - **Rules about all scenes** (`tests/cast.test.ts`, `tests/story.test.ts`, `tests/asked.test.ts`): nobody speaks who may have fallen, nobody is asked for something no battle writes down, every face that is asked for exists. A person who first appears under one id and joins under another can speak on after falling: give them one id from the start.
 - **A reader from outside** for story and balance: the builder doesn't see the gaps.
+- **A robot that is always given the same dice** loses the same battle the same way for ever. When it begins again it has to do something differently (`tests/robot.ts` lets somebody else go first).
+- **Reading why a red check is red** before calling it unlucky: one "the test player is stuck" was a place on the world map that nobody could tap.
 
 ## Lessons about difficulty
 - A person who likes the genre plays better than the best simple player on paper. Aim for 0.4 to 1.1 people down in a battle for the planner in `tools/person.ts`.

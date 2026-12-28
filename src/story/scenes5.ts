@@ -197,7 +197,8 @@ left rhosyn
 right mabyn
 rhosyn: Mabyn. Mabyn Gower. It's me. I was too late. I knocked on the door, and I was too late.
 > The young woman on the wyvern doesn't move. But her wyvern does. It lays its head on the stones, right in front of Thimble.
-rhosyn(sad): You wanted to think about it over breakfast. I didn't tell you that they'd come before that. I should have *said* so. Give me your hand.
+rhosyn(sad): You wanted to think about it over breakfast. I didn't tell you that they'd come before that. I should have *said* so.
+rhosyn: Give me your hand. This ribbon is mine. It's yours now.
 mabyn: ...You *did* say so.
 rhosyn(shock): What?
 mabyn: You said, "They'll be here before breakfast." I thought that you were exaggerating. You always exaggerate.
@@ -347,7 +348,7 @@ hob: Hob Tallow, Your Majesty. Candles. If you ever need any.
 fi
 if tolly
 left tolly
-tolly: Tolly Birch. I was sworn, sir. I'm not any more. Hob fetched me.
+tolly: Tolly Birch. I was sworn, sir. I'm not any more. They came and fetched me.
 fi
 if garrick
 left garrick
@@ -490,12 +491,14 @@ right edda
 > Edda has one hand on her cap. She must have been about to say something.
 tamsin(sad): Edda, please. *Please*. I didn't say it. It wasn't me!
 > The gray cloth lies over the whole square. It hangs from her pole, and it is so heavy that she can't lift it any more.
-left osric
+left rhosyn
 right tamsin
-osric: I haven't got a ribbon. I wanted to ask you for one, and then there wasn't time.
+rhosyn(sad): It didn't take me. Mabyn has my ribbon. I gave it to her on the bridge, and I never asked for a new one.
+left osric
+osric: I haven't got one, either. I wanted to ask you, and then there wasn't time.
 if isaura
 left isaura
-isaura: Neither have I. Nobody offered me one. I find that I'm grateful for it now.
+isaura: Nor have I. Nobody offered me one. I find that I'm grateful for it now.
 fi
 > Between those who stand and those who sit a woman is walking. She has snow in her hair, and she touches one after another on the shoulder.
 left maud
@@ -522,7 +525,7 @@ fi
 left tamsin
 right osric
 tamsin(shock): They can hear us. It lets go, for a moment! Why does it let go?
-osric: Because they've got a ribbon there, and it's their own. Hob told me about it. It's tied with a bow. You can untie a bow.
+osric: Because they've got a ribbon there, and it's their own. I've looked at all of them. They're tied with a bow. You can untie a bow.
 `,
   c25b: `
 tamsin: Call them! By their names! It wakes them, and while they're awake they have to undo it *themselves!*
@@ -543,10 +546,10 @@ nadira: Well, there you are. I've been telling people for *years* that they ough
 song home
 left tamsin
 right lucan
-tamsin: Lucan! Listen! Nadira wrote it down for us, I've got the page here. "Article four. Either side may leave after breakfast."
+tamsin: Lucan! Listen! It's in the contract of every hired sword in the country. "Either side may leave after breakfast."
 lucan(shock): After... breakfast. It's *after* breakfast...
 > He finds the end of his ribbon, and pulls, and it comes off. The tin is gone, and doesn't come back.
-lucan(sad): She had such awful handwriting. ...Who's next? Quickly, who's next?
+lucan(sad): I've read so many of those, and I always thought that it was a joke. ...Who's next? Quickly, who's next?
 `,
   c25e: `
 song grief
@@ -566,6 +569,9 @@ edda(sad): It was a good one.
 bg : snowcity snowdusk
 song none
 > They stand in a circle around the pole, all of them, and stamp their feet. Nobody is bound to anything.
+if hurt:garrick|hurt:linnet|hurt:finch|hurt:emeric|hurt:perpetua|hurt:ambrose
+> They have been to those as well who were hurt and lay in the houses around the square, and have called them, too.
+fi
 > All over the square the others sit in the snow, and wait.
 left maud
 right emeric

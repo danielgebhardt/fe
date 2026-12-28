@@ -1,7 +1,29 @@
 /** What is new in chapters 21 to 26 and the last side battle: a small test for every rule, seen failing without it. */
 import { describe, expect, it } from 'vitest';
 import { think, threat } from '../src/rules/ai.ts';
-import { begin, byId, dist, forecast, key, letter, mayGo, movement, pair, reach, shielded, unitAt, verdict } from '../src/rules/battle.ts';
+import {
+  begin,
+  byId,
+  canPlay,
+  dist,
+  drop,
+  fell,
+  fight,
+  forecast,
+  key,
+  letter,
+  mayGo,
+  movement,
+  OUT,
+  pair,
+  perfect,
+  reach,
+  rescue,
+  shielded,
+  unitAt,
+  verdict,
+} from '../src/rules/battle.ts';
+import { fresh, homecoming, repair, ways } from '../src/game/save.ts';
 import { ALONE, cornersOf, DOWN, holding, MENDS, owed, spread, vacant, zone } from '../src/rules/corners.ts';
 import { calls, featsAt, perform } from '../src/rules/feats.ts';
 import { coming, shift } from '../src/rules/ground.ts';
@@ -9,6 +31,7 @@ import { canCall, canName, chill, close, freeze, reunions, snuffed, still } from
 import { arrivals, hero, reads, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
+import { byBattle, open, PLACES } from '../src/story/route.ts';
 
 const ALL = [
     'tamsin',
@@ -136,6 +159,99 @@ describe('those who have come for somebody', () => {
   });
 });
 
+describe('those who have come for somebody, in smaller things', () => {
+  const two = () => {
+    const b = field('c22'),
+      u = b.units.find((q) => q.seeks === 'salla')!,
+      v = byId(b, 'salla')!;
+    return { b, u, v };
+  };
+  it('go home once the one they came for has fallen, wherever they stand', () => {
+    const { b, u, v } = two();
+    expect(u.carriedBy).toBeUndefined();
+    v.hp = 0;
+    fell(b, v);
+    expect(u.carriedBy).toBe(OUT);
+    expect(b.units.filter((q) => q.seeks && q !== u).every((q) => !q.carriedBy)).toBe(true);
+  });
+  it('have found each other as well when somebody sets one of them down beside the other', () => {
+    const { b, u, v } = two(),
+      m = byId(b, 'magnus')!;
+    put(v, 8, 4);
+    put(m, 8, 6);
+    rescue(m, u);
+    drop(b, m, 8, 5);
+    expect(reunions(b).met).toBe(1);
+    expect([u.carriedBy, v.carriedBy]).toEqual([OUT, OUT]);
+  });
+  it('are the last a foe goes for when somebody of the company is as near', () => {
+    const { b, u, v } = two(),
+      t = byId(b, 'hob')!,
+      f = foes(b).find((q) => q !== v && !q.sworn && !q.iron && q.items.length)!;
+    // (as easy to hurt as can be, and the other one as hard)
+    Object.assign(u.stats, { def: 0, res: 0, spd: 0 });
+    Object.assign(t.stats, { def: 12, res: 12 });
+    f.ai = 'charge';
+    only(b, put(f, 8, 9), put(u, 8, 8), put(t, 8, 10));
+    expect(think(b, f).act).toMatchObject({ kind: 'attack', target: 'hob' });
+    only(b, f, u);
+    expect(think(b, f).act).toMatchObject({ kind: 'attack', target: u.id });
+  });
+  it('the extra prize is only for whoever brings every single pair together', () => {
+    const { b } = two(),
+      all = b.units.filter((q) => q.seeks || q.heeds).map((q) => q.seeks ?? q.id);
+    for (const id of all) b.flags[`found:${id}`] = true;
+    expect(perfect(b)).toBe(true);
+    delete b.flags[`found:${all[0]}`];
+    expect(perfect(b)).toBe(false);
+  });
+});
+
+describe('what guests were given', () => {
+  it('comes home in the wagon, and what they brought goes home with them', () => {
+    let n = 0;
+    for (const d of Object.values(BATTLES))
+      for (const id of Object.keys(d.along ?? {})) {
+        const g = fresh(1, false);
+        g.co.units = ALL.map(hero);
+        const b = start(d.id, g.co, null, 1);
+        if (!byId(b, id)) reads(b);
+        const u = byId(b, id);
+        if (!u) continue; // (only comes to a company that is short of people)
+        n++;
+        g.battle = b;
+        const was = g.co.convoy.length;
+        u.items.push({ id: 'silverlance', uses: 7 });
+        homecoming(g, b);
+        expect(
+          g.co.convoy.slice(was).map((c) => [c.id, c.uses]),
+          d.id,
+        ).toEqual([['silverlance', 7]]);
+        expect(g.co.units.some((q) => q.id === id)).toBe(false);
+      }
+    expect(n).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('the last place on the road', () => {
+  it('leaves nowhere else to go between the last battles, and no side battle once the first of them is won', () => {
+    const g = fresh(1, false),
+      all = PLACES.filter((p) => p.battle && !p.side).map((p) => p.battle!),
+      closing = PLACES.find((p) => p.closes)!;
+    g.done = all.slice(0, all.indexOf(closing.battle!));
+    const sides = () => ways(g).filter((p) => p.side && p.battle && !g.done.includes(p.battle));
+    expect(sides().length).toBeGreaterThan(3);
+    g.done.push(closing.battle!);
+    expect(sides()).toEqual([]);
+    for (const id of ['c25', 'c26']) {
+      g.done = all.slice(0, all.indexOf(id));
+      expect(ways(g)).toEqual([byBattle(id)]);
+    }
+    // what was won there can still be visited
+    expect(open(byBattle('s1'), [...g.done, 's1'])).toBe(true);
+  });
+});
+
 describe('somebody who puts out the lamps', () => {
   it('puts out the one nearest to the company, as it was shown, and stops once he has fallen', () => {
     const b = field('c23'),
@@ -232,6 +348,36 @@ describe('a company that stands still', () => {
     b.turn = 2;
     expect(verdict(b)).toBe('won');
   });
+  it('no song wakes anybody', () => {
+    const b = field('c25'),
+      j = put({ ...hero('jory'), side: 'player' }, 8, 5),
+      h = put(byId(b, 'hob')!, 8, 6);
+    h.done = true;
+    expect(canPlay(j, h)).toBe(false);
+    h.held = undefined;
+    expect(canPlay(j, h)).toBe(true);
+  });
+  it('whoever the story keeps, but who is too badly hurt to fight, stands there and is called last all the same', () => {
+    const g = fresh(1, false);
+    g.co.units = ALL.filter((h) => h !== 'edda').map(hero);
+    g.lost = ['edda'];
+    const b = start('c25', g.co, null, 1, undefined, g.lost),
+      t = byId(b, 'tamsin')!,
+      e = byId(b, 'edda')!;
+    expect([e.side, e.guest, e.items.length, !!e.held]).toEqual(['player', true, 0, true]);
+    for (const u of still(b)) if (u !== e) u.held = undefined;
+    b.turn = 2;
+    expect(verdict(b)).toBeUndefined();
+    expect(canCall(b, t, e)).toBe(true);
+    // closed and opened again, she is still there
+    g.battle = b;
+    expect(byId(repair(JSON.parse(JSON.stringify(g)), 1)!.battle!, 'edda')).toMatchObject({ guest: true, held: e.held });
+    e.held = undefined;
+    expect(verdict(b)).toBe('won');
+    homecoming(g, b);
+    // nobody is in the company twice, or well again by it
+    expect([g.lost, g.co.units.some((u) => u.id === 'edda')]).toEqual([['edda'], false]);
+  });
   it('nobody strikes those who stand still, and they do nothing in their turn', () => {
     const b = field('c25'),
       h = byId(b, 'hob')!,
@@ -264,8 +410,21 @@ describe('a company that stands still', () => {
     freeze(b);
     expect(h.hp).toBe(1);
     // a step to the side, and it begins again
+    h.hp = 20;
     put(h, 9, 5);
     expect(chill(b, h)).toBe(0);
+    // how long somebody has stood there is kept
+    const g = fresh(1, false);
+    g.co.units = ALL.map(hero);
+    g.battle = field('c25');
+    byId(g.battle, 'hob')!.frost = { n: 3, x: 9, y: 5 };
+    expect(byId(repair(JSON.parse(JSON.stringify(g)), 1)!.battle!, 'hob')!.frost).toEqual({ n: 3, x: 9, y: 5 });
+    // and beside a fire it takes nothing at all
+    b.rows[5] = b.rows[5]!.slice(0, 10) + 'U' + b.rows[5]!.slice(11);
+    h.frost = { n: 5, x: 9, y: 5 };
+    expect(chill(b, h)).toBe(0);
+    b.rows[5] = b.rows[5]!.replace('U', 'R');
+    expect(chill(b, h)).toBeGreaterThan(0);
   });
 });
 
@@ -309,6 +468,38 @@ describe('four corners', () => {
     b.units = b.units.filter((q) => q !== e);
     expect(arrivals(b, 'enemy').flatMap((a) => a.units)).toContain(u);
     expect(u.hp).toBe(u.stats.hp);
+  });
+  it('one who gets up again and again teaches hardly anything', () => {
+    const { b, at } = square(),
+      u = byId(b, at.stop!.by)!,
+      e = byId(b, 'edda')!,
+      learned = () => {
+        const c = structuredClone(b),
+          [p, q] = [byId(c, 'edda')!, byId(c, u.id)!];
+        p.exp = 0;
+        q.hp = 1;
+        const r = fight(c, p, p.items[0]!, q);
+        expect(q.hp).toBe(0);
+        return r.exp.find((q) => q.id === 'edda')!.n;
+      };
+    Object.assign(e.stats, { pow: 60, skl: 90 });
+    only(b, put(e, u.x, u.y + 2), u);
+    const once = learned();
+    u.back = true;
+    expect(learned()).toBe(1);
+    expect(once).toBeGreaterThan(5);
+  });
+  it('nobody waits at a corner for a helper who only stands by the way', () => {
+    // two are left of the company, and one of the helpers has no corner of their own
+    const { b, t } = square(),
+      n = b.units.find((u) => u.side === 'ally' && !u.to) ?? { ...structuredClone(hero('hob')), id: 'n1', side: 'ally' as const, x: 1, y: 1 };
+    b.turn = (BATTLES.c26!.rest?.turn ?? 0) + 1;
+    only(b, t);
+    const alone = owed(b).length;
+    only(b, t, n);
+    expect(owed(b).length).toBe(alone);
+    n.to = [...cornersOf(b)[0]!.at];
+    expect(owed(b).length).toBe(alone - 1);
   });
   it('"stand" keeps whoever begins a turn there on the tile, unless they have an answer', () => {
     const { b, at } = square(),
@@ -433,6 +624,8 @@ describe('crates in a fire', () => {
     const set = featsAt(b, s, s.x, s.y).find((f) => f.k === 'set')!;
     perform(b, s, set);
     expect([s.carries, c.x, c.y]).toEqual([undefined, x, y]);
+    // and it is out of the fire for good
+    expect(c.carriedBy).toBe(OUT);
   });
   it('burn when the fire gets to them, as it was shown, while people get away', () => {
     const b = field('s15'),
