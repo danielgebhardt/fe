@@ -405,10 +405,13 @@ export class Campaign {
       );
     }
     if (raised) {
+      const { level } = g.co.units.find((u) => u.id === raised)!;
       sfx('level');
       await notice(
         this.app,
-        `${nameOf(raised)} is a Banneret now. She rides, she may carry a lance as well, and she starts again at level 1 with better numbers.`,
+        `${nameOf(raised)} is a Banneret now. She rides, she may carry a lance as well, and ${
+          level > 1 ? `with everything she had saved up she is at level ${level} of her new class already.` : 'she starts again at level 1 with better numbers.'
+        }`,
       );
     }
     if (ring)

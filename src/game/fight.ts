@@ -15,6 +15,7 @@ import {
   again,
   aloof,
   canDismiss,
+  allHeard,
   canSway,
   enough,
   escape,
@@ -43,7 +44,7 @@ import { promised } from '../story/route.ts';
 import { voice } from '../story/people.ts';
 import { onField } from '../story/script.ts';
 import { teach, untold } from '../ui/teach.ts';
-import { gained, levelUp, notice, reportPage } from '../ui/notes.ts';
+import { gained, levelUp, notice, putAside, reportPage } from '../ui/notes.ts';
 import { battleMenu } from '../ui/battlemenu.ts';
 import { itemsPage } from '../ui/pages.ts';
 import { shopPage, tradePage } from '../ui/supplies.ts';
@@ -718,6 +719,7 @@ export class Fight implements Scene {
       if (b.turn === 1 && b.units.some((u) => u.clever && u.side === 'enemy')) await teach(this.app, 'clever');
       if (b.turn === 2 && this.def.works) await teach(this.app, this.def.split === undefined ? 'levers' : 'gates');
       if (b.units.some((u) => u.side === 'player' && R.cls(u).plays)) await teach(this.app, 'pipe');
+      if (b.units.some((u) => u.side === 'player' && u.stored)) await teach(this.app, 'stored');
       if (b.read !== undefined) await teach(this.app, 'rising');
       if (b.turn === 1 && this.def.flow) await teach(this.app, this.def.flow.kind);
       if (this.def.hunter && R.byId(b, this.def.hunter)) await teach(this.app, 'hunter');
@@ -1004,8 +1006,7 @@ export class Fight implements Scene {
     for (const e of f.exp) {
       const u = R.byId(b, e.id)!;
       const up = f.ups.find((x) => x.id === e.id);
-      await this.learned(u, { exp: e.n, from: e.from, up });
-      if (up) await this.grown(u, up);
+      await this.learned(u, { exp: e.n, from: e.from, up, stored: e.stored });
     }
     for (const r of f.ranks)
       if (R.byId(b, r.id)!.side === 'player')
@@ -1025,13 +1026,17 @@ export class Fight implements Scene {
       else await this.got(u, f.drop.item, f.drop.wagon);
     }
   }
-  /** without battle scenes a number over the head has to do */
-  private async learned(u: Unit, { exp: n, from, up }: R.Earned) {
-    if (this.full) return gained(this.app, u, n, from);
-    if (n > 0 && u.hp > 0) {
+  /** what somebody has learned, the level it brought and what was put aside; without battle scenes a number over the head has to do */
+  private async learned(u: Unit, { exp: n, from, up, stored }: R.Earned) {
+    if (this.full) await gained(this.app, u, n, from);
+    else if (n > 0 && u.hp > 0) {
       this.fx.number(this.at(u), `+${n} EXP`, 'exp');
       if (up) await this.app.wait(0.5);
     }
+    if (up) await this.grown(u, up);
+    if (!stored) return;
+    if (this.full) await putAside(this.app, u, stored);
+    else if (u.hp > 0) this.fx.number(this.at(u), `+${stored} EXP`, 'exp');
   }
   /** a new level: at once, or in the report */
   private async grown(u: Unit, up: R.LevelUp) {
@@ -1208,10 +1213,7 @@ export class Fight implements Scene {
     this.watched = null;
     p.keen = false;
     p.rest();
-    if (r.exp) {
-      await this.learned(u, r);
-      if (r.up) await this.grown(u, r.up);
-    }
+    await this.learned(u, r);
     if (r.broke) await this.news(u.id, `${u.name}'s ${r.broke} is used up.`);
   }
 
@@ -1771,7 +1773,7 @@ export class Fight implements Scene {
     if (g.kind === 'bells' && ringing(b).some(([x, y]) => x === u.x && y === u.y)) push('bell', 'Silence it', () => void this.silence(), 'gold');
     if (g.kind === 'boats' && tillers(b).some(([x, y]) => x === u.x && y === u.y)) push('moor', 'Stop the barge', () => void this.moor(), 'gold');
     if (g.kind === 'moot' && u.lead && g.x === u.x && g.y === u.y && wonOver(b).length >= g.need) push('talk', 'Speak', () => void this.seize(), 'gold');
-    const lords = near.beside.filter((v) => canSway(u, v));
+    const lords = near.beside.filter((v) => canSway(b, u, v));
     if (lords.length) push('talk', 'Persuade', () => void this.persuade(lords), 'gold');
     const homely = near.beside.filter((v) => canDismiss(b, u, v));
     if (homely.length) push('talk', 'Send home', () => void this.dismiss(homely), 'gold');
@@ -1976,7 +1978,10 @@ export class Fight implements Scene {
     this.seal();
     this.top();
     if (won) await this.persuaded(v);
-    else await notice(this.app, `${v.name} is listening. One more good word, and it is enough. ${u.name} has said what there is to say.`);
+    else {
+      const again = allHeard(b, v) ? 'Nobody else is here to speak to them, so another try next turn will do.' : `${u.name} has said what there is to say.`;
+      await notice(this.app, `${v.name} is listening. One more good word, and it is enough. ${again}`);
+    }
     await this.after();
   }
   /** somebody of the household puts down the pan and goes */
@@ -1996,7 +2001,6 @@ export class Fight implements Scene {
     this.view.sync(b.units);
     this.top();
     await this.learned(u, e);
-    if (e.up) await levelUp(this.app, u, e.up);
     await this.after();
   }
   private async seize() {
@@ -2178,7 +2182,6 @@ export class Fight implements Scene {
     sfx('gold');
     await notice(this.app, [itemIcon(c.id), `${u.name} took ${an(R.item(c).name)}.`]);
     await this.learned(u, e);
-    if (e.up) await levelUp(this.app, u, e.up);
     await this.after();
   }
   private async chat(t: NonNullable<Def['talks']>[number]) {
@@ -2440,7 +2443,6 @@ export class Fight implements Scene {
     p.keen = false;
     p.rest();
     await this.learned(u, r);
-    if (r.up) await this.grown(u, r.up);
     await this.after();
   }
   private which(list: Unit[], text: string): Promise<Unit | null> {

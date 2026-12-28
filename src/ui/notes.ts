@@ -55,6 +55,26 @@ export async function gained(app: App, u: Unit, n: number, /** what they had bef
   hide(veil);
   await app.wait(0.1);
 }
+/** the last level there is for now: what was learned is put aside */
+export async function putAside(app: App, u: Unit, n: number) {
+  if (u.hp <= 0) return;
+  const all = u.stored ?? n,
+    num = el('b', {}, all - n),
+    veil = show(app.ui, el('div', 'veil clear')),
+    box = show(veil, el('div', 'expbox aside', el('span', {}, 'EXP saved up'), num));
+  await app.wait(0.18);
+  let last = all - n;
+  await app.tween(Math.min(0.75, 0.2 + n * 0.012), (k) => {
+    const v = Math.round(all - n + n * k);
+    if (v !== last && v % 3 === 0) sfx('exp');
+    last = v;
+    num.textContent = String(v);
+  });
+  await until(app, veil, 0.4);
+  hide(box);
+  hide(veil);
+  await app.wait(0.1);
+}
 export async function levelUp(app: App, u: Unit, up: LevelUp) {
   const rows = STATS.map((s) => {
     const g = up.gains[s] ?? 0;

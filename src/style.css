@@ -1773,6 +1773,9 @@ b.max {
 .expbox span {
   color: var(--gold2);
 }
+.expbox.aside {
+  justify-content: space-between;
+}
 .levelup {
   width: min(360px, 94%);
   padding: 14px;

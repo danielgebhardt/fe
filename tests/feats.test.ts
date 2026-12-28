@@ -258,14 +258,35 @@ describe('lords', () => {
       c = byId(b, 'corbin')!;
     expect(v.lord!.ear).toBe('tamsin');
     expect(sway(b, v, 'edda')).toBe(false);
-    expect(canSway(e, v)).toBe(false);
-    expect(canSway(c, v)).toBe(true);
+    expect(canSway(b, e, v)).toBe(false);
+    expect(canSway(b, c, v)).toBe(true);
     expect(sway(b, v, 'corbin')).toBe(true);
     expect(wonOver(b)).toEqual(['cecily']);
-    expect(canSway(t, v)).toBe(false);
+    expect(canSway(b, t, v)).toBe(false);
     const h = byId(b, 'hugo')!;
     expect(sway(b, h, h.lord!.ear)).toBe(true);
     expect(tally(b)).toBe('2 of 3 lords won over');
+  });
+  it('listen to the same person again when nobody else is left to ask, so that one alone can still win', () => {
+    const b = moot(),
+      v = byId(b, 'hugo')!,
+      [t, e] = [byId(b, 'tamsin')!, byId(b, 'edda')!];
+    for (const u of mine(b)) if (u !== t && u !== e) u.hp = 0;
+    expect(sway(b, v, 'tamsin')).toBe(false);
+    expect(canSway(b, t, v)).toBe(false); // there is still Edda
+    e.hp = 0;
+    expect(canSway(b, t, v)).toBe(true);
+    expect(sway(b, v, 'tamsin')).toBe(true);
+    expect(canSway(b, t, v)).toBe(false);
+    // from the beginning, alone: enough lords can be won over, whatever the other side does
+    const c = field('c16', ['tamsin']),
+      only = byId(c, 'tamsin')!;
+    for (const id of ['ottilie', 'osgood', 'hugo'])
+      for (let i = 0; i < 2; i++) {
+        expect(canSway(c, only, byId(c, id)!), id).toBe(true);
+        sway(c, byId(c, id)!, 'tamsin');
+      }
+    expect(wonOver(c).length).toBe(3);
   });
   it('each has somebody they listen to, who can be there', () => {
     for (const u of moot().units.filter((q) => q.lord)) expect(CAST[u.lord!.ear], u.id).toBeTruthy();

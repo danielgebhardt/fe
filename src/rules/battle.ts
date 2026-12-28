@@ -43,7 +43,7 @@ export const stat = (u: Unit, s: Stat) => {
       : v;
 };
 
-export function roll(b: Battle, n = 100): number {
+export function roll(b: Pick<Battle, 'seed'>, n = 100): number {
   b.seed = (b.seed + 0x6d2b79f5) >>> 0;
   let t = Math.imul(b.seed ^ (b.seed >>> 15), 1 | b.seed);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
@@ -263,7 +263,7 @@ export type Fight = {
   a: string;
   d: string;
   blows: Blow[];
-  /** `from` = what they had before */ exp: { id: string; n: number; from: number }[];
+  /** `from` = what they had before */ exp: { id: string; n: number; from: number; stored?: number }[];
   ups: LevelUp[];
   dead: string[];
   far: boolean;
@@ -439,7 +439,7 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
     if (u.side !== 'player') continue;
     const n = x && !slept ? expFor(u, v, dealt > 0, v.hp <= 0) : 0; // nobody learns anything from striking a sleeper
     const e = earn(b, u, n);
-    if (e.exp) out.exp.push({ id: u.id, n: e.exp, from: e.from });
+    if (e.exp || e.stored) out.exp.push({ id: u.id, n: e.exp, from: e.from, ...(e.stored && { stored: e.stored }) });
     if (e.up) out.ups.push(e.up);
   }
   for (const u of [a, d])
@@ -536,7 +536,7 @@ export function expFor(u: Unit, v: Unit, hurt: boolean, killed: boolean): number
   return Math.min(100, Math.max(1, base + Math.max(0, score + 40) + (v.boss ? 40 : 0) + (cls(v).steal ? 20 : 0)));
 }
 /** adds experience; a level gained says what grew */
-export function gain(b: Battle, u: Unit, n: number): LevelUp | undefined {
+export function gain(b: Pick<Battle, 'seed'>, u: Unit, n: number): LevelUp | undefined {
   if (u.level >= 20) {
     u.exp = 0;
     return;
@@ -577,15 +577,31 @@ export function gain(b: Battle, u: Unit, n: number): LevelUp | undefined {
   return g;
 }
 /** what somebody really learned, and from where the bar starts: nothing at all once they are as far as they can get, and no more than the last level takes */
-export type Earned = { exp: number; from: number; up?: LevelUp };
+export type Earned = { exp: number; from: number; up?: LevelUp; /** put aside for later (`stores`) */ stored?: number };
 /** those of the second class have less left to learn: without this the best are at the last level two thirds into the story (`tools/levels.ts`) */
 const SETTLED = 0.4;
+/** everybody else at the last level of the first class can use a crest whenever they like; the lead has to wait for the story, and nothing she learns until then may be lost */
+export const stores = (u: Unit) => !!u.lead && u.level >= 20 && cls(u).tier === 1;
 export function earn(b: Battle, u: Unit, full: number): Earned {
   const from = u.exp,
     n = cls(u).tier === 2 ? Math.ceil(full * SETTLED) : full;
-  if (u.level >= 20 || n <= 0) return { exp: 0, from };
-  const up = gain(b, u, n);
-  return { exp: u.level >= 20 ? Math.min(n, 100 - from) : n, from, up };
+  if (n <= 0) return { exp: 0, from };
+  let exp = 0,
+    up: LevelUp | undefined;
+  if (u.level < 20) {
+    up = gain(b, u, n);
+    exp = u.level >= 20 ? Math.min(n, 100 - from) : n;
+  }
+  if (!stores(u) || n <= exp) return { exp, from, up };
+  const stored = Math.ceil((n - exp) * SETTLED); // (as much as she would learn in the second class; also what is left over from the blow that brought the last level)
+  u.stored = (u.stored ?? 0) + stored;
+  return { exp, from, up, stored };
+}
+/** what was put aside comes back at once, a level at a time */
+export function unstore(u: Unit) {
+  const b = { seed: (u.stored ?? 0) * 7919 };
+  for (let n = u.stored ?? 0; n > 0; n -= 100) gain(b, u, Math.min(100, n));
+  delete u.stored;
 }
 export function promote(u: Unit, to: string): Partial<Stats> {
   const c = CLASSES[to]!,
