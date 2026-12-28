@@ -30,16 +30,16 @@ const c18: Def = {
   ],
   marks: [
     '               ',
+    '      hrm      ',
     '               ',
-    '      h m      ',
-    '      r        ',
+    '               ',
     '               ',
     '      + +      ',
     '     +   +     ',
     '       V       ',
-    ' k           m ',
+    ' k             ',
     '     + 1 +     ',
-    '      + +      ',
+    '      + +    m ',
     '               ',
     '               ',
     '               ',
@@ -51,10 +51,19 @@ const c18: Def = {
   start: { 1: 'tamsin' },
   slots: 8,
   crowd: [
-    ['h', 8, 1],
-    ['m', 1, 7],
-    ['h', 13, 7],
+    ['h', 9, 1],
+    ['m', 1, 14],
+    ['h', 13, 14],
   ],
+  aid: {
+    who: [
+      ['q', 6, 7],
+      ['q', 8, 7],
+      ['q', 7, 6],
+      ['q', 6, 6],
+    ],
+    note: "Some of the regent's eight have put down their spoons and stand beside his chair. They came to eat with you, and now they fight beside you.",
+  },
   foes: {
     V: {
       cls: 'sage',
@@ -68,6 +77,7 @@ const c18: Def = {
       face: 'veyne',
       plus: { hp: 18, def: 5, res: 4, spd: 2 },
     },
+    q: { cls: 'champion', lv: 18, items: ['steelsword'], side: 'ally', ai: 'hold', name: "The Regent's Guest", plus: { hp: 14, def: 5, res: 4 } },
     h: { cls: 'halberdier', lv: 19, items: ['steellance'] },
     m: { cls: 'champion', lv: 19, items: ['keensword'] },
     k: { cls: 'warrior', lv: 19, items: ['steelaxe', 'handaxe'] },
@@ -101,37 +111,41 @@ const c18: Def = {
     {
       turn: 3,
       who: [
-        ['h', 0, 8],
         ['r', 1, 7],
         ['a', 1, 9],
       ],
-      crowd: [['k', 1, 8]],
+      crowd: [
+        ['k', 1, 8],
+        ['h', 0, 8],
+      ],
       note: 'The door in the west flies open.',
     },
     {
       turn: 4,
       who: [
-        ['m', 14, 8],
         ['b', 13, 7],
         ['x', 13, 9],
       ],
-      crowd: [['a', 13, 8]],
+      crowd: [
+        ['a', 13, 8],
+        ['m', 14, 8],
+      ],
       note: 'And there is the one in the east.',
     },
     {
       turn: 5,
-      who: [
-        ['s', 7, 1],
+      who: [['s', 7, 1]],
+      crowd: [
+        ['x', 8, 1],
         ['k', 6, 1],
       ],
-      crowd: [['x', 8, 1]],
       note: 'Somebody is still coming up from the kitchen.',
     },
   ],
   life: 'veyne',
   goal: { kind: 'hold', turns: 7 },
   goalText: 'Keep the regent alive for 7 turns',
-  how: "The regent stays in his chair. He doesn't fight, and nobody can carry him. There are three ways into the hall: the kitchen in the north and a door on each side. The men with a red ring over their head, and their leader, have only come for him; the others go for you. The battle also ends if nobody is left to attack him.",
+  how: "The regent stays in his chair. He doesn't fight, and nobody can carry him. There are three ways into the hall: the kitchen in the north and a door on each side. The men with a red ring over their head, and their leader, have only come for him. They also strike whoever stands in their way. The others go for you. The battle also ends if nobody is left to attack him.",
   lose: 'Lost if the regent falls, or if Tamsin does.',
   lostText: "The glass falls out of the regent's hand. Outside, all along the road, forty thousand people sit down at the same moment.",
   chests: { '3,1': 'silverlance', '11,1': 'barrier', '1,13': 'bluegem', '13,13': 'swiftband' },
@@ -219,6 +233,15 @@ const c19: Def = {
     ['a', 12, 3],
     ['c', 1, 3],
   ],
+  aid: {
+    who: [
+      ['q', 5, 11],
+      ['q', 9, 11],
+      ['q', 3, 12],
+      ['q', 11, 12],
+    ],
+    note: "A few of Lord Maule's old knights have seen how few of you there are. They get off their horses and stand beside you, so that the others can run.",
+  },
   foes: {
     w: {
       cls: 'halberdier',
@@ -232,6 +255,7 @@ const c19: Def = {
       plus: { hp: 16, def: 6, spd: 3 },
     },
     v: { cls: 'marksman', lv: 8, items: ['ironbow'], side: 'ally', ai: 'hold', to: [7, 25], name: "Maule's Archer", mov: -1, plus: { hp: 16, def: 6, spd: 3 } },
+    q: { cls: 'general', lv: 17, items: ['steellance', 'javelin'], side: 'ally', ai: 'hold', name: "Maule's Old Knight", plus: { hp: 10, res: 4 } },
     h: { cls: 'halberdier', lv: 19, items: ['steellance'], sworn: true },
     k: { cls: 'general', lv: 18, items: ['steellance'], sworn: true },
     a: { cls: 'marksman', lv: 19, items: ['steelbow'], sworn: true },
@@ -548,7 +572,7 @@ const c20: Def = {
       as: 'f2',
       text: [
         "Tamsin Hale! Wipe your feet! ...No, don't, there's no time. Look at you. Look at that *collar*.",
-        'That black-haired one has stood at the bridge since yesterday noon. I took her some soup. She asked me what it was for.',
+        'That black-haired one has stood out on the road since last night. I took her some soup. She asked me what it was for.',
       ],
       item: 'silveraxe',
     },

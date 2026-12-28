@@ -13,6 +13,7 @@ export type Mount = {
   trim: Ramp;
   barding?: Ramp;
   /** pulls a cart with a hood of linen; this is the paint of its box */ cart?: Ramp;
+  /** nobody sits on it */ empty?: boolean;
 };
 /** how a beast is stretched for the small figures of the map */
 export type Shape = { X: number; Y: number; Z: number; R: number; H: number; L: number };

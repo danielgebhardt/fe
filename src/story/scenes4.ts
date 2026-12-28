@@ -174,7 +174,11 @@ tamsin: I know how a word sounds that does that. I've said one.
 edda(sad): Tam...
 tamsin(sad): She called "Stand!" That's all. She was afraid that they would leave her there. And they stood.
 > Mother Perpetua looks straight ahead. She says nothing at all, for quite a long time. It is all that she can say.
+if won:s12
 tamsin(sad): And it didn't hold him. He hadn't tied one. He was just the driver.
+else
+tamsin(sad): And it didn't hold him. He hadn't tied one. He told everybody that he'd forgotten to.
+fi
 black
 bg . green mist
 song foe
@@ -255,9 +259,9 @@ left edda
 right garrick
 > He moves up a little on the log.
 garrick: It is tomorrow, Edda.
-edda: You shouted at me today, did you know that? *Tamsin* did. "Edda, run!" And I thought about it, and I stayed for one more arrow.
+edda: She told me to go to bed an hour ago, did you know that? *Tamsin* did. And I thought about it, and I stayed up for one more log.
 garrick: And?
-edda: And it was a good arrow. ...Ask me tomorrow. I've only got the one drawer, and it's at home.
+edda: And it was a good log. ...Ask me tomorrow. I've only got the one drawer, and it's at home.
 `,
   // ================================================================ Chapter 20
   c20a: `
@@ -346,23 +350,40 @@ if saw:broken
 else
 > Six houses, and six roofs. Somebody has already begun to complain about the state of the flower beds.
 fi
+if saw:struck:6
+> At the bridge the garrison of Larkmoor lies in the grass, all six of them. Somebody has brought blankets, and now nobody knows what to do next.
+left dorrit
+right emeric
+dorrit(sad): Billy Marrow owed me for eleven buns. I was going to shout at him about it.
+emeric(sad): There are others like them. In the next garrison, and in the one after that. Somebody only has to call them by their name.
+dorrit: Is that what you did with my Tolly? *He* woke up.
+else
 > At the bridge the garrison of Larkmoor sits in the grass. The tin has gone out of their eyes, and they are looking around as if the light hurt them.
 left dorrit
 right emeric
 emeric: It only lasts for an hour or two. When the next captain comes near, they'll get up, and they'll go. They won't be able to help it.
 dorrit: And what did you do with my Tolly? *He* stayed.
+fi
 emeric: Somebody who knew him said his name, and gave him a ribbon off that pole. It has to be your own. It works for one person only.
 > She looks at him, and then at the pole. She unties her apron.
 dorrit: How long does it have to hang up there?
 emeric(shock): I... I don't think it matters, as long as you mean it.
 > She ties one of the apron strings to the banner of House Hale, and stands in front of it with her chin up, and counts to ten. Then she takes it off again.
+if saw:struck:6
+dorrit: There. Now tell me who needs it.
+else
 dorrit: Billy Marrow! Come here! You owe me for eleven buns!
+fi
 black
 bg H green night
 song home
 > They come out of every house. They bring shoelaces and hair ribbons, and one man brings the cord of his curtains.
-> There is a line in front of the pole that goes all the way to the well. They tie it on, and they take it off, and they go and get somebody.
-> "Peter. It's Aunt Joan, dear." "Will Sedge, you big fool, come home." "Rob. Robin. It's me."
+> There is a line in front of the pole that goes all the way to the well. They tie it on, and they take it off again.
+if saw:struck:6
+> Then they put it in their pockets, and stay where they are, and look up the road to the north.
+else
+> Then they go and get somebody. "Peter. It's Aunt Joan, dear." "Will Sedge, you big fool, come home." "Rob. Robin. It's me."
+fi
 left tamsin
 right edda
 tamsin(shock): I'm not doing anything, Edda. I'm just holding the pole.
@@ -370,7 +391,11 @@ edda: I know. You're really good at it.
 if saw:struck:0
 > By midnight all of them are sitting in somebody's kitchen.
 else
+if saw:struck:6
+> By midnight the bridge is empty. The six of them lie in the chapel, and people have taken ribbons there as well.
+else
 > By midnight the bridge is empty. There are some whom nobody can call any more. They lie in the chapel, and people have taken their ribbons there as well.
+fi
 fi
 left rhosyn
 right dorrit
@@ -392,19 +417,28 @@ else
 crane: In August you walked through a column of mine while they slept. I had them counted. It was a small number. I have the names.
 fi
 crane: I thought about that more often than was good for me. One doesn't expect it from an enemy.
+if saw:struck:4|saw:struck:5|saw:struck:6
+crane: Today it was not a small number. I'll want to talk about that, too. But not tonight.
+fi
 else
 if saw:c11:kept
 crane: In August you walked through a column of mine while they slept. I know how many didn't get up again. I haven't forgiven that.
-crane: But I was watching you today. You went for the captain, and left the boys alone.
-else
+fi
+if saw:struck:0
+if saw:fell:fennimore
 crane: I was watching you today. You went for the captain, and left the boys alone.
+else
+crane: I was watching you today. You walked around the boys at the bridge as if they were asleep. Not one of them was hurt.
+fi
+else
+crane: I was watching you today. Not all of the boys at the bridge got up again. But most of them did, and I saw what it cost you.
 fi
 fi
 crane: I would like to come along, if you have room for me. You should know that I have opinions now. There may be a lot of them.
 tamsin(glad): You'll fit right in.
 > She doesn't ask for a ribbon, and nobody offers her one.
 else
-crane: You have saved them, and you have also killed some of them. I count both. I always have.
+crane: You have saved this village, and you have killed some of its sons. I count both. I always have.
 if saw:c11:kept
 crane: It was the same in August, on the West Road. They were asleep.
 fi
@@ -517,7 +551,7 @@ fi
 rhosyn: Four. Cadoc, Ifan and the two Pryces. The others are in Calloway, and Mabyn, too.
 right tamsin
 left rhosyn
-tamsin: We have four people who know their names. You do, at least.
+tamsin: Then we'll wake them up. You know their names, all four of them.
 rhosyn: I'd need four ribbons, and I've got one. And I can't very well catch them. They won't stop for me. They can't.
 > Thimble has put his head on her shoulder from behind. He isn't supposed to do that. He weighs as much as a cow.
 rhosyn: What? ...Oh, you clever, ugly boy.

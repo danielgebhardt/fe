@@ -21,7 +21,7 @@ await p.addInitScript(() => {
   (window as never as { __manual: boolean }).__manual = true;
   (window as never as { __name: unknown }).__name = (f: unknown) => f;
 });
-await p.goto('http://localhost:5210' + url);
+await p.goto(`http://localhost:${process.env.PORT || 5210}` + url);
 await p.waitForFunction('window.__bn?.ready');
 if (!arg('scenes'))
   await p.evaluate(async () => {
@@ -57,6 +57,7 @@ const t0 = Date.now(),
   log: string[] = [],
   to = arg('to');
 let end = '',
+  /** how often it may begin again; the hardest battles are lost by it more often than won */ TRIES = 7,
   tries = 0,
   frames = 0;
 const seen = new Set<string>();
@@ -95,7 +96,7 @@ for (let i = 0; i < 4000 && !end && Date.now() - t0 < Number(arg('limit') || 540
         }
         const s = step(n.__bn);
         if (s !== '-') out.push(s);
-        if (/^(STUCK|MAP|LOST)/.test(s)) break;
+        if (/^(STUCK|MAP|LOST|ANEW)/.test(s)) break;
       }
       return out;
     }, !!arg('panels'))
@@ -103,16 +104,17 @@ for (let i = 0; i < 4000 && !end && Date.now() - t0 < Number(arg('limit') || 540
   frames++;
   log.push(...r);
   let s = r.at(-1) ?? '';
-  // the simple player may lose now and then and tries again; a defeat without one is an error of the game
+  // the simple player may lose now and then, or get nowhere, and tries again; a defeat without one is an error of the game
+  if (s === 'ANEW' && tries++ >= TRIES) end = 'gets nowhere again and again';
   if (s === 'LOST') {
     const real = await p.evaluate(async () => {
       const w = window as never as { __bn: { game: { g: { next?: unknown } } }; __fell?: string };
       return w.__fell === 'lost' && !w.__bn.game.g.next;
     });
-    if (real && tries++ < 3) {
+    if (real && tries++ < TRIES) {
       await p.evaluate(`window.__fell = undefined; document.querySelector('.veil:not(.out) #retry').click()`);
       s = '';
-    } else s = real ? 'LOST four times' : 'LOST without a defeat';
+    } else s = real ? 'LOST too often' : 'LOST without a defeat';
   }
   if (/^(STUCK|MAP|LOST|CRASH)/.test(s)) end = s;
   if (arg('shots') && i % 6 === 0) {

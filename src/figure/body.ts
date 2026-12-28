@@ -80,6 +80,10 @@ export function body(L: Look, small: boolean): Made {
     (L.mount.kind === 'hound' ? hound : goose)(m, L.mount, stretch(L.mount.kind, small));
     return { mesh: m, chains, build: b };
   }
+  if (L.mount?.empty) {
+    beast(m, L.mount, stretch(L.mount.kind, small));
+    return { mesh: m, chains, build: b };
+  }
   // ---- trunk
   const trunk: Ring[] = [
     { y: Y(-0.12), rx: 0.06 * W, rz: 0.05 * W, bone: h },

@@ -350,7 +350,7 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
       el(
         'p',
         {},
-        'Foes with a red ring over their head, and their leader, have only come for them. The others leave them alone and go for you. Stand in the way, or beside the chair.',
+        'Foes with a red ring over their head, and their leader, have only come for them. They also strike whoever stands in their way. The others leave that person alone and go for you. Stand in the way, or beside the chair.',
       ),
     ],
   },

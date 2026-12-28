@@ -200,6 +200,8 @@ export function few(d: Def, units: { id: string }[], lost: string[]): number {
 export const howAhead = (d: Def, units: { id: string }[], lost: string[]): string => howOf(d, { id: d.id, few: few(d, units, lost) });
 /** two of the crowd stay away for each person the company is short of */
 const crowd = (l: [string, number, number][] | undefined, short = 0) => (l ?? []).slice(0, Math.max(0, (l ?? []).length - 2 * short));
+/** so many of those who only step in where hardly anybody is left (`Def.aid`): one for every second person the company is short of */
+const helpers = (short: number) => Math.ceil(short / 2);
 /** and all the others are a level weaker for each */
 const eased = (f: Foe, short = 0): Foe => (short && !f.hero && (f.side ?? 'enemy') === 'enemy' ? { ...f, lv: Math.max(1, f.lv - short) } : f);
 export function start(
@@ -263,6 +265,7 @@ export function start(
     }),
   );
   for (const [c, x, y] of crowd(d.crowd, short)) units.push(foe(eased(d.foes[c]!, short), x, y, c));
+  for (const [c, x, y] of (d.aid?.who ?? []).slice(0, helpers(short))) units.push(foe(d.foes[c]!, x, y, c));
   if (d.column)
     d.column.lanes.forEach((y, l) => {
       for (let x = 0; x < d.rows[0]!.length; x++)

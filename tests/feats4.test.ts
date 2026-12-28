@@ -1,7 +1,7 @@
 /** The rules of chapters 18 to 20 and the side battles beside them, one at a time, like `feats.test.ts`. */
 import { describe, expect, it } from 'vitest';
 import { convinced, fresh, homecoming, newcomers } from '../src/game/save.ts';
-import { HALT, think, threat } from '../src/rules/ai.ts';
+import { think, threat } from '../src/rules/ai.ts';
 import { begin, byId, canRescue, dist, endTurn, key, perfect, unitAt, verdict, witnessed } from '../src/rules/battle.ts';
 import { bruise, again, burned, dive, featsAt, payday, perform, piles, release, rolls, struckOf } from '../src/rules/feats.ts';
 import { arrivals, hero, seats, start, type Company } from '../src/rules/setup.ts';
@@ -71,6 +71,27 @@ describe('the one whose life a battle is about', () => {
   });
 });
 
+describe('those who step in where hardly anybody is left', () => {
+  it('come only for a company that can not fill its places, one for every second person it is short of, and stand on free ground', () => {
+    let n = 0;
+    for (const d of Object.values(BATTLES).filter((q) => q.aid)) {
+      n++;
+      const names = new Set(d.aid!.who.map(([c]) => d.foes[c]!.name)),
+        there = (ids: string[], lost: string[] = []) => {
+          const b = start(d.id, co(ids), null, 1, undefined, lost);
+          expect(new Set(b.units.filter((u) => !u.carriedBy).map((u) => key(b, u.x, u.y))).size).toBe(b.units.length);
+          return b.units.filter((u) => names.has(u.name) && u.side === 'ally').length;
+        },
+        all = [...FEW, 'finch', 'wystan', 'garrick', 'perpetua', 'emeric', 'nadira'];
+      expect(there(all), d.id).toBe(0);
+      expect(there(['tamsin'], all.slice(1)), d.id).toBe(d.aid!.who.length);
+      const short = 2 + all.length - d.slots!; // (so many that two places stay empty)
+      expect(there(all.slice(0, -short), all.slice(-short)), d.id).toBe(1);
+    }
+    expect(n).toBeGreaterThan(1);
+  });
+});
+
 describe('a line that breaks', () => {
   it('stands until its turn, and walks for the edge from then on', () => {
     const b = field('c19'),
@@ -97,11 +118,11 @@ describe('the general who can not be stopped', () => {
         8,
         7,
       ),
-      t = put(byId(b, 'tamsin')!, 8 + HALT, 5);
+      t = put(byId(b, 'tamsin')!, 10, 5); // (two tiles, as it says everywhere)
     alone(b, c, w, t);
     expect(think(b, c)).toMatchObject({ path: [[8, 5]], act: { kind: 'wait' } });
     expect(threat(b, c).size).toBe(0);
-    put(t, 9 + HALT, 5);
+    put(t, 11, 5);
     const a = think(b, c).act;
     expect(a.kind === 'attack' && a.target).toBe(w.id);
     alone(b, c, put(t, 8, 12));
@@ -175,6 +196,14 @@ describe('a village with torches in it', () => {
     own[0]!.hp = own[1]!.hp = 0;
     expect(struckOf(b)).toBe(2);
     expect(witnessed(b)).toContain('struck:2');
+  });
+  it('and whether their captain or a friend beside them fell, which the scene afterwards asks', () => {
+    const b = field('c20');
+    expect(witnessed(b).some((w) => w.startsWith('fell:'))).toBe(false);
+    byId(b, 'fennimore')!.hp = 0;
+    expect(witnessed(b)).toContain('fell:fennimore');
+    byId(b, 'crane')!.hp = 0;
+    expect(witnessed(b)).toContain('fell:crane');
   });
   it('somebody comes along afterwards only if few enough were struck down, in one of the two battles that count', () => {
     const p = PLACES.find((q) => q.trusts)!,
@@ -284,7 +313,10 @@ describe('the one who dives', () => {
     const b = field('s14'),
       g = byId(b, 'goose')!,
       been = new Set<string>();
+    // in the first turn she is where the map has her, and the rings already show where she will come up
+    const first = [g.x, g.y];
     begin(b, 'player');
+    expect([g.x, g.y]).toEqual(first);
     for (b.turn = 2; b.turn < 12; b.turn++) {
       const [x, y] = b.dive!,
         old = key(b, g.x, g.y);

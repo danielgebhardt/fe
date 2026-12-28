@@ -732,6 +732,8 @@ export class Fight implements Scene {
       if (b.turn === 1 && this.def.dark) await teach(this.app, this.def.dark.fog ? 'fog' : 'dark');
       if (b.turn === 1 && gloomed(b)) await teach(this.app, 'gloom');
       if (b.turn === 1 && ['bells', 'boats', 'moot', 'winch', 'herd', 'save'].includes(b.goal.kind)) await teach(this.app, b.goal.kind);
+      if (b.turn === 1 && this.def.aid && b.units.some((u) => this.def.aid!.who.some(([c]) => this.def.foes[c]!.name === u.name)))
+        await notice(this.app, this.def.aid.note);
       if (b.turn === 1 && this.def.life) await teach(this.app, 'life');
       if (b.turn === 1 && this.def.house) await teach(this.app, this.def.house.lesson ?? 'house');
       if (b.turn === 1 && this.def.logs) await teach(this.app, 'logs');

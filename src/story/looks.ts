@@ -937,6 +937,8 @@ export function lookOf(u: Pick<Unit, 'id' | 'cls' | 'side' | 'sworn'>, o: { tour
           : (m ?? horse('horsebay', h.look.main, h.look.trim)),
     };
   }
+  // (its driver stands beside it)
+  if (u.id === 'firewood') return { ...cartLook(2), mount: { ...cartLook(2).mount!, empty: true } };
   if (u.cls === 'cart') return cartLook({ cart1: 0, cart2: 1, cart3: 2 }[u.id] ?? seedOf(u.id));
   if (u.cls === 'hound') return houndLook(seedOf(u.id));
   if (u.cls === 'goose') return GOOSE;

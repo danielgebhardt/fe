@@ -599,11 +599,16 @@ export function gain(b: Pick<Battle, 'seed'>, u: Unit, n: number): LevelUp | und
 export type Earned = { exp: number; from: number; up?: LevelUp; /** put aside for later (`stores`) */ stored?: number };
 /** those of the second class have less left to learn: without this the best are at the last level two thirds into the story (`tools/levels.ts`) */
 const SETTLED = 0.4;
+/** … and still slower from this level of the second class on, or whoever plays everything there is has nothing left to learn in the last chapters */
+const SEASONED = 10,
+  SLOW = 0.25;
+/** how much of what a blow teaches somebody keeps */
+const pace = (u: Unit) => (cls(u).tier === 1 ? 1 : u.level < SEASONED ? SETTLED : SLOW);
 /** everybody else at the last level of the first class can use a crest whenever they like; the lead has to wait for the story, and nothing she learns until then may be lost */
 export const stores = (u: Unit) => !!u.lead && u.level >= 20 && cls(u).tier === 1;
 export function earn(b: Battle, u: Unit, full: number): Earned {
   const from = u.exp,
-    n = cls(u).tier === 2 ? Math.ceil(full * SETTLED) : full;
+    n = Math.ceil(full * pace(u));
   if (n <= 0) return { exp: 0, from };
   let exp = 0,
     up: LevelUp | undefined;
@@ -993,14 +998,19 @@ export const witnessed = (b: Battle): string[] => [
   ...(b.flags.awake ? ['awake'] : []),
   ...(BATTLES[b.id]?.column ? [`struck:${struckDown(b)}`] : []),
   ...(BATTLES[b.id]?.spare ? [`struck:${struckOf(b)}`] : []),
+  ...(BATTLES[b.id]?.house ? [`struck:${struckHome(b)}`] : []),
   ...(b.units.some((u) => u.boss && u.side === 'enemy' && u.hp <= 0) ? ['boss'] : []),
   // those who had gone their own way are back
   ...(BATTLES[b.id]?.returns && b.units.some((u) => u.side === 'player' && u.back) ? ['back'] : []),
   // who has talked to whom in it
   ...(BATTLES[b.id]?.talks ?? []).filter((t) => b.flags[t.scene]).map((t) => `heard:${t.scene}`),
-  // somebody who might have come along and was struck down, by the company or, a lord, by the others; and one of a household whom everybody knows by name
+  // somebody who might have come along and was struck down, by the company or, a lord, by the others; one of a household whom everybody knows by name; and the captain of a garrison that can be woken
   ...(BATTLES[b.id]?.friendly ? [] : b.units)
-    .filter((u) => u.hp <= 0 && (u.lord || (u.side === 'ally' && u.face && !u.to) || (u.side === 'enemy' && (CAST[u.id] || (u.home && u.face)))))
+    .filter(
+      (u) =>
+        u.hp <= 0 &&
+        (u.lord || (u.side === 'ally' && u.face && !u.to) || (u.side === 'enemy' && (CAST[u.id] || (u.face && (u.home || (u.sworn && BATTLES[b.id]?.spare)))))),
+    )
     .map((u) => `fell:${u.id}`),
   // somebody who joined in the middle of it, was struck down as one of the company, and comes along afterwards all the same
   ...(BATTLES[b.id]?.friendly
