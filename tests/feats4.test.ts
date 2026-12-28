@@ -122,14 +122,16 @@ describe('orders', () => {
     const ours = b.units.filter((u) => u.side !== 'enemy'),
       near = (u: Unit) => Math.min(...ours.map((v) => dist(u, v))),
       farthest = Math.max(...b.told!.map((id) => near(byId(b, id)!)));
-    for (const u of foes(b).filter((q) => q !== by && q.ai !== 'hold' && q.ai !== 'heal' && !b.told!.includes(q.id)))
+    for (const u of foes(b).filter((q) => q !== by && !['hold', 'heal', 'raze'].includes(q.ai ?? '') && !b.told!.includes(q.id)))
       expect(near(u)).toBeGreaterThanOrEqual(farthest);
     expect([...payday(b)].sort()).toEqual([...b.told!].sort());
-    // nobody is told to who stays where they are or only heals
+    // nobody is told to who stays where they are, only heals, or has come to burn houses
     const calm = structuredClone(b);
-    for (const id of b.told!) byId(calm, id)!.ai = 'hold';
-    begin(calm, 'player');
-    for (const id of b.told!) expect(calm.told).not.toContain(id);
+    for (const ai of ['hold', 'heal', 'raze'] as const) {
+      for (const id of b.told!) byId(calm, id)!.ai = ai;
+      begin(calm, 'player');
+      for (const id of b.told!) expect(calm.told, ai).not.toContain(id);
+    }
     begin(b, 'enemy');
     const [one] = b.told!,
       u = byId(b, one!)!;

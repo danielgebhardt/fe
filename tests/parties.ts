@@ -111,6 +111,6 @@ export function party(id: string, kind: string): Game {
 }
 /** `e2e/closing.ts` plays each of these on every pull request: every battle with a company that makes trouble, and its dice; then the games of older versions */
 export const CASES =
-  'p0:older:1 c1:plain:2 s1:full:3 c2:worn:4 c3:half:5 s2:others:6 c4:worn:7 s3:full:8 c5:others:9 c6:half:10 c7:full:11 s4:worn:12 c8:others:13 c9:half:14 s5:worn:15 c10:full:16 s6:half:17 c11:worn:18 s7:others:19 c12:others:20 c13:half:21 s8:full:22 t1:plain:23 t2:worn:24 t3:half:25 t4:full:26 c3:kept:27 c6:kept:28 c8:kept:29 c9:kept:30 c11:kept:31 c13:kept:32 s8:kept:33 c14:high:34 c15:half:35 c16:others:36 c17:half:37 s9:high:38 s10:others:39 s11:full:40 c18:full:45 s12:worn:46 c19:half:47 s13:others:48 c20:high:49 s14:full:50 t5:high:41 t6:worn:42 t7:full:43 t8:half:44'.split(
+  'p0:older:1 c1:plain:2 s1:full:3 c2:worn:4 c3:half:5 s2:others:6 c4:worn:7 s3:full:8 c5:others:9 c6:half:10 c7:full:11 s4:worn:12 c8:others:13 c9:half:14 s5:worn:15 c10:full:16 s6:half:17 c11:worn:18 s7:others:19 c12:others:20 c13:half:21 s8:full:22 t1:plain:23 t2:worn:24 t3:half:25 t4:full:26 c3:kept:27 c6:kept:28 c8:kept:29 c9:kept:30 c11:kept:31 c13:kept:32 s8:kept:33 c14:high:34 c15:half:35 c16:others:36 c17:half:37 s9:high:38 s10:others:39 s11:full:40 c18:half:45 s12:worn:46 c19:others:47 s13:worn:48 c20:high:49 s14:full:50 c17:kept:60 t5:high:41 t6:worn:42 t7:full:43 t8:half:44'.split(
     ' ',
   );

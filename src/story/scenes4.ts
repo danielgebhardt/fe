@@ -7,7 +7,7 @@ song road
 left lucan
 right tamsin
 lucan: "Miss Hale. You have called back a man of mine, and he is awake. Nobody has ever done that before, and I would like to know how."
-lucan: "I shall be in Baron Pomfret's old dining room on Thursday. I will have eight people with me, and none of them has sworn. Please bring eight as well."
+lucan: "I shall be in Baron Pomfret's old dining room on Thursday. I will bring eight people, and none of them has sworn. Please bring eight as well."
 lucan: "There will be pears. Aldous Veyne, Regent."
 left rhosyn
 rhosyn: It's a trap. He's got forty thousand soldiers, and he's offering us *pears*.
@@ -238,7 +238,7 @@ crane: No, Trent. I won't do it.
 > It has gotten very quiet. Nine thousand people are looking straight ahead. She undoes the clasp of her cloak, and it falls into the grass.
 trent(glad): Then I'll take that, if you don't mind. I've always thought that gray would suit me.
 out crane
-trent: Now then. The regent would like to have that flag before the snow, and the girl is so fond of people. Where does she come from again? Some village?
+trent: Now then. The regent wants that flag before the snow, and the girl is so fond of people. Where does she come from? Some village?
 black
 bg L green night
 song home
@@ -297,7 +297,7 @@ finch: Tamsin? There's somebody standing out on the road. Just one. She's got no
 black
 bg : green gold
 song keep
-> The black-haired woman in front of the southern bridge has put her shield down on the ground, and her lance across it. There is an empty soup bowl beside them.
+> The black-haired woman in front of the southern bridge has put down her shield, and her lance across it. There is an empty soup bowl beside them.
 left crane
 right tamsin
 tamsin: General?
@@ -380,7 +380,7 @@ dorrit: He bought two rolls every morning. In four years he never told me who th
 left crane
 right tamsin
 if saw:fell:crane
-> Isaura Crane sits on the edge of the well. Her arm is in a sling, and somebody has put a blanket around her. She doesn't seem to know what to do with either.
+> Isaura Crane sits on the edge of the well. Her arm is in a sling, and she has a blanket around her. She doesn't seem to know what to do with either.
 else
 > Isaura Crane sits on the edge of the well. Somebody has put a blanket around her, and she looks as if she didn't know what to do with it.
 fi
@@ -389,12 +389,12 @@ if saw:c11:struck:0|saw:c11:struck:1|saw:c11:struck:2|saw:c11:struck:3
 if saw:c11:struck:0
 crane: In August you walked through a column of mine while they were asleep. I had them counted in the morning. Nobody was missing.
 else
-crane: In August you walked through a column of mine while they were asleep. I had them counted in the morning. It was a small number. I have the names.
+crane: In August you walked through a column of mine while they slept. I had them counted. It was a small number. I have the names.
 fi
 crane: I thought about that more often than was good for me. One doesn't expect it from an enemy.
 else
 if saw:c11:kept
-crane: In August you walked through a column of mine while they were asleep. I know how many didn't get up again. I haven't forgiven you for that.
+crane: In August you walked through a column of mine while they slept. I know how many didn't get up again. I haven't forgiven that.
 crane: But I was watching you today. You went for the captain, and left the boys alone.
 else
 crane: I was watching you today. You went for the captain, and left the boys alone.
@@ -415,7 +415,7 @@ crane: You'll need somebody at the White Bridges who knows how they are guarded.
 fi
 black
 bg H green night
-> It is long past midnight, and the line in front of the pole hasn't gotten any shorter. They aren't holding ribbons any more. They are holding pieces of paper.
+> It is long past midnight, and the line in front of the pole is as long as ever. They aren't holding ribbons any more. They are holding pieces of paper.
 left villager:joan:f2
 right tamsin
 villager:joan:f2: That's my sister's boy. He was taken from Thorley. He's got a scar here, and he answers to Mouse.
@@ -531,7 +531,7 @@ rhosyn: I have to be right beside them, or they won't hear me! And leave those f
 `,
   s13d: `
 stroud: Unknown wing in the south. Keep the line. Bring them... down.
-rhosyn: There he is. If he falls, they'll *all* wake up!
+rhosyn|tamsin: There he is. If he falls, they'll *all* wake up!
 `,
   s13c: `
 bg K green gold
@@ -596,7 +596,7 @@ edda(angry): I *told* you!
   s14c: `
 bg ~ green gold
 song home
-> The bell hangs in its tower again. It sounds a little of pond. The goose has made herself a new nest right under it, and nobody has said anything against it.
+> The bell hangs in its tower again. It sounds a little of pond. The goose has made a new nest right under it, and nobody has said a word against it.
 left marsh
 right edda
 marsh: I looked in the attic for something else, and there it was. I've no idea how it got there.

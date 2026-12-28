@@ -12,7 +12,7 @@ const PLAN: Record<string, { story: [number, number]; all: [number, number] }> =
   c10: { story: [10.5, 13.5], all: [12.5, 15.5] },
   c14: { story: [11.5, 14], all: [13.5, 16.5] },
   c17: { story: [14, 17], all: [18, 22.5] },
-  c20: { story: [16.5, 20], all: [21, 25.5] },
+  c20: { story: [17, 21], all: [21, 25.5] },
 };
 const LAST = WHOLE.filter((id) => id.startsWith('c')).at(-1)!;
 type Line = { id: string; all: boolean; kind: string; best: number; top: number; new: number };

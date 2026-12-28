@@ -145,7 +145,8 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
     // those who run are met where they are about to be, and they matter more than whoever covers them
     herd = d.goal.kind === 'herd' ? runners(b).filter((v) => v.hp > 0 && !v.carriedBy) : [],
     road = herd.flatMap((v) => runs(b, v)),
-    door = d.goal.kind === 'guard' ? d.goal : null;
+    // whoever sits at a table is guarded like a door, and first of all against those who came for them
+    door = d.goal.kind === 'guard' ? d.goal : d.life ? byId(b, d.life)! : null;
   let best: Plan = { s: -Infinity, x: u.x, y: u.y, act: { k: 'wait' } };
   const put = (s: number, x: number, y: number, act: Deed) => {
     if (s > best.s) best = { s, x, y, act };
@@ -197,6 +198,8 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
           p = q.a.hit / 100;
         const s =
           (carts.some((c) => dist(c, v) <= 6) || herd.includes(v) ? 10 : 0) +
+          (d.life && v.hunts ? 30 : 0) +
+          (d.goal.kind === 'save' && (v.ai === 'raze' || v.id === d.goal.id) ? 25 : 0) +
           Math.min(v.hp, q.a.dmg * q.a.times) * p * 1.7 +
           (kill ? 22 * p : 0) -
           (q.d.can ? ((q.d.dmg * q.d.times * q.d.hit) / 100) * (q.d.dmg * q.d.times >= u.hp ? 6 : 0.8) : 0) -

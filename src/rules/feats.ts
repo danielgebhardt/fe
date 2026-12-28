@@ -249,7 +249,7 @@ export function breaking(b: Battle): Unit[] {
 }
 
 // ------------------------------------------------------------------ somebody who gives orders
-/** the leader picks those who will act twice, at the start of the company's turn: whoever is nearest to one of them, so that it matters */
+/** the leader picks those who will act twice, at the start of the company's turn: whoever is nearest to one of them, so that it matters. Not those with torches: two houses in one turn would leave no time to do anything about it. */
 export function command(b: Battle): Unit[] {
   const o = BATTLES[b.id]?.orders,
     by = o && byId(b, o.by);
@@ -258,7 +258,7 @@ export function command(b: Battle): Unit[] {
   const ours = b.units.filter((u) => u.side !== 'enemy' && u.hp > 0 && !u.carriedBy),
     near = (u: Unit) => Math.min(...ours.map((v) => dist(u, v)));
   const who = b.units
-    .filter((u) => u.side === 'enemy' && u !== by && u.hp > 0 && !u.carriedBy && u.ai !== 'hold' && u.ai !== 'heal')
+    .filter((u) => u.side === 'enemy' && u !== by && u.hp > 0 && !u.carriedBy && !['hold', 'heal', 'raze'].includes(u.ai ?? ''))
     .map((u) => ({ u, n: near(u) }))
     .sort((p, q) => p.n - q.n)
     .slice(0, o.n)

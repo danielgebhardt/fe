@@ -275,13 +275,13 @@ const c19: Def = {
     {
       turn: 4,
       who: [
-        ['n', 6, 0],
-        ['n', 8, 0],
-        ['a', 7, 0],
         ['h', 5, 0],
         ['h', 9, 0],
       ],
       crowd: [
+        ['n', 6, 0],
+        ['n', 8, 0],
+        ['a', 7, 0],
         ['k', 7, 1],
         ['c', 10, 0],
       ],
@@ -292,6 +292,8 @@ const c19: Def = {
       who: [
         ['g', 0, 10],
         ['g', 16, 10],
+      ],
+      crowd: [
         ['c', 0, 9],
         ['c', 16, 9],
       ],
@@ -299,12 +301,10 @@ const c19: Def = {
     },
     {
       turn: 6,
-      who: [
-        ['c', 7, 0],
+      who: [['c', 7, 0]],
+      crowd: [
         ['h', 6, 0],
         ['h', 8, 0],
-      ],
-      crowd: [
         ['g', 0, 15],
         ['g', 16, 15],
       ],
@@ -390,18 +390,20 @@ const c20: Def = {
   ],
   marks: [
     '                  ',
-    '          kTk     ',
-    '         p k x    ',
-    '      c  m     c  ',
+    '          kT      ',
+    '         p k      ',
+    '               c  ',
     '                  ',
     '        m         ',
-    '     F      e  a  ',
+    '     F         a  ',
     '    G G      G    ',
-    '   G G G   e   e  ',
+    '   G G G          ',
     '                  ',
     '                  ',
     '                  ',
     '     C            ',
+    '                  ',
+    '                  ',
     '                  ',
     '      +   +       ',
     '    + + +         ',
@@ -411,12 +413,17 @@ const c20: Def = {
     '                  ',
     '                  ',
     '                  ',
-    '                  ',
-    '                  ',
   ],
   start: { 1: 'tamsin', 2: 'edda' },
   slots: 12,
   crowd: [
+    ['e', 15, 8],
+    ['e', 11, 8],
+    ['e', 12, 6],
+    ['k', 12, 1],
+    ['x', 12, 2],
+    ['m', 9, 3],
+    ['c', 6, 3],
     ['m', 10, 5],
     ['e', 13, 5],
     ['a', 8, 7],
@@ -449,9 +456,9 @@ const c20: Def = {
       sight: 4,
       plus: { hp: 14, def: 6, res: 7, spd: 2 },
     },
-    m: { cls: 'champion', lv: 20, items: ['steelsword'], ai: 'wait', sight: 10 },
-    c: { cls: 'paladin', lv: 19, items: ['steellance'], ai: 'wait', sight: 12 },
-    a: { cls: 'marksman', lv: 19, items: ['steelbow'], ai: 'wait', sight: 9 },
+    m: { cls: 'champion', lv: 20, items: ['steelsword'], ai: 'wait', sight: 16 },
+    c: { cls: 'paladin', lv: 19, items: ['steellance'], ai: 'wait', sight: 17 },
+    a: { cls: 'marksman', lv: 19, items: ['steelbow'], ai: 'wait', sight: 14 },
     x: { cls: 'sage', lv: 19, items: ['bolt'], ai: 'wait', sight: 9 },
     p: { cls: 'bishop', lv: 17, items: ['physic', 'dawnray'], ai: 'heal' },
     e: { cls: 'reaver', lv: 16, items: ['steelaxe'], name: 'Torchbearer', ai: 'raze' },
@@ -477,27 +484,25 @@ const c20: Def = {
   waves: [
     {
       turn: 4,
-      who: [
-        ['f', 0, 13],
+      who: [['f', 0, 13]],
+      crowd: [
         ['h', 0, 12],
+        ['f', 0, 16],
       ],
-      crowd: [['f', 0, 16]],
       note: 'Torches on the western road!',
     },
     {
       turn: 5,
-      who: [
-        ['m', 8, 0],
-        ['h', 7, 0],
-      ],
+      who: [['h', 7, 0]],
+      crowd: [['m', 8, 0]],
     },
     {
       turn: 6,
-      who: [
+      who: [['c', 17, 13]],
+      crowd: [
         ['f', 17, 16],
-        ['c', 17, 13],
+        ['f', 17, 17],
       ],
-      crowd: [['f', 17, 17]],
       note: 'And there are more of them in the east.',
     },
   ],
@@ -528,9 +533,7 @@ const c20: Def = {
     },
     '2,7': {
       as: 'f1',
-      text: [
-        "You came over *here*? To *this* side? ...Mother, they came over here! ...Mother says that you're to have this, and that you must be out of your mind.",
-      ],
+      text: ["You came over *here*? To *this* side? ...Mother, they came over here! ...Mother says you're out of your mind, and to give you this."],
       item: 'powerring',
     },
     '3,15': {
