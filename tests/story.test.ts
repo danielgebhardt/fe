@@ -7,7 +7,7 @@ import { LAND, PLACES } from '../src/story/route.ts';
 import { VIEWS } from '../src/world/arena.ts';
 import { MOODS as MOOD } from '../src/game/moods.ts';
 const bosses = new Set(Object.values(BATTLES).flatMap((d) => [...Object.values(d.foes).flatMap((f) => (f.id ? [f.id] : [])), ...Object.keys(d.guests ?? {})])),
-  known = (id: string) => !!CAST[id] || !!PEOPLE[id] || bosses.has(id);
+  known = (id: string) => !!CAST[id] || !!PEOPLE[id] || bosses.has(id) || /^villager:[a-z]+:[fm][0-3]$/.test(id);
 const GROUNDS = ['green', 'snow', 'keep', 'cave', 'tourney', 'tower', 'hall', 'tomb', 'marsh', 'column', 'dale'],
   STARS = (t: string) => (t.match(/\*/g)?.length ?? 0) % 2 === 0,
   MOODS = ['plain', 'glad', 'sad', 'angry', 'shock', 'shut'];
