@@ -111,6 +111,15 @@ describe('foes who keep up', () => {
   });
 });
 
+describe('how much the foes make of it', () => {
+  it('stays between two fifths and one and a half: above that a battle gets harder with more levels', () => {
+    for (const [id, [, share]] of Object.entries(PACE)) {
+      expect(share ?? 1, id).toBeGreaterThanOrEqual(0.4);
+      expect(share ?? 1, id).toBeLessThanOrEqual(1.5);
+    }
+  });
+});
+
 describe('a company that is short of people', () => {
   it('is let off late in the game only when more than one of ten places or more stays empty, and loses nothing by the fifth', () => {
     for (const id of ['c10', 's8', 'c15', 'c18', 'c23', 'c16', 'c20', 'c26']) {
