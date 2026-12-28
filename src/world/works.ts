@@ -492,6 +492,89 @@ export function weave(m: Mesh, tx: number, ty: number, up: (x: number, y: number
       m.face([P(x, y + 1 / N), P(x + 1 / N, y + 1 / N), P(x + 1 / N, y), P(x, y)], p, undefined, [0, 1, 0]);
     }
 }
+/** the one thread of it that stands up by itself: blue, and thin, and moving a little */
+export function thread(m: Mesh, x: number, y: number, z: number) {
+  const id = newId(),
+    at: V3[] = [
+      [x - 0.3, y + 0.07, z + 0.12],
+      [x - 0.08, y + 0.09, z + 0.1],
+      [x + 0.02, y + 0.3, z],
+      [x - 0.07, y + 0.6, z - 0.02],
+      [x + 0.05, y + 0.92, z],
+      [x + 0.2, y + 1.02, z + 0.02],
+    ];
+  m.tube(at, [0.05, 0.055, 0.055, 0.05, 0.05, 0.045], { ramp: 'blue', tone: 1.3, id, sway: 0.5, pat: 'glow' }, { seg: 5 });
+}
+/** a case of books that stands in the middle of a room */
+export function bookcase(m: Mesh, x: number, y: number, z: number) {
+  const id = newId(),
+    n = (k: number) => hash2(Math.floor(x), Math.floor(z * 3), k);
+  m.box(x, y, z, 0.9, 0.98, 0.34, { ramp: 'timber', pat: 'timber', id }, { top: { ramp: 'wood', tone: 0.5, id } });
+  for (let r = 0; r < 3; r++) {
+    m.box(x, y + 0.08 + r * 0.29, z + 0.172, 0.8, 0.23, 0.01, { ramp: 'black', id });
+    for (let q = 0; q < 10; q++)
+      if (n(r * 10 + q) > 0.12)
+        m.box(x - 0.36 + q * 0.08, y + 0.08 + r * 0.29, z + 0.18, 0.064, 0.15 + n(r * 10 + q + 40) * 0.06, 0.02, {
+          ramp: (['crimson', 'teal', 'gold', 'slate', 'wood', 'violet'] as const)[Math.floor(n(r * 10 + q + 80) * 6)]!,
+          tone: n(r * 10 + q + 120) * 0.6 - 0.2,
+          id,
+        });
+  }
+  // a few that nobody has put back
+  if (n(200) > 0.4) m.box(x - 0.2, y + 0.98, z, 0.26, 0.07, 0.2, { ramp: 'crimson', tone: 0.2, id: id + 1 });
+  if (n(201) > 0.4) m.box(x + 0.22, y + 0.98, z + 0.02, 0.2, 0.12, 0.18, { ramp: 'slate', tone: 0.4, id: id + 1 });
+}
+/** somebody who has sat down in the snow, in what they had on that morning; the snow has begun to stay on them */
+export function sitting(m: Mesh, x: number, y: number, z: number, n: number) {
+  const id = newId(),
+    r = (i: number) => hash2(n, i, 57),
+    coat: Paint = { ramp: (['olive', 'brick', 'teal', 'leather', 'slate', 'violet'] as const)[Math.floor(r(1) * 6)]!, tone: -0.1 + r(2) * 0.5, id },
+    legs: Paint = { ramp: 'leather', tone: -0.6, id },
+    skin: Paint = { ramp: (['skin', 'skintan', 'skindark'] as const)[Math.floor(r(3) * 3)]!, id },
+    hair: Paint = { ramp: (['hairbrown', 'hairblack', 'hairblond', 'hairred', 'hairsilver'] as const)[Math.floor(r(4) * 5)]!, id };
+  m.at(x + (r(5) - 0.5) * 0.08, y, z + (r(6) - 0.5) * 0.06, (r(7) - 0.5) * 0.5, 0.88, () => {
+    m.lathe(
+      0,
+      0,
+      -0.02,
+      [
+        [0.23, 0],
+        [0.2, 0.12],
+        [0.15, 0.3],
+        [0.18, 0.44],
+        [0.07, 0.52],
+      ],
+      coat,
+      { seg: 9, sz: 0.74 },
+    );
+    for (const s of [-1, 1]) {
+      m.tube(
+        [
+          [s * 0.09, 0.08, 0.04],
+          [s * 0.16, 0.2, 0.24],
+          [s * 0.13, 0.03, 0.36],
+        ],
+        [0.075, 0.066, 0.05],
+        legs,
+        { seg: 6 },
+      );
+      m.tube(
+        [
+          [s * 0.17, 0.42, -0.02],
+          [s * 0.23, 0.27, 0.08],
+          [s * 0.12, 0.22, 0.22],
+        ],
+        [0.055, 0.048, 0.036],
+        coat,
+        { seg: 6 },
+      );
+      m.ball(s * 0.15, 0.47, -0.03, 0.07, 0.03, 0.06, { ramp: 'snow', tone: 0.3, id: id + 1 }, 6, 4);
+    }
+    m.ball(0, 0.62, 0.03, 0.1, 0.11, 0.1, skin, 8, 6);
+    m.ball(0, 0.66, -0.005, 0.115, 0.1, 0.105, hair, 8, 6);
+    m.ball(0, 0.745, -0.01, 0.075, 0.035, 0.07, { ramp: 'snow', tone: 0.4, id: id + 1 }, 6, 4);
+  });
+}
 /** a broad river boat of war, moored across the stream: a deck one can walk on, a painted side, lanterns at its corners and masts along its far edge */
 export function hulk(m: Mesh, x0: number, y0: number, w: number, h: number, y: number, flag: boolean) {
   const id = newId(),

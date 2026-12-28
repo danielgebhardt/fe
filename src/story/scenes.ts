@@ -356,7 +356,7 @@ fi
 `,
   c4join: `
 signe(glad): Hello in there! Don't shoot, we're the nice ones! There's a lot of not so nice ones right behind us!
-lucan: Signe, that is not how one asks for shelter.
+lucan: Signe, that is not how you ask for shelter.
 lucan: I am Lucan Ferrers, of House Ferrers. I ask for shelter under your banner, by the old law.
 tamsin: There's a battle in here, you know.
 lucan: There is one out there as well, and out there we are two.
@@ -1023,8 +1023,14 @@ tamsin: We really don't have time for this.
 herald: The purse is three thousand gold.
 tamsin: We have a little time for this.
 right percival
+if won:t1
+percival(glad): Lady Hale! You've come to the tourney, too! I'm still terribly ill, of course. I've only climbed out of the window.
+tamsin: Should you be fighting, then?
+percival: Oh, it isn't much of a fight. Everybody around here lets me win, you know. I own the field. Promise me you'll hit me properly!
+else
 percival(glad): Is that a real banner? With real ribbons? Oh, this is splendid! Everybody around here lets me win, you know. I own the field.
 percival: Promise me you'll hit me properly!
+fi
 if corbin|wystan
 left corbin|wystan
 corbin|wystan(glad): Sir, it would be an honor.
@@ -1039,11 +1045,17 @@ left percival
 right tamsin
 percival(glad): I can't feel my left side! What a day! You must all have pie!
 tamsin(glad): You're bleeding on your trophy, Sir Percival.
+if won:t1
+percival: On *your* trophy, my dear! And if anybody in Calloway asks, I was in bed the whole time.
+tamsin: And what do we say about the bump?
+percival: That I was hit on the head. Don't you see? Now it's even *true!*
+else
 percival: On *your* trophy, my dear! Listen. They want me in Calloway for some oath or other. What do you make of it?
 tamsin: ...Stay home. Lock the gate. Tell them you're ill.
 percival: But I'm never ill.
 tamsin: You could be hit on the head at a tourney.
 percival(glad): Oh! Oh, that's very good. I can feel it coming on already.
+fi
 `,
   s3a: `
 bg sea green day
@@ -1655,7 +1667,11 @@ left magnus
 right perpetua
 magnus: I tried to pray yesterday. I got as far as "Hello."
 perpetua: That's further than most.
+if won:s10
+magnus: I didn't know what to say next. I've got half a ferry, no house, and a song about an eel.
+else
 magnus: I didn't know what to say next. I've got no ferry, no house, and a song about an eel.
+fi
 perpetua: Then say that.
 magnus(glad): You think anybody up there wants to hear about the eel?
 perpetua(glad): I've bored them with turnips for forty years. They'll weep with joy.
@@ -1969,7 +1985,11 @@ finch: I put it in there this morning, and you didn't notice it all day. That's 
 magnus(sad): ...
 finch: You said she did that so you'd find your way home. I know it isn't the same. I just thought somebody should keep doing it.
 magnus: Come here, boy. ...No, it isn't the same. It's a different flower, and a different thief.
+if won:s10
+magnus(glad): When she's afloat again I'll need somebody to throw the rope. It's hard work, and it pays in soup.
+else
 magnus(glad): When I have a boat again I'll need somebody to throw the rope. It's hard work, and it pays in soup.
+fi
 finch: How much soup?
 `,
   'corbin+nadira:1': `
@@ -2013,8 +2033,13 @@ corbin: It's behind you. Will you show me the wrist now?
 nadira: That was the wrist. You have been doing it since yesterday. I did not tell you, because you would have started to think about it.
 corbin(shock): ...I can do the *wrist*?
 nadira: My brother needed two years. He broke more eggs than you did. He laughed about every one of them, just like you.
+if won:s8
+corbin(shock): Idris did? He never said a word about eggs!
+nadira: He is still ashamed of the carpet. ...Give me that one. I will boil it, and I will tell you about the carpet.
+else
 corbin: You never said you had a brother.
 nadira(sad): No. I never said it to anyone here. ...Give me that egg. I will boil it, and I will tell you about him.
+fi
 `,
   'emeric+nadira:1': `
 bg L green dusk
@@ -2068,8 +2093,8 @@ right lucan
 signe: You're brushing him the wrong way.
 lucan: I'm brushing him the way the book says.
 signe: Butter hasn't read the book.
-lucan: Why did you come with me, Signe? You lost a bet. One month, that was the agreement. It has been two.
-signe: Has it? I don't have a calendar.
+lucan: Why did you come with me, Signe? You lost a bet. One month, that was the agreement.
+signe: Is it over? I don't have a calendar.
 lucan: I gave you a calendar.
 signe(glad): Butter ate it.
 `,
@@ -2114,10 +2139,17 @@ linnet: You haven't slept, Master Quill.
 emeric: I'm sorry. Have I kept you awake? I'm sorry.
 linnet: You say that fifty times a day. I've been counting. Who are you really saying it to?
 emeric(shut): ...
+if won:c15
+emeric(sad): To Ambrose, I think. He came at me with a spear in the pass, and I'm the one who taught him to write down whatever he's told.
+linnet: Have you said that to him?
+emeric: ...No. I've said I'm sorry to the horses, twice.
+linnet: Then don't tell me, and don't tell the horses. He's right over there.
+else
 emeric(sad): There was a young man in the pass. He had very neat handwriting. He used to copy out my lectures. He came at me with a spear.
 linnet: Then don't tell me you're sorry. Tell me his name.
 emeric: ...Ambrose. His name is Ambrose.
 linnet: Good. We'll look for him.
+fi
 `,
   'emeric+linnet:2': `
 bg L green night
@@ -2225,9 +2257,13 @@ left rhosyn
 right signe
 rhosyn: You sleep like a rock. I walked past you three times.
 signe: And you walk past people instead of sleeping. Lie down, you giant fool.
+if won:c22
+rhosyn: When I lie down I still count them. Eleven names. I always stop at the same one. She's been found, and I stop at her all the same. Mabyn.
+else
 rhosyn: When I lie down I start to count them. Eleven names. I always stop at the same one. Her name is Mabyn, and she was nineteen.
+fi
 signe(sad): Tell me about her, then.
-rhosyn: ...She sang on patrol. Badly. The whole coast could hear us coming.
+rhosyn: ...She always sang on patrol. Badly. The whole coast could hear us coming.
 signe: What did she sing?
 > Rhosyn has to think about it. Then she hums it, and Signe gets every note of it wrong on purpose. Rhosyn is asleep before the third verse.
 `,
@@ -2279,7 +2315,11 @@ left rhosyn
 right tamsin
 rhosyn: I have a report. Then I have something that isn't a report.
 tamsin: Start with the second one.
+if won:s13|won:c22
+rhosyn: I'm going to see those of my wing who are awake. They might not want to know me. I'll go anyway, and stand there, and let them say it.
+else
 rhosyn: When my wing sees me again, they might not want to know me. I've decided I'll go anyway, and stand there, and let them say it.
+fi
 tamsin: Do you want company?
 rhosyn: No.
 rhosyn(glad): ...That was a real one. Did you hear it? I wanted to say no, and I said it.
@@ -2308,9 +2348,15 @@ right hob
 rhosyn: You went out in the rain to count us again. You had already done it twice.
 hob: Somebody had moved. It was just Edda. She was getting a biscuit.
 rhosyn: I lost eleven people in one night, and I didn't count them once. I just didn't want to look.
+if won:s13|won:c22
+hob: ...I could count them for you. If you told me their names. Those who are awake, and the others, too.
+rhosyn(sad): What good would that do?
+hob: I don't know, Captain. But then somebody would notice, if one of them was missing.
+else
 hob: ...I could count them for you. If you told me their names. They wouldn't be here, but they'd be on the list.
 rhosyn(sad): What good would that do?
 hob: I don't know, Captain. But when they come back, I'll be able to say nobody's missing.
+fi
 `,
   'hob+rhosyn:3': `
 bg L green night

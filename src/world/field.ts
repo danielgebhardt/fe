@@ -34,6 +34,7 @@ export const GROUNDS: Record<
     bare?: boolean;
     /** no torches on the walls */ unlit?: boolean;
     /** bridges of white stone */ white?: boolean;
+    /** streets and squares of flat stones */ paved?: boolean;
     roof: Ramp;
   }
 > = {
@@ -99,6 +100,7 @@ export const GROUNDS: Record<
     rock: 'rock',
     roof: 'slate',
     white: true,
+    paved: true,
     style: { wall: 'stone', top: 'stone', floor: 'floor', inside: false, cave: false, banner: 'slate' },
   },
   /** the same city under the first snow */
@@ -147,7 +149,8 @@ export const GROUNDS: Record<
     roof: 'roofred',
     style: { wall: 'stonewarm', top: 'stonewarm', floor: 'stone', inside: false, cave: false, banner: 'orange' },
   },
-  dusk: {
+  /** October and November: dry grass, and most of the leaves have turned */
+  autumn: {
     g: { ground: 'grassdry', road: 'dirt', sand: 'sand', bank: 'mud', cliff: 'rockwarm', floor: 'mud' },
     leaf: ['autumn', 'autumn', 'leaf'],
     pine: 'pine',
@@ -307,8 +310,11 @@ export class Groundwork {
           else if (c === 'k') P.crops(m, rnd, up, x, y, g);
           else if (c === 'g') P.graves(m, rnd, ...put(0.5, 0.5));
           else if (c === 'd') for (let i = 0; i < 4; i++) P.seated(m, ...put(0.27 + (i % 2) * 0.48, 0.24 + (i >> 1) * 0.46), 0.86, x * 13 + y * 29 + i);
-          else if (c === 'R' || c === 'U') P.brazier(m, ...put(0.5, 0.5), c === 'U', this.lamps);
-          else if (c === 'Y' || c === 'y') (map.ground === 'palace' ? P.arras : P.lever)(m, ...put(0.5, 0.5), c === 'y');
+          else if (c === 'R' || c === 'U') {
+            P.brazier(m, ...put(0.5, 0.5), c === 'U', this.lamps);
+            // (it stands on the cloth, if that lies around it)
+            if (near('$')) W.weave(m, x, y, up, () => true);
+          } else if (c === 'Y' || c === 'y') (map.ground === 'palace' ? P.arras : P.lever)(m, ...put(0.5, 0.5), c === 'y');
           else if (c === 'l') W.belfry(m, ...put(0.5, 0.5), !!map.seen?.has(`${x},${y}`), k.roof);
           else if (c === 't') W.monolith(m, x, y, up(x + 0.5, y + 0.5), 1, !k.snow);
           else if (c === 'N') W.slab(m, x, y, up(x + 0.5, y + 0.5));
@@ -318,15 +324,21 @@ export class Groundwork {
           else if (c === '&') W.logs(m, ...put(0.5, 0.5));
           else if (c === 'Z') W.hole(m, x, y, up(x + 0.5, y + 0.5) + 0.012, (i, j) => g.at(x + i, y + j) === 'Z');
           else if (c === '!') W.blaze(m, ...put(0.5, 0.5), this.lamps);
-          else if (c === '$') W.weave(m, x, y, up, (i, j) => g.at(x + i, y + j) === '$');
+          else if (c === '$' || c === ';') {
+            W.weave(m, x, y, up, (i, j) => '$;RU'.includes(g.at(x + i, y + j)));
+            if (c === ';') W.thread(m, ...put(0.5, 0.5));
+          } else if (c === '[') W.bookcase(m, ...put(0.5, 0.45));
+          else if (c === ')') for (let i = 0; i < 4; i++) W.sitting(m, ...put(0.27 + (i % 2) * 0.46, 0.26 + (i >> 1) * 0.44), x * 13 + y * 29 + i);
           else if (c === 'L') P.tent(m, ...put(0.5, 0.45), 'crimson');
           else if (c === 'M') {
             const [a, b, z] = put(0.5, 0.45);
             P.mill(m, a, b, z, this.smoke);
             this.sails.push([a, b + 1.14, z + 0.54]);
           }
+          if (k.paved && c === ':' && [-1, 0, 1].every((i) => [-1, 0, 1].every((j) => ':|=#jH'.includes(g.at(x + i, y + j)))))
+            P.floor(m, x, y, up(x + 0.5, y + 0.5) + 0.012, S);
           // paved ground, and a carpet that runs from the throne to the door
-          if (('iXxDpuSL%!'.includes(c) || (inside && 'RUYyd'.includes(c))) && !S.cave) {
+          if (('iXxDpuSL%!['.includes(c) || (inside && 'RUYyd'.includes(c))) && !S.cave) {
             P.floor(m, x, y, up(x + 0.5, y + 0.5) + 0.012, S);
             if (inside && 'iu'.includes(c)) {
               let q = y - 1;

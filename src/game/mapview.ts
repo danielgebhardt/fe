@@ -505,9 +505,8 @@ export class MapView {
     this.goals[0].frames(
       tiles.map(([x, y]) => [x + 0.5, this.field.land.height(x + 0.5, y + 0.5) + 0.06, y + 0.5]),
       'gold',
-      0.5,
-      0.28,
-      0.085,
+      // (whoever guards a corner stands on it, and it lies on a hem of gold)
+      ...(this.def.goal.kind === 'corners' ? ([0.5, 0.34, 0.13] as const) : ([0.5, 0.28, 0.085] as const)),
     );
   }
   /** tiles that will be different next turn wear blue corners */
@@ -589,7 +588,7 @@ export class MapView {
           ? 0.1 - this.field.land.height(a + 0.5, b + FEET)
           : c === 'N'
             ? SLAB
-            : c === '$'
+            : c === '$' || c === ';'
               ? 0.05
               : 'iXxDpuS!'.includes(c)
                 ? 0.02

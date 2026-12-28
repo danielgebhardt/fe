@@ -32,10 +32,10 @@ Who knows what, and since when:
 | | What | From |
 |---|---|---|
 | 5 | Captains, waking, the torn strip, Aurec's army | Emeric |
-| 10 | Rule 4, first half (the bearer dies). One line about rule 6, broken off. That the strip is where it can be undone, but not how | the wall, Hale's own hand: she is the witness, and Emeric writes down on the shore every word she read. He also has Kerr's own copy of the wall, a loose sheet from her tent that stops in the middle of a line. The account book with the two dates went down with the tomb; Edda didn't reach it |
+| 10 | Rule 4, first half (the bearer dies). One line about rule 6, broken off. How it can be undone, word for word (the loose end back in, nobody's ribbon on it, four at the corners who are bound by nothing, then pull), and that a whole banner says its last word again; nobody understands either yet | the wall, Hale's own hand: she is the witness, and Emeric writes down on the shore every word she read. He also has Kerr's own copy of the wall, a loose sheet from her tent that stops in the middle of a line. The account book with the two dates went down with the tomb; Edda didn't reach it |
 | 11 | Rule 6, all of it, and its price | Hob tries it out |
 | 10 to 24 | Veyne believes that the whole cloth needs no bearer and leaves people as they are. **Kerr** told him so. She had read half a sentence and signed it | her sheet, taken along in 10, understood in 21 |
-| 21 | Rule 4, second half, and rule 7 | Emeric lays Kerr's sheet beside what he wrote down from Tamsin. He tells Tamsin alone. She decides against it: too many people would have to sit down first. (Side battle 15 adds Hale's own page, and nothing one needs) |
+| 21 | Rule 4, second half, and rule 7 | Emeric lays Kerr's sheet beside what he wrote down from Tamsin, and only now understands what the wall meant (nothing new is quoted here: what is read out has to stand in `c10w`, checked by `tests/cast.test.ts`). He tells Tamsin alone. She decides against it: too many people would have to sit down first. (Side battle 15 adds Hale's own page, and nothing one needs) |
 
 ## The regent's reason
 **Aldous Veyne**, 63, rules for the child king **Osric**, 10. He never raises his voice and always tells the truth when he is asked. He has seen three wars and wants no fourth. People who can't break an oath can't start one.

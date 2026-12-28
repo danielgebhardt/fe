@@ -61,10 +61,14 @@ edda: Somebody has lit a fire in there, and I don't think it was one of these. I
 tamsin: "I am Hale. I was his daughter, and I never swore."
 tamsin: "He was afraid, that was all. When he was dying, he held on to the cloth, and he said: Stay with me."
 tamsin(shock): "And they sat down. All of them, where they stood. I went from one to the next for nine days, and I called them, and nobody got up."
+tamsin: "The last word it heard, it keeps. And made whole, it will say it again."
+tamsin: ...Say *what* again?
 tamsin: "It will be the same for everybody who swears to somebody, on the day that one dies."
 tamsin(shock): ...On the day that one *dies*.
 tamsin: "I got back only Wat the groom, because I called him by his name and gave him what was..." The stone is broken there.
-tamsin: "I have cut out the middle. That is the place where it can be undone. I have nobody left to..." And then there's no more wall.
+tamsin: "I have cut out the middle. That is the place where it can be undone."
+tamsin: "Put the loose end back, with nobody's ribbon on it. Four at the corners who are bound by nothing. Then pull. I have nobody left to..."
+tamsin: And then there's no more wall.
 sfx door
 > Far below something gives way. The dead in the first row have water around their feet.
 `,
@@ -102,14 +106,16 @@ left emeric
 right tamsin
 emeric: What did it say? All of it, please, from the beginning.
 tamsin: When the first king died, his army sat down. Everybody who had sworn to him. They never got up again.
-tamsin: And it says that it'll always be like that.
+tamsin: And it says it'll always be like that.
 emeric(shock): But the regent is... the first snow...
 left lucan
 lucan(shock): There are forty thousand of them.
 tamsin(sad): When he dies, all of them die.
 lucan: And that's why he needs your strip. He thinks he can save them with it.
 > Emeric writes down every word. When she gets to the nine days, his pencil stops for a moment.
-tamsin: There was more. The strip is the place where it can be undone. She didn't say how. And something about a groom, but it was broken off.
+tamsin: There was more. The strip is the place where it can be undone. And there was something about a groom, but it was broken off.
+tamsin: And then a part about corners, and a loose end. I didn't understand it, but I can say it to you word for word.
+> She does, and he writes it down, and looks at it, and shakes his head.
 left emeric
 emeric: Was that everything?
 > Tamsin looks across the fire. Edda is looking back.
@@ -204,7 +210,7 @@ song grief
 > They've made camp above the river. Nobody has started to sing. They all sit there and wait for something, without knowing what.
 left edda
 right tamsin
-edda: I said that I would, if you didn't.
+edda: I said I would, if you didn't.
 tamsin(sad): I know.
 edda: I'm not doing it against you.
 tamsin: I know that, too.
@@ -397,7 +403,7 @@ left perpetua|linnet
 perpetua|linnet: Thank you. That can't have been a nice thing to carry around.
 left lucan
 lucan: Until the first snow. ...That's not even three months.
-tamsin: I don't know yet how we can stop it. I only know that we can't do it with an order.
+tamsin: I don't know yet how we can stop it. I only know we can't do it with an order.
 ${home13(`
 left WHO
 WHO: All right. Give me that pole for a moment.
@@ -412,7 +418,7 @@ song keep
 > Lucan has been looking at the banner for some time.
 left lucan
 right tamsin
-lucan: You know that you aren't a banneret at all, don't you? By law, I mean. That flag has tails. It's a knight's flag.
+lucan: You know you aren't a banneret at all, don't you? By law, I mean. That flag has tails. It's a knight's flag.
 tamsin: Garrick just put it into my hand.
 lucan: A king cuts the tails off with his sword, in front of an army. Then it's square, and then you may lead people under it.
 left edda
@@ -590,7 +596,7 @@ left idris
 right tamsin
 tamsin(sad): Idris. Your sister's name was Nadira.
 idris: ..."Was"?
-tamsin(sad): She guarded a cellar for a man who didn't deserve her. She told me that she should have read the last page. She isn't alive any more. I'm sorry.
+tamsin(sad): She guarded a cellar for a man who didn't deserve her. She told me she should have read the last page. She isn't alive any more. I'm sorry.
 idris: ...
 idris(sad): I have a book here. I wrote down every coin that she sent us. I wanted to show her that the roof is paid for.
 tamsin: Do you want me to take you to her?
@@ -732,10 +738,14 @@ right ysmay
 emeric: At the college they told us that a curse is a kind of oath. Somebody else swears it for you.
 ysmay: That's not bad. Who said it?
 emeric: I did. Nobody else thought it was good.
-ysmay: And how does one get out of an oath that somebody else swore for you?
+ysmay: And how do you get out of an oath that somebody else swore for you?
+if won:c11
+emeric: Somebody who knows you has to give up something for you. I've seen it, and I still can't say why it works.
+else
 emeric(sad): I don't know. That's what I've been looking for the whole time.
+fi
 ysmay: I had a woman once who thought she was cursed. For eleven years. I'd never laid a word on her. She'd heard it from a neighbor.
-ysmay: I told her that I had taken it off. She cried so hard that the cat came to look.
+ysmay: I told her I had taken it off. She cried so hard that the cat came to look.
 emeric: So you lied to her.
 ysmay: I gave her four coins back. It's the only time I ever did. What do you think got her out of it?
 emeric: ...That somebody bothered to come and get her?
@@ -779,12 +789,23 @@ ysmay: Out with it. You've walked past my tent three times.
 nadira: I am not here to buy. I am here for a price.
 ysmay: On whom?
 nadira: Nobody. I would like to know what it costs to be taken off a list.
+if won:s8
+nadira: My brother wrote down every coin I ever sent home. He thought I did it because I had to.
+ysmay: And did you?
+nadira(sad): ...In the first year.
+if idris
+ysmay: Then tell him so. He's sitting over there. That'll be two coins.
+else
+ysmay: And after that you wanted to. There, now you've told somebody. That'll be two coins.
+fi
+else
 nadira: My brother writes down every coin I have ever sent home. He thinks I do it because I must.
 ysmay: And do you?
 nadira(sad): ...I did in the first year.
 ysmay: Then tell him so. That'll be two coins.
+fi
 nadira: That was not magic. That was advice.
-ysmay: Advice is dearer. I gave you a discount.
+ysmay: Advice costs more. I gave you a discount.
 `,
   'nadira+ysmay:3': `
 bg L green dusk
@@ -923,8 +944,8 @@ linnet: What's your name? Please. Just tell me what you're called!
 finch: He won't. None of them will! Tamsin, *you* say something!
 left emeric
 right tamsin
-emeric: It doesn't work for a stranger. One has to know them. And it has to be one's own ribbon, one that hung on the banner.
-emeric: I think one gives away one's own place.
+emeric: It doesn't work for a stranger. You have to know them. And it has to be your own ribbon, one that hung on the banner.
+emeric: I think you give away your own place.
 tamsin(shock): One ribbon. For one person.
 emeric: Yes.
 tamsin(sad): There are nine hundred people on this road.
@@ -978,7 +999,7 @@ barnaby: Oh, there he is. You've gotten thin. Has he gotten thin? He's gotten th
 hob: I weigh the same, Dad. I'm wearing armor. I weigh more.
 barnaby: I wrote to you that I'd come by with the winter candles. Did he tell you? He didn't tell you. He never does, until it's standing in front of one.
 right tamsin
-tamsin: He only said that there'd be something slow.
+tamsin: He only said there'd be something slow.
 else
 right tamsin
 tamsin(shock): Mr. Tallow.
@@ -988,7 +1009,11 @@ barnaby: You wrote. It was a good letter. It had some spots on it.
 barnaby: ...I counted these boxes this morning. Then I counted them again. Somebody has to do that now, and I'm not as good at it as he was.
 fi
 left barnaby
+if won:c20
+barnaby: Every house in Larkmoor is full of guests now. They've come from everywhere, and all of them want a light.
+else
 barnaby: Half the houses in Larkmoor have nobody left who can cut a wick. All of the young ones are gone.
+fi
 barnaby: The nights get long, miss. I'm not having them sit in the dark.
 right edda
 edda: There are robbers in the hollow. Everybody says so.
@@ -1043,7 +1068,7 @@ barnaby: I took it off its hinges when I left. It did no good there, with nobody
 tamsin(sad): He'd have liked that.
 barnaby: He'd have said it's too heavy. And then he'd have carried it.
 fi
-> The wagon rolls away to the south, no faster than before. For a long time one can still hear him talking to the pony.
+> The wagon rolls away to the south, no faster than before. For a long time they can still hear him talking to the pony.
 black
 `,
   // ---------------------------------------------------------------- friends
@@ -1067,7 +1092,7 @@ right tolly
 hob: Why under the hat, Tolly?
 tolly: What?
 hob: The candle. Every Friday, for three years. I always wanted to know. My father thinks you were eating them.
-tolly: It was for Granny. She likes to read at night, and Mom said that it's a waste, with her eyes.
+tolly: It was for Granny. She likes to read at night, and Mom said it's a waste, with her eyes.
 tolly: So I carried it past Mom under the hat.
 hob: Your mother is very tall.
 tolly(sad): She knew, didn't she?
@@ -1108,7 +1133,7 @@ left tolly
 right edda
 tolly: What was it like when we'd all gone? In Larkmoor?
 edda: Quiet. You marched off on the Monday. On Tuesday there was nobody to argue with at the well.
-edda: Your mother baked for all of you, all week. Forty loaves every day. I don't think that she could stop.
+edda: Your mother baked for all of you, all week. Forty loaves every day. I don't think she could stop.
 tolly(sad): What did she do with them?
 edda: She gave them to anybody who came by. She put raisins in them. She never puts raisins in the plain ones.
 tolly: ...She does that when she's upset.
@@ -1126,7 +1151,7 @@ tolly: Like wearing somebody else's coat. And they're still in it.
 edda(shock): ...Yes. Exactly like that.
 tolly: I had it for three months.
 edda(sad): How do you stand it?
-tolly: I do silly things on purpose. I hop. I put my left shoe on the right foot. Nobody would ever order that, so then I know that it's me.
+tolly: I do silly things on purpose. I hop. I put my left shoe on the right foot. Nobody would ever order that, so then I know it's me.
 > A while later two people hop around the camp in the dark. Nobody asks them why.
 `,
   'finch+tolly:1': `
@@ -1179,7 +1204,7 @@ magnus: There's only the one. She drowns him.
 jory: In the second one she sells him.
 magnus(shock): For how much?
 jory: It doesn't say. That's the sad part.
-magnus(glad): ...Play me that one, lad.
+magnus(glad): ...Play me that one, boy.
 `,
   'jory+magnus:2': `
 bg L green night
@@ -1206,7 +1231,7 @@ magnus: One line. "Leave the lantern, love, I know the stones." She sang that wh
 jory(sad): That's better than anything I've ever written.
 magnus: Then write the rest. Not hers. Yours. I'd like folk to have something to look at that isn't the water.
 jory: It'll take me years.
-magnus(glad): I'm a ferryman, lad. I don't mind going back and forth.
+magnus(glad): I'm a ferryman, son. I don't mind going back and forth.
 `,
   'corbin+jory:1': `
 bg L green dusk
@@ -1243,7 +1268,7 @@ jory: I've played it in public. The one with the egg.
 corbin: Did anybody cry?
 jory: No. They laughed at the windmill, and at the egg they all went quiet, and then a big man in the front said, "Good. Let him have it."
 corbin(shock): He said that?
-jory: I've written thirty songs where the hero dies. Nobody ever told me that they were glad about one of them.
+jory: I've written thirty songs where the hero dies. Nobody ever told me they were glad about one of them.
 corbin(glad): Is there a twelfth verse?
 jory: Not yet. You'll have to do something. Take your time.
 `,
@@ -1264,8 +1289,8 @@ bg L green night
 song home
 left jory
 right ysmay
-jory: People say that you sell curses that don't work.
-ysmay: People say that you got two months for a song.
+jory: People say you sell curses that don't work.
+ysmay: People say you got two months for a song.
 jory: Mine worked. That was the trouble with it.
 ysmay(glad): Ha. Mine never do, and I've never been in jail. Think about that, young man.
 jory: Why do they buy them, then?

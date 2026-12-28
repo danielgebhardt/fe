@@ -84,6 +84,9 @@ export const TERRAIN: Record<string, Terrain> = {
   '&': T('Log pile', 0, 0, X, X, X, X, X, { see: true }),
   '!': T('Fire', 0, 0, X, X, X, X, X),
   $: T('The First Banner', 0, 0, 1, 1, 1, 1, 1),
+  ';': T('The loose end', 0, 0, 1, 1, 1, 1, 1),
+  '[': T('Bookshelf', 1, 20, 2, 3, 3, 2, 2),
+  ')': T('People in the snow', 1, 10, 1, 1, 2, 1, 1),
   L: T("Lord's tent", 2, 10, 1, 1, 1, 1, 1, { heal: 10 }),
 };
 

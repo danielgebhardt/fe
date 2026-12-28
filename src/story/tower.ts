@@ -70,7 +70,7 @@ export const FLOORS: Def[] = [
       g: f('fighter', 18, ['handaxe'], { sight: 8 }),
       m: f('mage', 18, ['bolt'], { sight: 8 }),
       h: f('monk', 17, ['dawnray'], { sight: 8 }),
-      B: f('marksman', 10, ['steelbow'], { ai: 'hold', name: 'Barnaby Tuck', id: 'quill', boss: true, face: 'quill', plus: { hp: 4 } }),
+      B: f('marksman', 10, ['steelbow'], { ai: 'hold', name: 'Gilbert Tuck', id: 'quill', boss: true, face: 'quill', plus: { hp: 4 } }),
     },
     quotes: {
       quill: { fight: "Would you hold still, please? My eyes aren't what they used to be.", dies: "What a shot! At least, I think so. I didn't see a thing." },
@@ -718,7 +718,7 @@ export const FLOORS: Def[] = [
     foes: {
       q: f('marksman', 20, ['gatebow', 'silverbow'], {
         ai: 'charge',
-        name: 'Barnaby Tuck',
+        name: 'Gilbert Tuck',
         id: 'quill',
         boss: true,
         face: 'quill',

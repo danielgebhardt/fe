@@ -1,50 +1,60 @@
 /** Scenes of chapters 21 to 26, the last side battle and the top of the tower (SPOILERS), in the language of script.ts. */
 export const PART_E_SCENES: Record<string, string> = {
   c21a: `
-bg ~ green mist
+bg ~ autumn mist
 song road
 > The Ash in November. For a week people have been coming down to the river, from every side, with bundles and with children.
 > Nobody has called them up. Somebody told somebody else: come to Calloway, bring a ribbon, and know a name.
 left lucan
 right tamsin
 lucan: I had forty boats promised, and I was very proud of it. There are a hundred and ninety down there. Two of them are bathtubs.
-left bargeman
 if won:s10
 if magnus
 left magnus
 magnus(glad): And one's the *Marigold!* She only leaks on the left. Tell people to sit on the right.
+left bargeman
+bargeman: And I'm in the boat in front. Eben Tull, my lady, we've met. My daughter's in Calloway.
+bargeman: I know every stone in this river, and most of them know me.
 else
-bargeman: And that one is the *Marigold*. It was Magnus Holt's boat. I'm only steering her. I thought she ought to see this.
+left bargeman
+bargeman: Eben Tull, my lady. We've met. My daughter's in Calloway. I'm steering Magnus Holt's *Marigold*, right in front. I thought she ought to see this.
 fi
 else
+left bargeman
 bargeman: Eben Tull, my lady. We've met. My daughter's in Calloway, so I'll steer the first one. I know every stone in this river, and most of them know me.
 fi
-if won:s1
+if won:s3
 left philippa
 philippa: I have eleven cousins on the river, and I've told all of them that the others are coming. Now nobody dares to stay at home.
 fi
 left bettany
+if won:s1
 bettany: I've baked for nine hundred. It isn't enough, it never is! Who's got a hand free? You there, with the bow!
+else
+bettany: Bettany's the name, I'm a baker. I've baked for nine hundred, and it isn't enough, it never is! Who's got a hand free? You there, with the bow!
+fi
 left finch
 right edda
 finch: There's a boy over there who's brought a shoelace. For his teacher. He says the teacher will know whose it is, because of the knot.
 edda: Is it a good knot?
 finch: It's *awful*.
 black
-bg ~ green mist
+bg ~ autumn mist
 song grief
 > Emeric has asked Tamsin to come to the end of the landing, where nobody else is. He has two sheets of paper, and he has put a stone on each of them.
 left emeric
 right tamsin
-emeric: This is Provost Kerr's copy of the wall in the tomb. And this is what you read to me, that evening on the shore.
+emeric: This is Provost Kerr's copy of the wall in the tomb. And this is what you told me, that evening on the shore. I've finally put them side by side.
 emeric: "The last word it heard, it keeps." That's where hers stops. In the middle of the line. She signed it there.
 tamsin: And how does mine go on?
 emeric(sad): "And made whole, it will say it again." Straight away. To everybody who's bound, wherever they are.
 tamsin: ...Stay with me.
 emeric: The regent thinks that a whole banner needs nobody and leaves people as they are. It wouldn't, Tamsin. They'd all sit down.
 tamsin: So we never let him have the strip.
-emeric: No. Only, the same wall says how one can unweave it. The strip has the only loose end there is. It would have to go back in first.
-emeric: Then one pulls. With nobody's ribbon left on it, and four people at the corners who are bound by nothing, and have come all the same.
+emeric: No. Only, that part with the corners is in here as well. "Put the loose end back." It's how the thing comes undone, Tamsin. All of it, for good.
+emeric: The strip has the only loose end there is. It would have to go back in, with nobody's ribbon left on it. And then somebody pulls.
+tamsin: And four people hold the corners, who aren't bound by anything.
+emeric: And who have come all the same. ...But the moment it's whole, it speaks.
 tamsin: And until somebody pulls?
 emeric(sad): They sit. In the snow, probably.
 > Out on the water somebody is teaching the bathtubs to stay in line.
@@ -56,7 +66,7 @@ tamsin: Then it's a good thing that we've brought bathtubs.
   c21b: `
 pask: Enemy boats at seven minutes past the hour. Write that down. ...They're early. Write down that they were *early*.
 if saw:c8:boss
-pask: And I shall need somebody else to hold the pen. My arm has not been right since the sands. That's been written down as well.
+pask: And I will need somebody else to hold the pen. My arm has not been right since the sands. That's been written down as well.
 else
 if saw:c8:kept
 pask: It's the same people as at the sands. They went right past me there. I have written four pages about it.
@@ -68,7 +78,7 @@ bargeman|lucan: He's laid the whole fleet across, boat beside boat, and put plan
 tamsin: Then we'll walk to the other side. Watch the planks!
 `,
   c21c: `
-bg barge green gold
+bg barge autumn gold
 song home
 > The fog has gone. The river fleet lies across the Ash like a street, and people are walking over it with their bundles and their hens.
 left pask
@@ -93,9 +103,9 @@ tamsin(glad): Commodore, there are three thousand people behind me who'd like to
 pask: It is in order of arrival. They would have to stand in a line.
 tamsin: They're *good* at that.
 black
-bg ~ green dusk
+bg ~ autumn dusk
 song road
-> The landing at Calloway is a mile off. One can see the island now, and the towers, and the five white arches of the bridges.
+> The landing at Calloway is a mile off. They can see the island now, and the towers, and the five white arches of the bridges.
 left perpetua
 right tamsin
 perpetua: He's still reading them out. He has a good voice for it. I'd never have thought so.
@@ -108,14 +118,14 @@ else
 lucan: And they take the ribbon off again before they go home. I've told everybody. It's only a loan.
 fi
 black
-bg ~ green night
+bg ~ autumn night
 song night
 > Late that night a very small person is sitting under the canvas of the third boat, between two sacks of flour.
 left finch
 right nia
 finch(shock): *Nia?* You were supposed to stay at the abbey!
 nia: They've got a cook there now, and four sisters, and somebody who does the counting. I asked if they could do without me, and they said yes.
-nia: I didn't know that they'd say *yes*.
+nia: I didn't know they'd say *yes*.
 finch: So you stole a boat?
 nia: I was invited. By a bathtub.
 > She pulls her blanket up. She has a ribbon around her wrist. It is made of the string that a flour sack is tied with.
@@ -149,13 +159,13 @@ isaura|garrick: But the guards behind them come from Calloway, and their captain
 left edda
 right tamsin
 edda: So we get everybody across, and keep the guards busy.
-> Behind them the road is full of people, as far as one can see. Nobody is talking.
-> One hears the ribbons, though. There are three thousand of them on the pole.
+> Behind them the road is full of people, as far as the next hill. Nobody is talking.
+> The ribbons make a noise, though. There are three thousand of them on the pole.
 tamsin: I can hardly lift it.
 edda: Well, don't look at *me*. I've got my own things to carry.
 left rhosyn
 right tamsin
-rhosyn: Mabyn's up there. In the second row, with her wyvern. She was the last one I told. She said that she'd think about it over breakfast.
+rhosyn: Mabyn's up there. In the second row, with her wyvern. I stood in front of her door that night, and I never knocked.
 if hurt:rhosyn
 rhosyn(sad): And I can't even walk. Put me in the cart, right at the end of the bridge. If somebody gets to her, tell her who's sitting there.
 else
@@ -166,7 +176,7 @@ left nia
 right tamsin
 nia: I'm coming, too. I'm small, so they'll miss me.
 tamsin(shock): Nia! You can't...
-nia: You said that somebody has to know them. I'm the only one who knows her. The others only know that she makes good dumplings.
+nia: You said somebody has to know them. I'm the only one who knows her. The others only know she makes good dumplings.
 > Tamsin opens her mouth, and closes it again. Then she holds the pole down, very low.
 tamsin: Stay behind Edda.
 nia: I'll stay behind *you*. She keeps running off.
@@ -182,7 +192,7 @@ song grief
 left nia
 right maud
 nia: Mom? It's me. It's Nia.
-> The woman in the gray sash looks straight ahead. Her lips are moving, but one can't hear anything.
+> The woman in the gray sash looks straight ahead. Her lips are moving, but there is no sound.
 nia: There were thirty-one, and I counted them every night. All of them are there. Sam has lost a tooth, but it was one of the loose ones.
 > She has to stand on her toes to reach the wrist. It is a very good knot. She has practiced it.
 nia(sad): Maud Reeve. That's your name. You can stop now, if you want.
@@ -195,23 +205,23 @@ song grief
 if rhosyn
 left rhosyn
 right mabyn
-rhosyn: Mabyn. Mabyn Gower. It's me. I was too late. I knocked on the door, and I was too late.
+rhosyn: Mabyn. Mabyn Gower. It's me. I stood at your door that night, and I didn't knock.
 > The young woman on the wyvern doesn't move. But her wyvern does. It lays its head on the stones, right in front of Thimble.
-rhosyn(sad): You wanted to think about it over breakfast. I didn't tell you that they'd come before that. I should have *said* so.
+rhosyn(sad): I told myself I'd wake you in an hour. And then I was gone, and it was morning, and you were all standing in line.
 rhosyn: Give me your hand. This ribbon is mine. It's yours now.
-mabyn: ...You *did* say so.
+mabyn: ...I know. I heard your boots.
 rhosyn(shock): What?
-mabyn: You said, "They'll be here before breakfast." I thought that you were exaggerating. You always exaggerate.
+mabyn: You stood out there forever. I thought, she'll say it when she's ready. And then I went back to sleep. I could have opened the door, too, you know.
 > Rhosyn sits down on the stones, just where she is. She has carried that for five months.
-mabyn: Is there any? Breakfast?
+mabyn: Is it morning? ...Is there any breakfast?
 else
 left tamsin
 right mabyn
 tamsin: Mabyn Gower? Somebody is waiting for you, at the end of the bridge. She can't come to you herself today. She has sent the cart.
 > The cart comes rattling over the stones, much too fast. A hand reaches out of it, with a ribbon.
 left rhosyn
-rhosyn(sad): Mabyn! It's me. I was too late. I knocked on the door, and I was too late.
-mabyn: ...You weren't. You said, "They'll be here before breakfast." I thought that you were exaggerating. You always exaggerate.
+rhosyn(sad): Mabyn! It's me. I stood at your door that night, and I didn't knock.
+mabyn: ...I know. I heard your boots. I thought, she'll say it when she's ready. And then I went back to sleep.
 > It is quiet in the cart for a while. Then somebody in there begins to laugh, and it doesn't sound like laughing.
 fi
 `,
@@ -237,7 +247,7 @@ fi
 if saw:found:hew
 left tulle
 right villager:hew:m1
-tulle: Look at that sash! It hangs down to your *knees!* I sewed four thousand of them, and I told them that they needed sizes!
+tulle: Look at that sash! It hangs down to your *knees!* I sewed four thousand of them, and I told them they needed sizes!
 villager:hew:m1: Hello, Aunt Colette.
 fi
 black
@@ -251,7 +261,7 @@ fi
 > In the afternoon those come who have found nobody. There aren't many. They stand in front of the pole, and none of them wants to be the first.
 left villager:joan:f2
 right tamsin
-villager:joan:f2: They told me that he isn't here. He's at the coast, they say. Or he was in the summer.
+villager:joan:f2: They told me he isn't here. He's at the coast, they say. Or he was in the summer.
 villager:joan:f2(sad): I've still got the ribbon up there, my lady. What do I do with it now?
 > Tamsin holds the pole down until the end of it touches the stones.
 tamsin: You take it with you, and you go to the coast. If I'm still allowed to, I'll come along.
@@ -321,15 +331,15 @@ tamsin: Stay close together! ...No, wait. I didn't say that. You know what I mea
 left tamsin
 right osric
 > Somebody has pushed a chest of drawers against the door from the inside. It takes a while until it is pushed away again.
-osric: Are you here to kill me? Mr. Thrale said that you would be.
+osric: Are you here to kill me? Mr. Thrale said you would be.
 tamsin: No. I'm Tamsin.
 osric: I'm Osric. I have already packed.
 > There is a bag beside him. In it are a pair of socks, a wooden horse with three legs, and the great seal of Estmark.
 tamsin: Is that...?
-osric: It's mine. You press it into the wax. Nobody has ever asked me for it, so I thought that I'd better look after it.
+osric: It's mine. You press it into the wax. Nobody has ever asked me for it, so I thought I'd better look after it.
 osric: Is my uncle very ill? He isn't really my uncle. He's my uncle in every way except the real one.
 tamsin(sad): Yes. He's very ill.
-osric: He told me that he had a cough. ...He always tells the truth when you ask him. So I didn't ask him again.
+osric: He told me he had a cough. ...He always tells the truth when you ask him. So I didn't ask him again.
 > He puts the horse back into the bag, very carefully, with its head on top.
 osric: I'd like to see him now, please. I know a way. It's behind the carpets on the wall. I'm not allowed to know it.
 `,
@@ -444,7 +454,7 @@ left osric
 right veyne
 osric: Uncle Aldous? I brought the lamp.
 veyne(sad): Osric. You ought to be in bed.
-osric: You said that you had a cough.
+osric: You said you had a cough.
 veyne(sad): Yes. I did say that.
 left tamsin
 right veyne
@@ -469,7 +479,7 @@ roake: I can't hear it. I'm sorry. I'd rather not hear it.
 > There is something over his arm. It looks like an old blanket. It is very large, and very gray.
 roake(sad): You're all so tired. Look at you. It will be so quiet.
 tamsin(shock): Sir Anselm, *don't*...
-> He doesn't tear anything out of her hand. He only lays the First Banner over the top of the pole, as gently as one covers a child.
+> He doesn't tear anything out of her hand. He only lays the First Banner over the top of the pole, as gently as if it were a child asleep.
 > The threads find each other by themselves.
 black
 > And in the whole country, in a voice that nobody alive has ever heard, somebody says: "Stay with me."
@@ -481,14 +491,15 @@ song none
 > It isn't loud. It's the voice of an old man who has been alone for a very long time.
 > At the coast a watchman sits down beside his lamp. On the bridges, forty people sit down in the middle of a step.
 > In the hall of the palace a hundred guards do.
-bg : snowcity snow
+bg sitting snowcity morning
 > The square in front of the palace. They had run outside, to get away from it. It was a good idea, and it made no difference at all.
+> Now it is getting light, and nobody has moved.
 left tamsin
 > They are standing in the snow, all of them, wherever they were. They look straight ahead, and there is tin in their eyes.
 > Nobody has even had time to be afraid.
 tamsin(shock): Edda?
 right edda
-> Edda has one hand on her cap. She must have been about to say something.
+> Edda has one hand on her braid. She must have been about to say something.
 tamsin(sad): Edda, please. *Please*. I didn't say it. It wasn't me!
 > The gray cloth lies over the whole square. It hangs from her pole, and it is so heavy that she can't lift it any more.
 left rhosyn
@@ -530,7 +541,8 @@ osric: Because they've got a ribbon there, and it's their own. I've looked at al
   c25b: `
 tamsin: Call them! By their names! It wakes them, and while they're awake they have to undo it *themselves!*
 osric: I know all of them. I asked.
-> At the edge of the square somebody is coming who isn't standing still. There are several. They wear Lord Maule's colors, and they are looking at the boy.
+> At the edge of the square somebody is coming who isn't standing still. There are several. They wear Lord Maule's colors.
+> They came to take the king, and nobody has told them that their lord has gone home. They are looking at the boy.
 `,
   c25n: `
 song home
@@ -538,7 +550,7 @@ left nadira
 right tamsin
 nadira(shock): Don't talk. I have about one breath. Where is it, where... *there*.
 > She has cold fingers, and it is a merchant's knot. She undoes it with her teeth.
-nadira: Article four. "Either side may leave after breakfast." It is after breakfast.
+nadira: Last page. "Either side may leave after breakfast." It is after breakfast.
 > And the tin is gone, and doesn't come back.
 nadira: Well, there you are. I've been telling people for *years* that they ought to read what they tie themselves to. Who's next?
 `,
@@ -549,7 +561,7 @@ right lucan
 tamsin: Lucan! Listen! It's in the contract of every hired sword in the country. "Either side may leave after breakfast."
 lucan(shock): After... breakfast. It's *after* breakfast...
 > He finds the end of his ribbon, and pulls, and it comes off. The tin is gone, and doesn't come back.
-lucan(sad): I've read so many of those, and I always thought that it was a joke. ...Who's next? Quickly, who's next?
+lucan(sad): I've read so many of those, and I always thought it was a joke. ...Who's next? Quickly, who's next?
 `,
   c25e: `
 song grief
@@ -557,16 +569,16 @@ left tamsin
 right edda
 > Now there is only one left. It's a hair ribbon. It is green, and there is a small stain on it.
 tamsin: Edda. Edda Marsh. It's me.
-tamsin(sad): I said it in June, do you remember? On the road. "Stay close to me, both of you." I thought that you say that when you're brave.
+tamsin(sad): I said it in June, do you remember? On the first day. "Stay close to me, both of you." I thought you say that when you're brave.
 tamsin(sad): I was just scared. I've been scared since June that you'd turn around and see that it's only me. You can go home, Edda. You really can.
-> The snow falls on the cap, and on the hand, and on the bow.
-edda: ...I know that it's only you, you idiot.
+> The snow falls on her braids, and on the hand, and on the bow.
+edda: ...I know it's only you, you idiot.
 > She reaches up. She doesn't even have to look. She has tied that knot every morning since she was six.
 edda(sad): It was a good one.
 > She puts it into Tamsin's hand. The pole is quite bare.
 `,
   c25c: `
-bg : snowcity snowdusk
+bg sitting snowcity snow
 song none
 > They stand in a circle around the pole, all of them, and stamp their feet. Nobody is bound to anything.
 if hurt:garrick|hurt:linnet|hurt:finch|hurt:emeric|hurt:perpetua|hurt:ambrose
@@ -576,14 +588,14 @@ fi
 left maud
 right emeric
 maud: How long can they stay like that? You're the one with the paper.
-emeric(sad): His first army sat for three days. Then it was over.
+emeric(sad): His first army sat for nine days. Then it was over.
 maud: Then don't stand around.
 left emeric
 right tamsin
 emeric: It's whole now. It has said what it had to say, and it doesn't know anything else. And there isn't one ribbon left on the strip.
-emeric(shock): Tamsin, that's what the wall says! Those are exactly the... She *planned* it like this. Nine hundred years ago!
-tamsin: How many corners has it got?
-emeric: Four. All of them have.
+tamsin: "Put the loose end back, with nobody's ribbon on it."
+emeric(shock): It's *done*, Tamsin! That's everything she asked for! We never wanted to, and it's done!
+tamsin: Not everything. It's got four corners.
 left veyne
 right osric
 > They have carried the regent's chair out onto the steps. He is still breathing. A lamp stands beside him, and somebody has put the blanket back.
@@ -623,13 +635,13 @@ edda: One. Two. Three. Four...
 tamsin: ...Edda? What are you doing?
 edda: Somebody has to do it now. Five. Six. And Hob. I'm counting him, too, and I don't care what anybody says. Seven...
 fi
-tamsin(sad): I told you that you could go *home!*
+tamsin(sad): I told you: go *home!*
 edda: Yes. We heard you. We talked about it. Then we came.
 tamsin: Take the corners! ...I mean...
 edda: We *know* what you mean!
 `,
   c26b: `
-> From the four corners one can hear voices. One of them is Tamsin's own.
+> There are voices at the four corners. One of them is Tamsin's own.
 `,
   c26k1: `
 if garrick|perpetua
@@ -640,7 +652,7 @@ garrick: I am standing, my lady. I've stood here for twelve years.
 garrick: I only came to tell you that two thousand people ran across your field this fall. It was the best thing that I ever saw.
 garrick(sad): You needn't call any more. Ned has turned around. He was on his way to you.
 else
-perpetua: I know, Rosamund. You told me. I've never said a word about it, and I shan't now. ...It's all right, girl. You may sit down.
+perpetua: I know, Rosamund. You told me. I've never said a word about it, and I won't now. ...It's all right, girl. You may sit down.
 fi
 else
 > On the first corner it is a woman's voice. "Stand!" it says. "Stand! *Stand!*" And somebody stands there, because they want to.
@@ -677,8 +689,8 @@ fi
 > On the last corner nobody is shouting. An old man is lying there, somewhere under all that gray, and he is talking very quietly. "Stay with me."
 left osric
 osric: I know. It's bad at night.
-osric: I always thought that they'd go away if I went to sleep. And then in the morning they were still there. Mostly.
-> He sits down beside the corner and takes hold of it, as one holds somebody's sleeve.
+osric: I always thought they'd go away if I went to sleep. And then in the morning they were still there. Mostly.
+> He sits down beside the corner and takes hold of it, as if it were somebody's sleeve.
 osric: I'll stay a little. But then I have to go. You have to let people go, or they can't come back.
 `,
   c26c: `
@@ -696,7 +708,7 @@ osric: You can let go now. They stayed a really long time.
 black
 song home
 > It doesn't tear. It runs.
-> Row after row comes undone, from one end of the square to the other, faster than one can look, and there is wool in the air like snow.
+> Row after row comes undone, from one end of the square to the other, faster than anybody can look, and there is wool in the air like snow.
 > And somewhere in the middle of it, somebody very old lets out his breath.
 bg : snowcity snowdusk
 > On the square a guard looks at his hands. A woman beside him gets up and holds on to a wall.
@@ -710,7 +722,7 @@ maud: Yes. It is. Come on, up with you. You can't sit there. There's soup, and I
 black
 bg i palace morning
 song grief
-> Aldous Veyne dies in the morning, awake, with the window open. One can hear people out there. They are very loud.
+> Aldous Veyne dies the next morning, awake, with the window open. There are people out there, and they are very loud.
 left veyne
 right osric
 veyne: What are they doing?
@@ -720,7 +732,7 @@ osric: I don't know, Uncle Aldous. All of them.
 > The regent thinks about it. He seems to be doing a sum, and then he seems to stop.
 veyne: Leave the window open.
 black
-bg : snowcity morning
+bg : snowcity day
 song road
 > At noon the king comes out onto the steps. He has a bag over his shoulder, and he needs both hands for the seal.
 left osric
@@ -753,7 +765,7 @@ right tamsin
 edda: That's everybody. I counted twice, the way he did it. And then I counted those who aren't here any more. Hob first.
 fi
 black
-bg : green gold
+bg : autumn gold
 song home
 > They ride south in a thaw. The banneret of Larkmoor carries a bare pole across her saddle, and her collar is crooked.
 > On the first evening, when she wants to lean it against a tree, there is something tied to it. It is green, and it has a small stain on it.
@@ -772,7 +784,7 @@ edda(glad): Good. Then I'll stay until I don't want to any more. I'll tell you w
   s15a: `
 bg : green smoke
 song road
-> The college of Calloway stands on a hill across the river. It has a famous library, and today one can see it from very far away.
+> The college of Calloway stands on a hill across the river. It has a famous library, and today it can be seen from very far away.
 left emeric
 right tamsin
 emeric(shock): That's the *library!* Those are eleven thousand books! Somebody has lit it on purpose, there are fires at both ends!
@@ -796,7 +808,7 @@ edda: Emeric. It's *burning*.
 emeric(sad): All of them. All of them are the best ones.
 `,
   s15b: `
-vane: Mr. Quill! The library is closed! You still owe us four pence!
+vane: Mr. Quill! The library is closed! You still owe us four pennies!
 emeric: That was in the *spring!*
 tamsin: Get the crates out! And watch where it burns!
 `,
@@ -818,8 +830,8 @@ emeric(shock): That's her writing. That's the same hand as on the wall. That's *
 left tamsin
 right emeric
 tamsin: What does it say?
-emeric: "I have tied the piece to a pole and made a law about it. They think that it's about loyalty. I had nobody left to help me, that's all."
-emeric: "Somebody will carry it one day whom everybody can leave. I hope that they are good company. I was not. I was always right."
+emeric: "I have tied the piece to a pole and made a law about it. They think it's about loyalty. I had nobody left to help me, that's all."
+emeric: "Somebody will carry it one day whom everybody can leave. I hope they are good company. I was not. I was always right."
 > Tamsin reads the last line twice. Then she folds the sheet, along the old line, and gives it back to him.
 tamsin: Put it back beside the dumplings. That's where she wanted it.
 `,
@@ -866,7 +878,7 @@ left hermit
 right tamsin
 hermit: You keep moving closer together. All of you. You don't even notice it.
 tamsin: I'm sorry.
-hermit: No, no. I was only thinking... that chair there. It's a bit far away, isn't it? One can hardly hear what people say.
+hermit: No, no. I was only thinking... that chair there. It's a bit far away, isn't it? You can hardly hear what people say from there.
 > He moves his own chair over, by about the width of a hand. Then he looks quite surprised at himself.
 `,
   t11a: `
@@ -922,7 +934,7 @@ tamsin: What will you cut the pie with?
 dobbs(glad): I had thought of a sword. We've got forty of them, and nobody seems to want one any more.
 left augusta
 augusta: You have worn me out, young woman. I'm eighty-one. I haven't been worn out since the old king's wedding.
-augusta: ...I did it because I was afraid that he would go, you know. Everybody does. So I told him that he was ill.
+augusta: ...I did it because I was afraid that he would go, you know. Everybody does. So I told him he was ill.
 if percival
 left percival
 right augusta
@@ -943,13 +955,13 @@ export const FOUND: Record<string, string> = {
   salla:
     "“Salla! It's your old dad! The flowerpot is still on the roof, I've watered it!” She throws her lance into the river, and then her arms around his neck.",
   jemfallow: "“Jem Fallow, you've got no scarf on.” She has brought one. She has brought two, and the second one is for his brother, who is at the coast.",
-  pip: "“Pip! You left the sluice open in *June!*” says Miller Marsh, and holds him by both ears, and doesn't let go of them.",
+  pip: "“Pip! You left the sluice open in *June!*” says Farmer Croft, and holds him by both ears, and doesn't let go of them.",
   maud: 'scene:c22m',
   mabyn: 'scene:c22r',
   wilfred: "“Wilfred, love, it's Bettany. I've burned four loaves since you've been gone.” “...Only four?” says the archer. “It's been five *months*, Betty.”",
   hew: "“Hew Tulle! Stand up straight, I can't see your wrist!” He is nearly seven feet tall. She has to climb on a stone.",
   brother: 'The girl reads her list out loud. “Brown eyes. Snores. Owes me a rabbit.” “I do not snore,” says the tall soldier, and then he picks her up.',
-  joanmott: "“Joan. I've built you the shelf.” It takes her a while to answer. “*Straight?*” says Joan Mott. “Nearly,” says Tobias.",
+  joanmott: "“Hetty. I've built you the shelf.” It takes her a while to answer. “*Straight?*” says Hetty Mott. “Nearly,” says Tobias.",
   millboy: "“That's him! He eats like a horse, and I want him back!” says the miller of Thorley, and has to blow his nose.",
   pupil: '“You never handed in your essay,” says the teacher. The young scholar has it in his pocket. He has had it there all the time.',
 };
@@ -962,7 +974,7 @@ export const WOKEN: Record<string, string> = {
   finch: "“I could hear you the whole *time!*” Finch slips out of the knot like somebody who knows how. “It's like a cupboard. I hate cupboards!”",
   corbin: "Corbin tears it more than he unties it. “Never again,” he says. “Never, ever again. Where's my horse?”",
   wystan: 'Wystan undoes it slowly, and folds it, and puts it in his pocket. “I heard somebody say my name,” he says. “It was a nice way to say it.”',
-  magnus: '“Knots!” says Magnus. “It thinks that it can hold a ferryman with a *knot!*”',
+  magnus: '“Knots!” says Magnus. “It thinks it can hold a ferryman with a *knot!*”',
   signe: '“I bet that I could do it with one hand,” says Signe. Her lips are blue. She does it with one hand.',
   emeric: 'Emeric needs both hands and all his teeth. “Remarkable,” he says. “Horrible! I have to write that down. Horrible!”',
   perpetua: 'Mother Perpetua unties the cord of her habit. “Nine hundred years old, and no manners,” she says. “Nobody tells *me* when to sit down.”',
@@ -970,7 +982,7 @@ export const WOKEN: Record<string, string> = {
   jory: 'Jory whistles two notes to see if it works. It works. The string of the pipe comes off the pole with the second one.',
   ambrose: 'Ambrose undoes the strip from his sleeve, very neatly. “Second time, sir,” he says to nobody in particular. “One gets better at it.”',
   ottilie: 'Dame Ottilie unties a small black ribbon. “I am too old for that sort of thing,” she says, “and so is *it*.”',
-  lucan: "Lucan finds the end and pulls. “I was just going to say something important,” he says. “It's gone. I think that it was about lunch.”",
+  lucan: "Lucan finds the end and pulls. “I was just going to say something important,” he says. “It's gone. I think it was about lunch.”",
   garrick:
     '“I had wondered,” says Garrick, “whether I would stand if somebody called it out. Now I know. My knee has a great deal to say about it.” He unties the blue ribbon.',
   rhosyn: '“If anybody tells Thimble that I *sat still*,” says Rhosyn, and rips the ribbon off.',
