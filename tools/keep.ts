@@ -1,10 +1,11 @@
 /**
- * Keeps a game in the middle of a battle (turn 2) as this version writes it, for `tests/kept/`: `npx tsx tools/keep.ts "/?done=p0,c1&next=c2" tests/kept/<name>.json [port]`
+ * Keeps a game in the middle of a battle (turn 2) as this version writes it, for `tests/kept/`: `npx tsx tools/keep.ts "/?done=p0,c1&next=c2" tests/kept/<name>.json [port] [levels ahead]`
  * Run it in a checkout of the version that is live, before a new part changes how battles are kept.
  */
 import { writeFileSync } from 'node:fs';
 import { launch } from '../e2e/browser.ts';
-const [url, out, port = '5210'] = process.argv.slice(2) as [string, string, string?];
+import { ahead } from './ahead.ts';
+const [url, out, port = '5210', levels] = process.argv.slice(2) as [string, string, string?, string?];
 const b = await launch(),
   p = await b.newPage({ viewport: { width: 412, height: 892 }, hasTouch: true });
 await p.addInitScript(() => {
@@ -12,6 +13,7 @@ await p.addInitScript(() => {
 });
 await p.goto(`http://localhost:${port}${url}`);
 await p.waitForFunction('window.__bn?.ready', null, { timeout: 15000 });
+if (levels) await ahead(p, Number(levels));
 const g = await p.evaluate(async () => {
   const w = window as never as {
       __bn: { app: { frame(dt: number, d: boolean): void }; game: { g: { battle?: { turn: number } }; fight?: { busy: boolean; state: string } } };
