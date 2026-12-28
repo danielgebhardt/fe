@@ -5,7 +5,7 @@ import { threat } from '../src/rules/ai.ts';
 import { aboard, arrivals, hero, joined, joins, start, type Company } from '../src/rules/setup.ts';
 import { BATTLES, type Def } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
-import { byBattle, promised } from '../src/story/route.ts';
+import { byBattle, COMES as JOINS, promised, WHOLE } from '../src/story/route.ts';
 import { nameOf, voice } from '../src/story/people.ts';
 import { SCENES } from '../src/story/scenes.ts';
 import { fresh, homecoming, told } from '../src/game/save.ts';
@@ -236,7 +236,14 @@ describe('who speaks', () => {
         ...(d.waves ?? []).map((w) => w.note),
       ].join('\n');
       for (const h of Object.values(CAST))
-        if (!h.plot && !h.lead && !d.absent?.includes(h.id)) expect(text, d.id).not.toMatch(new RegExp(`\\b(${h.name.split(' ').join('|')})\\b`));
+        // (nobody can have fallen before the battle of the story that brings them)
+        if (
+          !h.plot &&
+          !h.lead &&
+          !d.absent?.includes(h.id) &&
+          (d.side || !WHOLE.includes(d.id) || WHOLE.indexOf(d.id) > WHOLE.findIndex((q) => JOINS[q]?.includes(h.id)))
+        )
+          expect(text, d.id).not.toMatch(new RegExp(`\\b(${h.name.split(' ').join('|')})\\b`));
     }
   });
   it('before a battle is over somebody on the hill always answers, or the beat is told without an answer', () => {

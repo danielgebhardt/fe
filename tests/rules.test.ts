@@ -392,6 +392,20 @@ describe('from battle to battle', () => {
     for (const d of Object.values(BATTLES)) {
       const b = start(d.id, co, null, 1),
         mine = b.units.filter((u) => u.side === 'player' && co.units.some((q) => q.id === u.id));
+      // (a story that somebody tells is played by the people in it)
+      if (d.guests) {
+        expect(
+          [
+            mine,
+            b.units
+              .filter((u) => u.side === 'player')
+              .map((u) => u.id)
+              .sort(),
+          ],
+          d.id,
+        ).toEqual([[], Object.values(d.start).sort()]);
+        continue;
+      }
       expect(mine.length, d.id).toBe(
         Math.min((d.slots ?? 3) - Object.values(d.start).filter((q) => !co.units.some((u) => u.id === q)).length, co.units.length),
       );

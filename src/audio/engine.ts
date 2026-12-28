@@ -650,6 +650,14 @@ const SFX: Record<Sound, () => unknown> = {
     tone('sawtooth', 330, 150, 0.1, 0.16, 0.27);
     hiss('bandpass', 900, 420, 0.09, 0.2, 0.27, 2);
   },
+  // twice, the second time in case somebody didn't understand the first
+  honk: () => {
+    for (const at of [0, 0.24]) {
+      tone('sawtooth', 430, 610, 0.07, 0.1, at);
+      tone('square', 610, 395, 0.14, 0.1, at + 0.06);
+      hiss('bandpass', 1300, 800, 0.16, 0.07, at + 0.03, 4);
+    }
+  },
   warn: () => (tone('triangle', 156, 140, 0.09, 0.2), tone('triangle', 147, 131, 0.13, 0.2, 0.09)),
   // a church bell from not far away: a hum an octave down, a minor third in it, and the high ones dying first
   bell: () => {

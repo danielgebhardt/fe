@@ -1,13 +1,112 @@
 /** Everyone's face (SPOILERS), and the pictures of them that have been painted already. */
 import type { Sitter, Mood } from './portrait/index.ts';
 import { portrait } from './portrait/index.ts';
-import { houndFace } from './portrait/hound.ts';
+import { gooseFace, houndFace } from './portrait/hound.ts';
 import { CAST } from '../story/cast.ts';
 import { BOSSES, lookOf } from '../story/looks.ts';
 import { PEOPLE, villager } from '../story/people.ts';
 import type { Look } from '../figure/body.ts';
 export type { Mood } from './portrait/index.ts';
 export const SITTERS: Record<string, Sitter> = {
+  // chapters 18 to 20
+  isaura: {
+    skull: { top: -0.2, cheek: 0.6, low: 0.5, long: 0.6 },
+    beak: 'broad',
+    neck: 0.8,
+    iris: 'yellow',
+    age: 2,
+    stern: 0.3,
+    scar: 'cheek',
+    lids: 0.4,
+    smile: -0.1,
+  },
+  veyne: {
+    skull: { top: 0.5, cheek: -0.3, low: -0.4, long: 0.8, high: 0.4 },
+    beak: 'straight',
+    nose: 0.4,
+    neck: -0.5,
+    iris: 'slate',
+    age: 3,
+    stern: -0.2,
+    brow: 0.1,
+    lids: 0.5,
+    gaunt: 1,
+    smile: 0.1,
+    blush: 0,
+  },
+  alban: {
+    skull: { top: -0.3, cheek: 0.1, low: 0.6, long: 0.4 },
+    beak: 'hook',
+    nose: 0.2,
+    neck: 0.5,
+    iris: 'ice',
+    age: 1,
+    stern: 0.8,
+    brow: 0.6,
+    jaw: 0.5,
+    smile: -0.4,
+    blush: 0.5,
+  },
+  fennimore: {
+    skull: { top: 0, cheek: 0.7, low: 0.5, long: 0.2 },
+    beak: 'snub',
+    nose: 0.6,
+    neck: 0.8,
+    iris: 'ice',
+    tin: true,
+    age: 2,
+    stern: -0.4,
+    jaw: 0.4,
+    smile: -0.2,
+  },
+  stroud: {
+    skull: { top: -0.2, cheek: -0.1, low: 0.4, long: 0.7 },
+    beak: 'straight',
+    neck: 0.6,
+    iris: 'ice',
+    tin: true,
+    age: 2,
+    stern: 0.5,
+    brow: 0.5,
+    gaunt: 0.5,
+    smile: -0.7,
+  },
+  cadoc: { skull: { top: 0, cheek: 0.6, low: 0.8 }, beak: 'broken', nose: 0.4, iris: 'ice', tin: true, age: 3, stern: -0.2, smile: -0.4 },
+  ifan: { skull: { top: 0.3, cheek: 0.2, low: -0.2, long: 0.3 }, beak: 'broad', iris: 'ice', tin: true, age: 1, stern: -0.6, smile: -0.4 },
+  nest: { skull: { top: 0.1, cheek: 0.4, low: -0.2 }, beak: 'snub', iris: 'ice', tin: true, age: 1, freckles: true, stern: -0.3, smile: -0.4 },
+  owen: { skull: { top: -0.2, cheek: 0.6, low: 0.6 }, beak: 'snub', iris: 'ice', tin: true, age: 1, freckles: true, stern: 0.1, smile: -0.4 },
+  harbottle: { skull: { top: -0.5, cheek: 0.8, low: 1 }, beak: 'broken', nose: 0.9, neck: 1.2, iris: 'bark', age: 2, stern: 0.7, brow: 0.9, jaw: 1, blush: 1 },
+  rosamund: { skull: { top: 0.2, cheek: 0.1, low: -0.1, long: 0.1 }, beak: 'straight', iris: 'green', eye: 0.2, age: 1, stern: 0.4, smile: 0.5, brow: 0.5 },
+  sirgarrick: {
+    skull: { top: -0.3, cheek: 0.4, low: 0.7, long: 0.7, high: 0.2 },
+    beak: 'hook',
+    neck: 0.6,
+    iris: 'slate',
+    age: 1,
+    stern: 0.4,
+    brow: 0.7,
+    jaw: 0.6,
+    nose: 0.6,
+  },
+  ned: {
+    skull: { top: 0.2, cheek: 0.4, low: 0.1, long: 0.1 },
+    beak: 'snub',
+    nose: 0.3,
+    iris: 'green',
+    age: 1,
+    stern: -0.6,
+    smile: 0.8,
+    brow: 0.4,
+    freckles: true,
+  },
+  meg: { skull: { top: 0, cheek: 0.2, low: -0.2, long: 0.3 }, beak: 'hook', nose: 0.6, iris: 'teal', age: 3, stern: 0.5, lids: 0.5, gaunt: 0.5, smile: 0.2 },
+  cuthbert: { skull: { top: -0.3, cheek: 0.8, low: 0.9 }, beak: 'broad', neck: 1.1, iris: 'blue', age: 1, stern: 0.2, jaw: 0.8 },
+  cuthberttwo: { skull: { top: -0.3, cheek: 0.8, low: 0.9 }, beak: 'broad', neck: 1.1, iris: 'bark', age: 1, stern: 0.4, jaw: 0.8, scar: 'brow' },
+  bede: { skull: { top: 0.1, cheek: 0.7, low: 0.2 }, beak: 'broad', iris: 'bark', age: 2, stern: -0.3, smile: 0.7 },
+  perrin: { skull: { top: 0.3, cheek: 0, low: -0.4, long: 0.4 }, beak: 'straight', iris: 'violet', age: 1, stern: -0.1, smile: 0.7, lids: 0.6, slant: 0.4 },
+  dagny: { skull: { top: -0.2, cheek: 0.6, low: 0.6 }, beak: 'broken', neck: 0.7, iris: 'blue', age: 1, stern: 0.4, smile: 0.4, scar: 'nose' },
+  tib: { skull: { top: 0.5, cheek: 0.5, low: -0.5, long: -0.4 }, beak: 'snub', neck: -0.4, iris: 'green', age: 0.8, stern: -0.4, smile: 0.9, freckles: true },
+  ashe: { skull: { top: 0.4, cheek: 0, low: 0, long: 0.6 }, beak: 'straight', nose: 0.4, iris: 'bark', age: 2, stern: 0.2, lids: 0.5, gaunt: 0.4 },
   tamsin: { skull: { top: 0.3, cheek: 0.2, low: -0.5, long: -0.3 }, beak: 'straight', iris: 'green', eye: 0.3, smile: 0.4, brow: 0.3 },
   garrick: {
     skull: { top: -0.3, cheek: 0.4, low: 0.7, long: 0.7, high: 0.2 },
@@ -685,7 +784,12 @@ export function picture(id: string, mood: Mood = 'plain', life: { blink?: number
   if (c) kept.delete(key);
   else {
     const [L, s] = who(id);
-    c = L.mount?.kind === 'hound' ? houndFace(L.mount.coat, L.mount.mane!, L.mount.cloth) : portrait(L, s, mood, life);
+    c =
+      L.mount?.kind === 'hound'
+        ? houndFace(L.mount.coat, L.mount.mane!, L.mount.cloth)
+        : L.mount?.kind === 'goose'
+          ? gooseFace(L.mount.coat, L.mount.mane!)
+          : portrait(L, s, mood, life);
   }
   kept.set(key, c);
   if (kept.size > 90) kept.delete(kept.keys().next().value!);

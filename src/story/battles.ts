@@ -8,6 +8,7 @@ import type { Rule } from '../rules/tower.ts';
 import { paceOf, type Boats } from '../rules/feats.ts';
 import { LATER } from './battles2.ts';
 import { PART_C } from './battles3.ts';
+import { PART_D } from './battles4.ts';
 import { FLOORS } from './tower.ts';
 
 /** a foe: class, level, what it carries (`!` in front = falls to whoever beats it) */
@@ -35,7 +36,10 @@ export type Foe = {
   leaves?: number;
   clever?: boolean;
   home?: boolean;
+  firm?: boolean;
 };
+/** somebody out of a tale: their look and face stand under their id with everybody else's */
+export type Guest = { name: string; cls: string; lv: number; items: string[]; lead?: boolean; plus?: Foe['plus'] };
 export type Wave = {
   turn: number;
   /** comes once somebody who walks by themselves has got as far as this row, whatever turn it is */ past?: { id: string; y: number };
@@ -143,12 +147,31 @@ export type Def = {
     most: number;
     /** what they say as they go, by their names, one after the other; `{lord}` = my lord or my lady, whoever sends them */ says: Record<string, string[]>;
     /** the question before one of them is struck, with `{name}` */ ask: string;
+    /** what the button says, and which lesson goes with it, if it isn't about a house */ word?: string;
+    lesson?: string;
+    /** what they are called when they are counted, instead of "the household" */ of?: string;
   };
   /** the scenes of a lord at a moot: the first good word of anybody, that of the one they listen to most, a blow by the other side, and their mind made up */ lords?: Record<
     string,
     { first: string; ear: string; stung: string; won: string }
   >;
   /** the size of the map, a digit where the floor falls away at the start of that turn */ falls?: string[];
+  /** the battle is lost if this one falls, and those who `hunts` go for them */ life?: string;
+  /** the allies who stand there and have a place to go to (`to`) turn and walk from this turn on */ breaks?: { turn: number; note: string };
+  /** as long as this one stands, so many of the others are told at the start of the company's turn to act twice in the next one */ orders?: {
+    by: string;
+    n: number;
+  };
+  /** the story counts how many with this name are struck down, and who can wake them */ spare?: { name: string; most: number };
+  /** nobody of the company is in this battle, but people somebody tells about: nothing they do comes home */ guests?: Record<string, Guest>;
+  /** piles that somebody beside them can let go: they roll as far as the ground is free and strike everybody on their way */ logs?: {
+    hurt: number;
+    dir: [number, number];
+  };
+  /** somebody who is at another of these places at the start of each of the company's turns, and one knows where next */ dives?: {
+    id: string;
+    spots: [number, number][];
+  };
   /** one foe that comes on and can't be stopped: the tiles it reaches next turn always show */ hunter?: string;
 };
 const brig = (lv: number, o: Partial<Foe> = {}): Foe => ({ cls: 'brigand', lv, items: ['ironaxe'], ...o });
@@ -1823,9 +1846,9 @@ add({
   ],
   quotes: {},
 });
-for (const d of [...LATER, ...PART_C]) add(d);
+for (const d of [...LATER, ...PART_C, ...PART_D]) add(d);
 for (const d of FLOORS) add(d);
-export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13', 'c14', 'c15', 'c16', 'c17'];
+export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13', 'c14', 'c15', 'c16', 'c17', 'c18', 'c19', 'c20'];
 
 const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 /** how a battle works, with numbers as they are in this very battle: one that was kept by an older version may have others */

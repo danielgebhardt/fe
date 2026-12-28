@@ -43,14 +43,14 @@ import {
   views,
   weapons,
 } from '../src/rules/battle.ts';
-import { think, threat } from '../src/rules/ai.ts';
+import { HALT, halted, think, threat } from '../src/rules/ai.ts';
 import { asleep } from '../src/rules/column.ts';
 import { call, coming, heir, pull, shift, smash } from '../src/rules/ground.ts';
-import { again, calls, escape, featsAt, perform, type Feat } from '../src/rules/feats.ts';
+import { again, burned, calls, escape, featsAt, perform, type Feat } from '../src/rules/feats.ts';
 import { FLOORS } from '../src/story/tower.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { arrivals, carried, hero, hurt, joined, joins, returning, seats, start, type Company } from '../src/rules/setup.ts';
-import { homecoming, fresh, part, raise, reunited, type Game } from '../src/game/save.ts';
+import { homecoming, fresh, newcomers, part, raise, reunited, type Game } from '../src/game/save.ts';
 import { PLACES, byBattle, WHOLE } from '../src/story/route.ts';
 import { BONDS, CAST } from '../src/story/cast.ts';
 import { ITEMS, CLASSES } from '../src/rules/data.ts';
@@ -274,6 +274,8 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
     seize = g.kind === 'seize' ? g : null,
     bossDead = !b.units.some((v) => v.boss && v.hp > 0),
     carts = g.kind === 'bring' ? b.units.filter((v) => v.side === 'ally' && v.hp > 0 && !v.carriedBy) : [];
+  const lives = d.life ? byId(b, d.life) : undefined,
+    halts = b.units.find((v) => v.ai === 'halt');
   const near = b.units.filter((v) => v.side === 'player' && v.hp > 0 && !v.carriedBy && v !== u),
     memo = new Map<number, number>();
   const fear = (x: number, y: number) => {
@@ -296,7 +298,10 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
       Math.max(0, c - 3) * 2 * (w.fear ? 1 : 0.15) -
       (carts.length ? Math.min(...carts.map((v) => dist(v, { x, y }))) * 0.5 : 0) -
       (M.seen.has(k) ? 45 : 0) -
-      (guard ? Math.max(0, dist(guard, { x, y }) - 3) * 2.5 : 0) +
+      (guard ? Math.max(0, dist(guard, { x, y }) - 3) * 2.5 : 0) -
+      (lives ? Math.max(0, dist(lives, { x, y }) - 3) * 2.5 : 0) -
+      // a line of men between her and those who run
+      (halts && !halted(b, halts) ? Math.min(12, Math.max(0, dist(halts, { x, y }) - HALT)) * 0.6 : 0) +
       ((t.heal ?? 0) && u.hp < u.stats.hp * 0.7 ? 6 : 0)
     );
   };
@@ -349,7 +354,7 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
     const awake = foesHere.filter((v) => strikes(v));
     aimF = M.far(u, 'foe', () => awake.map((v) => [v.x, v.y]));
     const boss = foesHere.find((v) => v.boss);
-    if (boss && (seize || g.kind === 'boss')) aim2 = M.far(u, 'boss', () => [[boss.x, boss.y]]);
+    if (boss && (seize || g.kind === 'boss' || g.kind === 'save')) aim2 = M.far(u, 'boss', () => [[boss.x, boss.y]]);
   }
   const things: [number, number][] = [];
   if (w.greed && !canto && !last) {
@@ -459,6 +464,8 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
         const s =
           (g.kind === 'paper' ? (b.paper?.by === v.id ? 60 : -18) : 0) +
           (herd.includes(v) ? 28 : 0) +
+          (v.ai === 'raze' && g.kind === 'save' ? 24 : 0) +
+          (lives && dist(v, lives) <= 4 ? 14 : 0) +
           (carts.some((c) => dist(c, v) <= 6) ? 10 : 0) +
           Math.min(v.hp, o.a.dmg * o.a.times) * p * 1.7 +
           (o.a.crit / 100) * 5 +
@@ -743,6 +750,9 @@ const judge = (b: Battle, fell0: number) => {
   for (const u of P) s += u.hp <= 0 ? -120 : (u.hp / u.stats.hp) * 14;
   for (const u of b.units) if (u.side === 'enemy' && u.hp > 0) s -= 9 + (u.hp / u.stats.hp) * 9 + (u.boss ? 14 : 0);
   if (b.goal.kind === 'bring') for (const u of b.units) if (u.side === 'ally') s += u.hp <= 0 ? -150 : u.carriedBy ? 40 : (u.hp / u.stats.hp) * 20;
+  const life = BATTLES[b.id]!.life && byId(b, BATTLES[b.id]!.life!);
+  if (life) s += (life.hp / life.stats.hp) * 120;
+  if (b.goal.kind === 'save') s -= burned(b) * 120;
   if (b.goal.kind === 'free') {
     const p = pens(b);
     s += p.open * 60 - p.lost * 80;
@@ -1075,8 +1085,7 @@ export function after(g: Life, id: string, r: Rec) {
     gold0 = g.co.gold;
   homecoming(g, r.b);
   g.earned += g.co.gold - gold0;
-  for (const h of [...(p.then ?? []), ...(BATTLES[id]!.then ?? [])])
-    if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) g.co.units.push(returning(h));
+  for (const h of newcomers(g, id)) g.co.units.push(returning(h));
   for (const h of p.leaves ?? []) {
     const i = g.co.units.findIndex((u) => u.id === h);
     if (i >= 0) {
@@ -1087,7 +1096,7 @@ export function after(g: Life, id: string, r: Rec) {
   part(g, p);
   raise(g, p);
   if (!g.done.includes(id)) g.done.push(id);
-  g.last = r.b.units.filter((u) => u.side === 'player').map((u) => u.id);
+  if (!BATTLES[id]!.guests) g.last = r.b.units.filter((u) => u.side === 'player').map((u) => u.id);
   g.known = [...new Set([...g.known, ...g.co.units.map((u) => u.id)])];
 }
 /** the battles in the order somebody plays them, each part of the tower as soon as its door is open */

@@ -685,6 +685,37 @@ export const CAST: Record<string, Hero> = {
       broad: 1.28,
     },
   },
+  isaura: {
+    id: 'isaura',
+    name: 'Crane',
+    full: 'Isaura Crane',
+    cls: 'general',
+    level: 9,
+    stats: s(50, 21, 19, 11, 8, 23, 11, 15),
+    grow: s(75, 45, 45, 25, 20, 45, 30, 0),
+    wexp: { lance: 251, axe: 121, sword: 71 },
+    items: [it('silverlance', 20), it('javelin', 20), it('elixir', 3)],
+    text: 'She commanded forty thousand people, and gave it up for a village.',
+    dies: "No... don't stop for me. ...That was not an order. I am asking you.",
+    hurts: 'I have been told to lie down. I find that I am allowed to argue, but that nobody listens.',
+    look: {
+      skin: 'skindark',
+      hair: 'hairblack',
+      style: 'crop',
+      female: true,
+      main: 'black',
+      second: 'cloth',
+      trim: 'steel',
+      metal: 'iron',
+      armor: 3,
+      skirt: 'tassets',
+      boots: 'iron',
+      gloves: 'iron',
+      scarf: 'crimson',
+      broad: 1.1,
+      tall: 1.08,
+    },
+  },
   percival: {
     id: 'percival',
     name: 'Percival',
@@ -768,3 +799,6 @@ bond('ottilie', 'garrick', [5, 22, 46]);
 bond('ottilie', 'percival');
 bond('percival', 'corbin', [5, 22, 46]);
 bond('percival', 'hob');
+bond('isaura', 'garrick', [5, 22, 46]);
+bond('isaura', 'tamsin', [5, 22, 46]);
+bond('isaura', 'rhosyn');

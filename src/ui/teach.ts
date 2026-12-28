@@ -334,6 +334,75 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
       el('p', {}, 'Lucan, or anybody else of his family, can walk up to them and choose Send home. The goal says how many may be hurt.'),
     ],
   },
+  life: {
+    sign: 'wait',
+    title: 'Somebody to protect',
+    text: () => [
+      el('p', {}, "The person with a shield over their head won't move and can't be carried. If that person falls, the battle is lost."),
+      el(
+        'p',
+        {},
+        'Foes with a red ring over their head, and their leader, have only come for them. The others leave them alone and go for you. Stand in the way, or beside the chair.',
+      ),
+    ],
+  },
+  halt: {
+    sign: 'danger',
+    title: "Somebody who won't stop, and won't touch you",
+    text: () => [
+      el(
+        'p',
+        {},
+        "No weapon does anything to her. She walks after those who run, and pink tiles always show how far she reaches. She doesn't strike at your people.",
+      ),
+      el('p', {}, 'As long as somebody of yours stands within two tiles of her, she stays where she is.'),
+    ],
+  },
+  save: {
+    sign: 'visit',
+    title: 'Houses that can burn',
+    text: () => [
+      el('p', {}, 'Some of the foes carry torches. They walk to the houses and burn them down, whoever stands around.'),
+      el(
+        'p',
+        {},
+        'A house you have visited is safe: the people inside know what to do then. Nobody can burn a house either while somebody stands in front of its door.',
+      ),
+    ],
+  },
+  orders: {
+    sign: 'danger',
+    title: 'Somebody gives orders',
+    text: () => [
+      el('p', {}, 'At the start of each of your turns their leader picks two of his people. They wear a gold coin, and they act twice when their turn comes.'),
+      el('p', {}, 'It is always those who stand closest to you. Beat them first, or stay out of their reach. It ends when the leader falls.'),
+    ],
+  },
+  logs: {
+    sign: 'lever',
+    title: 'Things that roll',
+    text: () => [
+      el('p', {}, 'Whoever stands beside a pile of logs can let it go. It rolls down the hill in a straight line and strikes everybody on its way.'),
+      el('p', {}, "Tiles with blue corners show the way it takes. It doesn't ask whose side somebody is on, so look twice."),
+    ],
+  },
+  dives: {
+    sign: 'danger',
+    title: 'Here, and then there',
+    text: () => [
+      el('p', {}, 'She dives when the others have finished and comes up somewhere else. A tile with blue corners shows where that will be.'),
+      el('p', {}, 'So be there before she is.'),
+    ],
+  },
+  wing: {
+    sign: 'talk',
+    title: 'Riders and wyverns',
+    text: () => [
+      el('p', {}, 'The riders with a small house over their head belong to the old wing. They have sworn. Nobody has asked their wyverns.'),
+      el('p', {}, 'Rhosyn can fly up beside one of them and choose Whistle. Then the wyvern goes home and takes the rider along.'),
+      el('p', {}, 'None of you strikes back at them. The goal says how many may be struck down.'),
+    ],
+  },
   clever: {
     sign: 'fight',
     title: 'Somebody who knows how to answer',

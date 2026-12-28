@@ -87,7 +87,7 @@ class Speaker {
 }
 
 export async function talk(app: App, what: string | Line[], over?: Scene): Promise<void> {
-  const list = typeof what === 'string' ? linesFor(SCENES[what] ?? '') : what.map(([w, t, m]) => `${w}${m ? `(${m})` : ''}: ${t}`);
+  const list = typeof what === 'string' ? linesFor(SCENES[what] ?? '') : what.map(([w, t, m]) => (t.startsWith('> ') ? t : `${w}${m ? `(${m})` : ''}: ${t}`));
   if (!list.length) return;
   hear('', '');
   const s = app.stage,

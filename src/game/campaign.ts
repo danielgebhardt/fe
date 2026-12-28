@@ -5,7 +5,26 @@ import { Fight, type Outcome } from './fight.ts';
 import { frame } from './duel.ts';
 import { MOODS } from './moods.ts';
 import { talk } from './talk.ts';
-import { aside, damaged, erase, fresh, homecoming, keep, load, mended, newest, part, raise, raw, reunited, settle, SLOTS, told, type Game } from './save.ts';
+import {
+  aside,
+  damaged,
+  erase,
+  fresh,
+  homecoming,
+  keep,
+  load,
+  mended,
+  newcomers,
+  newest,
+  part,
+  raise,
+  raw,
+  reunited,
+  settle,
+  SLOTS,
+  told,
+  type Game,
+} from './save.ts';
 import { bringIn, sendOut, sendRaw } from '../ui/transfer.ts';
 import { recall } from './said.ts';
 import { recapPage } from '../ui/help.ts';
@@ -16,7 +35,7 @@ import { carried, hero, returning, start } from '../rules/setup.ts';
 import { BATTLES } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
 import type { Battle } from '../rules/types.ts';
-import { byBattle, nextOf, place, promised } from '../story/route.ts';
+import { byBattle, nextOf, place } from '../story/route.ts';
 import { nameOf } from '../story/people.ts';
 import { button, el, hide, quotes, show } from '../ui/dom.ts';
 import { sheet } from '../ui/pages.ts';
@@ -361,11 +380,10 @@ export class Campaign {
   private async settle(g: Game, id: string) {
     const p = byBattle(id);
     let came: string | undefined;
-    for (const h of promised(id))
-      if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) {
-        g.co.units.push(returning(h)); // (`leaves` has emptied their bags before)
-        came = h;
-      }
+    for (const h of newcomers(g, id)) {
+      g.co.units.push(returning(h)); // (`leaves` has emptied their bags before)
+      came = h;
+    }
     for (const h of p.leaves ?? []) {
       const i = g.co.units.findIndex((u) => u.id === h);
       if (i >= 0) {

@@ -22,6 +22,9 @@ import {
   listening,
   moor,
   payday,
+  piles,
+  release,
+  rolls,
   ringing,
   sway,
   tillers,
@@ -287,6 +290,9 @@ export class Fight implements Scene {
           -11,
         );
       if (rich.has(u.id) || u.paid) badge('#5a3a10', '#ffd23c', ['.....', '..#..', '.###.', '.###.', '..#..', '.....'], 9, 4 - T);
+      if (this.def.life === u.id) badge('#14304a', '#fff2d8', ['.......', '.#####.', '.#####.', '.#####.', '..###..', '...#...', '.......'], 0, -11);
+      if (this.def.life && u.hunts && u.side === 'enemy' && !u.boss)
+        badge('#7a1430', '#fff2d8', ['.......', '..###..', '.#...#.', '.#.#.#.', '.#...#.', '..###..', '.......'], 0, -11);
       if (u.home && u.side === 'enemy') badge('#20304a', '#dfe9ff', ['.......', '...#...', '..###..', '.#####.', '.##.##.', '.......'], 0, -9);
       if (this.talkTo.has(u.id)) badge('#fff6dc', '#3a2436', ['.........', '...#.#.#.', '.........', '  ..     '], 0, -6 - T);
     }
@@ -423,7 +429,7 @@ export class Fight implements Scene {
     this.lit = tiles;
     this.foeLit = foe;
     const soft = this.danger ? this.threats() : this.always();
-    this.view.hint([...coming(this.b), ...this.levers]);
+    this.view.hint([...coming(this.b), ...this.levers, ...(this.b.dive && this.def.dives ? [this.b.dive] : [])]);
     if (this.b.goal.kind === 'fetch' && this.b.read !== undefined) this.view.aims(this.b.goal.tiles);
     if (this.def.goal.kind === 'bells') this.view.aims(ringing(this.b));
     if (this.def.goal.kind === 'boats') this.view.aims(tillers(this.b));
@@ -682,6 +688,12 @@ export class Fight implements Scene {
         else await this.app.wait(0.7);
         continue;
       }
+      if (n.told) {
+        this.fx.number(this.at(u), 'Twice!', 'exp');
+        sfx('gold');
+        await this.app.wait(0.35);
+        continue;
+      }
       if (n.paper) {
         sfx('open');
         await notice(this.app, `The contract goes to ${u.name}.`);
@@ -692,6 +704,12 @@ export class Fight implements Scene {
       await this.app.wait(0.55);
     }
     if (side === 'player') {
+      if (this.def.breaks?.turn === b.turn) {
+        sfx('warn');
+        await notice(this.app, this.def.breaks.note);
+      }
+      const talked = this.def.events?.find((e) => e.turn === b.turn);
+      if (talked) await this.tell(talked.scene);
       for (const a of arrivals(b, 'player', this.co)) {
         await this.arrive(a);
       }
@@ -712,15 +730,19 @@ export class Fight implements Scene {
       if (this.def.scent && marked(b)) await teach(this.app, 'scent');
       if (b.turn === 1 && this.def.dark) await teach(this.app, this.def.dark.fog ? 'fog' : 'dark');
       if (b.turn === 1 && gloomed(b)) await teach(this.app, 'gloom');
-      if (b.turn === 1 && ['bells', 'boats', 'moot', 'winch', 'herd'].includes(b.goal.kind)) await teach(this.app, b.goal.kind);
-      if (b.turn === 1 && this.def.house) await teach(this.app, 'house');
-      if (payday(b).size) await teach(this.app, 'pays');
+      if (b.turn === 1 && ['bells', 'boats', 'moot', 'winch', 'herd', 'save'].includes(b.goal.kind)) await teach(this.app, b.goal.kind);
+      if (b.turn === 1 && this.def.life) await teach(this.app, 'life');
+      if (b.turn === 1 && this.def.house) await teach(this.app, this.def.house.lesson ?? 'house');
+      if (b.turn === 1 && this.def.logs) await teach(this.app, 'logs');
+      if (b.turn === 1 && this.def.dives) await teach(this.app, 'dives');
+      if (b.told?.length) await teach(this.app, 'orders');
+      else if (payday(b).size) await teach(this.app, 'pays');
       if (b.turn === 1 && b.units.some((u) => u.clever && u.side === 'enemy')) await teach(this.app, 'clever');
       if (b.turn === 2 && this.def.works) await teach(this.app, this.def.split === undefined ? 'levers' : 'gates');
       if (b.units.some((u) => u.side === 'player' && R.cls(u).plays)) await teach(this.app, 'pipe');
       if (b.read !== undefined) await teach(this.app, 'rising');
       if (b.turn === 1 && this.def.flow) await teach(this.app, this.def.flow.kind);
-      if (this.def.hunter && R.byId(b, this.def.hunter)) await teach(this.app, 'hunter');
+      if (this.def.hunter && R.byId(b, this.def.hunter)) await teach(this.app, R.byId(b, this.def.hunter)!.ai === 'halt' ? 'halt' : 'hunter');
       if (b.turn === 2) await teach(this.app, 'danger');
       else if (b.turn === 3) await teach(this.app, 'ground');
       this.idle();
@@ -862,7 +884,8 @@ export class Fight implements Scene {
       sfx('burn');
       await this.app.wait(0.5);
       R.setLetter(b, A.x, A.y, 'r');
-      this.view.field.change(b.rows);
+      this.view.field.change(b.rows, R.seen(b));
+      this.top();
       await notice(this.app, 'A village has been burned down.');
     } else if (A.kind === 'loot') {
       b.flags[`seen:${A.x},${A.y}`] = true;
@@ -1774,7 +1797,8 @@ export class Fight implements Scene {
     const lords = near.beside.filter((v) => canSway(u, v));
     if (lords.length) push('talk', 'Persuade', () => void this.persuade(lords), 'gold');
     const homely = near.beside.filter((v) => canDismiss(b, u, v));
-    if (homely.length) push('talk', 'Send home', () => void this.dismiss(homely), 'gold');
+    if (homely.length) push('talk', d.house!.word ?? 'Send home', () => void this.dismiss(homely), 'gold');
+    for (const [x, y] of piles(b, u.x, u.y)) push('lever', 'Let it roll', () => void this.release(x, y), 'gold');
     if (g.kind === 'escape' && u.lead && g.x === u.x && g.y === u.y)
       push(
         'escape',
@@ -2315,6 +2339,7 @@ export class Fight implements Scene {
   }
   /** the tiles that the levers beside this one would change */
   private turned(x: number, y: number): [number, number][] {
+    if (this.def.logs) return piles(this.b, x, y).flatMap(([i, j]) => rolls(this.b, i, j).way);
     if (!this.def.works) return [];
     return [
       [x, y],
@@ -2358,6 +2383,34 @@ export class Fight implements Scene {
       await this.view.show(...mid);
       await this.reshape(tiles, washed, wet);
     }
+    await this.after();
+  }
+  /** a pile of logs goes down the hill, over everybody who is in the way */
+  private async release(x: number, y: number) {
+    const b = this.b,
+      u = this.plan!.u;
+    await this.deed(x, y);
+    const r = release(b, x, y),
+      e = R.earn(b, u, r.hits.some((v) => v.side === 'enemy') ? 10 : 0);
+    this.seal();
+    this.view.field.change(b.rows, R.seen(b));
+    sfx('block');
+    for (const [i, j] of r.way) {
+      this.fx.dust([i + 0.5, 0.2, j + 0.8], 1, 1);
+      const n = r.hits.findIndex((v) => v.x === i && v.y === j);
+      if (n >= 0) {
+        this.fx.number(this.at(r.hits[n]!), String(r.hurt[n]), 'hurt');
+        this.view.pieces.get(r.hits[n]!.id)!.hurt = 1;
+        sfx('hit');
+      }
+      await this.app.wait(0.07 / settings.speed);
+    }
+    await this.app.wait(0.4 / settings.speed);
+    for (const v of r.hits) if (v.hp <= 0) await this.last(v);
+    this.view.sync(b.units);
+    this.top();
+    await this.learned(u, e);
+    if (e.up) await levelUp(this.app, u, e.up);
     await this.after();
   }
   /** what the company came for: from now on the lead only has to get out */

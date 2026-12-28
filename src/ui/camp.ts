@@ -285,7 +285,7 @@ function remedyPage(app: App, g: Game, u: Unit, rule: Rule | undefined, given: (
 export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null) => void, back: () => void) {
   const later = joins(d),
     ill = hurt(d, g.co.units),
-    all = g.co.units.filter((u) => !later.has(u.id) && u.id !== ill),
+    all = d.guests ? [] : g.co.units.filter((u) => !later.has(u.id) && u.id !== ill),
     fixed = Object.values(d.start),
     mine = new Set(all.map((u) => u.id)),
     must = new Set(fixed.filter((id) => mine.has(id))),
@@ -398,7 +398,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
               ),
             ]
           : []),
-        el('h3', {}, few ? `Who comes along? ${on.size} of ${slots}` : 'Everybody comes along'),
+        el('h3', {}, d.guests ? 'Nobody has to come along' : few ? `Who comes along? ${on.size} of ${slots}` : 'Everybody comes along'),
         el(
           'div',
           'crowd',
@@ -456,7 +456,15 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
             return e;
           }),
         ),
-        el('p', 'dim hint', few ? 'Hold a finger on somebody to see more.' : 'Tap somebody to see more.'),
+        el(
+          'p',
+          'dim hint',
+          d.guests
+            ? 'This is a story, and it is played by the people in it. Whatever happens to them, your company is as it was before.'
+            : few
+              ? 'Hold a finger on somebody to see more.'
+              : 'Tap somebody to see more.',
+        ),
       );
     };
   const look = () => {
