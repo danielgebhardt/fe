@@ -113,11 +113,11 @@ const old = JSON.parse(readFileSync('tests/kept/after-c2-in-c3.json', 'utf8')) a
 await p.evaluate(([k, t]) => localStorage.setItem(k!, t!), [`${KEY}.save2.v1`, JSON.stringify({ ...old, slot: 2, saved: 1000 })]);
 await p.reload();
 await p.waitForFunction('window.__bn?.ready');
-await p.waitForFunction('!__bn.app.spare', undefined, { timeout: 20000 });
+await js('(__bn.app.stage.render = () => {})'); // (without a graphics card there would be no time left between two pictures)
+await p.waitForFunction('!__bn.app.spare', undefined, { timeout: 60000 });
 await p.locator('#load').click();
 await p.locator('#slot2').click();
 await p.waitForFunction('__bn.game.fight');
-await js('(__bn.app.stage.render = () => {})'); // (without a graphics card there would be no time left between two pictures)
 await p.waitForFunction('!__bn.app.spare', undefined, { timeout: 60000 });
 must(
   await js(`import('/src/game/atlas.ts').then((A) => { A.expectCountry(__bn.app, __bn.game.g.done); return __bn.app.spare() === true; })`),
