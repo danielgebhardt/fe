@@ -366,7 +366,7 @@ export function featsAt(b: Battle, u: Unit, x: number, y: number): Feat[] {
   if (on(ringing(b))) out.push({ k: 'silence' });
   if (on(tillers(b))) out.push({ k: 'moor' });
   if (g.kind === 'moot' && u.lead && g.x === x && g.y === y && wonOver(b).length >= g.need) out.push({ k: 'speak' });
-  for (const [i, j] of piles(b, x, y)) if (rolls(b, i, j).hits.filter((v) => v.side === 'enemy').length > 1) out.push({ k: 'roll', x: i, y: j });
+  for (const [i, j] of piles(b, x, y)) if (rolls(b, i, j).hits.some((v) => v.side === 'enemy')) out.push({ k: 'roll', x: i, y: j });
   for (const v of b.units) {
     if (dist(v, { x, y }) !== 1) continue;
     if (canSway(u, v)) out.push({ k: 'sway', v });

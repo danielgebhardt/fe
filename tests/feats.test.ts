@@ -586,7 +586,17 @@ describe('what comes home from it', () => {
   it('nobody who joins keeps what they only had as a foe or a lord', () => {
     const u = hero('garrick'),
       plain = JSON.stringify({ ...u, side: 'player' });
-    Object.assign(u, { side: 'enemy', ai: 'hold', lord: { ear: 'edda', words: 1, heard: [] }, hunts: true, leaves: 0.5, clever: true, home: true, post: true });
+    Object.assign(u, {
+      side: 'enemy',
+      ai: 'hold',
+      lord: { ear: 'edda', words: 1, heard: [] },
+      hunts: true,
+      leaves: 0.5,
+      clever: true,
+      home: true,
+      post: true,
+      firm: true,
+    });
     joined(u);
     expect(JSON.parse(JSON.stringify(u))).toEqual(JSON.parse(plain));
   });

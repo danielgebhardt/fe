@@ -896,7 +896,7 @@ export function verdict(b: Battle): 'won' | 'lost' | undefined {
   const g = b.goal,
     foesLeft = b.units.filter((u) => u.side === 'enemy' && u.hp > 0 && !u.carriedBy);
   if (g.kind === 'rout' && !foesLeft.length && !b.flags.more) return 'won';
-  if (g.kind === 'boss' && !foesLeft.some((u) => u.boss)) return 'won';
+  if (g.kind === 'boss' && b.units.some((u) => u.boss) && !foesLeft.some((u) => u.boss)) return 'won'; // (one who has yet to come hasn't been beaten)
   if (g.kind === 'hold' && (b.turn > g.turns || (!foesLeft.length && !b.flags.more))) return 'won';
   if (g.kind === 'leave' && !behind(b).length) return 'won';
   if (g.kind === 'bring') {

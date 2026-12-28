@@ -38,7 +38,7 @@ const c18: Def = {
     '     +   +     ',
     '       V       ',
     ' k           m ',
-    ' a   + 1 +   x ',
+    '     + 1 +     ',
     '      + +      ',
     '               ',
     '               ',
@@ -103,8 +103,9 @@ const c18: Def = {
       who: [
         ['h', 0, 8],
         ['r', 1, 7],
+        ['a', 1, 9],
       ],
-      crowd: [['k', 1, 9]],
+      crowd: [['k', 1, 8]],
       note: 'The door in the west flies open.',
     },
     {
@@ -112,8 +113,9 @@ const c18: Def = {
       who: [
         ['m', 14, 8],
         ['b', 13, 7],
+        ['x', 13, 9],
       ],
-      crowd: [['a', 13, 9]],
+      crowd: [['a', 13, 8]],
       note: 'And there is the one in the east.',
     },
     {
@@ -388,8 +390,8 @@ const c20: Def = {
   ],
   marks: [
     '                  ',
-    '           T      ',
-    '         pk x     ',
+    '          kTk     ',
+    '         p k x    ',
     '      c  m     c  ',
     '                  ',
     '        m         ',
@@ -474,7 +476,7 @@ const c20: Def = {
   orders: { by: 'trent', n: 2 },
   waves: [
     {
-      turn: 3,
+      turn: 4,
       who: [
         ['f', 0, 13],
         ['h', 0, 12],
@@ -485,18 +487,18 @@ const c20: Def = {
     {
       turn: 5,
       who: [
+        ['m', 8, 0],
+        ['h', 7, 0],
+      ],
+    },
+    {
+      turn: 6,
+      who: [
         ['f', 17, 16],
         ['c', 17, 13],
       ],
       crowd: [['f', 17, 17]],
       note: 'And there are more of them in the east.',
-    },
-    {
-      turn: 6,
-      who: [
-        ['m', 8, 0],
-        ['h', 7, 0],
-      ],
     },
   ],
   goal: { kind: 'save', id: 'trent', most: 2 },
@@ -766,7 +768,7 @@ const s13: Def = {
   ],
   marks: [
     '                 ',
-    '       s B s     ',
+    '       s   s     ',
     '      v     v    ',
     '    A         J  ',
     '      g          ',
@@ -809,8 +811,8 @@ const s13: Def = {
       sworn: true,
       face: 'stroud',
       ai: 'wait',
-      sight: 5,
-      plus: { hp: 16, def: 5, res: 8, spd: 2 },
+      sight: 6,
+      plus: { hp: 22, def: 8, res: 10, spd: 3 },
     },
   },
   waves: [
@@ -819,16 +821,20 @@ const s13: Def = {
       who: [
         ['v', 0, 6],
         ['g', 16, 5],
+        ['s', 5, 0],
       ],
       note: 'More wings come over the ridge.',
     },
     {
-      turn: 4,
+      turn: 3,
       who: [
+        ['B', 8, 0],
+        ['s', 7, 0],
+        ['s', 9, 0],
         ['g', 0, 9],
-        ['s', 16, 8],
       ],
       crowd: [['v', 0, 11]],
+      scene: 's13d',
     },
   ],
   house: {
@@ -847,7 +853,7 @@ const s13: Def = {
   },
   goal: { kind: 'boss' },
   goalText: 'Bring Captain Stroud down',
-  how: "The four riders with a small house over their head are Rhosyn's old wing. When she is right beside one of them she can choose Whistle, and the wyvern takes its rider home. If their captain falls, those who are still in the air wake up as well.",
+  how: "Their captain isn't there yet. He comes over the ridge after your third turn. The four riders with a small house over their head are Rhosyn's old wing. When she is right beside one of them she can choose Whistle, and the wyvern takes its rider home. If their captain falls, those who are still in the air wake up as well.",
   lose: 'Lost if more than two of the old wing are struck down, or if Tamsin falls.',
   lostText: 'Rhosyn has landed. She takes off her gloves and puts them on a stone, one beside the other. "That\'s enough," she says. "That\'s enough now."',
   prize: {
