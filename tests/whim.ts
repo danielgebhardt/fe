@@ -113,6 +113,7 @@ function sound(g: Game): string[] {
       const over = Object.entries(u).flatMap(([k, v]) => (v === undefined || OF_THEIR_OWN.has(k) ? [] : [k]));
       if (over.length || u.done || u.spent) out.push(`${u.id} brings something home that belongs to one battle: ${over.join()}`);
       if (u.hp !== u.stats.hp) out.push(`${u.id} is still hurt at home`);
+      if (u.stored !== undefined && !(u.stored > 0 && R.stores(u))) out.push(`${u.id} still has ${u.stored} put aside at home`);
     }
   if (g.co.gold < 0) out.push('less than no gold');
   for (const c of [...g.co.convoy, ...[...g.co.units, ...g.away].flatMap((u) => u.items)])
@@ -127,6 +128,7 @@ function field(b: Battle): string[] {
   for (const u of b.units) {
     if (!Number.isInteger(u.hp) || u.hp > u.stats.hp || u.hp < 0) out.push(`${u.id} has ${u.hp} of ${u.stats.hp} health`);
     if (u.exp < 0 || u.exp >= 100 || u.level > 20) out.push(`${u.id} has ${u.exp} experience at level ${u.level}`);
+    if (u.stored !== undefined && !(u.stored > 0 && R.stores(u))) out.push(`${u.id} has put aside ${u.stored} at level ${u.level}`);
     if (Object.values(u.stats).some((n) => !Number.isFinite(n))) out.push(`${u.id} has a number that is none`);
     if (u.items.some((c) => !(c.uses > 0))) out.push(`${u.id} holds something that is used up`);
     if (u.side === 'player' && u.items.length > ROOM) out.push(`${u.id} carries ${u.items.length} things`);

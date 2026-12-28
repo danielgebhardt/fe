@@ -24,6 +24,7 @@ export type Unit = {
   cls: string;
   level: number;
   exp: number;
+  /** what the lead has learned at the last level of the first class: no crest helps her, so it waits for her (`stores`) */ stored?: number;
   stats: Stats;
   hp: number;
   grow?: Stats;

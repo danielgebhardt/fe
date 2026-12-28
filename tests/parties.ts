@@ -10,7 +10,7 @@ import { FLOORS } from '../src/story/tower.ts';
 import { CAST } from '../src/story/cast.ts';
 
 /** what belongs to a person; everything else on them belongs to one battle and has to stay there */
-export const OF_THEIR_OWN = new Set([...Object.keys(hero('tamsin')), 'wins', 'fights', 'look', 'mov']);
+export const OF_THEIR_OWN = new Set([...Object.keys(hero('tamsin')), 'wins', 'fights', 'look', 'mov', 'stored']);
 const everybody = (g: Game) => [...g.co.units, ...(g.away ?? [])];
 /** who falls for good: they leave their things in the wagon */
 function falls(g: Game, id: string) {
@@ -65,8 +65,9 @@ export const PARTIES: Record<string, (g: Game) => void> = {
     g.co.gold = 90000;
     for (const u of everybody(g)) {
       if (CLASSES[u.cls]!.to && !u.lead) promote(u, CLASSES[u.cls]!.to![u.id.length % CLASSES[u.cls]!.to!.length]!);
-      u.level = 19;
-      u.exp = 99;
+      // (the lead is at the last level already, so that what she learns is put aside)
+      u.level = u.lead && CLASSES[u.cls]!.tier === 1 ? 20 : 19;
+      u.exp = u.level === 20 ? 0 : 99;
       const best = Object.values(ITEMS).filter((i) => i.mt && !i.only && canUse(u, i));
       if (best[0] && u.items.length < ROOM) u.items.push(carried(best.sort((p, q) => q.mt! - p.mt!)[0]!.id));
     }
@@ -111,6 +112,6 @@ export function party(id: string, kind: string): Game {
 }
 /** `e2e/closing.ts` plays each of these on every pull request: every battle with a company that makes trouble, and its dice; then the games of older versions */
 export const CASES =
-  'p0:older:1 c1:plain:2 s1:full:3 c2:worn:4 c3:half:5 s2:others:6 c4:worn:7 s3:full:8 c5:others:9 c6:half:10 c7:full:11 s4:worn:12 c8:others:13 c9:half:14 s5:worn:15 c10:full:16 s6:high:17 c11:worn:18 s7:others:19 c12:others:20 c13:half:21 s8:full:22 t1:plain:23 t2:worn:24 t3:half:25 t4:full:26 c3:kept:27 c6:kept:28 c8:kept:29 c9:kept:30 c11:kept:31 c13:kept:32 s8:kept:33 c14:high:34 c15:half:35 c16:others:36 c17:half:37 s9:high:38 s10:others:39 s11:full:40 c18:half:45 s12:worn:46 c19:others:47 s13:worn:48 c20:high:49 s14:full:50 c17:kept:60 t5:high:56 t6:worn:42 t7:full:43 t8:half:44'.split(
+  'p0:older:1 c1:plain:2 s1:full:3 c2:worn:4 c3:half:5 s2:others:6 c4:worn:7 s3:full:8 c5:others:9 c6:half:10 c7:full:11 s4:worn:12 c8:others:13 c9:half:14 s5:worn:15 c10:full:16 s6:high:17 c11:worn:18 s7:others:19 c12:others:20 c13:half:21 s8:full:22 t1:plain:23 t2:worn:24 t3:half:25 t4:full:26 c3:kept:27 c6:kept:28 c8:kept:29 c9:kept:30 c11:kept:31 c13:kept:32 s8:kept:33 c14:high:34 c15:half:35 c16:others:36 c17:half:37 s9:high:38 s10:others:39 s11:full:40 c18:half:45 s12:worn:46 c19:others:47 s13:worn:48 c20:high:49 s14:full:50 c17:kept:60 t5:high:56 t6:worn:42 t7:full:43 t8:half:44 c13:high:45 c16:alone:46'.split(
     ' ',
   );

@@ -1,6 +1,6 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
-import { cls, gain, grow, pair, perfect, promote, rested, verdict, whyLost, witnessed } from '../rules/battle.ts';
+import { cls, gain, grow, pair, perfect, promote, rested, unstore, verdict, whyLost, witnessed } from '../rules/battle.ts';
 import { carried, hero, joined, MOST_SHORT, onTheWay, start, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
@@ -121,6 +121,7 @@ function person(u: Unit, was: Unit = CAST[u.id] ? hero(u.id) : hero('tamsin')) {
   u.items = things(u.items);
   sound<object>(u, { name, level, exp, stats: { ...stats }, hp, wexp: { ...wexp }, side, x, y, done, spent });
   sound(u.stats, stats);
+  if (u.stored !== undefined && !(Number.isFinite(u.stored) && u.stored > 0)) delete u.stored;
 }
 /** the battles that must have been won, going by where the company is */
 function wonBy(g: Game): string[] {
@@ -329,6 +330,8 @@ export function raise(g: Game, p: Place): string | undefined {
   const u = g.co.units.find((v) => v.id === p.raises);
   if (!u || CLASSES[u.cls]!.tier === 2) return;
   promote(u, CLASSES[u.cls]!.to![0]!);
+  unstore(u);
+  u.hp = u.stats.hp;
   return u.id;
 }
 /** the company as a battle needs it in which those who went away come back */

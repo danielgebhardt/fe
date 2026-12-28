@@ -71,6 +71,7 @@ export const TOPICS: Topic[] = [
     text: () => [
       p('A new level takes 100 experience. The stronger the foe, the more there is to learn, and whoever strikes the last blow learns the most.'),
       p('Somebody of level 10 or higher can be promoted with a ', b("Knight's Crest"), '. They get stronger at once, and begin again at level 1.'),
+      p('Nobody gets past level 20 in the same class. Tamsin has no use for a crest, so what she learns at level 20 is saved up for her and counts later.'),
       p('After a promotion people learn less than half as fast, so those who joined late can still catch up.'),
     ],
   },

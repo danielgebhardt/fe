@@ -188,7 +188,7 @@ export const seats = (d: Def, lost: string[]): number =>
 /** who was hurt in the scene before this battle and stays out of it */
 export const hurt = (d: Def, units: { id: string }[]): string | undefined => d.absent?.find((id) => units.some((u) => u.id === id));
 export const MOST_SHORT = 9;
-/** how many people this company is short of, at most `MOST_SHORT`: too few are left to fill the places of the battle. Only where there is a crowd, and whoever could come but stays at home doesn't count. */
+/** how many people this company is short of, at most `MOST_SHORT`: too few are left to fill the places of the battle. Only where there is a crowd, and whoever could come but stays at home doesn't count. Those who come back in the middle of it (`Company.back`) fill no place at the beginning. */
 export function few(d: Def, units: { id: string }[], lost: string[]): number {
   if (!d.crowd) return 0;
   const there = new Set([...units.map((u) => u.id), ...Object.values(d.start)].filter((h) => !lost.includes(h))),
@@ -238,7 +238,11 @@ export function start(
   const open = spare(d, lost).filter((p) => !Object.values(spots ?? {}).some((q) => q[0] === p[0] && q[1] === p[1]));
   if (d.split !== undefined) deal(d.split, rest, open, Object.values(fixed));
   const placed = new Set<string>(),
-    short = few(d, co.units, lost);
+    short = few(
+      d,
+      co.units.filter((u) => !co.back?.includes(u.id)),
+      lost,
+    );
   for (const u of rest) {
     const own = spots?.[u.id],
       p = own ?? open.shift();
@@ -331,7 +335,7 @@ function doubles(b: Battle, d: Def, co: Company) {
     const p = at[i];
     if (!p) break;
     const v = structuredClone(u);
-    Object.assign(v, { id: `double:${u.id}`, name: `Not ${u.name}`, side: 'enemy', x: p[0], y: p[1], lead: undefined, ai: 'charge' });
+    Object.assign(v, { id: `double:${u.id}`, name: `Not ${u.name}`, side: 'enemy', x: p[0], y: p[1], lead: undefined, stored: undefined, ai: 'charge' });
     // (what belongs to one person alone would lie dead in another's hands)
     v.items = v.items
       .map((c) => (ITEMS[c.id]!.only === u.id ? carried('steelsword') : c))

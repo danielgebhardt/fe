@@ -68,7 +68,10 @@ describe('every company in every battle', () => {
             sight: 3,
             hp: 1,
           } satisfies Partial<Unit>);
-        const people = [...g.co.units, ...g.away].map((u) => u.id);
+        const people = [...g.co.units, ...g.away].map((u) => u.id),
+          // (nobody of the company is in a tale, and nothing that happens in it reaches the one at home)
+          lead = (BATTLES[id]!.guests ? g.co : b).units.find((u) => u.lead)!;
+        lead.stored = 230;
         g.battle = undefined;
         homecoming(g, b);
         for (const u of [...g.co.units, ...g.away]) {
@@ -76,6 +79,16 @@ describe('every company in every battle', () => {
           expect(over, `${at}: ${u.id} brings home what belongs to one battle`).toEqual([]);
           expect([u.done, u.spent, u.hp, u.side], `${at} ${u.id}`).toEqual([false, 0, u.stats.hp, 'player']);
           expect(u.items.length, `${at} ${u.id}`).toBeLessThanOrEqual(ROOM);
+        }
+        expect(g.co.units.find((u) => u.lead)!.stored, `${at}: what was put aside`).toBe(230);
+        expect(repair(plain(g), 1)!.co.units.find((u) => u.lead)!.stored, `${at}: and in the kept game`).toBe(230);
+        for (const no of [null, -5, 0, 'x', {}]) {
+          const h = plain(g);
+          Object.assign(
+            h.co.units.find((u) => u.lead)!,
+            { stored: no },
+          );
+          expect(repair(h, 1)!.co.units.find((u) => u.lead)!.stored, `${at}: ${JSON.stringify(no)} put aside`).toBeUndefined();
         }
         for (const id2 of people) expect([...g.co.units, ...g.away].filter((u) => u.id === id2).length, `${at}: ${id2} is home once`).toBe(1);
       }
