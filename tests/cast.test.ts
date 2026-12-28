@@ -262,12 +262,12 @@ describe('who speaks', () => {
     it(`${id}: nobody speaks who may have fallen before`, () =>
       expect(loose(SCENES[id]!, new Set([...safe, ...pair(id), ...(COMES[id] ?? []), ...theirs(id), ...(NOT_YET.get(id) ?? [])]))).toEqual([]));
   for (const [id, sure] of during) it(`${id}: every line has somebody to say it`, () => expect(loose(SCENES[id]!, sure)).toEqual([]));
-  it('from chapter 21 on nobody is mentioned by name who may be gone, unless the scene asks first', () => {
+  it('nobody is mentioned by name who may be gone, unless the scene asks first: from chapter 21 on, and in what friends tell each other at any time', () => {
     const mortal = Object.keys(CAST).filter((h) => !CAST[h]!.plot && h !== 'tamsin'),
       called = (h: string) => new RegExp(`\\b${CAST[h]!.name.replace(/^(Sir|Dame|Lord|Lady) /, '').split(' ')[0]}\\b`),
       wrong: string[] = [];
     let asked = 0;
-    for (const [id, text] of Object.entries(PART_E_SCENES)) {
+    for (const [id, text] of [...Object.entries(PART_E_SCENES), ...Object.entries(SCENES).filter(([q]) => q.includes('+'))]) {
       const ifs: string[] = [];
       for (const l of text.split('\n')) {
         if (l.startsWith('if ')) ifs.push(l);
@@ -275,13 +275,52 @@ describe('who speaks', () => {
         const m = /^([\w:|]+)(?:\(\w+\))?: (.*)/.exec(l),
           said = m ? m[2]! : l.startsWith('> ') ? l : '';
         for (const h of mortal)
-          if (called(h).test(said) && !(m && m[1]!.split('|').includes(h)))
+          if (called(h).test(said) && !(m && m[1]!.split('|').includes(h)) && !id.split(/[+:]/).includes(h) /* (the two friends are both there) */)
             if (ifs.some((q) => q.includes(h))) asked++;
             else if (!during.get(id)?.has(h)) wrong.push(`${id}: ${l}`);
       }
     }
     expect(wrong).toEqual([]);
     expect(asked).toBeGreaterThan(5);
+  });
+  it('whoever the company met in a side battle speaks in the story only where it has been asked whether there was one', () => {
+    // where everybody of the towns is heard: in the scenes of which battles
+    const met = new Map<string, Set<string>>(),
+      speakers = (text: string) =>
+        [...text.matchAll(/^([\w|]+)(?:\(\w+\))?: /gm)].flatMap((m) => m[1]!.split('|')).filter((q) => !CAST[q] && !q.startsWith('villager')),
+      of = (d: Def) =>
+        [d.before, d.opening, d.after, ...(d.waves ?? []).map((w) => w.scene), ...(d.talks ?? []).map((t) => t.scene)].filter((q) => q && SCENES[q]);
+    for (const id of WHOLE) for (const s of of(BATTLES[id]!)) for (const q of speakers(SCENES[s!]!)) met.set(q, (met.get(q) ?? new Set()).add(id));
+    for (const id of WHOLE)
+      for (const f of Object.values(BATTLES[id]!.foes)) if (f.face && !CAST[f.face]) met.set(f.face, (met.get(f.face) ?? new Set()).add(id));
+    const wrong: string[] = [];
+    let asked = 0;
+    for (const id of WHOLE.filter((q) => !byBattle(q)!.side))
+      for (const s of of(BATTLES[id]!)) {
+        const ifs: string[] = [];
+        for (const l of SCENES[s!]!.split('\n')) {
+          if (l.startsWith('if ')) ifs.push(l);
+          else if (l === 'fi') ifs.pop();
+          for (const q of speakers(l)) {
+            const before = WHOLE.slice(0, WHOLE.indexOf(id)).filter((w) => met.get(q)!.has(w)),
+              sides = before.filter((w) => byBattle(w)!.side);
+            if (!sides.length || sides.length < before.length) continue;
+            if (sides.some((w) => ifs.includes(`if won:${w}`))) asked++;
+            else wrong.push(`${s}: ${l}`);
+          }
+        }
+      }
+    expect(wrong).toEqual([]);
+    expect(asked).toBeGreaterThan(2);
+  });
+  it('what somebody reads out again later is what stood there the first time', () => {
+    const quoted = (text: string) => [...text.matchAll(/"([^"]+)"/g)].map((m) => m[1]!),
+      wall = SCENES.c10w!;
+    for (const q of [...quoted(SCENES.c21a!), ...quoted(SCENES.c25c!)]) expect(wall, q).toContain(q.replace(/\.$/, ''));
+    expect(quoted(SCENES.c21a!).length).toBeGreaterThan(2);
+    for (const s of ['c25n', 'c25l'])
+      for (const q of quoted(SCENES[s]!))
+        expect(Object.values(SCENES).filter((t) => t.toLowerCase().includes(q.toLowerCase().replace(/\.$/, ''))).length, q).toBeGreaterThan(2);
   });
   it('the first who can says a line meant for several, and nobody says it if none can', () => {
     const t = 'if hob\nhob: Here.\nelse\nedda: He was here.\nfi\nhob|edda(sad): One of us.\nleft hob|edda\nhob: Alone.',

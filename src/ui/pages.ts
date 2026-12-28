@@ -5,7 +5,7 @@ import { itemRow, weaponFacts } from './cards.ts';
 import { sign } from '../art/icons.ts';
 import { sfx } from '../audio/sfx.ts';
 import { armed, canDrink, canUse, cls, drink, isWeapon, item, promote, trades } from '../rules/battle.ts';
-import { CLASSES, type Item } from '../rules/data.ts';
+import { CLASSES, type Item, type Stat } from '../rules/data.ts';
 import { CAST } from '../story/cast.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { ask } from './ask.ts';
@@ -160,7 +160,9 @@ export const why = (u: Unit, c: Carried) => {
             : cls(u).tier === 2
               ? `${u.name} has been promoted already.`
               : `${u.name} has to reach level 10 first.`
-          : 'Not now.';
+          : i.use === 'boost'
+            ? `${u.name}'s ${BOOST[i.stat!]} can't get any higher${cls(u).to?.some((k) => CLASSES[k]!.cap[i.stat as Stat] > u.stats[i.stat as Stat]) ? ' before a promotion' : ''}.`
+            : 'Not now.';
 };
 /** which way to go at a promotion: what it brings, and also what it costs, before anybody says yes */
 export function choosePath(app: App, u: Unit, pick: (to: string) => void) {

@@ -140,8 +140,16 @@ function stroll(b: Battle, u: Unit, wait: Order): Order {
   const stop = reach(b, u).stop,
     low = ebb(b),
     sands = floods({ ...b, rows: low }),
-    bare = { ...b, rows: low.map((r, y) => [...r].map((c, x) => (sands.has(`${x},${y}`) ? 'w' : c === 'P' ? '#' : c)).join('')) },
-    far = reach(bare, u, { steps: 98, ignore: true }).all;
+    // (a foe who stands still is a wall, as long as there is another way: else somebody waits before a bridge for ever)
+    walls = new Set(b.units.filter((v) => v.hp > 0 && !v.carriedBy && foes(u, v) && (v.ai === 'halt' || v.ai === 'hold')).map((v) => `${v.x},${v.y}`)),
+    land = (shut: Set<string>) => ({
+      ...b,
+      rows: low.map((r, y) => [...r].map((c, x) => (shut.has(`${x},${y}`) || c === 'P' ? '#' : sands.has(`${x},${y}`) ? 'w' : c)).join('')),
+    }),
+    all = (m: Battle) => reach(m, u, { steps: 98, ignore: true }).all,
+    round = land(walls),
+    bare = walls.size && all(round).has(key(b, ...u.to)) ? round : land(new Set()),
+    far = all(bare);
   if (!far.has(key(b, ...u.to))) return wait;
   const way = path(bare, far, ...u.to),
     wet = (x: number, y: number) => b.rows[y]![x] !== '~' && sands.has(`${x},${y}`),

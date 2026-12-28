@@ -15,6 +15,7 @@ import {
   load,
   mended,
   newcomers,
+  welcome,
   newest,
   part,
   raise,
@@ -32,7 +33,7 @@ import { recapPage } from '../ui/help.ts';
 import { atHome } from '../story/script.ts';
 import { whyLost, witnessed } from '../rules/battle.ts';
 import { ITEMS } from '../rules/data.ts';
-import { carried, hero, returning, start } from '../rules/setup.ts';
+import { carried, hero, start } from '../rules/setup.ts';
 import { BATTLES } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
 import type { Battle } from '../rules/types.ts';
@@ -341,7 +342,7 @@ export class Campaign {
           d = BATTLES[id]!,
           p = byBattle(id);
         if (part === 'before') {
-          for (const h of p.joins ?? []) if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) g.co.units.push(hero(h));
+          welcome(g, p.joins ?? [], hero);
           if (d.before && !g.done.includes(id) && this.heard !== id) await talk(this.app, d.before);
           if ((await this.battle(g, false, picked)) === 'title') return;
           continue;
@@ -380,11 +381,7 @@ export class Campaign {
   /** the end of a chapter: who leaves, what was earned */
   private async settle(g: Game, id: string) {
     const p = byBattle(id);
-    let came: string | undefined;
-    for (const h of newcomers(g, id)) {
-      g.co.units.push(returning(h)); // (`leaves` has emptied their bags before)
-      came = h;
-    }
+    let came = welcome(g, newcomers(g, id)).at(-1);
     for (const h of p.leaves ?? []) {
       const i = g.co.units.findIndex((u) => u.id === h);
       if (i >= 0) {

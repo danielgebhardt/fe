@@ -1,0 +1,79 @@
+/** Foes who keep up with a company that is ahead of the story. Whoever plays every side battle and the tower is four or five levels ahead late in the game; without this nothing there could hurt them any more. */
+import { cls } from './battle.ts';
+import type { Unit } from './types.ts';
+
+/** how far somebody has come: a promotion begins at level 1 again */
+export const rank = (u: Unit) => u.level + (cls(u).tier === 2 ? 10 : 0);
+/** the middle of the best eight of a company, or of as many as there are */
+export const best = (units: Unit[], by: (u: Unit) => number = rank, n = 8): number => {
+  const all = units
+    .map(by)
+    .sort((p, q) => q - p)
+    .slice(0, n);
+  return all.length ? all.reduce((s, r) => s + r, 0) / all.length : 0;
+};
+/** what somebody is worth in a fight. Not by level: somebody at level 20 who has never been promoted is far stronger than one at level 1 of the second class, or far weaker, depending on when that one was promoted. */
+export const might = ({ stats: s }: Pick<Unit, 'stats'>) => s.pow + s.skl + s.spd + s.def + s.res + s.hp / 4;
+/**
+ * The might of the best eight of a company that plays nothing but the story when it gets to this battle (`tools/levels.ts` measures it); a side battle or a floor of the tower counts as the chapter that comes next. A battle that isn't here is the same for everybody:
+ * everything before chapter 10, tales with people of their own, and the floor where the company meets itself.
+ * The second number is how much the foes make of it: less where somebody has to be kept alive who doesn't grow along, more where a strong company had it too easy (`tools/measure.ts`).
+ */
+export const PACE: Record<string, [at: number, share?: number]> = {
+  c10: [68, 0.4],
+  s6: [72, 0.4],
+  c11: [72, 0.4],
+  s7: [74.5, 0.4],
+  c12: [74.5, 0.4],
+  c13: [74.5, 0.4],
+  s8: [87.5],
+  c14: [87.5],
+  s9: [93.5],
+  c15: [93.5],
+  s10: [97.5],
+  t5: [97.5],
+  t6: [97.5],
+  t8: [97.5],
+  c16: [97.5, 1.4],
+  s11: [100],
+  c17: [100],
+  c18: [104],
+  s13: [105.5],
+  c19: [105.5, 0.4],
+  c20: [107.5, 2],
+  s14: [109, 1.5],
+  c21: [109],
+  s15: [111, 0.4],
+  t9: [111],
+  t10: [111],
+  t11: [111],
+  t12: [111],
+  c22: [111, 0.6],
+  c23: [112.5],
+  c24: [113.5, 1.3],
+  c25: [115.5],
+  c26: [116],
+};
+/** so much more of it makes the foes one step better, and more than so many steps would make other people of them */
+export const STEP = 3,
+  MOST_AHEAD = 9;
+/** how many steps better the foes of a battle are for this company; nothing for whoever is where the story expects them */
+export const ahead = (id: string, units: Unit[], /** people the battle has places for */ slots = 8): number => {
+  const [at, share = 1] = PACE[id] ?? [Infinity];
+  // (whoever has lost many people has a few very good ones left, and enough to worry about)
+  if (units.length < Math.min(8, slots)) return 0;
+  return Math.min(MOST_AHEAD, Math.max(0, Math.round(((best(units, might) - at) / STEP) * share)));
+};
+/** The stretch that is hardest for whoever goes straight through the story: below this, a side battle first is good advice (halfway between a company that has played everything and one that hasn't). */
+export const HARD: Record<string, number> = { c5: 48, c6: 52, c7: 58, c8: 64, c9: 68 };
+export const behind = (id: string, units: Unit[]): boolean => best(units, might) < (HARD[id] ?? 0);
+/** what a foe gets for each step: about what somebody of the company learns with a level */
+export function harden(u: Unit, n = 0): Unit {
+  if (!n || u.side !== 'enemy' || u.iron) return u;
+  const half = Math.ceil(n / 2);
+  u.stats.hp += 2 * n;
+  u.stats.skl += n;
+  for (const s of ['pow', 'spd', 'def', 'res'] as const) u.stats[s] += half;
+  u.hp = u.stats.hp;
+  return u;
+}

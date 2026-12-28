@@ -31,7 +31,7 @@ export const FATES: Record<string, Fate> = {
   },
   wystan: {
     as: 'Wystan Fell, captain of Dunmere',
-    text: 'The garrison of Dunmere asked him to be its captain. He said that he would think about it, and they waited, since they knew him. The gate of Dunmere stands open during the day. He says that one can see better that way who is coming.',
+    text: 'The garrison of Dunmere asked him to be its captain. He said that he would think about it, and they waited, since they knew him. The gate of Dunmere stands open during the day. He says that way you can see better who is coming.',
   },
   linnet: {
     as: 'Linnet, Sister of no house at all',
@@ -180,6 +180,31 @@ export const TOGETHER: Record<string, string> = {
 };
 /** those who didn't walk along, and what they are called */
 export const OTHERS: [face: string, name: string, text: string][] = [
+  [
+    'pask',
+    'Commodore Pask',
+    'He has a desk at the landing of Calloway, and a very long book. It says who went home, on which boat, and at what minute. Whoever is looking for somebody goes to him first. He has asked for a second chair, because people sit down when he finds the name.',
+  ],
+  [
+    'maule',
+    'Lord Maule and his son',
+    'He rode to Calloway without a single soldier and fetched his son home. They did not talk on the way. At the last inn the old man asked him what he thought about it all, and then he listened until it got light. It was the first time, and it was not the last.',
+  ],
+  [
+    'locke',
+    'Wenna Locke',
+    "She has forty-four names on a list, and a room for each of them, in the house where her court used to be. Whoever has no home to go back to can live there. They may all come and go as they like. She writes it down, but she doesn't ask why.",
+  ],
+  [
+    'kerr',
+    'Aldith Kerr',
+    "She came to a lecture of Emeric's and sat in the last row. Afterwards she asked him for the rest of the line, and he read it to her. She was quiet for a long time. Then she asked if she might wash the ink pots, and she has done it every day since.",
+  ],
+  [
+    'pomfret',
+    'Baron Pomfret',
+    'He got his keep back, with a bill for everything that had been broken in it. He has rented it out for weddings. He counts the spoons himself, and it is said that he has cried twice.',
+  ],
   [
     'osric',
     'Osric',

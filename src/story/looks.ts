@@ -288,12 +288,12 @@ export const BOSSES: Record<string, Look> = {
     skin: 'skin',
     hair: 'hairsilver',
     style: 'crop',
-    beard: 'full',
+    beard: 'mustache',
     hat: 'none',
     metal: 'steel',
-    main: 'violet',
+    main: 'slate',
     trim: 'gold',
-    cape: 'violet',
+    cape: 'slate',
     sash: 'white',
     eyes: 'light',
     broad: 1.42,
@@ -1245,9 +1245,9 @@ export function toolOf(id: string | undefined, cls: string): [Tool, ToolLook] {
           ? ['greatsword', fine]
           : ['sword', i.id === 'windsword' ? { blade: 'ice', trim: 'gold' } : fine];
     case 'lance':
-      return i.id === 'javelin' ? ['javelin', fine] : i.id === 'slimlance' ? ['spear', fine] : ['lance', fine];
+      return i.look === 'javelin' ? ['javelin', fine] : i.id === 'slimlance' ? ['spear', fine] : ['lance', fine];
     case 'axe':
-      return i.id === 'handaxe' ? ['handaxe', fine] : ['fighter', 'soldier'].includes(cls) ? ['axe', fine] : ['axe', fine];
+      return i.look === 'handaxe' ? ['handaxe', fine] : ['fighter', 'soldier'].includes(cls) ? ['axe', fine] : ['axe', fine];
     case 'bow':
       return ['bow', { grip: i.id.startsWith('silver') ? 'horsewhite' : i.id.startsWith('steel') ? 'iron' : 'wood' }];
     case 'staff':

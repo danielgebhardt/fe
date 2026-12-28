@@ -84,6 +84,9 @@ export const TERRAIN: Record<string, Terrain> = {
   '&': T('Log pile', 0, 0, X, X, X, X, X, { see: true }),
   '!': T('Fire', 0, 0, X, X, X, X, X),
   $: T('The First Banner', 0, 0, 1, 1, 1, 1, 1),
+  ';': T('The loose end', 0, 0, 1, 1, 1, 1, 1),
+  '[': T('Bookshelf', 1, 20, 2, 3, 3, 2, 2),
+  ')': T('People in the snow', 1, 10, 1, 1, 2, 1, 1),
   L: T("Lord's tent", 2, 10, 1, 1, 1, 1, 1, { heal: 10 }),
 };
 
@@ -171,6 +174,12 @@ W('slimlance', 'Slim Lance', 'lance', 'E', 5, 85, 10, 4, R1, 30, 450, 'Easy to a
 W('steellance', 'Steel Lance', 'lance', 'D', 10, 75, 0, 10, R1, 30, 480, 'Hits harder than iron, but it is heavy.');
 W('silverlance', 'Silver Lance', 'lance', 'A', 14, 75, 0, 10, R1, 20, 1200, 'A fine lance for an expert.');
 W('javelin', 'Javelin', 'lance', 'E', 6, 65, 0, 11, R12, 20, 400, 'Can be thrown at a foe two tiles away.', { look: 'javelin' });
+W('steeljavelin', 'Steel Javelin', 'lance', 'C', 9, 65, 0, 12, R12, 20, 1100, 'Can be thrown at a foe two tiles away. Heavier than most, and harder.', {
+  look: 'javelin',
+});
+W('silverjavelin', 'Silver Javelin', 'lance', 'A', 12, 70, 0, 11, R12, 15, 2200, 'Can be thrown at a foe two tiles away. For an expert.', {
+  look: 'javelin',
+});
 W('horselance', 'Horseslayer', 'lance', 'D', 7, 70, 0, 13, R1, 16, 1040, 'Strong against horses.', { eff: ['horse'] });
 W('keenlance', 'Keen Lance', 'lance', 'C', 10, 70, 30, 9, R1, 20, 1200, 'Lands critical hits often.');
 W('clifflance', 'Cliff Lance', 'lance', 'D', 8, 85, 5, 4, R1, 35, 1900, 'Light enough to hold in the wind. Strong against fliers.', { eff: ['fly'] });
@@ -178,6 +187,12 @@ W('ironaxe', 'Iron Axe', 'axe', 'E', 8, 75, 0, 10, R1, 45, 270, 'Strong, but eas
 W('steelaxe', 'Steel Axe', 'axe', 'D', 11, 70, 0, 12, R1, 30, 360, 'Hits very hard when it hits.');
 W('silveraxe', 'Silver Axe', 'axe', 'A', 15, 70, 0, 12, R1, 20, 1000, 'A fine axe for an expert.');
 W('handaxe', 'Hand Axe', 'axe', 'E', 7, 60, 0, 12, R12, 20, 300, 'Can be thrown at a foe two tiles away.', { look: 'handaxe' });
+W('steelhandaxe', 'Steel Hand Axe', 'axe', 'C', 10, 60, 0, 13, R12, 20, 1000, 'Can be thrown at a foe two tiles away. It comes back, more or less.', {
+  look: 'handaxe',
+});
+W('silverhandaxe', 'Silver Hand Axe', 'axe', 'A', 13, 65, 0, 12, R12, 15, 2000, 'Can be thrown at a foe two tiles away. For an expert.', {
+  look: 'handaxe',
+});
 W('hammer', 'Hammer', 'axe', 'D', 10, 55, 0, 15, R1, 20, 800, 'Strong against armored foes.', { eff: ['armor'] });
 W('halberd', 'Halberd', 'axe', 'D', 10, 60, 0, 15, R1, 18, 810, 'Strong against horses.', { eff: ['horse'] });
 W('keenaxe', 'Keen Axe', 'axe', 'C', 11, 65, 30, 11, R1, 20, 1000, 'Lands critical hits often.');

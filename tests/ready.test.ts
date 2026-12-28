@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { hero, start } from '../src/rules/setup.ts';
 import { equip, makesRoom, remedies, worry } from '../src/rules/ready.ts';
-import { catchUp, fresh, homecoming, rank, repair } from '../src/game/save.ts';
+import { catchUp, fresh, homecoming, repair } from '../src/game/save.ts';
+import { rank } from '../src/rules/pace.ts';
 import { carried } from '../src/rules/setup.ts';
 import { chance } from '../src/ui/odds.ts';
 import { suggest } from '../src/rules/suggest.ts';

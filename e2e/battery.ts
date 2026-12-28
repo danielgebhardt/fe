@@ -43,6 +43,9 @@ const opens = await js<number>(
   `(() => { const G = __bn.game, A = G.atlas; const t = performance.now(); const q = new A.constructor(__bn.app, G.g); const ms = performance.now() - t; q.close(); return ms; })()`,
 );
 must(opens < 150, `so the map opens at once (${opens.toFixed(0)} ms)`);
+await p.waitForFunction('!__bn.app.spare', undefined, { timeout: 20000 });
+const faces = await js<boolean[]>(`import('/src/art/faces.ts').then((m) => __bn.game.g.co.units.map((u) => m.painted(u.id)))`);
+must(faces.length > 4 && faces.every(Boolean), `and all ${faces.length} faces of the company are painted before anybody opens their page`);
 await p.reload();
 await p.waitForFunction('window.__bn?.ready');
 await js('(window.N = 0, __bn.app.stage.render = () => { N++; })');

@@ -105,7 +105,7 @@ const DRAW: Record<string, Draw> = {
       3,
     );
     b.line(10, 5, 14, 1, 1, m, 5);
-    if (i?.id === 'javelin') b.line(3, 10, 6, 13, 1, 'crimson', 3);
+    if (i?.look === 'javelin') b.line(3, 10, 6, 13, 1, 'crimson', 3);
     else b.line(7, 5, 11, 9, 1, 'gold', 3);
   },
   axe: (b, i) => {

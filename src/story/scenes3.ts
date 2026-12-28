@@ -157,7 +157,7 @@ right bargeman
 edda: How many people?
 bargeman: Ninety to a boat. There are three boats today, and the purser is on the last one. Grool, he's called.
 bargeman: He writes down everything. Who they are, whose land they're from and what they're for.
-bargeman: He takes their shoes, and their medicine. He says that they won't need them. He sells them at the next landing.
+bargeman: He takes their shoes, and their medicine. He says they won't need them. He sells them at the next landing.
 left finch
 finch(shock): Their *shoes*?
 if wren
@@ -172,7 +172,7 @@ left lucan
 lucan: Where is the next landing?
 bargeman: There isn't one. After the bend it's straight down to Calloway.
 bargeman: But you don't have to sink her. There's a tiller at the back. Put it over as far as it goes, and she runs into the mud and stays there.
-bargeman: And talk to the clerk, if you can. He's on the last boat with Grool. A lad with tin eyes.
+bargeman: And talk to the clerk, if you can. He's on the last boat with Grool. A boy with tin eyes.
 bargeman: He never says a word, and he's got the neatest writing I ever saw.
 left emeric
 emeric(shock): ...What do the tails look like? On the letters. Do they go down in a curl, like this?
@@ -201,7 +201,7 @@ tamsin: And two more are coming behind it. Go along both banks, and get on board
 if emeric
 emeric(shock): ...He's got so thin.
 fi
-> The purser puts his hand into his purse, and one hears it from both banks. All his men look up at once.
+> The purser puts his hand into his purse, and everybody hears it on both banks. All his men look up at once.
 `,
   c15t: `
 ${BOOKMARK}
@@ -266,7 +266,7 @@ emeric: I'm not reproaching you! I'm only...
 ambrose: I made a mistake in it on purpose. I never make mistakes. I thought that you'd see it, and that you'd know I didn't mean a word.
 emeric(shock): The second "whereas".
 ambrose(glad): You *saw* it!
-emeric(sad): I thought that you were tired.
+emeric(sad): I thought you were tired.
 > They both look at the river for a while.
 emeric: I came at you... no. *You* came at me with a spear.
 ambrose: I did, sir. I'm glad I missed. Are you hungry?
@@ -287,8 +287,8 @@ left lucan
 right tamsin
 lucan(shock): There are nine of them. I counted on five. ...What do I do with my hands?
 tamsin: What did your father do with his?
-lucan: He put them behind his back. I always thought that it looked calm.
-> He puts his hands behind his back and walks into the middle of the ring. From behind one can see that he is holding on to himself.
+lucan: He put them behind his back. I always thought it looked calm.
+> He puts his hands behind his back and walks into the middle of the ring. Whoever stands behind him can see that he is holding on to himself.
 lucan: I'm Lucan of Ferrers. My father is dead, and I've called this moot.
 lucan: Somebody is taking your people away, my lords, and we know who, and how, and how many.
 > It takes him a quarter of an hour. He leaves nothing out, not even the parts where he ran.
@@ -314,7 +314,7 @@ bg stones green gold
 song foe
 left bargeman
 right ambrose
-bargeman: That leaves five. Read it to them, lad. That's what we've come for.
+bargeman: That leaves five. Read it to them, son. That's what we've come for.
 > Ambrose opens the book. He has got as far as the third name when somebody at the back of the crowd takes off his cloak. Under it he has a sword.
 > Then another one does it, and another one. There are a lot of cloaks here for such a warm evening.
 left edda
@@ -324,7 +324,7 @@ tamsin(shock): They're looking at the *lords*.
 `,
   c16b: `
 tamsin: They want the lords, and they'll go through us to get there. Stand between them, and don't let up!
-tamsin: And *talk* to them! They have never listened to anybody in their lives, but I think that they're listening now.
+tamsin: And *talk* to them! They've never listened to anybody in their lives, but I think they're listening now.
 `,
   c16r: `
 > A rider in a white cloak comes down the road from the north, at a walk. He nods to the left and to the right, as if he had been invited.
@@ -359,13 +359,13 @@ ottilie: Very well. You aren't sure of yourselves, and you say so. The last man 
 right osgood
 osgood: What was that? Sixty? Sixty *geese*?
 > He gets told again, and louder.
-osgood(sad): ...Oh. I thought that they were all being rude to me. Nobody has come when I rang since July.
+osgood(sad): ...Oh. I thought they were all being rude to me. Nobody has come when I rang since July.
 `,
   c16o2: `
 left ambrose
 right osgood
 > Ambrose doesn't shout. He sits down on the grass and writes something on a sheet, in very large letters. Then he holds it up.
-osgood: "Peter Finlay. Joan Finlay. Martin Rook..." That's my gardener. That's my gardener and his girls!
+osgood: "Peter Finlay. Nell Finlay. Martin Rook..." That's my gardener. That's my gardener and his girls!
 ambrose: There are three more sheets, my lord. I can hold them up as long as you like.
 `,
   c16o3: `
@@ -396,7 +396,7 @@ cecily(shock): He hit me! He really meant *me*!
 `,
   c16y4: `
 right cecily
-cecily: My uncle says that we ought to wait and see. Then he can wait and see. I say yes.
+cecily: My uncle says we ought to wait and see. Then he can wait and see. I say yes.
 cecily: Did I say that loud enough? ...*Yes!*
 `,
   c16s1: `
@@ -508,11 +508,11 @@ lucan: North. The boats are up there, and the flour comes from there, and every 
 lucan: The regent has put a garrison in. A small one. One old knight holds the gate, they say, and he hasn't let through as much as a hen.
 > Tamsin has stopped eating.
 tamsin: ...What does he do when nobody comes?
-lucan(sad): They say that he walks along the wall in the evening, and counts the barricades.
+lucan(sad): They say he walks along the wall in the evening, and counts the barricades.
 `,
   // ================================================================ Chapter 17
   c17a: `
-bg h green morning
+bg h autumn morning
 song pass
 > October. There is frost on the grass. Forty wagons of flour stand in a row behind the last hill before the Old Watch.
 left finch
@@ -537,14 +537,14 @@ left emeric
 right tamsin
 emeric: And once he is down, you can't be the one who calls him back. I'm sorry. I've looked at it from every side.
 emeric: It takes somebody who gives up a place on the banner. You have none. You only hold the pole.
-tamsin(sad): I know. I've known it since the day Hob did it.
+tamsin(sad): I know. I've known it since the day we got Tolly back.
 > Nobody says anything. Edda looks at the pole, all the way up, and then at the fort.
 `,
   c17b: `
 garricktin: This road is closed, my lady.
 tamsin: Garrick! It's me!
 garricktin(sad): I know who it is. I have been told: "Hold the gate, and let nobody through." She was more careful with her words... this time.
-garricktin: She didn't say that I have to be quiet about it.
+garricktin: She didn't say I have to be quiet about it.
 garricktin: So. A troop comes up the western road on the third turn of the glass. The one from the east comes... later.
 garricktin(shut): And the wood of the side doors is old. I have put it in my report. Nobody reads my reports.
 edda(sad): He's *helping*.
@@ -554,7 +554,7 @@ garricktin(sad): Please don't come at me one at a time. I have taught most of yo
 left tamsin
 right garricktin
 tamsin: It's cold up here. Haven't they given you a blanket?
-garricktin: One has to ask for it. I can't... ask for things.
+garricktin: You have to ask for it. I can't... ask for things.
 tamsin(sad): Are you in there? The whole time?
 garricktin(shut): ...
 garricktin: You are dropping your shoulder, my lady.
@@ -562,7 +562,7 @@ tamsin(sad): I know.
 garricktin(sad): Then from the left. Quickly. Please.
 `,
   c17c: `
-bg fort green gold
+bg fort autumn gold
 song none
 > He sits against the gatepost. His sword has fallen on the stones, and his hand is still reaching for it.
 > He looks at the hand as if it belonged to somebody with bad manners.
@@ -571,7 +571,7 @@ right garricktin
 garricktin: You should stand farther back, my lady. I have been told to hold it. I am still... holding it.
 tamsin: Look up. Do you remember this one?
 > She tips the pole until a faded blue ribbon hangs in front of his face.
-garricktin(sad): Twenty years. ...I moved it up a little. So that you'd know that I still could.
+garricktin(sad): Twenty years. ...I moved it up a little. So that you'd know I still could.
 tamsin: Can you now?
 garricktin(sad): No.
 > His fingers have found the sword.
@@ -605,7 +605,7 @@ song home
 tamsin: That one's yours. You don't have to do anything with it.
 garrick: May I hold on to it for a few days? I haven't decided anything since June. I'd like to go about it slowly.
 black
-bg : green dusk
+bg : autumn dusk
 > In the evening the wagons go through the gate, one behind the other.
 if hurt:garrick
 > Garrick has been given a barrel to sit on, and a blanket. He had to ask for it. He counts the wagons.
@@ -648,7 +648,15 @@ fi
 fi
 left fallow
 fallow: You're too late for that, sir. They came at four in the morning. They've got every one of my horses.
+if saw:c22:found:jemfallow
+fallow(sad): I had two sons who would've stopped them. My Jem only came home on Sunday. He can hardly hold a cup yet, and his brother is still at the coast.
+else
+if won:c22
+fallow(sad): I had two sons who would've stopped them. I've been to Calloway for them, and I came home by myself.
+else
 fallow(sad): I had two sons who would've stopped them. They've gone to Calloway to swear. It's only for a week, they said.
+fi
+fi
 right tamsin
 tamsin: Which way did they ride?
 fallow: Over the stream and to the gap in the north. There isn't another way out. And they won't get far in a hurry, my horses don't like strangers.
@@ -666,15 +674,20 @@ right tamsin
 fallow: I can't pay you what that's worth. But I've got these.
 > She has brought two lances. One has a red band around it, and the other one has a blue one.
 fallow: They're my boys'. One rides on the near side, and the other one on the far side. Each of them is nothing special. But nobody's ever beaten the pair.
+if saw:c22:found:jemfallow
+tamsin: Won't Jem want his?
+fallow: He says he's never going to pick one up again. He wants to grow beans. Take them, dear.
+else
 tamsin: Don't you want to keep them until your sons come home?
 fallow(sad): Lances get stiff if nobody uses them. So do people. Take them, dear.
+fi
 if corbin&wystan
 left corbin
 right wystan
 corbin(glad): One for each of us! Which side do you want?
 wystan: The one where I can see what you're doing.
 corbin: And what do you say about Good Blanket?
-wystan: She's a very fine horse, Corbin. ...For a moment I really did think that it was a blanket.
+wystan: She's a very fine horse, Corbin. ...For a moment I really did think it was a blanket.
 else
 if corbin|wystan
 left corbin|wystan
@@ -695,7 +708,7 @@ edda: It's a stick, Magnus.
 magnus: That's my *mast*! She's come down eleven miles all by herself, and then she's stopped right in front of a winch! She always was a polite boat.
 right tamsin
 tamsin: You want to pull her out.
-magnus(sad): She's been lying down there in the dark since June. ...I know that she's made of wood.
+magnus(sad): She's been lying down there in the dark since June. ...I know she's made of wood.
 > A man in a very good hat comes down to the landing. He has a paper in his hand, and a lot of people behind him.
 left crimp
 crimp: Crimp, of the Bridge Company. That wreck belongs to us. We sank it.
@@ -720,7 +733,7 @@ if magnus
 left magnus
 right edda
 edda: Where's the rest of it?
-magnus: There never was any more. My wife painted it, and then she had no paint left. She said that everybody knew how it went on.
+magnus: There never was any more. My wife painted it, and then she had no paint left. She said everybody knew how it went on.
 > He takes off his boots before he goes on board. The water runs out over his feet.
 magnus(sad): Hello, old girl.
 > Nobody says anything. The eel leaves.
@@ -732,7 +745,7 @@ magnus(glad): *Especially* for the one about the eel.
 else
 left edda
 right tamsin
-edda: His wife painted that. She had no paint left for the rest, and she said that everybody knew how it went on.
+edda: His wife painted that. She had no paint left for the rest, and she said everybody knew how it went on.
 tamsin(sad): When did he tell you?
 edda(sad): This morning. He told everybody.
 > They stand on the landing until the water has run out of her. Then somebody goes and gets a few boards.
@@ -740,7 +753,7 @@ fi
 `,
   // ================================================================ Side battle 11
   s11a: `
-bg C green dusk
+bg C autumn dusk
 song home
 > The whole market square of Ferrers smells of roast goose. There is a light in every window of the hall.
 left lucan
@@ -751,7 +764,7 @@ lucan: That'll be my cousin Dorian. He came for my father's funeral, and he neve
 lucan: "Since nobody wants to be the lord of Ferrers any more, I have very kindly moved in."
 right signe|edda
 signe|edda: Can he do that?
-lucan(shut): I said that nobody has to swear to us. I didn't say that he could have the goose.
+lucan(shut): I said nobody has to swear to us. I didn't say he could have the goose.
 right tamsin
 lucan: He has hired some swords. But the others in there are our own people.
 lucan: The cook, and the footmen. He pays their wages now, so they'll do what he says.
@@ -1002,7 +1015,7 @@ left tolly
 right ambrose
 tolly: Can I tell you something bad? Sometimes I miss it. When you're... when they've got you, you're not afraid of anything.
 ambrose: I miss it, too. In the mornings, mostly. It was so quiet.
-tolly(shock): I thought that I was the only one!
+tolly(shock): I thought I was the only one!
 ambrose: I made a list of everything else that was quiet. Would you like to hear it?
 ambrose: Soup. Being wrong about something. Somebody saying my name because they want something from me.
 tolly: ...
@@ -1044,7 +1057,7 @@ lucan: One horse, brown, to be picked up at Ferrers. I've signed it.
 ottilie: I told you that I didn't want it.
 lucan: I know. But it's the oldest thing on my father's list, and I'd so like to cross something off.
 ottilie: You look just like him when you're being stubborn.
-lucan(shock): Everybody always says that I look like my mother.
+lucan(shock): Everybody always says I look like my mother.
 ottilie(glad): Only when you're quiet. ...Very well. I'll come for it in person, and I'll stay for supper. You'd better have cake.
 lucan(glad): I'll put it on the list.
 `,
@@ -1186,7 +1199,7 @@ hob: Candles. My father makes them. We used to send four boxes up to Fairlawn ev
 percival(glad): The yellow ones! They smell of honey! Those are *yours?*
 hob: I did the wicks.
 percival: I've read all my books by those. I must have looked at your wicks a thousand times, and I never thought that they were by somebody.
-hob: ...I never thought that they were for somebody. We only had the address.
+hob: ...I never thought they were for somebody. We only had the address.
 `,
   'hob+percival:3': `
 bg L green night
@@ -1243,7 +1256,7 @@ magnus: Neither do I. I've cut myself one, too. Now we're two gentlemen out for 
 garrick: ...It is a good stick.
 magnus: You lean on it a little on the way up, and on the way down you hit things with it.
 garrick(glad): What kind of things?
-magnus(glad): Thistles, mostly. At our age one should choose one's enemies.
+magnus(glad): Thistles, mostly. At our age you should choose your enemies.
 > They are gone for an hour. There isn't a thistle left between the camp and the road.
 `,
 };

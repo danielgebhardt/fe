@@ -11,7 +11,7 @@ const bosses = new Set(
     Object.values(BATTLES).flatMap((d) => [...Object.values(d.foes).flatMap((f) => (f.id ? [f.id] : [])), ...Object.keys({ ...d.guests, ...d.along })]),
   ),
   known = (id: string) => !!CAST[id] || !!PEOPLE[id] || bosses.has(id) || /^villager:[a-z]+:[fm][0-3]$/.test(id);
-const GROUNDS = ['green', 'snow', 'keep', 'cave', 'tourney', 'tower', 'hall', 'tomb', 'marsh', 'column', 'dale', 'palace', 'city', 'snowcity'],
+const GROUNDS = ['green', 'autumn', 'snow', 'keep', 'cave', 'tourney', 'tower', 'hall', 'tomb', 'marsh', 'column', 'dale', 'palace', 'city', 'snowcity'],
   STARS = (t: string) => (t.match(/\*/g)?.length ?? 0) % 2 === 0,
   MOODS = ['plain', 'glad', 'sad', 'angry', 'shock', 'shut'];
 /** the longest lines the box holds on a small phone: measured by `tools/speech.ts` */
@@ -89,15 +89,15 @@ describe('scenes', () => {
         }
         if (k === 'if') {
           open++;
-          expect(
-            r[0] === 'all' ||
-              /^saw:(\w+:)?(awake|boss|kept|back|fell:\w+|went:\w+|lord:\w+|broken|struck:\d+|found:\w+)$/.test(r[0]!.split('|')[0]!) ||
-              PLACES.some((p) => r[0] === `comes:${p.trusts?.who}` && id === BATTLES[p.battle!]?.after) || // known only right after that battle
-              Object.values(BATTLES).some((d) => d.talks?.some((t) => r[0] === `saw:heard:${t.scene}`)) ||
-              (r[0]!.startsWith('hurt:') && r[0]!.split('|').every((q) => q.startsWith('hurt:') && !!CAST[q.slice(5)]?.plot)) ||
-              (r[0]!.startsWith('won:') ? !!BATTLES[r[0]!.slice(4)] : r[0]!.split(/[|&]/).every((q) => known(q.replace(/^(new|saw:fell):/, '')))),
-            l,
-          ).toBe(true);
+          const fact = (q: string) =>
+            q === 'all' ||
+            /^saw:(\w+:)?(awake|boss|kept|back|fell:\w+|went:\w+|lord:\w+|broken|struck:\d+|found:\w+)$/.test(q) ||
+            PLACES.some((p) => q === `comes:${p.trusts?.who}` && id === BATTLES[p.battle!]?.after) || // known only right after that battle
+            Object.values(BATTLES).some((d) => d.talks?.some((t) => q === `saw:heard:${t.scene}`)) ||
+            (q.startsWith('hurt:') && !!CAST[q.slice(5)]?.plot) ||
+            (q.startsWith('won:') && !!BATTLES[q.slice(4)]) ||
+            known(q.replace(/^(new|saw:fell):/, ''));
+          expect(r[0]!.split(/[|&]/).every(fact), l).toBe(true);
           continue;
         }
         if (k === 'fi') {

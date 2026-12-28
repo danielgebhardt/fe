@@ -980,6 +980,8 @@ export function picture(id: string, mood: Mood = 'plain', life: { blink?: number
   if (kept.size > 90) kept.delete(kept.keys().next().value!);
   return c;
 }
+/** whether somebody's picture is ready, for the checks */
+export const painted = (id: string) => kept.has(`${id}/plain/0/0`);
 /** the head alone, for the small frames of cards */
 export function face(id: string, mood: Mood = 'plain'): HTMLCanvasElement {
   const o = document.createElement('canvas');

@@ -1,7 +1,7 @@
 /** Scenes of chapters 18 to 20 and the side battles that open there (SPOILERS), in the language of script.ts. */
 export const PART_D_SCENES: Record<string, string> = {
   c18a: `
-bg : green dusk
+bg : autumn dusk
 song road
 > The letter came with a rider who had no weapon on him. He has waited beside the road for an hour, and he has fed his horse twice.
 left lucan
@@ -55,10 +55,10 @@ right tamsin
 tamsin: There's a village at the end of the Salt Road. Do you know who's in charge there?
 veyne: I know that there are two hundred and twelve villages. I don't know all of the...
 tamsin: Nia. She's twelve. Your man with the list took everybody else.
-tamsin: Thirty-one children and one pot. Every night she counted them, because she had heard that somebody ought to. She was so *tired*.
+tamsin: Thirty-one children and one pot. Every night she counted them, because she had heard somebody ought to. She was so *tired*.
 veyne: That can't be right. I signed for a cook and a wagon in every one of those villages.
 tamsin: Did you see them get there?
-> He thinks about it. One can see him go along a shelf in his head, and find the paper, and read it.
+> He thinks about it. He seems to be going along a shelf in his head. He finds the paper, and reads it.
 veyne(sad): ...The wagons went to the army. That was in July. I signed that as well.
 veyne(sad): I didn't know that anybody was counting at night.
 left emeric
@@ -105,7 +105,7 @@ veyne: You are supposed to be angry.
 tamsin(sad): I am! I'm so angry that I can't feel my feet! I'd just rather be angry at somebody who's alive.
 > He looks at her for some time. Then he pushes the bowl of pears across the table, and she takes one.
 black
-bg fort green night
+bg fort autumn night
 song night
 > General Crane walks them to the gate herself. She doesn't say a word until they are outside.
 left crane
@@ -129,12 +129,12 @@ crane(sad): ...Good night, Sir Garrick.
 `,
   // ================================================================ Chapter 19
   c19a: `
-bg . green mist
+bg . autumn mist
 song pass
 > Lord Maule wants his son back. He is marching on Calloway with every man he has, and he has taken the shortest way. It goes over Harrow Field.
 left lucan
 right tamsin
-lucan(sad): I rode after him and told him that he couldn't win. He said that he'd noticed. He said it was a matter of principle.
+lucan(sad): I rode after him and told him he couldn't win. He said he'd noticed. He said it was a matter of principle.
 tamsin: How many people has he got?
 lucan: Two thousand. General Crane has nine. They'll meet here in an hour.
 > There isn't much to see. It is a field with a road through it, and a great many small mounds of grass.
@@ -164,11 +164,11 @@ tamsin(shock): "Edmund Hale. The other way round."
 tamsin(sad): ...That's my father. Ned. Everybody called him Ned.
 perpetua: He lies at the end of the last row, by the hedge.
 black
-bg . green mist
+bg . autumn mist
 > All the others lie with their heads to the south, one beside the other. He lies with his to the north. He had already turned to go home.
 left tamsin
 right edda
-tamsin: I was seven. They told me that he'd been brave. Nobody ever told me that he had been on his *way*.
+tamsin: I was seven. They told me he'd been brave. Nobody ever told me he had been on his *way*.
 tamsin: Eight hundred people don't stop running all at once, Edda. Not by themselves.
 tamsin: I know how a word sounds that does that. I've said one.
 edda(sad): Tam...
@@ -180,7 +180,7 @@ else
 tamsin(sad): And it didn't hold him. He hadn't tied one. He told everybody that he'd forgotten to.
 fi
 black
-bg . green mist
+bg . autumn mist
 song foe
 > There are horns in the north, and then drums. The ground has begun to hum.
 left lucan
@@ -205,7 +205,7 @@ crane: ...The order does not say how fast.
 > She plants her lance in the grass, and leans on it like somebody who is waiting for a ferry.
 `,
   c19c: `
-bg . green dusk
+bg . autumn dusk
 song none
 > The field is lost. The Sworn stand on it in a long gray row, and there is nobody in front of them any more.
 left lucan
@@ -224,7 +224,7 @@ tamsin: I didn't tell them anything that they didn't want to do already, my lord
 > He sits down on the shaft of a cart. For the first time he looks like somebody who has a son.
 maule(sad): ...I had them down as lost, you know. Two thousand. I had already crossed them off.
 black
-bg . green dusk
+bg . autumn dusk
 song foe
 > On the other side of the river a man in a white cloak has brought the general a letter. She has taken off her gloves to read it.
 left trent
@@ -244,14 +244,14 @@ trent(glad): Then I'll take that, if you don't mind. I've always thought that gr
 out crane
 trent: Now then. The regent wants that flag before the snow, and the girl is so fond of people. Where does she come from? Some village?
 black
-bg L green night
+bg L autumn night
 song home
 > Far to the south, at the fire. Nobody is singing, but nobody has gone to bed, either.
 left garrick
 right tamsin
 garrick: I have thought about it all day. I followed her for eleven years after that, and I never knew what I was following.
 tamsin(sad): Neither did she, I think. That's why she wanted to burn it.
-garrick: If I hadn't been under that horse, would I have stood? I shall never know. I find that I would like to.
+garrick: If I hadn't been under that horse, would I have stood? I'll never know. I find that I would like to.
 > He takes the blue ribbon out of his pocket. He has some trouble with the knot, and nobody helps him, because he hasn't asked.
 garrick: There. If I run away one of these days, my lady, you will know that it was my own idea.
 tamsin(glad): I'd be *so* proud of you.
@@ -265,7 +265,7 @@ edda: And it was a good log. ...Ask me tomorrow. I've only got the one drawer, a
 `,
   // ================================================================ Chapter 20
   c20a: `
-bg H green gold
+bg H autumn gold
 song home
 > Larkmoor in October. The geese are in the stubble, and there is smoke over every chimney. It all looks a little smaller than it did in June.
 left rhosyn
@@ -280,7 +280,7 @@ left edda
 edda(shock): That's *our* garrison. That's Captain Fennimore! He taught me how to whistle!
 fi
 left dorrit
-> A small woman with flour up to her elbows comes down the street. She has a basket on each arm.
+> A tall woman with flour up to her elbows comes down the street. She has a basket on each arm.
 dorrit: Tamsin Hale! There you are! Have you had any breakfast? Any of you?
 if tolly
 left tolly
@@ -290,7 +290,7 @@ tolly: Hello, Mom.
 > She puts down both of the baskets. Then she takes hold of his ears, the way one picks up a pot, and looks at him.
 dorrit(sad): You're thin. ...You're *thin*, Tolly Birch, and you never wrote one word!
 tolly(sad): I couldn't, Mom. I would have.
-dorrit: I know, love. I know that you would have.
+dorrit: I know, love. I know you would have.
 else
 > She looks along the row of people, and gets to the end of it, and looks along it again. Somebody has written to her. She knew it already.
 dorrit(sad): He sent me a letter, you know. It was the first one that he ever wrote. It was all about the food.
@@ -299,7 +299,7 @@ left finch
 right tamsin
 finch: Tamsin? There's somebody standing out on the road. Just one. She's got no horse and no cloak, and she's been there since last night.
 black
-bg : green gold
+bg : autumn gold
 song keep
 > The black-haired woman in front of the southern bridge has put down her shield, and her lance across it. There is an empty soup bowl beside them.
 left crane
@@ -343,7 +343,7 @@ crane: That was the part that I noticed later. ...I am sorry, Sir Garrick.
 garrick: So was I, every day from June to October. Watch the left. They come from there.
 `,
   c20c: `
-bg H green dusk
+bg H autumn dusk
 song home
 if saw:broken
 > There is a smell of smoke over the village, and people are passing buckets. But it is still a village.
@@ -369,7 +369,11 @@ left dorrit
 right emeric
 emeric: It only lasts for an hour or two. When the next captain comes near, they'll get up, and they'll go. They won't be able to help it.
 fi
+if tolly
 dorrit: And what did you do with my Tolly? *He* stayed.
+else
+dorrit: And what did you do with my Tolly? *He* stayed awake. He wrote me a letter.
+fi
 fi
 emeric: Somebody who knew him said his name, and gave him a ribbon off that pole. It has to be your own. It works for one person only.
 > She looks at him, and then at the pole. She unties her apron.
@@ -382,9 +386,12 @@ else
 dorrit: Billy Marrow! Come here! You owe me for eleven buns!
 fi
 black
-bg H green night
+bg H autumn night
 song home
 > They come out of every house. They bring shoelaces and hair ribbons, and one man brings the cord of his curtains.
+if won:s7
+> Barnaby Tallow gives everybody in the line a candle, and tells them how to hold it. Nobody has asked him.
+fi
 > There is a line in front of the pole that goes all the way to the well. They tie it on, and they take it off again.
 if saw:struck:6
 > Then they put it in their pockets, and stay where they are, and look up the road to the north.
@@ -419,7 +426,7 @@ fi
 left rhosyn
 right dorrit
 rhosyn: One is missing. The captain. Trent's riders put him across a saddle when they ran. He'll be Sworn again by now.
-dorrit(sad): Fennimore. ...He isn't from here. I don't think that there was anybody who'd have come for him.
+dorrit(sad): Fennimore. ...He isn't from here. I don't think there was anybody who'd have come for him.
 dorrit: He bought two rolls every morning. In four years he never told me who the second one was for. I should have asked.
 left crane
 right tamsin
@@ -471,7 +478,7 @@ crane: You'll need somebody at the White Bridges who knows how they are guarded.
 > She gives the blanket back, folded very neatly, and goes north on foot.
 fi
 black
-bg H green night
+bg H autumn night
 > It is long past midnight, and the line in front of the pole is as long as ever. They aren't holding ribbons any more. They are holding pieces of paper.
 left villager:joan:f2
 right tamsin
@@ -481,12 +488,12 @@ villager:abel:m3: My wife. She went in July. I can't write, but I can tell you w
 left lucan
 lucan: They're asking who else can be fetched, Tamsin. They want to know *where*.
 > Tamsin looks along the line. It goes past the well, and the bakery, and out onto the road. There are lanterns on the road.
-tamsin: ...We've always said that nobody can free an army.
+tamsin: ...We've always said nobody can free an army.
 right emeric
-emeric: Nobody can. It takes somebody for each of them. One would need...
-emeric(shock): One would need *everybody*.
+emeric: Nobody can. It takes somebody for each of them. We'd need...
+emeric(shock): We'd need *everybody*.
 black
-bg H green morning
+bg H autumn morning
 > In the morning there is something at the very top of the pole. It is only a hair ribbon. It is green, and it has a small stain on it.
 left tamsin
 right edda
@@ -496,7 +503,7 @@ edda: Garrick asked me again, and it was tomorrow. So I had a look at how I'd fe
 `,
   // ================================================================ Side battle 12
   s12a: `
-bg L green night
+bg L autumn night
 song home
 > There is nothing to do tonight, the fire is warm, and somebody has made the mistake of asking Garrick how he met Tamsin's mother.
 left garrick
@@ -525,7 +532,7 @@ sirgarrick: I am standing up straight, my lady.
 ned: I'm not really one of the eleven. I'm only here because of the horse.
 `,
   s12c: `
-bg L green night
+bg L autumn night
 song home
 > The fire has burned down. Nobody has gone to get more wood.
 left garrick
@@ -546,7 +553,7 @@ garrick: Your mother laughed so hard that she had to hold on to the cart. I had 
 tamsin(sad): ...He was lacing his boots.
 garrick: He was lacing his boots.
 black
-bg L green morning
+bg L autumn morning
 > In the morning Garrick walks around on the top of the hill with a shovel. He counts his steps, and he gets it wrong twice.
 left garrick
 right tamsin
@@ -557,7 +564,7 @@ garrick(sad): No. There was always something. ...So you've come back for it. Tha
 `,
   // ================================================================ Side battle 13
   s13a: `
-bg K green morning
+bg K autumn morning
 song pass
 > The Needles are a handful of rocks that stand around as if they had forgotten what for. Up there is an old stable for wyverns. Its door is open.
 left rhosyn
@@ -571,11 +578,19 @@ else
 left finch
 finch: How many of them are up there?
 fi
+if won:c22
+rhosyn: Four. Cadoc, Ifan and the two Pryces. The others were at the bridges.
+else
 rhosyn: Four. Cadoc, Ifan and the two Pryces. The others are in Calloway, and Mabyn, too.
+fi
 right tamsin
 left rhosyn
 tamsin: Then we'll wake them up. You know their names, all four of them.
+if won:c22
+rhosyn: I'd need four ribbons, and Mabyn has mine. And I can't very well catch them. They won't stop for me. They can't.
+else
 rhosyn: I'd need four ribbons, and I've got one. And I can't very well catch them. They won't stop for me. They can't.
+fi
 > Thimble has put his head on her shoulder from behind. He isn't supposed to do that. He weighs as much as a cow.
 rhosyn: What? ...Oh, you clever, ugly boy.
 tamsin: What did he say?
@@ -591,7 +606,7 @@ stroud: Unknown wing in the south. Keep the line. Bring them... down.
 rhosyn|tamsin: There he is. If he falls, they'll *all* wake up!
 `,
   s13c: `
-bg K green gold
+bg K autumn gold
 song home
 > The stable is warm, and it smells of fish.
 if saw:struck:0
@@ -618,25 +633,25 @@ else
 > She goes from one to the next, and says something to each pair of boots. Then she stands in front of the empty place, and she says something there, too.
 fi
 left rhosyn
-rhosyn(sad): I should've thought of it that night. I only knocked on the riders' door. I never went to the stable.
+rhosyn(sad): I should've thought of it that night. I got as far as the riders' door. I never even went to the stable.
 tamsin: You did today.
 rhosyn: Yeah. ...He's going to be unbearable about this. Look at him.
 > Thimble is asleep. He looks unbearable.
 `,
   // ================================================================ Side battle 14
   s14a: `
-bg ~ green gold
+bg ~ autumn gold
 song tourney
 > Larkmoor's bell is at the bottom of the pond. They sank it there before Trent came, so that he wouldn't get it.
 left dorrit
 right tamsin
-dorrit: It was a very good plan. We rowed out at night, and we were ever so quiet. And now we want it back.
+dorrit: It was a very good plan. We rowed out at night, and we were *so* quiet. And now we want it back.
 tamsin: So where's the trouble?
 > Everybody looks at the pond. In the middle of it floats a goose. She is white, and she looks back.
 left edda
 right dorrit
 edda: Oh no. Not *her*.
-dorrit: She thinks that it's an egg, love.
+dorrit: She thinks it's an egg, love.
 edda: She chased me up a tree when I was eight! I had to stay there until it got dark!
 dorrit: She has gotten bigger since then. And she's got family.
 left tamsin
@@ -651,7 +666,7 @@ tamsin(shock): She's as big as a *calf!*
 edda(angry): I *told* you!
 `,
   s14c: `
-bg ~ green gold
+bg ~ autumn gold
 song home
 > The bell hangs in its tower again. It sounds a little of pond. The goose has made a new nest right under it, and nobody has said a word against it.
 left marsh
@@ -663,10 +678,10 @@ edda: It's got your initials on it.
 marsh: There are a lot of people with initials.
 > She draws it, and lets it go again. It hums.
 edda(glad): It goes as far as the old oak, doesn't it? You always knew how far it was to the old oak.
-marsh: I paced it out. One gets curious.
+marsh: I paced it out. I was curious.
 left tamsin
 right marsh
-marsh: You'll bring her back, won't you, Miss Hale? I'm not saying when. I only ask because I'd put the kettle on.
+marsh: You'll bring her back, won't you, Miss Hale? I'm not saying when. I only ask because I'd have supper ready.
 tamsin: She goes where she wants to, Mr. Marsh. I just happen to be there, too, most of the time.
 marsh(glad): That's what I always said about her mother.
 `,
@@ -678,7 +693,7 @@ right garrick
 isaura: I would like to know what I did wrong, Sir Garrick. In order, if possible.
 garrick: That would take us until Sunday.
 isaura: I have time.
-garrick: ...You were polite. One could have hated somebody who shouted. I used to stand there and wish that you would shout.
+garrick: ...You were polite. I could have hated somebody who shouted. I used to stand there and wish you would shout.
 > She takes out a small book and writes it down.
 `,
   'garrick+isaura:2': `
@@ -703,7 +718,7 @@ garrick: I asked once. I saw her face, and I never asked again. I told myself th
 isaura: And what was it?
 garrick(sad): I didn't want to have to do anything about it.
 isaura: ...I have that sentence in my book. In my own handwriting, from July.
-garrick: Then there are two of us. Shall we make a rule of it? If one of us goes quiet, the other one asks.
+garrick: Then there are two of us. How about we make a rule of it? If one of us goes quiet, the other one asks.
 isaura: Twice.
 garrick(glad): Twice. Very well, General.
 `,
@@ -776,7 +791,7 @@ left rhosyn
 right isaura
 rhosyn: I've been wanting to be angry at you, you know. I'd saved it all up. I had speeches.
 isaura: I would listen to them.
-rhosyn: That's just it! You would! You'd stand there and *listen*, and then you'd say that I was right!
+rhosyn: That's just it! You would! You'd stand there and *listen*, and then you'd say I was right!
 isaura: You would be.
 rhosyn(sad): ...I told my wing too late. By a few hours. And I've hated you, because then I didn't have to look at that.
 isaura: I noticed too late as well. By a year.

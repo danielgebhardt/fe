@@ -17,7 +17,7 @@ type Deco = NonNullable<MapPicture['decor']>;
 /** how things shrink towards the horizon: the rows behind the fighters stand for ground that is much farther away */
 const far = (y: number) => (y < 0.9 ? 0.4 : y < 1.9 ? 0.55 : y < 2.9 ? 0.75 : 1);
 /** pictures for talks only, by name: none of them is a letter of the map */
-export const VIEWS = ['sea', 'sands', 'cliff', 'pens', 'bridge', 'mill', 'fort', 'ruin', 'feast', 'cellar', 'mere', 'stones', 'barge'];
+export const VIEWS = ['sea', 'sands', 'cliff', 'pens', 'bridge', 'mill', 'fort', 'ruin', 'feast', 'cellar', 'mere', 'stones', 'barge', 'sitting'];
 /** what lies behind and before the two who fight, by the ground they stand on */
 export function backdrop(c: string, ground: string, seed: number): MapPicture {
   const m = Array.from({ length: H }, () => Array(W).fill('.') as string[]),
@@ -166,7 +166,13 @@ export function backdrop(c: string, ground: string, seed: number): MapPicture {
   if (ground === 'city' || ground === 'snowcity') {
     // the streets and the square; a bridge has the houses of the island behind it
     const over = 'bridge=|~'.includes(c);
-    for (let y = 2; y < H; y++) put(y, c === '$' && y > 3 ? '$' : c === '.' || c === '$' ? '.' : ':');
+    const cloth = c === '$' || c === ';';
+    for (let y = 2; y < H; y++) put(y, cloth && y > 3 ? '$' : c === '.' || cloth || ground === 'snowcity' ? '.' : ':');
+    // those who had to sit down, all over the square
+    if (c === 'sitting') {
+      put(3, (x) => (x % 3 ? ')' : '.'));
+      put(4, (x) => (x < 5 || x > 14 ? (x % 2 ? ')' : '.') : '.'));
+    }
     if (over) {
       for (let y = 3; y < 6; y++) put(y, '~');
       for (let y = 8; y < H; y++) put(y, '=|'.includes(c) ? '~' : ':');

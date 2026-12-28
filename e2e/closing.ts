@@ -1,5 +1,5 @@
 /**
- * Closes the game after everything that is ever kept, and opens it again: `npx tsx e2e/closing.ts c2:full:3 [c5:half …]` (battle, company from `tests/parties.ts` or `kept` = a game of an older version from `tests/kept/`, dice; needs `npm run dev`).
+ * Closes the game after everything that is ever kept, and opens it again: `npx tsx e2e/closing.ts c2:full:3 [c5:half …]` (battle, company from `tests/parties.ts`, `kept` = a game of an older version from `tests/kept/`, `real` = a company from a whole game on paper from `tests/real/`, dice; needs `npm run dev`).
  *
  * A player who tries out everything (`tests/whim.ts`) plays a battle, what follows it and the way to the next one. What they tap depends only on what is kept.
  * Whoever closes the game goes on from the last thing that was kept; so for each of these the page is opened again and played on until one more thing is kept,
@@ -92,6 +92,8 @@ function older(id: string): string {
   if (!f) throw new Error(`no game kept in ${id}`);
   return JSON.stringify({ ...(JSON.parse(readFileSync(new URL(f, at), 'utf8')) as Game), slot: 1 });
 }
+/** a company that has really come this far, played on paper with every side battle (`tests/real/`): the only kind for which foes grow (`rules/pace.ts`) */
+const real = (id: string): string => readFileSync(new URL(`../tests/real/${id}.json`, import.meta.url), 'utf8');
 /** the lead as this kept game has her, in a battle or at home */
 function leadOf(text: string): Unit {
   const g = JSON.parse(text) as Game;
@@ -102,7 +104,14 @@ const moments = new Set<string>();
 for (const c of cases) {
   const [id, kind = 'plain', s = '1'] = c.split(':') as [string, string?, string?],
     t0 = Date.now(),
-    first: Kept = { text: kind === 'kept' ? older(id) : JSON.stringify(party(id, kind)), tries: 0, rounds: 0, when: 'the beginning', wrong: [], way: [] },
+    first: Kept = {
+      text: kind === 'kept' ? older(id) : kind === 'real' ? real(id) : JSON.stringify(party(id, kind)),
+      tries: 0,
+      rounds: 0,
+      when: 'the beginning',
+      wrong: [],
+      way: [],
+    },
     one = await open(Number(s)),
     whole = await goOn(one.p, first, id);
   for (const m of whole.moments) moments.add(m);

@@ -3,10 +3,11 @@ import type { App, Scene } from './app.ts';
 import { MapView, picture } from './mapview.ts';
 import { finish } from '../world/land.ts';
 import { Groundwork, type MapPicture } from '../world/field.ts';
-import { LAND, latest, nextOf, place, shopOf, type Place } from '../story/route.ts';
+import { LAND, latest, nextOf, ones, place, shopOf, type Place } from '../story/route.ts';
 import { BATTLES, type Def } from '../story/battles.ts';
 import type { Game } from './save.ts';
 import { button, el } from '../ui/dom.ts';
+import { picture as portrait } from '../art/faces.ts';
 import { sign } from '../art/icons.ts';
 import { sfx } from '../audio/sfx.ts';
 import { play } from '../audio/music.ts';
@@ -80,6 +81,18 @@ export function expectCountry(app: App) {
     return true;
   };
 }
+/** The company's faces are painted one after the other while the map only breathes, with a pause after each, so that the page with all of them opens at once. */
+function expectFaces(app: App, ids: string[]) {
+  let next = 0;
+  app.spare = () => {
+    if (performance.now() < next) return 'rest';
+    const id = ids.shift();
+    if (!id) return true;
+    portrait(id);
+    next = performance.now() + 90;
+    return 'rest';
+  };
+}
 export class Atlas implements Scene {
   view: MapView;
   private at: Place;
@@ -105,6 +118,10 @@ export class Atlas implements Scene {
     this.resize();
     this.view.look(...this.at.at, true);
     play('road');
+    expectFaces(
+      app,
+      g.co.units.map((u) => u.face ?? u.id),
+    );
   }
   /** something has to be read first */ private telling = false;
   get busy() {
@@ -355,16 +372,14 @@ export class Atlas implements Scene {
                   this.paint();
                 },
                 () => keep(g),
-                shop.special
-                  ? {
-                      id: shop.special,
-                      sold: () => g.seen.includes(`sold:${shop.id}`),
-                      mark: (sold) => {
-                        g.seen = g.seen.filter((q) => q !== `sold:${shop.id}`);
-                        if (sold) g.seen.push(`sold:${shop.id}`);
-                      },
-                    }
-                  : undefined,
+                ones(shop).map(([id, mark]) => ({
+                  id,
+                  sold: () => g.seen.includes(mark),
+                  mark: (sold) => {
+                    g.seen = g.seen.filter((q) => q !== mark);
+                    if (sold) g.seen.push(mark);
+                  },
+                })),
               );
             }),
           { class: d ? 'go' : 'main go', id: 'shop' },

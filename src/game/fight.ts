@@ -37,7 +37,7 @@ import { asleep } from '../rules/column.ts';
 import { cornersOf, grip, holder, spread, zone } from '../rules/corners.ts';
 import { beside as facing, canCall, canName, chill, found, pairs, rouse, rouses, still } from '../rules/names.ts';
 import { gloomed, lights, unseen } from '../rules/dark.ts';
-import { aided, arrivals, carried, expected, hero, joined, reads, standing, start, type Arrival, type Company } from '../rules/setup.ts';
+import { aided, arrivals, carried, expected, hero, joined, reads, standing, start, stowed, type Arrival, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { CAST } from '../story/cast.ts';
 import { keepSettings, settings } from './settings.ts';
@@ -204,7 +204,11 @@ export class Fight implements Scene {
       z = s.zoom,
       T = Math.floor(s.time * 2.2) % 2,
       next = heir(this.b)?.id,
-      rich = payday(this.b);
+      rich = payday(this.b),
+      // those who have come for somebody, and whom they have come for
+      tied = new Map(
+        pairs(this.b).flatMap(({ who, of, state }) => (state === 'open' && who ? [[who.id, '#ffe9a0'] as const, [of.id, '#ffc0d8'] as const] : [])),
+      );
     for (const p of this.view.pieces.values()) {
       const u = p.u,
         hp = this.shown.get(u.id) ?? u.hp;
@@ -303,6 +307,9 @@ export class Fight implements Scene {
       else if (this.b.phase === 'player' && chill(this.b, u))
         badge('#1b3050', '#d8f2ff', ['.......', '.#.#.#.', '..###..', '.#####.', '..###..', '.#.#.#.', '.......'], 0, -9 - T);
       if (R.shielded(this.b, u)) badge('#33201c', '#e8c9a0', ['.....', '.###.', '.###.', '..#..', '.....'], -9, 10);
+      // a bow over the two ends of a thread
+      if (tied.has(u.id) && !this.talkTo.has(u.id))
+        badge('#5a1c34', tied.get(u.id)!, ['.........', '.##...##.', '.#.#.#.#.', '.##.#.##.', '...###...', '..#...#..', '.........'], 0, -9);
       if (this.talkTo.has(u.id)) badge('#fff6dc', '#3a2436', ['.........', '...#.#.#.', '.........', '  ..     '], 0, -6 - T);
     }
     this.threads(c, k);
@@ -325,8 +332,8 @@ export class Fight implements Scene {
       if (!a || !b) continue;
       const mine = [who.id, of.id].includes(this.watched ?? ''),
         far = Math.hypot(b[0] - a[0], b[1] - a[1]),
-        n = Math.max(2, Math.round(far / (mine ? 3 : 6) / z));
-      c.fillStyle = mine ? '#ffe9a0' : 'rgba(255,214,150,.55)';
+        n = Math.max(2, Math.round(far / (mine ? 3 : 5) / z));
+      c.fillStyle = mine ? '#ffe9a0' : 'rgba(255,214,150,.85)';
       for (let i = 0; i <= n; i++) {
         const t = i / n,
           sag = Math.sin(t * Math.PI) * Math.min(10 * z, far * 0.08);
@@ -806,6 +813,7 @@ export class Fight implements Scene {
       if (b.turn === 1 && ['bells', 'boats', 'moot', 'winch', 'herd', 'save'].includes(b.goal.kind)) await teach(this.app, b.goal.kind);
       const aid = aided(this.def, b);
       if (b.turn === 1 && aid) await notice(this.app, aid);
+      if (b.turn === 1) for (const t of stowed(b)) await notice(this.app, t);
       if (b.turn === 1 && this.def.life && R.byId(b, this.def.life)?.firm) await teach(this.app, 'life');
       if (b.turn === 1 && this.def.house) await teach(this.app, this.def.house.lesson ?? 'house');
       if (b.turn === 1 && this.def.logs) await teach(this.app, 'logs');

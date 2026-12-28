@@ -3,12 +3,13 @@ import { BATTLES, howOf, type Def, type Foe, type Wave } from '../story/battles.
 import { CAST, type Hero } from '../story/cast.ts';
 import { CLASSES, ITEMS, STATS, type Kind } from './data.ts';
 import { threat } from './ai.ts';
-import { byId, key, unitAt } from './battle.ts';
+import { byId, key, take, unitAt } from './battle.ts';
 import { owed, rising } from './corners.ts';
 import { CALLS } from './names.ts';
 import { doze, inStep, march } from './column.ts';
 import { bars } from './ground.ts';
 import { called, drift, relief } from './feats.ts';
+import { ahead, harden } from './pace.ts';
 import { checkIn, useful } from './tower.ts';
 import type { Battle, Carried, Side, Unit } from './types.ts';
 
@@ -140,6 +141,7 @@ export type Company = {
   convoy: Carried[];
   casual: boolean;
   /** those who come back in this battle */ back?: string[];
+  /** a made-up company: the foes are as they are written down, whatever its levels are */ even?: boolean;
 };
 /** the places where people may stand at the start: the fixed ones and the free ones */
 export function places(d: Def): { fixed: Record<string, [number, number]>; free: [number, number][] } {
@@ -153,6 +155,18 @@ export function places(d: Def): { fixed: Record<string, [number, number]>; free:
   );
   return { fixed, free };
 }
+/** who isn't there for the places a battle keeps for them: whoever has fallen for good (`lost`), and whoever only comes along if the company has won them over in another battle, and never did. (A company of nobody at all is a look at the map.) */
+export const missing = (d: Def, units: { id: string }[], lost: string[]): string[] => [
+  ...lost,
+  ...Object.values(d.start).filter(
+    (h) =>
+      units.length &&
+      !d.along?.[h] &&
+      !lost.includes(h) &&
+      !units.some((u) => u.id === h) &&
+      Object.values(BATTLES).some((q) => q !== d && Object.values(q.foes).some((f) => f.hero === h)),
+  ),
+];
 /** has been hurt too badly to fight, but stands there all the same until somebody calls them */
 const heldLast = (d: Def, h: string) => d.held?.last === h;
 /** the tiles people may be put on before a battle: also the one of somebody who would always stand there, but has fallen for good */
@@ -198,7 +212,8 @@ export const MOST_SHORT = 9;
 /** how many people this company is short of, at most `MOST_SHORT`: too few are left to fill the places of the battle. Only where there is a crowd, and whoever could come but stays at home doesn't count. Those who come back in the middle of it (`Company.back`) fill no place at the beginning. */
 export function few(d: Def, units: { id: string }[], lost: string[]): number {
   if (!d.crowd) return 0;
-  const there = new Set([...units.map((u) => u.id), ...Object.values(d.start)].filter((h) => !lost.includes(h))),
+  const gone = missing(d, units, lost),
+    there = new Set([...units.map((u) => u.id), ...Object.values(d.start)].filter((h) => !gone.includes(h))),
     out = hurt(d, units);
   if (out) there.delete(out);
   return Math.min(MOST_SHORT, Math.max(0, (d.slots ?? 0) - there.size));
@@ -211,18 +226,44 @@ const crowd = (l: [string, number, number][] | undefined, short = 0) => (l ?? []
 const helpers = (short: number) => Math.ceil(short / 2);
 /** what is said about them: when the battle begins, and in the menu for as long as it lasts */
 export const aided = (d: Def, b: Pick<Battle, 'few'>): string | undefined => (d.aid && b.few ? d.aid.note[helpers(b.few) > 1 ? 1 : 0] : undefined);
+/** what somebody with full hands has put into the wagon to take what they were given (`Def.gives`) */
+export const stowed = (b: Battle): string[] =>
+  (BATTLES[b.id]!.gives ?? []).flatMap(([w, i]) => {
+    const f = Object.keys(b.flags).find((k) => k.startsWith(`gave:${w}:`)),
+      out = f?.split(':')[2],
+      who = byId(b, w)?.name;
+    return !out
+      ? []
+      : out === i
+        ? [`${who}'s hands are full, so the ${ITEMS[i]!.name} is in the wagon.`]
+        : [`${who} has a ${ITEMS[i]!.name} in hand now. The ${ITEMS[out]!.name} is in the wagon.`];
+  });
 /** and all the others are a level weaker for each */
 const eased = (f: Foe, short = 0): Foe => (short && !f.hero && (f.side ?? 'enemy') === 'enemy' ? { ...f, lv: Math.max(1, f.lv - short) } : f);
+/** how many steps better the foes of this battle are for this company */
+export const stiffer = (d: Def, co: Company, lost: string[]): number =>
+  co.even ||
+  few(
+    d,
+    co.units.filter((u) => !co.back?.includes(u.id)),
+    lost,
+  )
+    ? 0
+    : ahead(d.id, co.units, d.slots);
+/** a foe as this battle has them: weaker where the company is short of people, better where it is ahead of the story. Every place that brings foes goes through here. */
+const enlist = (b: Pick<Battle, 'few' | 'ahead'>, f: Foe, x: number, y: number, key: string): Unit =>
+  f.hero ? foe(f, x, y, key) : harden(foe(eased(f, b.few), x, y, key), b.ahead);
 export function start(
   id: string,
   co: Company,
   picked: string[] | null,
   seed = 1,
   spots?: Record<string, [number, number]>,
-  /** who has fallen for good and doesn't come back, whatever the plan says */ lost: string[] = [],
+  /** who has fallen for good and doesn't come back, whatever the plan says */ fallen: string[] = [],
 ): Battle {
   const d = BATTLES[id];
   if (!d) throw new Error(`no battle ${id}`);
+  const lost = missing(d, co.units, fallen);
   n = 0;
   const { fixed } = places(d),
     units: Unit[] = [];
@@ -256,6 +297,8 @@ export function start(
       co.units.filter((u) => !co.back?.includes(u.id)),
       lost,
     );
+  const up = stiffer(d, co, lost),
+    band = { few: short, ahead: up };
   for (const u of rest) {
     const own = spots?.[u.id],
       p = own ?? open.shift();
@@ -269,13 +312,13 @@ export function start(
       if (!' +=-*'.includes(c) && !d.start[c]) {
         const f = d.foes[c];
         if (!f) throw new Error(`${id}: no foe ${c}`);
-        const u = foe(eased(f, short), x, y, c);
+        const u = enlist(band, f, x, y, c);
         if (d.post?.who.some(([k, px, py]) => k === c && px === x && py === y)) u.post = true;
         units.push(u);
       }
     }),
   );
-  for (const [c, x, y] of crowd(d.crowd, short)) units.push(foe(eased(d.foes[c]!, short), x, y, c));
+  for (const [c, x, y] of crowd(d.crowd, short)) units.push(enlist(band, d.foes[c]!, x, y, c));
   for (const [c, x, y] of (d.aid?.who ?? []).slice(0, helpers(short)))
     if (d.along?.[c]) put(guest(d, c), x, y);
     else units.push(foe(d.foes[c]!, x, y, c));
@@ -301,6 +344,7 @@ export function start(
     ranks: { ...co.ranks },
     convoy: d.guests ? [] : co.convoy.map((c) => ({ ...c })), // (nobody in a tale can reach into the wagon)
     ...(short && { few: short }),
+    ...(up && { ahead: up }),
     casual: co.casual,
     found: [],
   };
@@ -311,7 +355,9 @@ export function start(
   if (d.goal.kind === 'winch') b.wound = 0;
   for (const [w, i] of d.gives ?? []) {
     const u = units.find((q) => q.id === w);
-    if (u && u.items.length < 5 && !u.items.some((c) => c.id === i)) u.items.push(carried(i));
+    if (!u || u.items.some((c) => c.id === i)) continue;
+    const out = take(b, u, carried(i), true);
+    if (out) b.flags[`gave:${w}:${out}`] = true;
   }
   for (const [x, y] of bars(d).first) b.rows[y] = `${b.rows[y]!.slice(0, x)}B${b.rows[y]!.slice(x + 1)}`;
   if (d.waves?.some((w) => w.side !== 'player')) b.flags.more = true;
@@ -350,7 +396,7 @@ export function aboard(b: Battle, i: number): Unit[] {
   n = b.units.length;
   return o.crew.flatMap(([k, dx, dy]) => {
     if (unitAt(b, o.x + dx, y + dy)) return [];
-    const u = foe(eased(BATTLES[b.id]!.foes[k]!, b.few), o.x + dx, y + dy, `${k}b${i}`);
+    const u = enlist(b, BATTLES[b.id]!.foes[k]!, o.x + dx, y + dy, `${k}b${i}`);
     b.units.push(u);
     return [u];
   });
@@ -490,7 +536,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
       who.flatMap(([k, x0, y0]) => {
         const at = beside(b, x0, y0);
         if (!at) return [];
-        const u = foe(eased(d.foes[k]!, b.few), ...at, `${k}${tag}${b.turn}`);
+        const u = enlist(b, d.foes[k]!, ...at, `${k}${tag}${b.turn}`);
         u.done = true;
         if (post) u.post = true;
         b.units.push(u);
@@ -557,7 +603,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
                 past: undefined,
                 ...(d.returns && { back: true }),
               }
-            : foe(eased(d.foes[k]!, b.few), x, y, `${k}w${b.turn}`);
+            : enlist(b, d.foes[k]!, x, y, `${k}w${b.turn}`);
       // nobody is struck by a foe who wasn't there a moment ago: they are seen first and act from the next turn
       if (u.side === 'enemy') u.done = true;
       b.units.push(u);

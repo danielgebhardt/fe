@@ -172,6 +172,7 @@ const c19: Def = {
   no: 'Chapter 19',
   name: 'Harrow Field',
   place: 'Harrow Field',
+  ground: 'autumn',
   rows: [
     'ff..,,.:.,..,.fff',
     'f..,...:....,..ff',
@@ -392,6 +393,7 @@ const c20: Def = {
   no: 'Chapter 20',
   name: 'Larkmoor in October',
   place: 'Larkmoor',
+  ground: 'autumn',
   rows: [
     '^^^ff...:....ff^^^',
     '^^f.....:..T..f^^^',
@@ -482,8 +484,7 @@ const c20: Def = {
       id: 'trent',
       boss: true,
       face: 'trent',
-      ai: 'wait',
-      sight: 4,
+      ai: 'hold', // (or he rides at somebody in the front row on the first turn, and falls to what comes back)
       plus: { hp: 14, def: 6, res: 7, spd: 2 },
     },
     m: { cls: 'champion', lv: 20, items: ['steelsword'], ai: 'wait', sight: 16 },
@@ -569,7 +570,7 @@ const c20: Def = {
     '3,15': {
       as: 'm2',
       text: [
-        'Behind that door are my wife, my three girls and the cow. You just tell us what to do. The cow does it, too, if one asks her nicely.',
+        'Behind that door are my wife, my three girls and the cow. You just tell us what to do. The cow does it, too, if you ask her nicely.',
         'Buckets by the door? We can do that. Take this. It was meant for the winter.',
       ],
       item: 'elixir',
@@ -624,6 +625,7 @@ const s12: Def = {
   no: 'Side battle',
   name: 'Eleven People and a Cart',
   place: 'A Hill, Twenty Years Ago',
+  ground: 'autumn',
   rows: [
     '^^^f...f...f^^^',
     '^^f.........f^^',
@@ -779,6 +781,7 @@ const s13: Def = {
   no: 'Side battle',
   name: "Thimble's Wing",
   place: 'The Needles',
+  ground: 'autumn',
   rows: [
     '^^KK^^^^..^^^KK^^',
     '^K..K^^....^K..K^',
@@ -929,6 +932,7 @@ const s14: Def = {
   name: 'The Goose',
   place: 'Larkmoor Pond',
   friendly: true,
+  ground: 'autumn',
   rows: [
     'ff...........ff',
     'f...,......,..f',
