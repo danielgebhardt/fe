@@ -456,6 +456,15 @@ describe('from battle to battle', () => {
       );
     }
   });
+  it('whoever comes back in the middle of a battle fills no place at its beginning', () => {
+    const units = ['tamsin', 'edda', 'magnus', 'signe', 'wystan', 'rhosyn'].map((id) => hero(id)),
+      gone = ['hob', 'finch', 'linnet'],
+      back = ['magnus', 'signe', 'wystan', 'rhosyn'],
+      co = { ...fresh(1, false).co, casual: false, units };
+    const few = start('c13', { ...co, back }, null, 1, undefined, gone).few!;
+    expect(few).toBe(start('c13', { ...co, units: units.slice(0, 2) }, null, 1, undefined, gone).few);
+    expect(few).toBeGreaterThan(start('c13', co, null, 1, undefined, gone).few ?? 0);
+  });
   it('a company that has lost too many people meets fewer and weaker foes, now and later, and nobody else does', () => {
     // (whoever marches in their sleep is no part of it)
     const foes = (b: Battle) => b.units.filter((u) => u.side === 'enemy' && !u.iron && !u.march),

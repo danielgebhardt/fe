@@ -180,7 +180,7 @@ export const seats = (d: Def, lost: string[]): number => Math.max(0, (d.slots ??
 /** who was hurt in the scene before this battle and stays out of it */
 export const hurt = (d: Def, units: { id: string }[]): string | undefined => d.absent?.find((id) => units.some((u) => u.id === id));
 export const MOST_SHORT = 9;
-/** how many people this company is short of, at most `MOST_SHORT`: too few are left to fill the places of the battle. Only where there is a crowd, and whoever could come but stays at home doesn't count. */
+/** how many people this company is short of, at most `MOST_SHORT`: too few are left to fill the places of the battle. Only where there is a crowd, and whoever could come but stays at home doesn't count. Those who come back in the middle of it (`Company.back`) fill no place at the beginning. */
 export function few(d: Def, units: { id: string }[], lost: string[]): number {
   if (!d.crowd) return 0;
   const there = new Set([...units.map((u) => u.id), ...Object.values(d.start)].filter((h) => !lost.includes(h))),
@@ -228,7 +228,11 @@ export function start(
   const open = spare(d, lost).filter((p) => !Object.values(spots ?? {}).some((q) => q[0] === p[0] && q[1] === p[1]));
   if (d.split !== undefined) deal(d.split, rest, open, Object.values(fixed));
   const placed = new Set<string>(),
-    short = few(d, co.units, lost);
+    short = few(
+      d,
+      co.units.filter((u) => !co.back?.includes(u.id)),
+      lost,
+    );
   for (const u of rest) {
     const own = spots?.[u.id],
       p = own ?? open.shift();

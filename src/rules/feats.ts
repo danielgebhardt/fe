@@ -182,7 +182,10 @@ export const wonOver = (b: Battle): string[] => (b.goal.kind === 'moot' ? b.goal
 /** those who have made up their mind, and those who still may */
 export const listening = (b: Battle): number =>
   b.goal.kind === 'moot' ? wonOver(b).length + b.units.filter((u) => aloof(u) && u.hp > 0 && !b.flags[`lord:${u.id}`]).length : 0;
-export const canSway = (u: Unit, v: Unit) => aloof(v) && v.hp > 0 && u.side === 'player' && !v.lord!.heard.includes(u.id);
+/** a lord listens to everybody once, and to the same people again only when nobody else is left to ask: otherwise whoever comes alone could never win */
+export const canSway = (b: Battle, u: Unit, v: Unit) => aloof(v) && v.hp > 0 && u.side === 'player' && (!v.lord!.heard.includes(u.id) || allHeard(b, v));
+/** whether this lord has listened to everybody who is still there */
+export const allHeard = (b: Battle, v: Unit) => b.units.every((q) => q.side !== 'player' || q.hp <= 0 || v.lord!.heard.includes(q.id));
 /** whether this one's word would be the last that is needed */
 export const enough = (v: Unit, by: string) => v.lord!.words + (by === v.lord!.ear ? 2 : 1) >= WORDS;
 /** one more good word, or two; says whether it was enough */
@@ -271,7 +274,7 @@ export function featsAt(b: Battle, u: Unit, x: number, y: number): Feat[] {
   if (g.kind === 'moot' && u.lead && g.x === x && g.y === y && wonOver(b).length >= g.need) out.push({ k: 'speak' });
   for (const v of b.units) {
     if (dist(v, { x, y }) !== 1) continue;
-    if (canSway(u, v)) out.push({ k: 'sway', v });
+    if (canSway(b, u, v)) out.push({ k: 'sway', v });
     if (canDismiss(b, { ...u, x, y }, v)) out.push({ k: 'dismiss', v });
   }
   return out;
@@ -291,7 +294,7 @@ export function calls(b: Battle, u: Unit): [number, number][] {
   if (g.kind === 'winch') return g.tiles.filter(([x, y]) => (unitAt(b, x, y) ?? u) === u || unitAt(b, x, y)?.side === 'enemy');
   if (g.kind === 'moot') {
     if (wonOver(b).length >= g.need) return u.lead ? [[g.x, g.y]] : [];
-    return b.units.filter((v) => canSway(u, v)).map((v) => [v.x, v.y]);
+    return b.units.filter((v) => canSway(b, u, v)).map((v) => [v.x, v.y]);
   }
   return [];
 }

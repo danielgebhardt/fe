@@ -297,6 +297,7 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
       (carts.length ? Math.min(...carts.map((v) => dist(v, { x, y }))) * 0.5 : 0) -
       (M.seen.has(k) ? 45 : 0) -
       (guard ? Math.max(0, dist(guard, { x, y }) - 3) * 2.5 : 0) +
+      (doorman && guard.x === x && guard.y === y ? 200 : 0) +
       ((t.heal ?? 0) && u.hp < u.stats.hp * 0.7 ? 6 : 0)
     );
   };
@@ -304,8 +305,11 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
   const foesHere = b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy && !v.iron && !v.home && !asleep(v)),
     wants = calls(b, u),
     herd = g.kind === 'herd' ? foesHere.filter((v) => v.ai === 'flee') : [];
-  // with up to three people left nobody can be spared for foes or houses while a barge is adrift
-  const last = g.kind === 'boats' && near.length < 3;
+  // with up to three people left nobody can be spared for foes or houses while a barge is adrift or a door has to be held
+  const last = (g.kind === 'boats' || !!guard) && near.length < 3,
+    // whoever can take the most stands in the door then
+    doorman = guard && last && !near.some((v) => v.hp + v.stats.def * 3 > u.hp + u.stats.def * 3),
+    adrift = b.boats?.filter((q) => q.y !== undefined && !q.still && !q.off).length ?? 0;
   const tag = seize && u.lead && bossDead ? 'seat' : 'foe';
   const talkT = (d.talks ?? []).find((t) => t.a === u.id && !b.flags[t.scene] && byId(b, t.b) && byId(b, t.b)!.side !== 'player' && byId(b, t.b)!.hp > 0),
     tv = talkT && byId(b, talkT.b)!;
@@ -326,8 +330,8 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
       aim2 = aimF;
       aimF = M.far(u, 'foe', () => foesHere.filter((v) => strikes(v)).map((v) => [v.x, v.y]));
     }
-    // they wait on a landing for the next barge
-    if (last)
+    // they wait on a landing for the next barge, and nobody runs along behind the last one
+    if (last || (g.kind === 'boats' && adrift === 1 && b.boats!.every((q) => q.y !== undefined)))
       aimF = M.far(u, 'landings', () => [
         ...wants,
         ...d.boats!.list.flatMap((o, i): [number, number][] => {

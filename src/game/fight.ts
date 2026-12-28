@@ -15,6 +15,7 @@ import {
   again,
   aloof,
   canDismiss,
+  allHeard,
   canSway,
   enough,
   escape,
@@ -1772,7 +1773,7 @@ export class Fight implements Scene {
     if (g.kind === 'bells' && ringing(b).some(([x, y]) => x === u.x && y === u.y)) push('bell', 'Silence it', () => void this.silence(), 'gold');
     if (g.kind === 'boats' && tillers(b).some(([x, y]) => x === u.x && y === u.y)) push('moor', 'Stop the barge', () => void this.moor(), 'gold');
     if (g.kind === 'moot' && u.lead && g.x === u.x && g.y === u.y && wonOver(b).length >= g.need) push('talk', 'Speak', () => void this.seize(), 'gold');
-    const lords = near.beside.filter((v) => canSway(u, v));
+    const lords = near.beside.filter((v) => canSway(b, u, v));
     if (lords.length) push('talk', 'Persuade', () => void this.persuade(lords), 'gold');
     const homely = near.beside.filter((v) => canDismiss(b, u, v));
     if (homely.length) push('talk', 'Send home', () => void this.dismiss(homely), 'gold');
@@ -1977,7 +1978,10 @@ export class Fight implements Scene {
     this.seal();
     this.top();
     if (won) await this.persuaded(v);
-    else await notice(this.app, `${v.name} is listening. One more good word, and it is enough. ${u.name} has said what there is to say.`);
+    else {
+      const again = allHeard(b, v) ? 'Nobody else is here to speak to them, so another try next turn will do.' : `${u.name} has said what there is to say.`;
+      await notice(this.app, `${v.name} is listening. One more good word, and it is enough. ${again}`);
+    }
     await this.after();
   }
   /** somebody of the household puts down the pan and goes */
