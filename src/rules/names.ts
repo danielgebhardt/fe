@@ -2,6 +2,7 @@
 import { BATTLES } from '../story/battles.ts';
 import { byId, depart, dist, letter, OUT, pair } from './battle.ts';
 import type { Battle, Unit } from './types.ts';
+import { COUNT, list } from './words.ts';
 
 // ------------------------------------------------------------------ those who seek somebody
 export type Pair = { who?: Unit; of: Unit; state: 'open' | 'met' | 'lost' };
@@ -24,9 +25,10 @@ export const missed = (b: Battle, v: Unit) => !!v.heeds || b.units.some((u) => u
 /** somebody of the company can say this person's name: the one who knows them, or anybody if that one isn't on the field */
 export function canName(b: Battle, u: Unit, v: Unit): boolean {
   if (!v.heeds || v.side !== 'enemy' || v.hp <= 0 || v.carriedBy || u.side !== 'player') return false;
-  const own = byId(b, v.heeds);
-  return u.id === v.heeds || !own || own.hp <= 0 || own.carriedBy === OUT;
+  return u.id === v.heeds || !voice(b, v.heeds);
 }
+/** the one whose voice somebody heeds, as long as they are on the field: without them anybody will do */
+const voice = (b: Pick<Battle, 'units'>, id: string): Unit | undefined => b.units.find((u) => u.id === id && u.hp > 0 && u.carriedBy !== OUT);
 /** they have found each other, and both leave the field */
 export function found(b: Battle, v: Unit, u?: Unit) {
   b.flags[met(v)] = true;
@@ -47,6 +49,74 @@ export function reunions(b: Battle): { met: number; open: number; lost: number }
   const all = pairs(b),
     n = (s: Pair['state']) => all.filter((p) => p.state === s).length;
   return { met: n('met'), open: n('open'), lost: n('lost') };
+}
+
+/** one of those who have to be among the found, and who can say their name if nobody has come for them */
+export type Must = Pair & { by?: string };
+export type Meeting = {
+  need: number;
+  met: number;
+  open: number;
+  lost: number;
+  turns: number;
+  must: Must[];
+  /** everything that is asked for has been done; it goes on for the others until the last turn is over */ enough: boolean;
+  /** it can't be done any more */ hopeless: boolean;
+};
+/** How it stands with a goal of the kind `meet`. The verdict, the lines under the goal, the lesson and what is said about a defeat all go by this, so that none of them can promise what another one doesn't keep. */
+export function meeting(b: Battle): Meeting | undefined {
+  const g = b.goal;
+  if (g.kind !== 'meet') return;
+  const { met, open, lost } = reunions(b),
+    must = pairs(b)
+      .filter((p) => g.must.includes(p.of.id))
+      .map((p): Must => ({ ...p, ...(p.of.heeds && { by: voice(b, p.of.heeds)?.name ?? 'anybody' }) }));
+  return {
+    need: g.need,
+    met,
+    open,
+    lost,
+    turns: g.turns,
+    must,
+    enough: met >= g.need && must.every((p) => p.state === 'met'),
+    hopeless: met + open < g.need || must.some((p) => p.state === 'lost'),
+  };
+}
+/** who has to be among them, each with a mark: found, still open, or too late */
+export const musts = (b: Battle): { name: string; state: Pair['state']; by?: string }[] =>
+  (meeting(b)?.must ?? []).map((p) => ({ name: p.of.name, state: p.state, ...(p.state === 'open' && p.by && { by: p.by }) }));
+/** how many have found each other, for the line under the goal */
+export function meetingTally(m: Meeting): string {
+  if (m.enough) return `That is enough. It goes on for the other ${m.open === 1 ? 'one' : COUNT[m.open]} until turn ${m.turns} is over`;
+  return `${m.met} of ${m.need} together, ${m.open} on the way${m.lost ? `, ${m.lost} too late` : ''}`;
+}
+/** what was missing when it was lost */
+export function tooLate(m: Meeting): string {
+  const who = m.must.filter((p) => p.state !== 'met').map((p) => p.of.name);
+  // (two reasons may come together: too few, and somebody who had to be among them)
+  return [
+    ...(m.met < m.need ? [`Only ${COUNT[m.met]} of the ${COUNT[m.need]} found each other.`.replace('Only no of', 'None of')] : []),
+    ...(who.length && !(m.hopeless && !m.must.some((p) => p.state === 'lost')) ? [`${list(who)} had to be among them.`] : []),
+  ].join(' ');
+}
+/** the same rule as a sentence, for the page before the battle and the menu: who has to be among them, and who says the name of somebody nobody has come for */
+export function askedFor(
+  foes: { id?: string; name?: string; heeds?: string }[],
+  must: string[],
+  there: (id: string) => boolean,
+  nameOf: (id: string) => string,
+): string {
+  const who = must.map((id) => foes.find((f) => f.id === id)!);
+  return [
+    `${list(who.map((f) => f.name!))} have to be among them.`,
+    ...who
+      .filter((f) => f.heeds)
+      .map((f) =>
+        there(f.heeds!)
+          ? `Nobody has come for ${f.name}, so ${nameOf(f.heeds!)} has to go there and call that name. If ${nameOf(f.heeds!)} falls, anybody can.`
+          : `Nobody has come for ${f.name}, so one of yours has to go there and call that name. Anybody can.`,
+      ),
+  ].join(' ');
 }
 
 // ------------------------------------------------------------------ those who stand still

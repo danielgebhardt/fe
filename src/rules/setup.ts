@@ -9,7 +9,7 @@ import { CALLS } from './names.ts';
 import { doze, inStep, march } from './column.ts';
 import { bars } from './ground.ts';
 import { called, drift, relief } from './feats.ts';
-import { ahead, harden, missed } from './pace.ts';
+import { ahead, harden, lend, missed, unlend } from './pace.ts';
 import { checkIn, useful } from './tower.ts';
 import type { Battle, Carried, Side, Unit } from './types.ts';
 
@@ -128,10 +128,21 @@ export function foe(f: Foe, x: number, y: number, key: string): Unit {
   };
 }
 /** somebody out of a tale (`Def.guests`) or of another story (`Def.along`), on the company's side for as long as it lasts */
-function guest(d: Def, id: string): Unit {
+function guest(d: Def, id: string, /** steps the foes are better by: a strong company must not find it harder to protect them */ up = 0): Unit {
   const { lead, ...f } = (d.guests ?? d.along)![id]!,
-    u = foe({ ...f, id, face: f.face ?? id }, 0, 0, id);
-  return { ...u, side: 'player', lead, ...(d.along && { guest: true, ai: undefined }), grow: { ...CLASSES[f.cls]!.grow } };
+    u = harden({ ...foe({ ...f, id, face: f.face ?? id }, 0, 0, id), ...(d.along && { guest: true, ai: undefined }) }, up);
+  if (d.along) mark(d, u);
+  return { ...u, side: 'player', lead, grow: { ...CLASSES[f.cls]!.grow } };
+}
+/** writes on everything a guest has brought that it is theirs. Not by its kind alone: somebody may hand them another one just like it. */
+export function mark(d: Def, u: Unit) {
+  const own = [...(d.along?.[u.id]?.items ?? [])];
+  for (const c of u.items) {
+    const i = own.indexOf(c.id);
+    if (i < 0) continue;
+    own.splice(i, 1);
+    c.of = u.id;
+  }
 }
 export type Company = {
   units: Unit[];
@@ -193,6 +204,7 @@ export const joins = (d: Def) =>
   );
 /** somebody who stood against the company, or ran from it, is one of its people now: nothing they only had for that battle stays with them */
 export function joined(u: Unit) {
+  unlend(u);
   if (u.to || u.iron || u.mild) {
     // (what they have learned to walk since is theirs)
     const slow = Object.values(BATTLES).flatMap((d) => Object.values(d.foes).filter((f) => f.hero === u.id && f.mov))[0]?.mov ?? 0;
@@ -219,7 +231,8 @@ export function few(d: Def, units: { id: string }[], lost: string[]): number {
   return Math.min(MOST_SHORT, missed(d.id, Math.max(0, (d.slots ?? 0) - there.size), d.slots ?? 0));
 }
 /** how a battle works, as the page before it says it: with the numbers it will begin with for this company */
-export const howAhead = (d: Def, units: { id: string }[], lost: string[]): string => howOf(d, { id: d.id, few: few(d, units, lost) });
+export const howAhead = (d: Def, units: { id: string }[], lost: string[]): string =>
+  howOf(d, { id: d.id, few: few(d, units, lost), lost: missing(d, units, lost) });
 /** two of the crowd stay away for each person the company is short of */
 const crowd = (l: [string, number, number][] | undefined, short = 0) => (l ?? []).slice(0, Math.max(0, (l ?? []).length - 2 * short));
 /** so many of those who only step in where hardly anybody is left (`Def.aid`): one for every second person the company is short of, or as many as have been called by then */
@@ -257,7 +270,7 @@ export const stiffer = (d: Def, co: Company, lost: string[]): number =>
     : ahead(d.id, co.units, d.slots);
 /** a foe as this battle has them: weaker where the company is short of people, better where it is ahead of the story. Every place that brings foes goes through here. */
 const enlist = (b: Pick<Battle, 'few' | 'ahead'>, f: Foe, x: number, y: number, key: string): Unit =>
-  f.hero ? foe(f, x, y, key) : harden(foe(eased(f, b.few), x, y, key), b.ahead);
+  !f.hero ? harden(foe(eased(f, b.few), x, y, key), b.ahead) : f.side === 'ally' ? lend(foe(f, x, y, key), b.ahead) : foe(f, x, y, key);
 export function start(
   id: string,
   co: Company,
@@ -271,7 +284,14 @@ export function start(
   const lost = missing(d, co.units, fallen);
   n = 0;
   const { fixed } = places(d),
-    units: Unit[] = [];
+    units: Unit[] = [],
+    short = few(
+      d,
+      co.units.filter((u) => !co.back?.includes(u.id)),
+      lost,
+    ),
+    up = stiffer(d, co, lost),
+    band = { few: short, ahead: up };
   const put = (u: Unit, x: number, y: number) => {
     u.x = x;
     u.y = y;
@@ -284,7 +304,7 @@ export function start(
     units.push(u);
   };
   for (const [h, [x, y]] of Object.entries(fixed))
-    if (d.guests || d.along?.[h]) put(guest(d, h), x, y);
+    if (d.guests || d.along?.[h]) put(guest(d, h, up), x, y);
     else if (!lost.includes(h)) put(structuredClone(co.units.find((u) => u.id === h) ?? hero(h)), x, y);
     // whoever has to be called last stands there also if they are too badly hurt to fight, and only for this: nothing of it comes home
     else if (heldLast(d, h)) put({ ...hero(h), items: [], guest: true }, x, y);
@@ -296,14 +316,7 @@ export function start(
       .slice(0, seats(d, lost));
   const open = spare(d, lost).filter((p) => !Object.values(spots ?? {}).some((q) => q[0] === p[0] && q[1] === p[1]));
   if (d.split !== undefined) deal(d.split, rest, open, Object.values(fixed));
-  const placed = new Set<string>(),
-    short = few(
-      d,
-      co.units.filter((u) => !co.back?.includes(u.id)),
-      lost,
-    );
-  const up = stiffer(d, co, lost),
-    band = { few: short, ahead: up };
+  const placed = new Set<string>();
   for (const u of rest) {
     const own = spots?.[u.id],
       p = own ?? open.shift();
@@ -325,7 +338,7 @@ export function start(
   );
   for (const [c, x, y] of crowd(d.crowd, short)) units.push(enlist(band, d.foes[c]!, x, y, c));
   for (const [c, x, y] of d.aid?.who.slice(0, helpers(d.aid, short)) ?? [])
-    if (d.along?.[c]) put(guest(d, c), x, y);
+    if (d.along?.[c]) put(guest(d, c, up), x, y);
     else units.push(foe(d.foes[c]!, x, y, c));
   if (d.column)
     d.column.lanes.forEach((y, l) => {
@@ -351,6 +364,7 @@ export function start(
     ...(short && { few: short }),
     ...(up && { ahead: up }),
     casual: co.casual,
+    ...(d.along && { marked: true }),
     found: [],
   };
   if (d.boats) {
@@ -389,7 +403,7 @@ export function reads(b: Battle): Unit | undefined {
   b.read = b.turn;
   if (!f) return;
   const at = beside(b, ...f.at) ?? f.at,
-    u = guest(d, f.id);
+    u = guest(d, f.id, b.ahead);
   Object.assign(u, { x: at[0], y: at[1] });
   b.units.push(u);
   return u;
