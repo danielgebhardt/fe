@@ -28,7 +28,7 @@ import { ALONE, cornersOf, DOWN, holding, MENDS, owed, spread, vacant, zone } fr
 import { calls, featsAt, perform } from '../src/rules/feats.ts';
 import { coming, shift } from '../src/rules/ground.ts';
 import { canCall, canName, chill, close, freeze, reunions, snuffed, still } from '../src/rules/names.ts';
-import { arrivals, hero, reads, start, type Company } from '../src/rules/setup.ts';
+import { arrivals, hero, reads, spare, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { byBattle, open, PLACES } from '../src/story/route.ts';
@@ -365,6 +365,8 @@ describe('a company that stands still', () => {
       t = byId(b, 'tamsin')!,
       e = byId(b, 'edda')!;
     expect([e.side, e.guest, e.items.length, !!e.held]).toEqual(['player', true, 0, true]);
+    // and nobody else is offered the place
+    expect(spare(BATTLES.c25!, g.lost).map(String)).not.toContain(`${e.x},${e.y}`);
     for (const u of still(b)) if (u !== e) u.held = undefined;
     b.turn = 2;
     expect(verdict(b)).toBeUndefined();

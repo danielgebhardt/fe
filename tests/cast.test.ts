@@ -5,9 +5,10 @@ import { threat } from '../src/rules/ai.ts';
 import { aboard, arrivals, hero, joined, joins, start, type Company } from '../src/rules/setup.ts';
 import { BATTLES, type Def } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
-import { BOSSES } from '../src/story/looks.ts';
+import { BOSSES, lookOf } from '../src/story/looks.ts';
 import { byBattle, COMES as JOINS, promised, WHOLE } from '../src/story/route.ts';
 import { nameOf, PEOPLE, voice } from '../src/story/people.ts';
+import { villager } from '../src/story/villager.ts';
 import { SCENES } from '../src/story/scenes.ts';
 import { PART_E_SCENES } from '../src/story/scenes5.ts';
 import { fresh, homecoming, told } from '../src/game/save.ts';
@@ -382,6 +383,13 @@ describe('when the captain of the Sworn falls', () => {
   });
 });
 describe('faces', () => {
+  it('somebody out of the crowd who helps looks the same on the field and beside their words, not like a foe', () => {
+    const lost = all.filter((h) => h !== 'tamsin' && h !== 'emeric'),
+      b = start('s15', co(['tamsin', 'emeric']), null, 1, undefined, lost),
+      helpers = b.units.filter((u) => u.guest);
+    expect(helpers.length).toBe(BATTLES.s15!.aid!.who.length);
+    for (const u of helpers) expect(lookOf(u)).toEqual(villager(u.face!).look);
+  });
   it('a face that a battle asks for has been painted', () => {
     const asked = Object.values(BATTLES).flatMap((d) => Object.values(d.foes).flatMap((f) => [f.face, f.look].filter(Boolean).map((x) => `${d.id} ${x}`)));
     expect(asked.length).toBeGreaterThan(20);

@@ -1207,6 +1207,8 @@ export function lookOf(u: Pick<Unit, 'id' | 'cls' | 'side' | 'sworn'> & Partial<
   if (u.look === 'cloth') return woven(u.cls, 'crimson', {}, seedOf(u.id));
   if (BOSSES[u.id]) return BOSSES[u.id]!;
   if (u.cls === 'townsfolk') return BOSSES[u.face ?? ''] ?? villager(`villager:${u.id}`).look;
+  // (somebody out of the crowd looks the same on the field and in the speech box)
+  if (u.face?.startsWith('villager:')) return villager(u.face).look;
   const t = o.tourney
       ? 'tourney'
       : u.sworn

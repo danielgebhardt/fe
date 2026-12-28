@@ -1123,9 +1123,9 @@ const s15: Def = {
   start: { 1: 'tamsin', 2: 'emeric' },
   slots: 11,
   along: Object.fromEntries(
-    ['m1', 'm2', 'm1', 'm2', 'm1'].map((as, i) => [
-      `porter${i + 1}`,
-      { name: 'Student', cls: 'warrior', lv: 6, items: ['steelaxe', 'vulnerary'], face: `villager:porter${i + 1}:${as}`, plus: { hp: 6, skl: 4 } },
+    [1, 2, 3, 4, 5].map((i) => [
+      `porter${i}`,
+      { name: 'Student', cls: 'warrior', lv: 6, items: ['steelaxe', 'vulnerary'], face: `villager:porter${i}:m1`, plus: { hp: 6, skl: 4 } },
     ]),
   ),
   aid: {
