@@ -79,7 +79,7 @@ export const PARTIES: Record<string, (g: Game) => void> = {
   },
 };
 /** a company in a bad way can't win by itself, and the checks have to get to the end: everybody left is as strong as they can be */
-function hardy(g: Game) {
+export function hardy(g: Game) {
   for (const u of everybody(g)) {
     const { cap } = CLASSES[u.cls]!;
     u.level = Math.max(u.level, 15);

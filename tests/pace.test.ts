@@ -60,7 +60,7 @@ describe('foes who keep up', () => {
       ).toBeUndefined();
     }
   });
-  it("all of them are better by the same steps, whenever and however they come, and so are people of nobody's side who may have to be protected, but nobody of the company", () => {
+  it("all of them are better by the same steps, whenever and however they come, and so are people of nobody's side who may have to be protected, and guests, but nobody of the company", () => {
     let later = 0,
       friends = 0;
     for (const id of Object.keys(PACE)) {
@@ -68,14 +68,18 @@ describe('foes who keep up', () => {
         a = start(id, co, null, 1),
         b = start(id, { ...co, even: true }, null, 1),
         n = a.ahead!,
-        // (whoever can be won over is who they are)
-        people = new Set(Object.values(BATTLES[id]!.foes).map((f) => f.hero));
+        // (whoever can be won over from the other side is who they are; one who has to be protected gets it for this battle)
+        people = new Set(
+          Object.values(BATTLES[id]!.foes)
+            .filter((f) => f.side !== 'ally')
+            .map((f) => f.hero),
+        );
       expect(n, id).toBe(Math.min(MOST_AHEAD, Math.round(4 * (PACE[id]![1] ?? 1))));
       const same = (p: Unit[], q: Unit[], when: string) => {
         expect(p.map((u) => u.id)).toEqual(q.map((u) => u.id));
         for (const [i, u] of p.entries()) {
           const v = structuredClone(q[i]!),
-            own = v.side === 'player' || v.iron || people.has(v.id) || v.march;
+            own = (v.side === 'player' && !v.guest) || v.iron || people.has(v.id) || v.march;
           expect(u.stats, `${id} ${when} ${u.id}`).toEqual((own ? v : harden(v, n)).stats);
           if (!own) expect(u.hp).toBe(u.stats.hp);
           if (!own) expect(u.stats.hp - q[i]!.stats.hp, `${id} ${u.id}`).toBe(2 * n);

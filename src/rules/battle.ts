@@ -5,10 +5,11 @@ import { asleep, startle, struckDown } from './column.ts';
 import { gloomed } from './dark.ts';
 import { forsaken, grip, holding, lies, mended, spread } from './corners.ts';
 import { heir, scent, snatch } from './ground.ts';
-import { bereft, beside, found, freeze, pairs, reunions, snuffed, still, missed } from './names.ts';
+import { bereft, beside, found, freeze, meeting, meetingTally, pairs, snuffed, still, missed, tooLate } from './names.ts';
 import { CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
 import { ROOM } from './supplies.ts';
+import { spares } from './ready.ts';
 import { joins } from './setup.ts';
 import { promised } from '../story/route.ts';
 import {
@@ -288,8 +289,16 @@ export function spent(b: Battle): boolean {
 }
 /** what is said about a defeat; nothing special if the banner has fallen in earnest */
 export const whyLost = (b: Battle): string | undefined => {
-  const d = BATTLES[b.id]!;
-  return b.units.some((u) => u.lead && u.hp <= 0) ? (d.friendly || d.guests ? d.lostText : undefined) : spent(b) ? (d.spentText ?? d.lostText) : d.lostText;
+  const d = BATTLES[b.id]!,
+    m = meeting(b);
+  if (b.units.some((u) => u.lead && u.hp <= 0)) return d.friendly || d.guests ? d.lostText : undefined;
+  if (spent(b)) return d.spentText ?? d.lostText;
+  return m && d.lostText ? `${tooLate(m)} ${d.lostText}` : d.lostText;
+};
+/** the first line at the top of the screen: which turn it is, and how many there are wherever they are counted (`tally` says it for a chair that has to be reached) */
+export const turnLine = (b: Battle): string => {
+  const g = b.goal;
+  return 'turns' in g && g.turns && g.kind !== 'seize' ? `Turn ${Math.min(b.turn, g.turns)} of ${g.turns}` : `Turn ${b.turn}`;
 };
 
 export type Blow = { by: 'a' | 'd'; hit: boolean; crit: boolean; dmg: number; hpA: number; hpD: number; broke?: string; heal?: number };
@@ -501,7 +510,7 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
     for (const v of b.units) if (v !== a && v.side === 'player' && v.hp > 0 && !v.carriedBy && dist(v, a) <= 1) grow(b, a.id, v.id, 1);
   return out;
 }
-/** Somebody gets a thing. With full hands it goes to the wagon, which can't be reached in a battle; so a key stays, and what this person needs least goes. Says what went to the wagon. */
+/** Somebody gets a thing. With full hands it goes to the wagon, which can't be reached in a battle; so a key stays, and what this person needs least goes: never what they fight or heal with, unless there is enough left of it (`spares`). Says what went to the wagon. */
 export function take(b: Battle, u: Unit, c: Carried, /** needed at once, so it stays as a key does */ now = false): string | undefined {
   if (u.items.length < 5) {
     u.items.push(c);
@@ -509,7 +518,7 @@ export function take(b: Battle, u: Unit, c: Carried, /** needed at once, so it s
   }
   const spare =
     now || item(c).kind === 'key' || ['door', 'chest', 'key'].includes(item(c).use ?? '')
-      ? u.items.filter((q, i) => i > 0 && !item(q).only && !['door', 'chest'].includes(item(q).use ?? ''))
+      ? u.items.filter((q, i) => i > 0 && !item(q).only && !['door', 'chest'].includes(item(q).use ?? '') && spares(u, q))
       : [];
   const value = (q: Carried) => (item(q).price * q.uses) / item(q).uses,
     out = spare.sort((p, q) => value(p) - value(q))[0];
@@ -991,11 +1000,11 @@ export function verdict(b: Battle): 'won' | 'lost' | undefined {
   }
   if (g.kind === 'seize' && g.turns && b.turn > g.turns && !b.flags.seized) return 'lost';
   if (g.kind === 'fetch' && g.who && b.read !== undefined && (byId(b, g.who)?.hp ?? 0) <= 0) return 'lost';
-  if (g.kind === 'meet') {
-    const { met, open } = reunions(b);
-    if (met + open < g.need || pairs(b).some((p) => p.state === 'lost' && g.must.includes(p.of.id))) return 'lost';
-    if (!open) return 'won';
-    if (b.turn > g.turns) return met >= g.need && !pairs(b).some((p) => p.state === 'open' && g.must.includes(p.of.id)) ? 'won' : 'lost';
+  const m = meeting(b);
+  if (m) {
+    if (m.hopeless) return 'lost';
+    if (!m.open) return 'won';
+    if (b.turn > m.turns) return m.enough ? 'won' : 'lost';
   }
   if (g.kind === 'wake') {
     if (!still(b).length && b.turn > 1) return 'won';
@@ -1137,10 +1146,8 @@ export function tally(b: Battle): string {
     const n = g.turns - b.turn + 1;
     return n > 1 ? `${n} turns left` : n === 1 ? 'This is the last turn!' : '';
   }
-  if (g.kind === 'meet') {
-    const { met, open, lost } = reunions(b);
-    return `${met} of ${g.need} have found each other, ${open} on the way${lost ? `, ${lost} too late` : ''}`;
-  }
+  const m = meeting(b);
+  if (m) return meetingTally(m);
   if (g.kind === 'wake') {
     const n = still(b).length;
     return n ? `${n} still stand${n === 1 ? 's' : ''} there` : 'Everybody is awake';

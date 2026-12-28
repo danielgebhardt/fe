@@ -35,6 +35,13 @@ export function worries(u: Unit, rule?: Rule): string[] {
   if (s.length && uses(s) <= FEW.staff) out.push(left(u, s));
   return out;
 }
+/** somebody can do without this in the middle of a battle: nothing they can use, or there is enough of the same sort (weapon or staff) besides that nobody would have to worry */
+export function spares(u: Unit, c: Carried): boolean {
+  const mine = (q: Carried) => tool(q) && canUse({ ...u, status: undefined }, item(q)),
+    sort = item(c).kind === 'staff' ? 'staff' : 'weapon';
+  if (!mine(c)) return true;
+  return uses(u.items.filter((q) => q !== c && mine(q) && (item(q).kind === 'staff') === (sort === 'staff'))) > FEW[sort];
+}
 /** the same person with this in hand */
 function holding(u: Unit, c: Carried, out: Carried | null): Unit {
   return { ...u, items: [c, ...u.items.filter((q) => q !== out)] };

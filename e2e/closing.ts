@@ -16,7 +16,7 @@ import type { Game } from '../src/game/save.ts';
 import { stores } from '../src/rules/battle.ts';
 import type { Unit } from '../src/rules/types.ts';
 import { KEY } from '../src/name.ts';
-import { CASES, party } from '../tests/parties.ts';
+import { CASES, hardy, party } from '../tests/parties.ts';
 import type { Kept, Run } from '../tests/whim.ts';
 
 const arg = (k: string) => {
@@ -90,7 +90,10 @@ function older(id: string): string {
   const at = new URL('../tests/kept/', import.meta.url),
     f = readdirSync(at).find((n) => n.endsWith(`-in-${id}.json`));
   if (!f) throw new Error(`no game kept in ${id}`);
-  return JSON.stringify({ ...(JSON.parse(readFileSync(new URL(f, at), 'utf8')) as Game), slot: 1 });
+  const g = { ...(JSON.parse(readFileSync(new URL(f, at), 'utf8')) as Game), slot: 1 };
+  // the battle goes on as it was kept. Should it be lost, the one that is begun anew must not hang on the luck of a player who taps about: whoever comes to it from home is strong enough.
+  hardy(g);
+  return JSON.stringify(g);
 }
 /** a company that has really come this far, played on paper with every side battle (`tests/real/`): the only kind for which foes grow (`rules/pace.ts`) */
 const real = (id: string): string => readFileSync(new URL(`../tests/real/${id}.json`, import.meta.url), 'utf8');

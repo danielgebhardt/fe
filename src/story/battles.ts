@@ -7,6 +7,9 @@ import type { Flow, Works } from '../rules/ground.ts';
 import type { Rule } from '../rules/tower.ts';
 import { paceOf, type Boats } from '../rules/feats.ts';
 import type { Corner } from '../rules/corners.ts';
+import { COUNT } from '../rules/words.ts';
+import { askedFor } from '../rules/names.ts';
+import { CAST } from './cast.ts';
 import { LATER } from './battles2.ts';
 import { PART_C } from './battles3.ts';
 import { PART_D } from './battles4.ts';
@@ -83,7 +86,7 @@ export type Def = {
   goal: Goal;
   goalText: string;
   /** the goal once the lead has read what she came for */ thenText?: string;
-  /** `{steps:id}` = how many tiles this one goes in a turn, `{drift}` = how far the river takes a boat, both as a word (`howOf`) */ how?: string;
+  /** `{steps:id}` = how many tiles this one goes in a turn, `{drift}` = how far the river takes a boat, both as a word; `{must}` = who has to be among those who find each other (`howOf`) */ how?: string;
   /** heroes with a place of their own; the rest are picked before the battle and stand on `+` */
   start: Record<string, string>;
   slots?: number;
@@ -1966,12 +1969,22 @@ export const ORDER = [
   'c26',
 ];
 
-const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 /** how a battle works, with numbers as they are in this very battle: one that was kept by an older version may have others */
-export const howOf = (d: Def, b?: Pick<Battle, 'id' | 'few'> & { units?: Unit[] }): string =>
+export const howOf = (
+  d: Def,
+  b?: Pick<Battle, 'id' | 'few'> & { units?: Unit[]; /** who has fallen for good, before there is a battle */ lost?: string[] },
+): string =>
   (d.how ?? '')
     .replace(/\{steps:(\w+)\}/g, (_, id: string) => {
       const u = b?.units?.find((q) => q.id === id) ?? Object.values(d.foes).find((f) => f.id === id)!;
       return COUNT[CLASSES[u.cls]!.move + (u.mov ?? 0)]!;
     })
+    .replace('{must}', () =>
+      askedFor(
+        Object.values(d.foes),
+        d.goal.kind === 'meet' ? d.goal.must : [],
+        (id) => (b?.units ? b.units.some((u) => u.id === id && u.hp > 0 && !u.carriedBy?.startsWith('*')) : !b?.lost?.includes(id)),
+        (id) => CAST[id]!.name,
+      ),
+    )
     .replace('{drift}', () => (paceOf(b ?? d) === 1 ? 'one tile' : `${COUNT[paceOf(b ?? d)]!} tiles`));

@@ -5,10 +5,14 @@ import { settings } from '../game/settings.ts';
 import { kindIcon, sign } from '../art/icons.ts';
 import { button, el, hide, quotes, show, type Kid } from './dom.ts';
 import { sfx } from '../audio/sfx.ts';
+import { meeting } from '../rules/names.ts';
+import { COUNT, list } from '../rules/words.ts';
+import type { Battle } from '../rules/types.ts';
 
 const swatch = (c: string, t: string) => el('span', 'swatch', el('i', c), t);
 export const wheel = (...k: [string, string, string][]) => k.map(([a, say, b]) => el('p', 'wheel', kindIcon(a), say, kindIcon(b)));
-export const LESSONS: Record<string, { sign: string; title: string; text: () => Kid[] }> = {
+/** `text` gets the battle it is told in, so that its numbers are the ones that count there; in Help there is none */
+export const LESSONS: Record<string, { sign: string; title: string; text: (b?: Battle) => Kid[] }> = {
   move: {
     sign: 'visit',
     title: 'Moving',
@@ -135,10 +139,11 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
   meet: {
     sign: 'talk',
     title: 'People who look for each other',
-    text: () => [
+    text: (b) => [
       el('p', {}, 'A thread leads from everybody who has come to the one they have come for. Hold a finger on one of them, and their thread shines.'),
       el('p', {}, 'They walk there by themselves, and as soon as they stand side by side, both of them are safe. Keep the others away from them.'),
       el('p', {}, 'You can pick one of them up with Rescue and set them down beside the one they are looking for. That is a lot faster.'),
+      el('p', {}, meets(b)),
     ],
   },
   wake: {
@@ -534,6 +539,13 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
     ],
   },
 };
+/** what has to be done in all, and by when */
+const meets = (b?: Battle) => {
+  const m = b && meeting(b);
+  return m
+    ? `At least ${COUNT[m.need]} have to find each other before turn ${m.turns} is over, and ${list(m.must.map((p) => p.of.name))} have to be among them. The top of the screen shows how it stands, with a mark for each of these.`
+    : 'The top of the screen shows how many have to find each other, who has to be among them, and how many turns there are.';
+};
 const k = `${KEY}.taught.v1`;
 let told = new Set<string>();
 try {
@@ -555,7 +567,7 @@ export const again = () => {
 /** has come up already */
 export const known = (id: string) => told.has(id);
 export const untold = (id: string) => settings.lessons && !told.has(id);
-export function teach(app: App, id: string): Promise<void> {
+export function teach(app: App, id: string, b?: Battle): Promise<void> {
   if (!untold(id)) return Promise.resolve();
   told.add(id);
   const L = LESSONS[id]!;
@@ -575,7 +587,7 @@ export function teach(app: App, id: string): Promise<void> {
         r();
       };
     veil.append(
-      el('div', 'ask lesson', el('h3', {}, sign(L.sign), L.title), ...L.text(), el('div', 'keys', button('Got it', end, { class: 'main', id: 'got' }))),
+      el('div', 'ask lesson', el('h3', {}, sign(L.sign), L.title), ...L.text(b), el('div', 'keys', button('Got it', end, { class: 'main', id: 'got' }))),
     );
     for (const p of veil.querySelectorAll('p')) for (const n of p.childNodes) if (n.nodeType === 3) n.textContent = quotes(n.textContent ?? '');
   });

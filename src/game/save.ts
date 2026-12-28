@@ -1,7 +1,7 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
 import { gain, grow, pair, perfect, promote, rested, unstore, verdict, whyLost, witnessed } from '../rules/battle.ts';
-import { carried, hero, joined, MOST_SHORT, onTheWay, returning, start, type Company } from '../rules/setup.ts';
+import { carried, hero, joined, mark, MOST_SHORT, onTheWay, returning, start, type Company } from '../rules/setup.ts';
 import { best, MOST_AHEAD, rank } from '../rules/pace.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
@@ -180,6 +180,7 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
       if (typeof held === 'number') u.held = held;
       if (frost && typeof frost.n === 'number') u.frost = frost;
     }
+    if (u.guest && !b.marked) mark(BATTLES[b.id]!, u); // (kept before 2026-12-28: what they have of the kind they brought is taken for it, as it was then)
     // (kept before 2026-12-27, a battle didn't say who in it had come back)
     if (u.side === 'player' && BATTLES[b.id]!.returns && g.away.some((v) => v.id === u.id)) u.back = true;
   }
@@ -414,14 +415,7 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     if (u.side !== 'player' || tale) continue;
     if (u.guest) {
       // they go home with what they came with, and whatever else they were given or found goes into the wagon
-      const own = [...(BATTLES[b.id]!.along?.[u.id]?.items ?? [])];
-      left.push(
-        ...u.items.filter((c) => {
-          const i = own.indexOf(c.id);
-          if (i >= 0) own.splice(i, 1);
-          return i < 0;
-        }),
-      );
+      left.push(...u.items.filter((c) => c.of !== u.id));
       continue;
     }
     const v = structuredClone(u);
@@ -474,6 +468,8 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     ...left,
     ...(again ? [] : [extra?.item, BATTLES[b.id]!.prize?.item, BATTLES[b.id]!.prize?.also]).flatMap((i) => (i ? [carried(i)] : [])),
   ];
+  // (whose a thing was, or that it could be won, belongs to the battle)
+  for (const l of [co.convoy, ...co.units.map((u) => u.items)]) l.splice(0, l.length, ...l.map(({ id, uses }) => ({ id, uses })));
   if (extra) g.seen.push(`all:${b.id}`);
   // `kept` = this version wrote down how it went; without it a later scene can't know (`if saw:c8:kept`)
   if (!again) g.seen.push(...['kept', ...witnessed(b)].map((q) => `saw:${b.id}:${q}`));

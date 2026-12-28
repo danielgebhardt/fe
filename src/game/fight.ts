@@ -35,7 +35,7 @@ import {
 } from '../rules/feats.ts';
 import { asleep } from '../rules/column.ts';
 import { cornersOf, grip, holder, spread, zone } from '../rules/corners.ts';
-import { beside as facing, canCall, canName, chill, found, pairs, rouse, rouses, still } from '../rules/names.ts';
+import { beside as facing, canCall, canName, chill, found, musts, pairs, rouse, rouses, still } from '../rules/names.ts';
 import { gloomed, lights, unseen } from '../rules/dark.ts';
 import { aided, arrivals, carried, expected, hero, joined, reads, standing, start, stowed, type Arrival, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
@@ -342,17 +342,21 @@ export class Fight implements Scene {
     }
   }
   private talkTo = new Set<string>();
+  /** a rule is explained with the numbers of this very battle */
+  private lesson(id: string) {
+    return teach(this.app, id, this.b);
+  }
   private top() {
     const b = this.b,
-      g = b.goal,
-      t = g.kind === 'hold' || g.kind === 'guard' ? `Turn ${Math.min(b.turn, g.turns)} of ${g.turns}` : `Turn ${b.turn}`;
+      who = musts(b);
     this.bar.replaceChildren(
       el(
         'button',
         { class: 'goal', type: 'button', id: 'goal', on: () => this.menu() },
-        el('b', {}, t),
+        el('b', {}, R.turnLine(b)),
         el('span', {}, (this.b.read !== undefined && this.def.thenText) || this.def.goalText),
         R.tally(b) ? el('em', 'flow', R.tally(b)) : null,
+        who.length ? el('em', 'flow musts', ...who.map((m) => el('span', m.state, `${m.name}${m.by ? ` (call: ${m.by})` : ''}`))) : null,
         b.rule ? el('em', 'flow', RULES[b.rule].short) : null,
         this.def.flow ? this.flowing() : null,
         marked(b) ? el('em', 'flow soon', `${this.def.scent ? 'The dogs are after' : 'Named this turn:'} ${R.byId(b, marked(b)!)!.name}`) : null,
@@ -567,8 +571,8 @@ export class Fight implements Scene {
   /** before the first turn: who stands where */
   private async placing(): Promise<void> {
     const walls = bars(this.def).all;
-    if (walls.length) await teach(this.app, 'bars');
-    if (this.def.split !== undefined) await teach(this.app, 'banks');
+    if (walls.length) await this.lesson('bars');
+    if (this.def.split !== undefined) await this.lesson('banks');
     const free0 = (x: number, y: number) => walls.some(([i, j]) => i === x && j === y),
       barAt = (x: number, y: number) => free0(x, y) && this.b.rows[y]![x] === 'B';
     const free = standing(this.b),
@@ -791,44 +795,44 @@ export class Fight implements Scene {
         const by = R.byId(b, this.def.names!.by)!;
         sfx('open');
         await notice(this.app, `${by.name} reads out a name: ${named.name}.`);
-        if (b.turn === 1) await teach(this.app, 'names');
+        if (b.turn === 1) await this.lesson('names');
       }
       // one of the helpers may have walked to a corner
       await this.holds();
       if (await this.check()) return;
       delete b.dawn;
       this.keep(b, true);
-      if (b.turn === 1 && this.def.goal.kind === 'leave') await teach(this.app, 'leave');
-      if (b.turn === 1 && this.def.goal.kind === 'bring') await teach(this.app, this.def.burns ? 'crates' : 'bring');
-      if (b.turn === 1 && ['meet', 'wake', 'corners'].includes(b.goal.kind)) await teach(this.app, b.goal.kind);
-      if (b.turn === 1 && this.def.cold) await teach(this.app, 'cold');
-      if (b.turn === 1 && this.def.snuffs) await teach(this.app, 'snuffs');
-      if (b.turn === 1 && this.def.shield) await teach(this.app, 'shield');
-      if (b.turn === 1 && R.views(b).size) await teach(this.app, 'views');
-      if (b.turn === 1 && this.def.column) await teach(this.app, 'column');
-      if (b.turn === 1 && this.def.goal.kind === 'paper') await teach(this.app, 'paper');
-      if (this.def.scent && marked(b)) await teach(this.app, 'scent');
-      if (b.turn === 1 && this.def.dark) await teach(this.app, this.def.dark.fog ? 'fog' : 'dark');
-      if (b.turn === 1 && gloomed(b)) await teach(this.app, 'gloom');
-      if (b.turn === 1 && ['bells', 'boats', 'moot', 'winch', 'herd', 'save'].includes(b.goal.kind)) await teach(this.app, b.goal.kind);
+      if (b.turn === 1 && this.def.goal.kind === 'leave') await this.lesson('leave');
+      if (b.turn === 1 && this.def.goal.kind === 'bring') await this.lesson(this.def.burns ? 'crates' : 'bring');
+      if (b.turn === 1 && ['meet', 'wake', 'corners'].includes(b.goal.kind)) await this.lesson(b.goal.kind);
+      if (b.turn === 1 && this.def.cold) await this.lesson('cold');
+      if (b.turn === 1 && this.def.snuffs) await this.lesson('snuffs');
+      if (b.turn === 1 && this.def.shield) await this.lesson('shield');
+      if (b.turn === 1 && R.views(b).size) await this.lesson('views');
+      if (b.turn === 1 && this.def.column) await this.lesson('column');
+      if (b.turn === 1 && this.def.goal.kind === 'paper') await this.lesson('paper');
+      if (this.def.scent && marked(b)) await this.lesson('scent');
+      if (b.turn === 1 && this.def.dark) await this.lesson(this.def.dark.fog ? 'fog' : 'dark');
+      if (b.turn === 1 && gloomed(b)) await this.lesson('gloom');
+      if (b.turn === 1 && ['bells', 'boats', 'moot', 'winch', 'herd', 'save'].includes(b.goal.kind)) await this.lesson(b.goal.kind);
       const aid = aided(this.def, b);
       if (b.turn === 1 && aid) await notice(this.app, aid);
       if (b.turn === 1) for (const t of stowed(b)) await notice(this.app, t);
-      if (b.turn === 1 && this.def.life && R.byId(b, this.def.life)?.firm) await teach(this.app, 'life');
-      if (b.turn === 1 && this.def.house) await teach(this.app, this.def.house.lesson ?? 'house');
-      if (b.turn === 1 && this.def.logs) await teach(this.app, 'logs');
-      if (b.turn === 1 && this.def.dives) await teach(this.app, 'dives');
-      if (b.told?.length) await teach(this.app, 'orders');
-      else if (payday(b).size) await teach(this.app, 'pays');
-      if (b.turn === 1 && b.units.some((u) => u.clever && u.side === 'enemy')) await teach(this.app, 'clever');
-      if (b.turn === 2 && this.def.works && !this.def.works.only) await teach(this.app, this.def.split === undefined ? 'levers' : 'gates');
-      if (b.units.some((u) => u.side === 'player' && R.cls(u).plays)) await teach(this.app, 'pipe');
-      if (b.units.some((u) => u.side === 'player' && u.stored)) await teach(this.app, 'stored');
-      if (b.read !== undefined) await teach(this.app, 'rising');
-      if (b.turn === 1 && this.def.flow) await teach(this.app, this.def.flow.kind);
-      if (this.def.hunter && R.byId(b, this.def.hunter)) await teach(this.app, R.byId(b, this.def.hunter)!.ai === 'halt' ? 'halt' : 'hunter');
-      if (b.turn === 2) await teach(this.app, 'danger');
-      else if (b.turn === 3) await teach(this.app, 'ground');
+      if (b.turn === 1 && this.def.life && R.byId(b, this.def.life)?.firm) await this.lesson('life');
+      if (b.turn === 1 && this.def.house) await this.lesson(this.def.house.lesson ?? 'house');
+      if (b.turn === 1 && this.def.logs) await this.lesson('logs');
+      if (b.turn === 1 && this.def.dives) await this.lesson('dives');
+      if (b.told?.length) await this.lesson('orders');
+      else if (payday(b).size) await this.lesson('pays');
+      if (b.turn === 1 && b.units.some((u) => u.clever && u.side === 'enemy')) await this.lesson('clever');
+      if (b.turn === 2 && this.def.works && !this.def.works.only) await this.lesson(this.def.split === undefined ? 'levers' : 'gates');
+      if (b.units.some((u) => u.side === 'player' && R.cls(u).plays)) await this.lesson('pipe');
+      if (b.units.some((u) => u.side === 'player' && u.stored)) await this.lesson('stored');
+      if (b.read !== undefined) await this.lesson('rising');
+      if (b.turn === 1 && this.def.flow) await this.lesson(this.def.flow.kind);
+      if (this.def.hunter && R.byId(b, this.def.hunter)) await this.lesson(R.byId(b, this.def.hunter)!.ai === 'halt' ? 'halt' : 'hunter');
+      if (b.turn === 2) await this.lesson('danger');
+      else if (b.turn === 3) await this.lesson('ground');
       this.idle();
     } else {
       if (calm && b.flags.alarm) {
@@ -1536,7 +1540,7 @@ export class Fight implements Scene {
     sfx('pick');
     this.state = 'picked';
     this.looked = u.id;
-    if (!canto) void teach(this.app, 'move');
+    if (!canto) void this.lesson('move');
     const { stop, all } = R.reach(this.known(), u),
       foes = new Set<string>(),
       friends = new Set<string>(),
@@ -1990,7 +1994,7 @@ export class Fight implements Scene {
         });
     } else {
       const lift = near.beside.filter((v) => R.canRescue(u, v) && v.side !== 'enemy');
-      if (lift.length) push('rescue', 'Rescue', () => void teach(this.app, 'rescue').then(() => this.lift(lift)));
+      if (lift.length) push('rescue', 'Rescue', () => void this.lesson('rescue').then(() => this.lift(lift)));
     }
     if (u.items.length)
       push('item', 'Items', () => {
@@ -2234,10 +2238,10 @@ export class Fight implements Scene {
     this.showAim();
     const first = untold('odds') || untold('wheel');
     if (kind === 'attack')
-      void teach(this.app, 'odds').then(() => {
+      void this.lesson('odds').then(() => {
         const o = R.forecast(this.b, u, this.aim?.w ?? can[0]!, d);
-        if (o.a.tri && this.state === 'aim') return teach(this.app, 'wheel');
-        if (this.state === 'aim' && !first && this.spots(d, kind).size > 1) return teach(this.app, 'spots');
+        if (o.a.tri && this.state === 'aim') return this.lesson('wheel');
+        if (this.state === 'aim' && !first && this.spots(d, kind).size > 1) return this.lesson('spots');
       });
   }
   private showAim() {

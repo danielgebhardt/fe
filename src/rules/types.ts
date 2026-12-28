@@ -2,7 +2,12 @@
 import type { Kind, Stats } from './data.ts';
 import type { Rule } from './tower.ts';
 export type Side = 'player' | 'enemy' | 'ally';
-export type Carried = { id: string; uses: number; drop?: boolean };
+export type Carried = {
+  id: string;
+  uses: number;
+  drop?: boolean;
+  /** the guest who came with this very thing, and takes it home again */ of?: string;
+};
 export type Status = { kind: 'poison' | 'sleep' | 'silence' | 'ward' | 'torch'; turns: number };
 export type Ai =
   | 'charge'
@@ -67,6 +72,7 @@ export type Unit = {
   /** won't be picked up and carried */ firm?: boolean;
   /** has come to find this one, and walks up to them; both leave as soon as they stand side by side */ seeks?: string;
   /** stands in the wrong line until this one of the company says their name; anybody else can do it if that one isn't there */ heeds?: string;
+  /** somebody the story knows by name has grown by so many steps in this battle only, because the company is ahead of it (`rules/pace.ts`) */ grown?: number;
   /** is on the company's side in this battle only, and goes home by themselves afterwards */ guest?: boolean;
   /** stands still until somebody calls them: so many words are still needed */ held?: number;
   /** how many turns somebody has stood in the snow on one tile, and which */ frost?: { n: number; x: number; y: number };
@@ -133,6 +139,7 @@ export type Battle = {
   /** how many people the company was short of when this battle began; there are fewer and weaker foes for it (`Def.crowd`) */ few?: number;
   /** how many steps better the foes are, because the company is ahead of the story (`rules/pace.ts`) */ ahead?: number;
   casual: boolean;
+  /** the things of guests say whose they are (`Carried.of`); battles kept before 2026-12-28 don't */ marked?: boolean;
   turnsTotal?: number;
   found: string[];
   /** whom every foe is after this turn */ mark?: string;

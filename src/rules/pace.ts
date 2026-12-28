@@ -73,13 +73,30 @@ export const behind = (id: string, units: Unit[]): boolean => best(units, might)
  */
 export const missed = (id: string, gap: number, places: number): number =>
   (PACE[id]?.[0] ?? 0) >= PACE.c16![0] && places >= 10 && gap < 5 ? Math.max(0, gap - 1) : gap;
-/** what a foe gets for each step: about what somebody of the company learns with a level. People of nobody's side get the same, or a strong company could protect them worse than a weak one. */
+/** what a foe gets for each step: about what somebody of the company learns with a level. People of nobody's side and guests get the same, or a strong company could protect them worse than a weak one. */
 export function harden(u: Unit, n = 0): Unit {
-  if (!n || u.side === 'player' || u.iron) return u;
-  const half = Math.ceil(n / 2);
+  if (!n || (u.side === 'player' && !u.guest) || u.iron) return u;
+  return step(u, n);
+}
+function step(u: Unit, n: number): Unit {
+  const half = Math.sign(n) * Math.ceil(Math.abs(n) / 2);
   u.stats.hp += 2 * n;
   u.stats.skl += n;
   for (const s of ['pow', 'spd', 'def', 'res'] as const) u.stats[s] += half;
   u.hp = u.stats.hp;
   return u;
+}
+/** somebody with a name whom the company may have to protect, and who may come along one day: they get the same, but only for this battle (`unlend`) */
+export function lend(u: Unit, n = 0): Unit {
+  if (!n || u.iron) return u;
+  u.grown = n;
+  return step(u, n);
+}
+/** they are one of the company now, and who they are */
+export function unlend(u: Unit) {
+  if (!u.grown) return;
+  const hp = u.hp;
+  step(u, -u.grown);
+  u.hp = Math.min(hp, u.stats.hp);
+  delete u.grown;
 }

@@ -263,6 +263,28 @@ button {
 .goal .flow.soon {
   color: #ffd98a;
 }
+/* who has to be among those who are found, each with a mark */
+.goal .musts span {
+  font-size: inherit;
+}
+.goal .musts span::before {
+  content: '○ ';
+}
+.goal .musts span.met::before {
+  content: '✓ ';
+}
+.goal .musts span.lost::before {
+  content: '✕ ';
+}
+.goal .musts span + span {
+  margin-left: 10px;
+}
+.goal .musts span.met {
+  color: #a8e08a;
+}
+.goal .musts span.lost {
+  color: #ff9a8a;
+}
 
 /* the foot of the screen */
 .dock {
