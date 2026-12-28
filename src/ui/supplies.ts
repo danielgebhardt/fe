@@ -473,9 +473,10 @@ export function shopPage(
   wares: string[],
   back: () => void,
   /** something was bought or sold, or taken back (then maybe nothing is left of it): counts at once */ changed?: (did: boolean) => void,
-  /** the one thing of its kind, until it is sold */ special?: { id: string; sold: () => boolean; mark: (sold: boolean) => void },
+  /** things there is only one of, until they are sold */ ones: { id: string; sold: () => boolean; mark: (sold: boolean) => void }[] = [],
 ) {
-  const goods = () => (special && !special.sold() ? [special.id, ...wares] : wares);
+  const left = () => ones.filter((q) => !q.sold()),
+    goods = () => [...left().map((q) => q.id), ...wares];
   const people = Array.isArray(who) ? who : [who],
     town = Array.isArray(who);
   let tab: 'buy' | 'sell' = 'buy',
@@ -516,7 +517,7 @@ export function shopPage(
     if (!at) return;
     const id = at,
       i = item(id),
-      one = id === special?.id;
+      one = left().find((q) => q.id === id);
     if (i.price > purse.gold) {
       sfx('warn');
       undo = null;
@@ -535,7 +536,7 @@ export function shopPage(
     step(() => {
       buy(purse, id, to === 'wagon' ? purse.convoy : to.items);
       if (one) {
-        special.mark(true);
+        one.mark(true);
         at = null;
       }
       return to === 'wagon' ? `The ${i.name} is in the wagon.` : `${to.name} has ${an(i.name)}.`;
@@ -543,7 +544,7 @@ export function shopPage(
     if (one) {
       const back = undo!;
       undo = () => {
-        special.mark(false);
+        one.mark(false);
         back();
       };
       paint();
@@ -557,13 +558,14 @@ export function shopPage(
         'wares',
         ...goods().map((id) => {
           const i = item(id),
+            one = left().some((q) => q.id === id),
             dear = i.price > purse.gold,
             own = [...people.flatMap((u) => u.items), ...purse.convoy].filter((c) => c.id === id).length;
           return el(
             'button',
             {
               type: 'button',
-              class: `ware${id === special?.id ? ' one' : ''}${id === at ? ' pick' : ''}${dear ? ' dear' : ''}`,
+              class: `ware${one ? ' one' : ''}${id === at ? ' pick' : ''}${dear ? ' dear' : ''}`,
               'data-item': id,
               on: () => {
                 sfx('tap');
@@ -575,7 +577,7 @@ export function shopPage(
             },
             itemIcon(id),
             el('span', {}, i.name),
-            el('small', {}, el('b', {}, `${gold(i.price)} g`), id === special?.id ? 'only one' : own && town ? `have ${own}` : ''),
+            el('small', {}, el('b', {}, `${gold(i.price)} g`), one ? 'only one' : own && town ? `have ${own}` : ''),
           );
         }),
       ),

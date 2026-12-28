@@ -4,7 +4,7 @@
  */
 import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
-import { rank } from '../src/game/save.ts';
+import { rank } from '../src/rules/pace.ts';
 import { KIND, life, WHOLE } from './person.ts';
 
 /** the best eight before this battle: with the story alone, and with everything */

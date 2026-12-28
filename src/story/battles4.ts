@@ -484,8 +484,7 @@ const c20: Def = {
       id: 'trent',
       boss: true,
       face: 'trent',
-      ai: 'wait',
-      sight: 4,
+      ai: 'hold', // (or he rides at somebody in the front row on the first turn, and falls to what comes back)
       plus: { hp: 14, def: 6, res: 7, spd: 2 },
     },
     m: { cls: 'champion', lv: 20, items: ['steelsword'], ai: 'wait', sight: 16 },

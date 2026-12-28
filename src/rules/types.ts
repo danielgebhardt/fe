@@ -131,6 +131,7 @@ export type Battle = {
   ranks: Record<string, number>;
   convoy: Carried[];
   /** how many people the company was short of when this battle began; there are fewer and weaker foes for it (`Def.crowd`) */ few?: number;
+  /** how many steps better the foes are, because the company is ahead of the story (`rules/pace.ts`) */ ahead?: number;
   casual: boolean;
   turnsTotal?: number;
   found: string[];

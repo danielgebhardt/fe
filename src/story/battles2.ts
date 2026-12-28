@@ -100,10 +100,16 @@ const c10: Def = {
       read: true,
       who: [
         ['r', 17, 7],
-        ['b', 16, 6],
         ['x', 15, 7],
       ],
       note: "Somebody is coming down the mourners' stair!",
+    },
+    {
+      turn: 3,
+      read: true,
+      who: [['b', 16, 6]],
+      crowd: [['r', 17, 7]],
+      note: "There are more of them on the mourners' stair.",
     },
   ],
   works: {

@@ -6,6 +6,7 @@ import { frame } from './duel.ts';
 import { MOODS } from './moods.ts';
 import { talk } from './talk.ts';
 import {
+  arrive,
   aside,
   damaged,
   erase,
@@ -341,7 +342,7 @@ export class Campaign {
           d = BATTLES[id]!,
           p = byBattle(id);
         if (part === 'before') {
-          for (const h of p.joins ?? []) if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) g.co.units.push(hero(h));
+          for (const h of p.joins ?? []) if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) g.co.units.push(arrive(g, hero(h)));
           if (d.before && !g.done.includes(id) && this.heard !== id) await talk(this.app, d.before);
           if ((await this.battle(g, false, picked)) === 'title') return;
           continue;
@@ -382,7 +383,7 @@ export class Campaign {
     const p = byBattle(id);
     let came: string | undefined;
     for (const h of newcomers(g, id)) {
-      g.co.units.push(returning(h)); // (`leaves` has emptied their bags before)
+      g.co.units.push(arrive(g, returning(h))); // (`leaves` has emptied their bags before)
       came = h;
     }
     for (const h of p.leaves ?? []) {

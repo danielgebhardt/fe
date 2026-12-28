@@ -9,6 +9,7 @@ import { CALLS } from './names.ts';
 import { doze, inStep, march } from './column.ts';
 import { bars } from './ground.ts';
 import { called, drift, relief } from './feats.ts';
+import { ahead, harden } from './pace.ts';
 import { checkIn, useful } from './tower.ts';
 import type { Battle, Carried, Side, Unit } from './types.ts';
 
@@ -140,6 +141,7 @@ export type Company = {
   convoy: Carried[];
   casual: boolean;
   /** those who come back in this battle */ back?: string[];
+  /** a made-up company: the foes are as they are written down, whatever its levels are */ even?: boolean;
 };
 /** the places where people may stand at the start: the fixed ones and the free ones */
 export function places(d: Def): { fixed: Record<string, [number, number]>; free: [number, number][] } {
@@ -225,6 +227,19 @@ export const stowed = (b: Battle): string[] =>
   });
 /** and all the others are a level weaker for each */
 const eased = (f: Foe, short = 0): Foe => (short && !f.hero && (f.side ?? 'enemy') === 'enemy' ? { ...f, lv: Math.max(1, f.lv - short) } : f);
+/** how many steps better the foes of this battle are for this company */
+export const stiffer = (d: Def, co: Company, lost: string[]): number =>
+  co.even ||
+  few(
+    d,
+    co.units.filter((u) => !co.back?.includes(u.id)),
+    lost,
+  )
+    ? 0
+    : ahead(d.id, co.units, d.slots);
+/** a foe as this battle has them: weaker where the company is short of people, better where it is ahead of the story. Every place that brings foes goes through here. */
+const enlist = (b: Pick<Battle, 'few' | 'ahead'>, f: Foe, x: number, y: number, key: string): Unit =>
+  f.hero ? foe(f, x, y, key) : harden(foe(eased(f, b.few), x, y, key), b.ahead);
 export function start(
   id: string,
   co: Company,
@@ -268,6 +283,8 @@ export function start(
       co.units.filter((u) => !co.back?.includes(u.id)),
       lost,
     );
+  const up = stiffer(d, co, lost),
+    band = { few: short, ahead: up };
   for (const u of rest) {
     const own = spots?.[u.id],
       p = own ?? open.shift();
@@ -281,13 +298,13 @@ export function start(
       if (!' +=-*'.includes(c) && !d.start[c]) {
         const f = d.foes[c];
         if (!f) throw new Error(`${id}: no foe ${c}`);
-        const u = foe(eased(f, short), x, y, c);
+        const u = enlist(band, f, x, y, c);
         if (d.post?.who.some(([k, px, py]) => k === c && px === x && py === y)) u.post = true;
         units.push(u);
       }
     }),
   );
-  for (const [c, x, y] of crowd(d.crowd, short)) units.push(foe(eased(d.foes[c]!, short), x, y, c));
+  for (const [c, x, y] of crowd(d.crowd, short)) units.push(enlist(band, d.foes[c]!, x, y, c));
   for (const [c, x, y] of (d.aid?.who ?? []).slice(0, helpers(short)))
     if (d.along?.[c]) put(guest(d, c), x, y);
     else units.push(foe(d.foes[c]!, x, y, c));
@@ -313,6 +330,7 @@ export function start(
     ranks: { ...co.ranks },
     convoy: d.guests ? [] : co.convoy.map((c) => ({ ...c })), // (nobody in a tale can reach into the wagon)
     ...(short && { few: short }),
+    ...(up && { ahead: up }),
     casual: co.casual,
     found: [],
   };
@@ -364,7 +382,7 @@ export function aboard(b: Battle, i: number): Unit[] {
   n = b.units.length;
   return o.crew.flatMap(([k, dx, dy]) => {
     if (unitAt(b, o.x + dx, y + dy)) return [];
-    const u = foe(eased(BATTLES[b.id]!.foes[k]!, b.few), o.x + dx, y + dy, `${k}b${i}`);
+    const u = enlist(b, BATTLES[b.id]!.foes[k]!, o.x + dx, y + dy, `${k}b${i}`);
     b.units.push(u);
     return [u];
   });
@@ -504,7 +522,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
       who.flatMap(([k, x0, y0]) => {
         const at = beside(b, x0, y0);
         if (!at) return [];
-        const u = foe(eased(d.foes[k]!, b.few), ...at, `${k}${tag}${b.turn}`);
+        const u = enlist(b, d.foes[k]!, ...at, `${k}${tag}${b.turn}`);
         u.done = true;
         if (post) u.post = true;
         b.units.push(u);
@@ -571,7 +589,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
                 past: undefined,
                 ...(d.returns && { back: true }),
               }
-            : foe(eased(d.foes[k]!, b.few), x, y, `${k}w${b.turn}`);
+            : enlist(b, d.foes[k]!, x, y, `${k}w${b.turn}`);
       // nobody is struck by a foe who wasn't there a moment ago: they are seen first and act from the next turn
       if (u.side === 'enemy') u.done = true;
       b.units.push(u);

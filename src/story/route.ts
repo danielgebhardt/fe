@@ -46,6 +46,7 @@ export type Place = {
   side?: boolean;
   /** sold here once the place is safe */ goods?: string[];
   /** and the one thing nobody else has, sold once */ special?: string;
+  /** other things there is only one of here: something to save up for */ rare?: string[];
   text: string;
   /** what is said about it once it is won */ after?: string;
   /** come along from here on */ joins?: string[];
@@ -324,7 +325,20 @@ export const PLACES: Place[] = [
     side: true,
     then: ['idris'],
     special: 'twicesigned',
-    goods: ['steelsword', 'steellance', 'steelaxe', 'steelbow', 'horsesword', 'lancesword', 'hammer', 'halberd', 'elixir', 'mend'],
+    goods: [
+      'steelsword',
+      'steellance',
+      'steelaxe',
+      'steelbow',
+      'steeljavelin',
+      'steelhandaxe',
+      'horsesword',
+      'lancesword',
+      'hammer',
+      'halberd',
+      'elixir',
+      'mend',
+    ],
     text: "A crossroads with a long house full of swords for hire. It says over the door that one should wipe one's boots.",
     after: 'A crossroads with a long house full of swords for hire. Their contracts have only one page now.',
   },
@@ -367,7 +381,22 @@ export const PLACES: Place[] = [
     needs: ['c15'],
     then: ['ottilie'],
     special: 'crookedlance',
-    goods: ['silversword', 'silverlance', 'silveraxe', 'silverbow', 'horselance', 'halberd', 'frost', 'leech', 'dawnray', 'physic', 'restore', 'elixir'],
+    goods: [
+      'silversword',
+      'silverlance',
+      'silveraxe',
+      'silverbow',
+      'steeljavelin',
+      'steelhandaxe',
+      'horselance',
+      'halberd',
+      'frost',
+      'leech',
+      'dawnray',
+      'physic',
+      'restore',
+      'elixir',
+    ],
     text: 'A ring of old stones on a hill. The lords of the Marches meet here when one of them calls, and argue about who sits where.',
     after: 'A ring of old stones on a hill. A few traders have stayed, because wherever lords have been, somebody forgets a purse.',
   },
@@ -509,6 +538,8 @@ export const PLACES: Place[] = [
       'silverlance',
       'silveraxe',
       'silverbow',
+      'silverjavelin',
+      'silverhandaxe',
       'horselance',
       'halberd',
       'frost',
@@ -520,6 +551,7 @@ export const PLACES: Place[] = [
       'torch',
     ],
     special: 'curtainrod',
+    rare: ['powerring', 'swiftband', 'dragonscale', 'talisman'],
     text: 'The capital, on its island in the river. Thousands of the Sworn are standing at the White Bridges, and thousands of people are walking toward them.',
     after: 'The capital, on its island in the river. Everybody in the streets is looking for somebody, and most of them have found them.',
   },
@@ -589,6 +621,11 @@ export const open = (p: Place, done: string[], /** fallen for good, or gone thei
   !((p.who ? missing.includes(p.who) : p.any?.every((id) => missing.includes(id))) && !done.includes(p.battle!));
 /** what can be bought here, also when something else is going on at the same place */
 export const shopOf = (p: Place): Place | undefined => (p.goods ? p : p.over ? shopOf(place(p.over)) : undefined);
+/** what a shop has only one of, and what is written down once it is sold */
+export const ones = (p: Place): [item: string, mark: string][] => [
+  ...(p.special ? [[p.special, `sold:${p.id}`] as [string, string]] : []),
+  ...(p.rare ?? []).map((i): [string, string] => [i, `sold:${p.id}:${i}`]),
+];
 /** the entry that stands for a place now */
 export const latest = (p: Place, done: string[], missing: string[] = []): Place => {
   const q = PLACES.find((o) => o.over === p.id && open(o, done, missing));

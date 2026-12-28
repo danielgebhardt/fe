@@ -3,7 +3,7 @@ import type { App, Scene } from './app.ts';
 import { MapView, picture } from './mapview.ts';
 import { finish } from '../world/land.ts';
 import { Groundwork, type MapPicture } from '../world/field.ts';
-import { LAND, latest, nextOf, place, shopOf, type Place } from '../story/route.ts';
+import { LAND, latest, nextOf, ones, place, shopOf, type Place } from '../story/route.ts';
 import { BATTLES, type Def } from '../story/battles.ts';
 import type { Game } from './save.ts';
 import { button, el } from '../ui/dom.ts';
@@ -372,16 +372,14 @@ export class Atlas implements Scene {
                   this.paint();
                 },
                 () => keep(g),
-                shop.special
-                  ? {
-                      id: shop.special,
-                      sold: () => g.seen.includes(`sold:${shop.id}`),
-                      mark: (sold) => {
-                        g.seen = g.seen.filter((q) => q !== `sold:${shop.id}`);
-                        if (sold) g.seen.push(`sold:${shop.id}`);
-                      },
-                    }
-                  : undefined,
+                ones(shop).map(([id, mark]) => ({
+                  id,
+                  sold: () => g.seen.includes(mark),
+                  mark: (sold) => {
+                    g.seen = g.seen.filter((q) => q !== mark);
+                    if (sold) g.seen.push(mark);
+                  },
+                })),
               );
             }),
           { class: d ? 'go' : 'main go', id: 'shop' },

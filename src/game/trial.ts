@@ -13,6 +13,7 @@ export function trial(done: string[], next?: string): Game {
   g.done = done;
   g.next = next ? { id: next, part: 'before', picked: null } : undefined;
   g.co.gold = 1500 * done.length;
+  g.co.even = true; // (its levels are made up)
   for (const d of done) {
     for (const h of JOIN[d] ?? []) if (!g.co.units.some((u) => u.id === h)) g.co.units.push(d === 'p0' ? hero(h) : returning(h));
     for (const u of g.co.units) for (let i = 0; i < 2; i++) gain(b, u, u.id === 'garrick' ? 15 : 70);

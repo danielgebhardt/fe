@@ -1,7 +1,8 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
-import { cls, gain, grow, pair, perfect, promote, rested, unstore, verdict, whyLost, witnessed } from '../rules/battle.ts';
+import { gain, grow, pair, perfect, promote, rested, unstore, verdict, whyLost, witnessed } from '../rules/battle.ts';
 import { carried, hero, joined, MOST_SHORT, onTheWay, start, type Company } from '../rules/setup.ts';
+import { best, MOST_AHEAD, rank } from '../rules/pace.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
@@ -159,6 +160,7 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
     out = { ...base, ...b };
   sound(out, base);
   // (how short of people the company was is only known from the day it set out: some may be on their way, and more may have fallen since)
+  out.ahead = typeof b.ahead === 'number' && b.ahead > 0 ? Math.min(MOST_AHEAD, b.ahead) : undefined; // (their men are on the field already: kept before 2026-12-28, they are as they were)
   out.few = typeof b.few === 'number' && b.few > 0 ? Math.min(MOST_SHORT, b.few) : undefined;
   if (!['player', 'enemy', 'ally'].includes(out.phase)) out.phase = 'player';
   if (!out.goal.kind || out.goal.kind === base.goal.kind) out.goal = base.goal; // (a battle goes by its rules as they are now)
@@ -300,8 +302,22 @@ export const newest = () =>
   SLOTS.map(load)
     .filter((g): g is Game => !!g)
     .sort((a, b) => b.saved - a.saved)[0] ?? null;
-/** how far somebody has come: a promotion begins at level 1 again */
-export const rank = (u: Unit) => u.level + (cls(u).tier === 2 ? 10 : 0);
+/** levels as somebody would have gained them anyway, until they are as far as `goal`; what they have learned toward the next one stays */
+function practice(u: Unit, goal: number, b: Pick<Battle, 'seed'>) {
+  while (rank(u) < goal && u.level < 20) {
+    const exp = u.exp;
+    u.exp = 0;
+    gain(b, u, 100);
+    u.exp = u.level < 20 ? exp : 0;
+  }
+  u.hp = u.stats.hp;
+}
+/** Whoever joins is at most two levels behind the best eight, as far as their level goes, or they would only ever stay at home. Never less than they are by themselves. Says who it was. */
+export function arrive(g: Game, u: Unit): Unit {
+  const others = g.co.units.filter((v) => v.id !== u.id);
+  if (others.length >= 8) practice(u, Math.floor(best(others)) - 2, { seed: (g.done.length * 7919 + u.id.length * 104729 + u.id.charCodeAt(0)) >>> 0 });
+  return u;
+}
 /** whoever stays at home practices: never more than two levels behind the others, as far as their level goes */
 export function catchUp(g: Game, fought: Set<string>, b: Battle) {
   const went = g.co.units.filter((u) => fought.has(u.id));
@@ -309,16 +325,7 @@ export function catchUp(g: Game, fought: Set<string>, b: Battle) {
   // the one in the middle counts, so that a single veteran pulls nobody up
   const all = went.map(rank).sort((p, q) => p - q),
     goal = all[(all.length - 1) >> 1]! - 2;
-  for (const u of g.co.units)
-    if (!fought.has(u.id)) {
-      while (rank(u) < goal && u.level < 20) {
-        const exp = u.exp;
-        u.exp = 0;
-        gain(b, u, 100);
-        u.exp = exp;
-      }
-      u.hp = u.stats.hp;
-    }
+  for (const u of g.co.units) if (!fought.has(u.id)) practice(u, goal, b);
 }
 /** some of the company go their own way after a battle, and take along what they carry. Says who. */
 export function part(g: Game, p: Place): string[] {
@@ -444,6 +451,11 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
   }
   together(b);
   catchUp(g, home, b);
+  for (const id of came)
+    arrive(
+      g,
+      co.units.find((u) => u.id === id)!,
+    );
   if (!tale) {
     co.bonds = { ...b.bonds };
     co.ranks = { ...b.ranks };

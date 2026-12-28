@@ -5,7 +5,7 @@ import { ITEMS } from '../src/rules/data.ts';
 import { hero, start } from '../src/rules/setup.ts';
 import { buy, change, move, piles, sell, snapshot, takeUp, worth } from '../src/rules/supplies.ts';
 import { armed, fight, item, key } from '../src/rules/battle.ts';
-import { PLACES } from '../src/story/route.ts';
+import { ones, PLACES, WHOLE } from '../src/story/route.ts';
 
 const c = (id: string, uses = item(id).uses) => ({ id, uses });
 test('things go from bag to bag, and nothing gets lost', () => {
@@ -73,6 +73,19 @@ test('every town has one thing nobody else sells', () => {
   for (const id of all) {
     expect(ITEMS[id]!.price, id).toBeGreaterThan(1000);
     for (const p of PLACES) expect(p.goods ?? [], p.id).not.toContain(id);
+  }
+});
+test('what a shop has only one of is written down one by one, and late in the game there is something to save up for', () => {
+  const marks = PLACES.flatMap((p) => ones(p).map(([, m]) => m));
+  expect(new Set(marks).size).toBe(marks.length);
+  // (the mark of the first thing is the one that older games have)
+  for (const p of PLACES) if (p.special) expect(ones(p)[0]).toEqual([p.special, `sold:${p.id}`]);
+  const rare = PLACES.filter((p) => p.rare);
+  expect(rare.length).toBeGreaterThan(0);
+  for (const p of rare) {
+    expect(WHOLE.indexOf(p.battle!)).toBeGreaterThan(WHOLE.indexOf('c20'));
+    expect(p.rare!.reduce((n, i) => n + ITEMS[i]!.price, 0)).toBeGreaterThan(20000);
+    for (const i of p.rare!) expect(p.goods).not.toContain(i);
   }
 });
 test("Tamsin's own sword never wears out, and an old game gets it back", () => {

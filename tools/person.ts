@@ -53,8 +53,8 @@ import { FLOORS } from '../src/story/tower.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { found, pairs } from '../src/rules/names.ts';
 import { arrivals, carried, hero, hurt, joined, joins, reads, returning, seats, start, type Company } from '../src/rules/setup.ts';
-import { homecoming, fresh, newcomers, part, raise, reunited, type Game } from '../src/game/save.ts';
-import { PLACES, byBattle, WHOLE } from '../src/story/route.ts';
+import { arrive, homecoming, fresh, newcomers, part, raise, reunited, type Game } from '../src/game/save.ts';
+import { ones, PLACES, byBattle, WHOLE } from '../src/story/route.ts';
 import { BONDS, CAST } from '../src/story/cast.ts';
 import { ITEMS, CLASSES } from '../src/rules/data.ts';
 import { suggest } from '../src/rules/suggest.ts';
@@ -994,21 +994,20 @@ export function camp(g: Life, w: W, next: string) {
   };
   // the one good thing of every town, once there is gold to spare
   if (w.shop !== 'none')
-    for (const p of PLACES)
+    for (const [p, id, mark] of PLACES.flatMap((p) => ones(p).map(([i, m]) => [p, i, m] as const)))
       if (
-        p.special &&
         p.battle &&
         done.includes(p.battle) &&
-        !g.seen.includes(`sold:${p.id}`) &&
-        co.gold >= item(p.special).price * (w.shop === 'good' ? 1.4 : 2) &&
-        U.some((u) => canUse(u, item(p.special!)))
+        !g.seen.includes(mark) &&
+        co.gold >= item(id).price * (w.shop === 'good' ? 1.4 : 2) &&
+        U.some((u) => canUse(u, item(id)))
       ) {
-        const q = item(p.special).price;
+        const q = item(id).price;
         co.gold -= q;
         g.spent += q;
-        g.bought[p.special] = 1;
-        g.seen.push(`sold:${p.id}`);
-        co.convoy.push(carried(p.special));
+        g.bought[id] = (g.bought[id] ?? 0) + 1;
+        g.seen.push(mark);
+        co.convoy.push(carried(id));
       }
   const rank = [...U].sort((p, q) => Number(!!q.lead) - Number(!!p.lead) || power(q) - power(p));
   for (const u of U)
@@ -1113,14 +1112,14 @@ export function newLife(casual: boolean): Life {
   return { ...fresh(1, casual), log: [], bought: {}, spent: 0, earned: 0, promoted: {} } as Life;
 }
 export function before(g: Life, id: string) {
-  for (const h of byBattle(id).joins ?? []) if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) g.co.units.push(hero(h));
+  for (const h of byBattle(id).joins ?? []) if (!g.co.units.some((u) => u.id === h) && !g.lost.includes(h)) g.co.units.push(arrive(g, hero(h)));
 }
 export function after(g: Life, id: string, r: Rec) {
   const p = byBattle(id),
     gold0 = g.co.gold;
   homecoming(g, r.b);
   g.earned += g.co.gold - gold0;
-  for (const h of newcomers(g, id)) g.co.units.push(returning(h));
+  for (const h of newcomers(g, id)) g.co.units.push(arrive(g, returning(h)));
   for (const h of p.leaves ?? []) {
     const i = g.co.units.findIndex((u) => u.id === h);
     if (i >= 0) {

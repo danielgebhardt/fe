@@ -32,11 +32,15 @@ What would help before starting, and was left alone on purpose while this game i
 - **Rules about all scenes** (`tests/cast.test.ts`, `tests/story.test.ts`, `tests/asked.test.ts`): nobody speaks who may have fallen, nobody is asked for something no battle writes down, every face that is asked for exists. A person who first appears under one id and joins under another can speak on after falling: give them one id from the start.
 - **A reader from outside** for story and balance: the builder doesn't see the gaps.
 - **A robot that is always given the same dice** loses the same battle the same way for ever. When it begins again it has to do something differently (`tests/robot.ts` lets somebody else go first).
+- **Asking of every battle and scene "what did the other one say"**: a text that is read aloud three chapters later has to be the same text, and a date or a number has to agree everywhere. A test that compares the two is short.
 - **Reading why a red check is red** before calling it unlucky: one "the test player is stuck" was a place on the world map that nobody could tap.
 
 ## Lessons about difficulty
 - A person who likes the genre plays better than the best simple player on paper. Aim for 0.4 to 1.1 people down in a battle for the planner in `tools/person.ts`.
 - Levels alone change nearly nothing. What counts is how many foes strike in the same turn, from how far away they notice somebody, and what they carry.
+- Whoever plays everything on the side outgrows a story that is tuned for somebody who doesn't, and nobody notices until a whole game is measured both ways. `src/rules/pace.ts` lets foes keep up. Build it in from the first chapter with side battles, and measure strength by what people can do (`might`), never by level: somebody at level 20 who was never promoted and somebody just promoted say nothing by their level.
+- Look at the turns a battle takes, not only at who wins: a leader who rides out alone ends an eight-turn chapter on turn 1, and one who can be hit through a wall on turn 2.
+- Late in the game there has to be something to spend gold on, and the last prizes have to be of use to a company that has everything.
 - Every battle needs an answer for a company of one to three people (`crowd`, `aid`), or Classic ends in a battle that can't be won. Taking foes out isn't always easier for a small company; measure it.
 - A paper player must not know more than the screen shows, or a battle in the dark looks easier than it is.
 - Weeks of play later somebody still has a save from the first day. Ids never change, new fields always have a default, and one kept game of every version stays in `tests/kept/`.

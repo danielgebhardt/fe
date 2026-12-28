@@ -104,13 +104,15 @@ describe('reading the wall', () => {
     b.flags.escaped = true;
     expect(verdict(b)).toBe('won');
   });
-  it('calls others down the stair, one turn later, whenever it is', () => {
+  it('calls others down the stair, two one turn later and two more after three, whenever it is', () => {
     const b = tomb();
     for (b.turn = 1; b.turn < 20; b.turn++) expect(arrivals(b, 'enemy').length).toBe(0);
     b.read = b.turn;
-    b.turn++;
-    expect(expected(b).length).toBeGreaterThan(0);
-    expect(arrivals(b, 'enemy').flatMap((a) => a.units).length).toBe(3);
+    for (const n of [2, 0, 2, 0]) {
+      b.turn++;
+      expect(expected(b).length).toBe(n);
+      expect(arrivals(b, 'enemy').flatMap((a) => a.units).length).toBe(n);
+    }
   });
   it('nobody is given a torch who has no room for it', () => {
     const c = co();

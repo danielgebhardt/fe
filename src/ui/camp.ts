@@ -1,13 +1,14 @@
 /** The pages between battles: who comes along, what they carry, who has become friends. */
 import type { App } from '../game/app.ts';
 import type { Game } from '../game/save.ts';
-import { keep } from '../game/save.ts';
+import { keep, reunited } from '../game/save.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import type { Def } from '../story/battles.ts';
 import { BATTLES } from '../story/battles.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { SCENES } from '../story/scenes.ts';
-import { howAhead, hurt, joins, seats } from '../rules/setup.ts';
+import { howAhead, hurt, joins, seats, stiffer } from '../rules/setup.ts';
+import { advice } from './advice.ts';
 import { equip, makesRoom, remedies, worry } from '../rules/ready.ts';
 import { suggest } from '../rules/suggest.ts';
 import { snapshot } from '../rules/supplies.ts';
@@ -365,7 +366,15 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
               )
             : null,
           el('span', 'losing', quotes(losing(d))),
+          stiffer(d, reunited(g, d.id), g.lost)
+            ? el(
+                'span',
+                { class: 'ahead' },
+                'Your company is stronger than most who get this far, and word has gone around. The foes here are better soldiers, too.',
+              )
+            : null,
         ),
+        ...advice(g, d).map((t) => el('div', 'news advice', el('span', {}, quotes(t)))),
         ...(said
           ? [
               el(
