@@ -102,6 +102,11 @@ export type Def = {
     from?: number[];
     /** for one of them, and for several */ note: [string, string];
   };
+  /** and more again, who only come for a company that is ahead of the story: one for every step the foes are better by (`ahead` in `rules/pace.ts`) */ keen?: [
+    foe: string,
+    x: number,
+    y: number,
+  ][];
   /** more foes, beside those in `marks`: they are there for a company that can fill its places. For whoever has lost too many people some of them stay away, and all the others are weaker (`few` in `rules/setup.ts`) */ crowd?: [
     foe: string,
     x: number,
@@ -112,7 +117,15 @@ export type Def = {
   chests?: Record<string, string>;
   shops?: Record<string, string[]>;
   talks?: { a: string; b: string; scene: string; join?: boolean }[];
-  quotes?: Record<string, { fight?: string; dies?: string; /** when they have had enough and ride off */ leaves?: string }>;
+  quotes?: Record<
+    string,
+    {
+      fight?: string;
+      dies?: string;
+      /** instead of that: they are only hurt, leave the field, and may be met again */ hurts?: string;
+      /** when they have had enough and ride off */ leaves?: string;
+    }
+  >;
   mood: string;
   ground?: string;
   song: string;

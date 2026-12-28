@@ -32,7 +32,15 @@ export type Game = {
   /** what has been said or shown once */ seen: string[];
   /** who came along the last time there was a choice, and who had been asked by then: a new face is always suggested once */ last: string[];
   known: string[];
-  /** what a battle earned and nobody has been told yet */ news?: { id: string; came?: string; gone?: string[]; raised?: string; ring?: string };
+  /** what a battle earned and nobody has been told yet */ news?: {
+    id: string;
+    came?: string;
+    gone?: string[];
+    raised?: string;
+    ring?: string;
+    /** the notices have been read, and what comes after them (the last pages) hasn't */ told?: boolean;
+  };
+  /** the last pages, as far as they have been read */ page?: number;
   /** who fell for good */ lost: string[];
   /** who has gone their own way for a while, with everything they have */ away: Unit[];
 };
@@ -101,6 +109,7 @@ export function repair(q: unknown, slot: number): Game | null {
   if (out.round && (out.round.id !== (out.battle?.id ?? out.defeat?.id) || out.round.turn !== (now?.turn ?? 0) - (now?.dawn ? 1 : 0))) out.round = undefined;
   if (out.before && (out.before.id !== out.round?.id || out.before.turn !== out.round.turn - 1)) out.before = undefined;
   if (out.news && !BATTLES[out.news.id]) out.news = undefined;
+  if (out.page !== undefined && !(Number.isInteger(out.page) && out.page > 0)) delete out.page;
   if (out.next && (!BATTLES[out.next.id] || out.done.includes(out.next.id))) out.next = undefined;
   return out;
 }
@@ -122,6 +131,7 @@ function person(u: Unit, was: Unit = CAST[u.id] ? hero(u.id) : hero('tamsin')) {
   u.items = things(u.items);
   sound<object>(u, { name, level, exp, stats: { ...stats }, hp, wexp: { ...wexp }, side, x, y, done, spent });
   sound(u.stats, stats);
+  if (u.trained !== undefined && !(Number.isInteger(u.trained) && u.trained >= 10 && u.trained <= 20)) delete u.trained;
   if (u.stored !== undefined && !(Number.isFinite(u.stored) && u.stored > 0)) delete u.stored;
 }
 /** the battles that must have been won, going by where the company is */
@@ -166,6 +176,8 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
   if (!out.goal.kind || out.goal.kind === base.goal.kind) out.goal = base.goal; // (a battle goes by its rules as they are now)
   if (out.rows.length !== base.rows.length || out.rows.some((r) => typeof r !== 'string' || r.length !== base.rows[0]!.length)) out.rows = base.rows;
   out.report = Array.isArray(out.report) ? out.report.filter((n) => n && out.units.some((u) => u.id === n.who) && (!n.item || ITEMS[n.item])) : undefined;
+  out.untold = Array.isArray(out.untold) ? out.untold.filter((k) => /^(aid|gave):\d$/.test(String(k))) : undefined;
+  if (!out.untold?.length) delete out.untold;
   // the stair of the tomb was two tiles farther east until 2026-12-26
   if (out.id === 'c10' && out.rows[7]![18] === 'u') out.rows = out.rows.map((r, y) => (y === 7 ? r.slice(0, 16) + 'uii' + r.slice(19) : r));
   if (base.boats) out.boats = base.boats.map((q, i) => (typeof (out.boats?.[i]?.y ?? 0) === 'number' && out.boats?.[i] ? out.boats[i]! : q));

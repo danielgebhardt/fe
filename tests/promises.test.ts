@@ -165,7 +165,7 @@ describe('whoever has to be protected', () => {
             o = forecast(b, u, w, v, v.x + ITEMS[w.id]!.range![0], v.y).a; // (from as near as this weapon needs)
           expect(o.can).toBe(true);
           if (o.dmg) hurt++;
-          return { blows: o.dmg ? Math.ceil(v.stats.hp / o.dmg) : 99, times: o.times, hit: o.hit };
+          return { foe: u.id, blows: o.dmg ? Math.ceil(v.stats.hp / o.dmg) : 99, times: o.times, hit: o.hit };
         }),
       }));
     };
@@ -174,8 +174,14 @@ describe('whoever has to be protected', () => {
       const now = count(steps);
       expect(now.map((q) => q.id)).toEqual(calm.map((q) => q.id));
       for (const [i, q] of now.entries())
-        for (const [j, o] of q.n.entries()) {
-          const was = calm[i]!.n[j]!;
+        for (const o of q.n) {
+          const j = o.foe,
+            was = calm[i]!.n.find((k) => k.foe === j);
+          if (!was) {
+            // (only one who has come because the company is ahead, `Def.keen`, may be new)
+            expect(BATTLES[id]!.keen?.length, `${id}: ${j}`).toBeTruthy();
+            continue;
+          }
           expect(o.blows, `${q.id} ${steps} steps, foe ${j}`).toBeGreaterThanOrEqual(was.blows);
           expect(o.times, `${q.id} ${steps} steps, foe ${j}`).toBeLessThanOrEqual(was.times);
           expect(o.hit - was.hit).toBeLessThanOrEqual(steps + 1);

@@ -1092,7 +1092,7 @@ bg L green dusk
 song home
 left ottilie
 right garrick
-ottilie: What will you do when this is over?
+ottilie: What will you do when nobody needs you at a gate any more?
 garrick: I don't know. I've had a horse and a tent for thirty-six years. I have never owned a window.
 ottilie: I've got forty of them. One is in a room that nobody has slept in for a while. It sticks.
 garrick(shock): Dame Ottilie. Is that...
@@ -1134,8 +1134,8 @@ ottilie: A butcher from Lower Fenwick. I rode home with him, and I asked him why
 percival: What did he say?
 ottilie: That he had four children, and that you owned the field.
 percival(sad): ...How far is Lower Fenwick?
-ottilie: Two days, once this is over. I'll come along. I'd like to see his face.
-percival: Do you think he'll fight me again? Properly?
+ottilie: Two days. I'll come along, as soon as we can get away. I'd like to see his face.
+percival: Do you think he'll fight me again? For real?
 ottilie(glad): I think that he's been waiting for you to ask.
 `,
   'corbin+percival:1': `

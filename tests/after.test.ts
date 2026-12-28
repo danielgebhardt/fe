@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { hero } from '../src/rules/setup.ts';
 import { fresh } from '../src/game/save.ts';
 import { after, FATES, GONE, TOGETHER } from '../src/story/after.ts';
+import { version } from '../src/story/script.ts';
 import { BONDS, CAST } from '../src/story/cast.ts';
 
 const all = Object.keys(CAST),
@@ -22,7 +23,22 @@ describe('after the end', () => {
     expect(Object.keys(GONE).sort()).toEqual([...mortal].sort());
     expect(Object.keys(TOGETHER).sort()).toEqual(Object.keys(BONDS).sort());
     const said = words(game(all));
-    for (const t of [...Object.values(FATES).map((f) => f.text), ...Object.values(TOGETHER)]) expect(said.filter((q) => q === t)).toHaveLength(1);
+    for (const t of [...Object.values(FATES).map((f) => f.text), ...Object.values(TOGETHER)])
+      expect(said.filter((q) => q === version(t, { here: new Set(), gone: new Set() }))).toHaveLength(1);
+  });
+  it('goes by who of the wing was struck down', () => {
+    const g = game(all);
+    for (const [saw, all4] of [
+      ['saw:s13:struck:0', true],
+      ['saw:s13:struck:2', false],
+      ['won:s13', true],
+    ] as const) {
+      g.seen = [saw];
+      const t = words(g).join('\n');
+      expect(t).toMatch(all4 ? /Her wing came back/ : /Whoever is left of her wing/);
+      expect(/Nobody's missing/.test(t)).toBe(all4);
+      expect(t).not.toMatch(/^(if|else|fi)\b/m);
+    }
   });
   it('says who signs for the king, whether she ever came along or not', () => {
     const others = all.filter((h) => h !== 'isaura');

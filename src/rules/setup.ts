@@ -7,7 +7,7 @@ import { byId, key, take, unitAt } from './battle.ts';
 import { owed, rising } from './corners.ts';
 import { CALLS } from './names.ts';
 import { doze, inStep, march } from './column.ts';
-import { bars } from './ground.ts';
+import { bars, shift } from './ground.ts';
 import { called, drift, relief } from './feats.ts';
 import { ahead, harden, lend, missed, unlend } from './pace.ts';
 import { checkIn, useful } from './tower.ts';
@@ -218,17 +218,21 @@ export function joined(u: Unit) {
 /** how many people can be chosen besides those who are there anyway; whoever has fallen for good takes nobody's place */
 export const seats = (d: Def, lost: string[]): number =>
   d.guests ? 0 : Math.max(0, (d.slots ?? 99) - Object.values(d.start).filter((h) => !lost.includes(h)).length);
+/** Where the goal counts the company's own people, whoever stays at home would make it easier, so every place has to be filled as long as there is anybody for it. The player still picks who it is. */
+export const everyPlace = (d: Def) => d.goal.kind === 'wake';
 /** who was hurt in the scene before this battle and stays out of it */
 export const hurt = (d: Def, units: { id: string }[]): string | undefined => d.absent?.find((id) => units.some((u) => u.id === id));
 export const MOST_SHORT = 9;
 /** how many people this company is short of, at most `MOST_SHORT`: too few are left to fill the places of the battle. Only where there is a crowd, and whoever could come but stays at home doesn't count. Those who come back in the middle of it (`Company.back`) fill no place at the beginning. */
-export function few(d: Def, units: { id: string }[], lost: string[]): number {
-  if (!d.crowd) return 0;
+export const few = (d: Def, units: { id: string }[], lost: string[]): number =>
+  d.crowd ? Math.min(MOST_SHORT, missed(d.id, unfilled(d, units, lost), d.slots ?? 0)) : 0;
+/** places of the battle that nobody is left to fill */
+function unfilled(d: Def, units: { id: string }[], lost: string[]): number {
   const gone = missing(d, units, lost),
     there = new Set([...units.map((u) => u.id), ...Object.values(d.start)].filter((h) => !gone.includes(h))),
     out = hurt(d, units);
   if (out) there.delete(out);
-  return Math.min(MOST_SHORT, missed(d.id, Math.max(0, (d.slots ?? 0) - there.size), d.slots ?? 0));
+  return Math.max(0, (d.slots ?? 0) - there.size);
 }
 /** how a battle works, as the page before it says it: with the numbers it will begin with for this company */
 export const howAhead = (d: Def, units: { id: string }[], lost: string[]): string =>
@@ -260,14 +264,18 @@ export const stowed = (b: Battle): string[] =>
 const eased = (f: Foe, short = 0): Foe => (short && !f.hero && (f.side ?? 'enemy') === 'enemy' ? { ...f, lv: Math.max(1, f.lv - short) } : f);
 /** how many steps better the foes of this battle are for this company */
 export const stiffer = (d: Def, co: Company, lost: string[]): number =>
-  co.even ||
-  few(
-    d,
-    co.units.filter((u) => !co.back?.includes(u.id)),
-    lost,
-  )
+  co.even
     ? 0
-    : ahead(d.id, co.units, d.slots);
+    : ahead(
+        d.id,
+        co.units,
+        d.slots,
+        unfilled(
+          d,
+          co.units.filter((u) => !co.back?.includes(u.id)),
+          lost,
+        ),
+      );
 /** a foe as this battle has them: weaker where the company is short of people, better where it is ahead of the story. Every place that brings foes goes through here. */
 const enlist = (b: Pick<Battle, 'few' | 'ahead'>, f: Foe, x: number, y: number, key: string): Unit =>
   !f.hero ? harden(foe(eased(f, b.few), x, y, key), b.ahead) : f.side === 'ally' ? lend(foe(f, x, y, key), b.ahead) : foe(f, x, y, key);
@@ -310,8 +318,10 @@ export function start(
     else if (heldLast(d, h)) put({ ...hero(h), items: [], guest: true }, x, y);
   const later = joins(d),
     out = hurt(d, co.units),
+    chosen = (u: Unit) => !picked || picked.includes(u.id),
     rest = co.units
-      .filter((u) => u.id !== out && !fixed[u.id] && !later.has(u.id) && (!picked || picked.includes(u.id)))
+      .filter((u) => u.id !== out && !fixed[u.id] && !later.has(u.id) && (chosen(u) || everyPlace(d)))
+      .sort((p, q) => Number(chosen(q)) - Number(chosen(p)))
       .sort((p, q) => (d.rule ? Number(useful(d.rule, q)) - Number(useful(d.rule, p)) : 0))
       .slice(0, seats(d, lost));
   const open = spare(d, lost).filter((p) => !Object.values(spots ?? {}).some((q) => q[0] === p[0] && q[1] === p[1]));
@@ -336,7 +346,7 @@ export function start(
       }
     }),
   );
-  for (const [c, x, y] of crowd(d.crowd, short)) units.push(enlist(band, d.foes[c]!, x, y, c));
+  for (const [c, x, y] of [...crowd(d.crowd, short), ...(d.keen ?? []).slice(0, up)]) units.push(enlist(band, d.foes[c]!, x, y, c));
   for (const [c, x, y] of d.aid?.who.slice(0, helpers(d.aid, short)) ?? [])
     if (d.along?.[c]) put(guest(d, c, up), x, y);
     else units.push(foe(d.foes[c]!, x, y, c));
@@ -386,6 +396,7 @@ export function start(
     const first = d.held.or.find(([id]) => units.some((u) => u.id === id))?.[0];
     for (const u of units) if (u.side === 'player' && !d.held.but.includes(u.id) && u.id !== first) u.held = CALLS;
   }
+  shift(b); // the ground as it is on the first turn: nobody plans a way over what is gone when the battle begins
   const own = units.filter((u) => placed.has(u.id));
   if (d.split === undefined) shelter(b, own);
   else
@@ -480,23 +491,23 @@ function shelter(b: Battle, who: Unit[]) {
     });
 }
 const follows = (b: Battle, w: Wave) => `sprung:next${BATTLES[b.id]!.waves!.indexOf(w)}`;
-/** the turn on which a wave arrives */
+/** the turn on which a wave arrives; never, as long as what it waits for hasn't happened */
 const comes = (b: Battle, w: Wave): number =>
   w.next
     ? b.flags[follows(b, w)]
       ? 0
       : BATTLES[b.id]!.waves!.find((q) => q.next && !b.flags[follows(b, q)]) === w && !b.units.some((u) => u.side === 'enemy' && u.hp > 0 && !u.carriedBy)
         ? b.turn
-        : 99
+        : Infinity
     : w.past
       ? b.flags[`sprung:${w.past.y}`]
         ? 0
         : b.units.some((u) => u.id === w.past!.id && u.hp > 0 && u.y <= w.past!.y)
           ? b.turn
-          : 99
+          : Infinity
       : w.read
         ? b.read === undefined
-          ? 99
+          ? Infinity
           : b.read + w.turn
         : w.turn;
 /** where foes will arrive as soon as the player's turn is over: really played on a copy, so that somebody who stands on their place now sees them beside it */

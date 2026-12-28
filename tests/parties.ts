@@ -10,7 +10,7 @@ import { FLOORS } from '../src/story/tower.ts';
 import { CAST } from '../src/story/cast.ts';
 
 /** what belongs to a person; everything else on them belongs to one battle and has to stay there */
-export const OF_THEIR_OWN = new Set([...Object.keys(hero('tamsin')), 'wins', 'fights', 'look', 'mov', 'stored']);
+export const OF_THEIR_OWN = new Set([...Object.keys(hero('tamsin')), 'wins', 'fights', 'look', 'mov', 'stored', 'trained']);
 const everybody = (g: Game) => [...g.co.units, ...(g.away ?? [])];
 /** who falls for good: they leave their things in the wagon */
 function falls(g: Game, id: string) {

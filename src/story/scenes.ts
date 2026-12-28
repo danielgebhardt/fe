@@ -1026,10 +1026,10 @@ right percival
 if won:t1
 percival(glad): Lady Hale! You've come to the tourney, too! I'm still terribly ill, of course. I've only climbed out of the window.
 tamsin: Should you be fighting, then?
-percival: Oh, it isn't much of a fight. Everybody around here lets me win, you know. I own the field. Promise me you'll hit me properly!
+percival: Oh, it isn't much of a fight. Everybody around here lets me win, you know. I own the field. Promise me you'll hit me for real!
 else
 percival(glad): Is that a real banner? With real ribbons? Oh, this is splendid! Everybody around here lets me win, you know. I own the field.
-percival: Promise me you'll hit me properly!
+percival: Promise me you'll hit me for real!
 fi
 if corbin|wystan
 left corbin|wystan
@@ -1625,7 +1625,7 @@ bg L green dusk
 song home
 left perpetua
 right linnet
-perpetua: When this is over, I'd like you to have the bell.
+perpetua: I've been thinking about the bell. I'd like you to have it one day.
 linnet(shock): Mother! Don't talk like that!
 perpetua: Like what? I'm not dying. My shoulder hurts. It's a heavy bell.
 linnet: ...I don't know if I want it. My whole life I thought I did. And now I've seen towns without anybody who can bandage a hand.
@@ -1980,7 +1980,7 @@ finch: Check your pockets.
 magnus: Oh, no. What's missing?
 finch(glad): Nothing! Check them!
 magnus: There's my pipe. There's my purse, and it's still empty. There's... what's this?
-finch: It's a marigold. A new one. They grow behind the camp.
+finch: It's a marigold. A new one. A lady down the road has a pot of them in her window.
 finch: I put it in there this morning, and you didn't notice it all day. That's my best work ever.
 magnus(sad): ...
 finch: You said she did that so you'd find your way home. I know it isn't the same. I just thought somebody should keep doing it.
@@ -2277,9 +2277,9 @@ bg L green night
 song home
 left signe
 right rhosyn
-signe: I've been thinking. When this is over, you should see my mountains. There's a ledge that's big enough for two.
+signe: I've been thinking. You should see my mountains someday. There's a ledge that's big enough for two.
 rhosyn: Two riders?
-signe: Two riders, one gryphon, one wyvern. And eleven more, if they'd like to come. We'd have to build a bigger ledge.
+signe: Two riders, one gryphon, one wyvern. And the rest of your wing, if they'd like to come. We'd have to build a bigger ledge.
 rhosyn(shock): ...You counted my wing.
 signe: You say eleven names every night. There were twelve of you. You always leave yourself out.
 rhosyn(sad): I didn't think anyone was listening.
@@ -2351,7 +2351,7 @@ song home
 left rhosyn
 right hob
 rhosyn: You went out in the rain to count us again. You had already done it twice.
-hob: Somebody had moved. It was just Edda. She was getting a biscuit.
+hob: Somebody had moved. It was just Edda. She was getting a cookie.
 rhosyn: I lost eleven people in one night, and I didn't count them once. I just didn't want to look.
 if won:s13|won:c22
 hob: ...I could count them for you. If you told me their names. Those who are awake, and the others, too.
@@ -2375,6 +2375,10 @@ rhosyn: You left one out.
 hob(shock): Did I? Who?
 rhosyn(glad): Hob Tallow. You never count yourself. I've been listening for a week.
 hob: ...I always think I'd notice.
+if saw:s13:struck:1|saw:s13:struck:2|saw:s13:struck:3|saw:s13:struck:4
+rhosyn: I'll do that one from now on. Every night. One Hob. He's here.
+else
 rhosyn: I'll do that one from now on. Every night. One Hob. Nobody's missing.
+fi
 `,
 };

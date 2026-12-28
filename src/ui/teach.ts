@@ -5,7 +5,9 @@ import { settings } from '../game/settings.ts';
 import { kindIcon, sign } from '../art/icons.ts';
 import { button, el, hide, quotes, show, type Kid } from './dom.ts';
 import { sfx } from '../audio/sfx.ts';
+import { LAMP, THIEF } from '../rules/dark.ts';
 import { meeting } from '../rules/names.ts';
+import { BATTLES } from '../story/battles.ts';
 import { COUNT, list } from '../rules/words.ts';
 import type { Battle } from '../rules/types.ts';
 
@@ -183,12 +185,8 @@ export const LESSONS: Record<string, { sign: string; title: string; text: (b?: B
   snuffs: {
     sign: 'light',
     title: 'Somebody puts out the lamps',
-    text: () => [
-      el(
-        'p',
-        {},
-        'Your people only see three tiles far here, but a lamp lights everything around it. Foes in the dark are there, even if nobody can see them.',
-      ),
+    text: (b) => [
+      el('p', {}, `${sees(b)} A lamp lights everything within ${COUNT[LAMP]} tiles of it. Foes in the dark are there, even if nobody can see them.`),
       el(
         'p',
         {},
@@ -257,8 +255,8 @@ export const LESSONS: Record<string, { sign: string; title: string; text: (b?: B
   dark: {
     sign: 'light',
     title: 'In the dark',
-    text: () => [
-      el('p', {}, 'Your people see four tiles far, and thieves see six. Foes in the dark are there, but nobody can see them or aim at them.'),
+    text: (b) => [
+      el('p', {}, `${sees(b)} Foes in the dark are there, but nobody can see them or aim at them.`),
       el('p', {}, 'Whoever stands beside a brazier can light it. A torch from the bag helps, too.'),
       el('p', {}, 'If somebody walks into a foe in the dark, the walk ends right there.'),
     ],
@@ -444,7 +442,7 @@ export const LESSONS: Record<string, { sign: string; title: string; text: (b?: B
       el(
         'p',
         {},
-        'Foes with a red ring over their head, and their leader, have only come for them. They also strike whoever stands in their way. The others leave that person alone and go for you. Stand in the way, or beside the chair.',
+        'Foes with a red ring over their head, and their leader, have only come for them. The men also strike whoever stands in their way, but their leader strikes at nobody else and pays no attention to you. The others leave that person alone and go for you. Stand in the way, or beside the chair.',
       ),
     ],
   },
@@ -493,7 +491,11 @@ export const LESSONS: Record<string, { sign: string; title: string; text: (b?: B
     title: 'Here, and then there',
     text: () => [
       el('p', {}, 'She dives when the others have finished and comes up somewhere else. A tile with blue corners shows where that will be.'),
-      el('p', {}, 'So be there before she is.'),
+      el(
+        'p',
+        {},
+        'So be there before she is, but stand beside that tile and not on it: if somebody is in her way, she takes the nearest other place, and the corners show that one.',
+      ),
     ],
   },
   wing: {
@@ -538,6 +540,11 @@ export const LESSONS: Record<string, { sign: string; title: string; text: (b?: B
       el('p', {}, 'Friends who stay within three tiles of each other fight better.'),
     ],
   },
+};
+/** how far everybody sees in the dark, with the numbers of this battle */
+const sees = (b?: Battle) => {
+  const n = (b && BATTLES[b.id]?.dark?.sight) ?? 4;
+  return `Your people see ${COUNT[n]} tiles far here, and thieves see ${COUNT[n + THIEF]}.`;
 };
 /** what has to be done in all, and by when */
 const meets = (b?: Battle) => {

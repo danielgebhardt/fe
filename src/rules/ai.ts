@@ -62,7 +62,7 @@ function worth(b: Battle, u: Unit, w: Carried, v: Unit, x: number, y: number): n
 /** nobody but those who are sent for this one knows yet where they are (`Def.hidden`) */
 const hidden = (b: Battle, v: Unit) => BATTLES[b.id]?.hidden?.id === v.id && b.turn < BATTLES[b.id]!.hidden!.until;
 /** whom somebody would go for at all: lords who haven't made up their mind are left alone, except by those who came for them */
-const after = (b: Battle, u: Unit, v: Unit) => {
+export const after = (b: Battle, u: Unit, v: Unit) => {
   if (v.iron || v.held || v.seeks === u.id) return false; // (nobody strikes somebody who only stands there, or their own mother)
   if (hidden(b, v) && u.ai !== 'seek') return false;
   if (u.ai === 'halt') return v.side === 'ally';
@@ -81,7 +81,7 @@ function bestHit(b: Battle, u: Unit, stop: Reach): { s: number; o: Order } | nul
       for (const w of ws) {
         if (!inRange(item(w), d)) continue;
         // (those who have only come to look for somebody are struck when nobody of the company is near)
-        const s = worth(b, u, w, v, x, y) - stop.get(k)!.cost * 0.02 - (v.seeks ? 45 : 0);
+        const s = worth(b, u, w, v, x, y) - stop.get(k)!.cost * 0.02 - (v.seeks ? 80 : 0);
         if (!best || s > best.s) best = { s, o: { id: u.id, path: path(b, stop, x, y), act: { kind: 'attack', target: v.id, weapon: w } } };
       }
     }

@@ -636,6 +636,8 @@ export const season = (done: string[]) => (done.includes('c24') ? 'snow' : done.
 /** the story's next battle can't wait: until it is over nobody goes anywhere, and friends have no time to talk */
 export const pressing = (done: string[]) => !!nextOf(done)?.now;
 /** the story's next battle, if there is one */
+/** the battle that ends the story */
+export const LAST = PLACES.filter((p) => p.battle && !p.side).at(-1)!.battle!;
 export const nextOf = (done: string[]) => PLACES.find((p) => p.battle && !p.side && !done.includes(p.battle) && open(p, done));
 /** everything there is to play, in the order somebody plays it who leaves nothing out */
 export const WHOLE = [

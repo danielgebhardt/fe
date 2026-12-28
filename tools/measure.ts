@@ -2,7 +2,7 @@
  * How hard every battle is for a company that shops, promotes and wears its weapons down: `npx tsx tools/measure.ts [ids|all] [games] [fights]`
  * Whole games are played on paper (`person.ts`) by a careful, a plain and a careless player, half of them with the side battles; each battle is then fought several times more by the company that has arrived there.
  * Columns: won, turns, how many fall, falls on turn 1, health of the company at its worst, turns in which nobody struck, turns after the last blow the company took.
- * A number can be off by 5 to 8 points. ONLY=story|sides asks for one kind of game, SEE=1 also says who falls to whom.
+ * A number can be off by 5 to 8 points. ONLY=story|sides asks for one kind of game, SEE=1 also says who falls to whom, KINDS=careful,planner asks for some of the players, CREST=20 keeps everybody from being promoted before that level.
  */
 import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
@@ -11,16 +11,17 @@ import { battle, choose, KIND, life, way } from './person.ts';
 
 type Line = { id: string; kind: string; won: boolean; turns: number; fell: number; first: number; low: number; quiet: number; tail: number; who: string[] };
 const [want = 'all', games = '12', fights = '3'] = process.argv.slice(2),
+  KINDS = process.env.KINDS?.split(',') ?? ['careful', 'plain', 'careless'],
   ids = way({ sides: true, tower: true }).filter((id) => want === 'all' || want.split(',').includes(id));
 
 if (process.send) {
   const part = Number(process.env.PART),
     parts = Number(process.env.PARTS);
   let n = 0;
-  for (const kind of ['careful', 'plain', 'careless'])
+  for (const kind of KINDS)
     for (let seed = 1; seed <= Number(games); seed++) {
       if (n++ % parts !== part) continue;
-      const w = KIND[kind]!,
+      const w = { ...KIND[kind]!, ...(process.env.CREST && { crest: Number(process.env.CREST) }) },
         sides = process.env.ONLY ? process.env.ONLY === 'sides' : seed % 2 === 0 || ids.every((id) => id.startsWith('s')),
         out: Line[] = [];
       life(w, {
@@ -72,7 +73,7 @@ if (process.send) {
   const mean = (l: Line[], f: (q: Line) => number) => l.reduce((s, q) => s + f(q), 0) / Math.max(1, l.length);
   console.log('id   kind      won  turns  fell  first  low   quiet  tail');
   for (const id of ids) {
-    for (const kind of ['careful', 'plain', 'careless']) {
+    for (const kind of KINDS) {
       const l = all.filter((q) => q.id === id && q.kind === kind);
       if (l.length)
         console.log(

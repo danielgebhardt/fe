@@ -23,6 +23,7 @@ import {
   listening,
   moor,
   payday,
+  rises,
   piles,
   release,
   rolls,
@@ -37,18 +38,19 @@ import { asleep } from '../rules/column.ts';
 import { cornersOf, grip, holder, spread, zone } from '../rules/corners.ts';
 import { beside as facing, canCall, canName, chill, found, musts, pairs, rouse, rouses, still } from '../rules/names.ts';
 import { gloomed, lights, unseen } from '../rules/dark.ts';
-import { aided, arrivals, carried, expected, hero, joined, reads, standing, start, stowed, type Arrival, type Company } from '../rules/setup.ts';
+import { arrivals, carried, expected, hero, joined, reads, standing, start, type Arrival, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { CAST } from '../story/cast.ts';
 import { keepSettings, settings } from './settings.ts';
 import { clearArenas, duel } from './duel.ts';
 import { DZ } from '../gfx/stage.ts';
 import { Fx } from './fx.ts';
+import { due, noticed, notices } from './due.ts';
 import { talk } from './talk.ts';
 import { promised } from '../story/route.ts';
 import { voice } from '../story/people.ts';
 import { FOUND, WOKEN } from '../story/scenes5.ts';
-import { onField } from '../story/script.ts';
+import { company, onField, version } from '../story/script.ts';
 import { teach, untold } from '../ui/teach.ts';
 import { gained, levelUp, notice, putAside, reportPage } from '../ui/notes.ts';
 import { battleMenu } from '../ui/battlemenu.ts';
@@ -61,6 +63,9 @@ export type Outcome = { won: boolean; b: Battle };
 export type Leave = 'title' | 'again' | 'round' | 'before' | 'map';
 type Plan = { u: Unit; reach: R.Reach; from: [number, number]; spent: number; canto: boolean; foes: Set<string>; friends: Set<string> };
 
+/** which of several things that look the same is meant: where it stands from here */
+const whereabouts = (u: Unit, v: Unit) =>
+  v.y < u.y ? 'The one above' : v.y > u.y ? 'The one below' : v.x < u.x ? 'The one on the left' : 'The one on the right';
 export class Fight implements Scene {
   view: MapView;
   fx: Fx;
@@ -346,6 +351,19 @@ export class Fight implements Scene {
   private lesson(id: string) {
     return teach(this.app, id, this.b);
   }
+  /** what the company is told before it moves (`due`); whatever hasn't been read yet comes again when the game was closed in the middle of it */
+  private async instruct() {
+    for (const id of due(this.b)) {
+      const t = noticed(this.b, id);
+      if (!t) await this.lesson(id);
+      else {
+        await notice(this.app, t);
+        this.b.untold = this.b.untold?.filter((k) => k !== id);
+        if (!this.b.untold?.length) delete this.b.untold;
+        this.keep(this.b);
+      }
+    }
+  }
   private top() {
     const b = this.b,
       who = musts(b);
@@ -482,7 +500,7 @@ export class Fight implements Scene {
     this.lit = tiles;
     this.foeLit = foe;
     const soft = this.danger ? this.threats() : this.always();
-    this.view.hint([...coming(this.b), ...this.levers, ...(this.b.dive && this.def.dives ? [this.b.dive] : [])]);
+    this.view.hint([...coming(this.b), ...this.levers, ...[rises(this.b) ?? []].filter((p): p is [number, number] => !!p.length)]);
     if (this.b.goal.kind === 'fetch' && this.b.read !== undefined) this.view.aims(this.b.goal.tiles);
     if (this.def.goal.kind === 'bells') this.view.aims(ringing(this.b));
     if (this.def.goal.kind === 'boats') this.view.aims(tillers(this.b));
@@ -564,8 +582,10 @@ export class Fight implements Scene {
       if (b.phase === 'player' && !b.dawn && (await this.holds())) this.keep(b);
       if (await this.check()) return;
       if (b.dawn) await this.phase('player');
-      else if (b.phase === 'player') this.idle();
-      else await this.others();
+      else if (b.phase === 'player') {
+        await this.instruct();
+        this.idle();
+      } else await this.others();
     }
   }
   /** before the first turn: who stands where */
@@ -795,44 +815,14 @@ export class Fight implements Scene {
         const by = R.byId(b, this.def.names!.by)!;
         sfx('open');
         await notice(this.app, `${by.name} reads out a name: ${named.name}.`);
-        if (b.turn === 1) await this.lesson('names');
       }
       // one of the helpers may have walked to a corner
       await this.holds();
       if (await this.check()) return;
       delete b.dawn;
+      b.untold = notices(b);
       this.keep(b, true);
-      if (b.turn === 1 && this.def.goal.kind === 'leave') await this.lesson('leave');
-      if (b.turn === 1 && this.def.goal.kind === 'bring') await this.lesson(this.def.burns ? 'crates' : 'bring');
-      if (b.turn === 1 && ['meet', 'wake', 'corners'].includes(b.goal.kind)) await this.lesson(b.goal.kind);
-      if (b.turn === 1 && this.def.cold) await this.lesson('cold');
-      if (b.turn === 1 && this.def.snuffs) await this.lesson('snuffs');
-      if (b.turn === 1 && this.def.shield) await this.lesson('shield');
-      if (b.turn === 1 && R.views(b).size) await this.lesson('views');
-      if (b.turn === 1 && this.def.column) await this.lesson('column');
-      if (b.turn === 1 && this.def.goal.kind === 'paper') await this.lesson('paper');
-      if (this.def.scent && marked(b)) await this.lesson('scent');
-      if (b.turn === 1 && this.def.dark) await this.lesson(this.def.dark.fog ? 'fog' : 'dark');
-      if (b.turn === 1 && gloomed(b)) await this.lesson('gloom');
-      if (b.turn === 1 && ['bells', 'boats', 'moot', 'winch', 'herd', 'save'].includes(b.goal.kind)) await this.lesson(b.goal.kind);
-      const aid = aided(this.def, b);
-      if (b.turn === 1 && aid) await notice(this.app, aid);
-      if (b.turn === 1) for (const t of stowed(b)) await notice(this.app, t);
-      if (b.turn === 1 && this.def.life && R.byId(b, this.def.life)?.firm) await this.lesson('life');
-      if (b.turn === 1 && this.def.house) await this.lesson(this.def.house.lesson ?? 'house');
-      if (b.turn === 1 && this.def.logs) await this.lesson('logs');
-      if (b.turn === 1 && this.def.dives) await this.lesson('dives');
-      if (b.told?.length) await this.lesson('orders');
-      else if (payday(b).size) await this.lesson('pays');
-      if (b.turn === 1 && b.units.some((u) => u.clever && u.side === 'enemy')) await this.lesson('clever');
-      if (b.turn === 2 && this.def.works && !this.def.works.only) await this.lesson(this.def.split === undefined ? 'levers' : 'gates');
-      if (b.units.some((u) => u.side === 'player' && R.cls(u).plays)) await this.lesson('pipe');
-      if (b.units.some((u) => u.side === 'player' && u.stored)) await this.lesson('stored');
-      if (b.read !== undefined) await this.lesson('rising');
-      if (b.turn === 1 && this.def.flow) await this.lesson(this.def.flow.kind);
-      if (this.def.hunter && R.byId(b, this.def.hunter)) await this.lesson(R.byId(b, this.def.hunter)!.ai === 'halt' ? 'halt' : 'hunter');
-      if (b.turn === 2) await this.lesson('danger');
-      else if (b.turn === 3) await this.lesson('ground');
+      await this.instruct();
       this.idle();
     } else {
       if (calm && b.flags.alarm) {
@@ -1225,12 +1215,17 @@ export class Fight implements Scene {
     }
     this.view.sync(b.units);
   }
-  /** a scene in the middle of the battle: whoever isn't standing on the field has nothing to say */
-  private tell(scene: string) {
+  /** who can be heard on the field right now */
+  private present() {
     onField(
       this.b,
       this.co.units.map((u) => u.id),
     );
+    return company;
+  }
+  /** a scene in the middle of the battle: whoever isn't standing on the field has nothing to say */
+  private tell(scene: string) {
+    this.present();
     return talk(this.app, scene, this);
   }
   /** joined in the middle of this battle, and comes along after it whatever happens (`homecoming`) */
@@ -1239,7 +1234,7 @@ export class Fight implements Scene {
   }
   /** last words, and gone */
   private async last(u: Unit) {
-    const q = this.def.quotes?.[u.id]?.dies,
+    const q = this.def.quotes?.[u.id]?.dies ?? this.def.quotes?.[u.id]?.hurts,
       own = u.side === 'player' && !this.b.casual && !this.def.friendly && !this.safe(u) ? (CAST[u.id]?.dies ?? CAST[u.id]?.hurts) : CAST[u.id]?.hurts;
     if (q) await talk(this.app, [[u.id, q]], this);
     else if (own) await talk(this.app, [[u.id, own ?? '', 'sad']], this);
@@ -1895,7 +1890,13 @@ export class Fight implements Scene {
     const known = near.beside.filter((v) => canName(b, u, v));
     if (known.length) push('talk', 'Say the name', () => void this.name(known), 'gold');
     const stiff = near.beside.filter((v) => canCall(b, u, v));
-    if (stiff.length) push('talk', 'Call', () => void this.rouse(stiff), 'gold');
+    if (stiff.length)
+      push(
+        'talk',
+        stiff.every((v) => rouses(b, u, v)) ? 'Call awake' : stiff.some((v) => rouses(b, u, v)) ? 'Call' : 'Call, 1 of 2',
+        () => void this.rouse(stiff),
+        'gold',
+      );
     else if (near.beside.some((v) => v.held && v.id === d.held?.last))
       push(
         'talk',
@@ -2142,6 +2143,7 @@ export class Fight implements Scene {
   /** a deed with something to say about it. A scene comes before the deed (closed in the middle, it is played again), a line after it. */
   private async word<T>(t: string | null, done: () => T): Promise<T> {
     if (t?.startsWith('scene:')) await this.tell(t.slice(6));
+    else if (t) t = version(t, this.present());
     const r = done();
     if (t && !t.startsWith('scene:')) await notice(this.app, t);
     return r;
@@ -2176,7 +2178,10 @@ export class Fight implements Scene {
   private async rouse(list: Unit[]) {
     const u = this.plan!.u,
       b = this.b,
-      v = list.length > 1 ? await this.which(list, 'Whom do you call?') : list[0]!;
+      v =
+        list.length > 1
+          ? await this.which(list, 'Whom do you call?', (w) => (rouses(b, u, w) ? 'This call is enough' : 'Needs one more call after this'))
+          : list[0]!;
     if (!v) return this.toMenu();
     this.state = 'busy';
     this.panel();
@@ -2670,7 +2675,9 @@ export class Fight implements Scene {
     const u = this.plan!.u;
     let v = list[0]!;
     if (list.length > 1) {
-      const p = await this.which(list, 'Who should be picked up?');
+      const p = await this.which(list, list.every((v) => R.cls(v).thing) ? 'Which one should be picked up?' : 'Who should be picked up?', (v) =>
+        R.cls(v).thing ? whereabouts(u, v) : '',
+      );
       if (!p) return this.toMenu();
       v = p;
     }
@@ -2714,7 +2721,7 @@ export class Fight implements Scene {
     await this.learned(u, r);
     await this.after();
   }
-  private which(list: Unit[], text: string): Promise<Unit | null> {
+  private which(list: Unit[], text: string, /** what tells them apart, or what will come of it */ note?: (v: Unit) => string): Promise<Unit | null> {
     return new Promise((r) => {
       const veil = show(this.app.ui, el('div', 'veil')),
         end = (v: Unit | null) => {
@@ -2730,7 +2737,7 @@ export class Fight implements Scene {
             'div',
             'list',
             ...list.map((v) => {
-              const c = unitCard(v);
+              const c = unitCard(v, { note: note?.(v) || undefined });
               c.addEventListener('click', () => {
                 sfx('tap');
                 end(v);
@@ -2798,7 +2805,10 @@ export class Fight implements Scene {
       }
     }
     this.view.sync(this.b.units);
+    const lost = this.lost;
     this.cover();
+    // (whoever has found a foe in the dark by it knows more than before, and that can't be taken back)
+    if ([...lost].some((id) => !this.lost.has(id))) this.waited = null;
     await this.holds();
     if (await this.check()) return;
     this.keep(this.b);
@@ -2823,6 +2833,7 @@ export class Fight implements Scene {
     }
     this.view.sync(this.b.units);
     this.view.pieces.get(u.id)!.place(u.x, u.y);
+    this.cover(); // (in the dark: what only the walk had shown is out of sight again)
     this.keep(this.b);
     this.pick(u);
     void this.view.show(u.x, u.y);

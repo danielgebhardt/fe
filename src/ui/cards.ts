@@ -85,6 +85,13 @@ export const faceOf = (u: Unit) => face(u.face ?? u.look ?? `${u.sworn ? 'sworn'
 /** the short card: who it is, how they are, what they hold */
 export function unitCard(u: Unit, o: { note?: Kid; /** the battle they are in */ b?: Battle } = {}) {
   const w = armed(u) ?? u.items[0];
+  if (cls(u).thing)
+    return el(
+      'div',
+      `card unit thing ${u.side}`,
+      el('div', 'mug', faceOf(u)),
+      el('div', 'who', el('div', 'line', el('b', 'name', u.name)), el('div', 'line note', o.note ?? cls(u).text)),
+    );
   return el(
     'div',
     `card unit ${u.side}`,

@@ -4,6 +4,7 @@ import type { Game } from '../game/save.ts';
 import { said } from '../game/said.ts';
 import { nameOf } from '../story/people.ts';
 import { afterPages } from './after.ts';
+import { LAST } from '../story/route.ts';
 import { recap } from '../story/recap.ts';
 import { sign } from '../art/icons.ts';
 import { again, known, LESSONS, wheel } from './teach.ts';
@@ -167,5 +168,5 @@ export const readKeys = (app: App, g: Game | null) =>
     button([sign('visit'), 'Help'], () => helpPage(app), { id: 'help' }),
     button([sign('talk'), 'What was said'], () => saidPage(app), { id: 'said' }),
     g && recap(g) ? button('Story so far', () => recapPage(app, g), { id: 'recap' }) : (null as never),
-    g?.done.includes('c26') ? button('What became of them', () => afterPages(app, g), { id: 'after' }) : (null as never),
+    g?.done.includes(LAST) ? button('What became of them', () => afterPages(app, g), { id: 'after' }) : (null as never),
   );

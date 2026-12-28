@@ -1,6 +1,6 @@
 /** What became of everybody: one page for each, turned by a tap, forward and back. */
 import type { App } from '../game/app.ts';
-import type { Game } from '../game/save.ts';
+import { keep, type Game } from '../game/save.ts';
 import { sfx } from '../audio/sfx.ts';
 import { face, picture } from '../art/faces.ts';
 import { after } from '../story/after.ts';
@@ -11,21 +11,28 @@ export function afterPages(app: App, g: Game, back: () => void = () => {}) {
     veil = show(app.ui, el('div', 'veil')),
     card = show(veil, el('div', 'page after')),
     time = `${Math.floor(g.seconds / 3600)} hours and ${Math.floor(g.seconds / 60) % 60} minutes`;
-  let n = 0;
+  // whoever closed the game or the pages in the middle goes on from there
+  let n = Math.min(g.page ?? 0, pages.length - 1);
+  const from0 = n;
   const end = () => {
       hide(veil);
       back();
     },
     /** more of this page than the screen shows: that comes first */
     more = () => card.scrollTop + card.clientHeight < card.scrollHeight - 8,
+    go = (to: number) => {
+      n = Math.max(0, to);
+      g.page = n > 0 && n < pages.length ? n : undefined;
+      keep(g);
+      if (n > pages.length) end();
+      else paint();
+    },
     turn = (d: number) => {
       if (d > 0 && more()) {
         card.scrollBy({ top: card.clientHeight * 0.6, behavior: 'smooth' });
         return;
       }
-      n = Math.max(0, n + d);
-      if (n > pages.length) end();
-      else paint();
+      go(n + d);
     },
     paint = () => {
       const p = pages[n],
@@ -33,6 +40,7 @@ export function afterPages(app: App, g: Game, back: () => void = () => {}) {
           'header',
           {},
           el('span', 'dim', p ? `${n + 1} of ${pages.length}` : ''),
+          from0 > 0 && n > 0 ? button('First page', () => go(0), { class: 'small', id: 'first' }) : null,
           button('Close', end, { class: 'small', sound: 'back', id: 'close' }),
         );
       if (p) {

@@ -1,5 +1,6 @@
 /** The story so far, in a few sentences (SPOILERS): what somebody needs to know who hasn't played for a while. Names only people the story can't lose. A new chapter needs a line here. */
 import type { Game } from '../game/save.ts';
+import { version } from './script.ts';
 
 /** by the last battle of the story that was won */
 export const RECAP: Record<string, string> = {
@@ -23,7 +24,7 @@ export const RECAP: Record<string, string> = {
   c17: 'The Old Watch is open again, and the flour is on its way to the bells. The company fought its way up to Garrick, who held the gate for the regent. Edda gave her own ribbon to call him back. He has been awake the whole time. He has his old blue ribbon in his pocket now, and Edda has none on the banner any more.',
   c18: "The regent asked Tamsin to supper and answered every question. He is dying, and he bet forty thousand people that he would find her strip of the banner before the snow, because he believes that a whole banner would leave them all alive. Lord Maule's son broke in to kill him, and the company fought to keep the regent alive. General Crane heard for the first time that he had armed the raiders himself.",
   c19: "Lord Maule marched on Calloway because of his son, and lost everything on Harrow Field, but the company got his people away. Twelve years ago Tamsin's mother called \"Stand!\" there, and eight hundred people had to. Only Tamsin's father wasn't bound, and he lies there the other way round. General Crane was ordered to hunt down those who fled, and she said no. Hollis Trent has her command now, and he is on his way to Larkmoor.",
-  c20: 'Larkmoor stands. Its people tied ribbons to the banner, gave them away again the same evening, and called back their garrison one by one. Only their captain, Fennimore, was carried off to Calloway. Now people are coming from everywhere, and each of them knows a name. Nobody can free an army alone, but everybody together might. Edda has tied a ribbon again, and so has Garrick.',
+  c20: 'Larkmoor stands. Its people tied ribbons to the banner, and gave them away again the same evening.\nif saw:c20:struck:0\nThey called back their garrison one by one.\nelse\nif saw:c20:struck:6\nTheir garrison fell at the bridge, all six of them.\nelse\nif saw:c20:struck:1|saw:c20:struck:2|saw:c20:struck:3|saw:c20:struck:4|saw:c20:struck:5\nThey called back whoever was left of their garrison.\nfi\nfi\nfi\nTheir captain, Fennimore, was carried off to Calloway. Now people are coming from everywhere, and each of them knows a name. Nobody can free an army alone, but everybody together might. Edda has tied a ribbon again, and so has Garrick.',
   c21: "The company crossed the Ash on a hundred and ninety boats and took the river fleet. Emeric has found out what Provost Kerr never read to the regent: a banner that is whole again would say the first king's last words at once, to everybody. There is a way to unweave it, but Tamsin won't pay that price. She wants to do it with names.",
   c22: 'Thousands of people walked over the White Bridges without a weapon and called their own out of the ranks of the Sworn. Nia has her mother back, and Rhosyn has found Mabyn. In the evening everybody who had come took their ribbon home again. The palace is still shut, and a light is burning in the window of the king.',
   c23: 'By night the company fetched Osric, the king, out of his rooms. He is ten, he had already packed, and he knows the names of everybody he has ever met. He wants to see the regent, who has read to him every evening. When they came to the stairs, it had begun to snow.',
@@ -32,4 +33,9 @@ export const RECAP: Record<string, string> = {
   c26: 'Tamsin told everybody that they could go home, and all of them came along. Four of them held the corners, and she pulled the thread. The First Banner is gone, and hers as well, and everybody who had sworn got up again. The regent died in the morning, with the window open. The king has signed that nobody can be made to swear. Edda has tied a ribbon to the bare pole, because it looked so silly without one.',
 };
 const ORDER = Object.keys(RECAP);
-export const recap = (g: Game): string | null => RECAP[[...ORDER].reverse().find((id) => g.done.includes(id)) ?? ''] ?? null;
+export const recap = (g: Game): string | null => {
+  const t = RECAP[[...ORDER].reverse().find((id) => g.done.includes(id)) ?? ''];
+  // (right after a battle what happened in it is only known as that)
+  const saw = [...g.seen, ...(g.next?.part === 'after' ? (g.next.saw ?? []).map((q) => `saw:${g.next!.id}:${q}`) : [])];
+  return t ? version(t, { here: new Set(saw), gone: new Set() }) : null;
+};

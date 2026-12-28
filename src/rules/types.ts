@@ -29,6 +29,7 @@ export type Unit = {
   cls: string;
   level: number;
   exp: number;
+  /** the level at which somebody left the first class: a promotion begins at level 1 again, but nothing they have learned is gone (`rank`) */ trained?: number;
   /** what the lead has learned at the last level of the first class: no crest helps her, so it waits for her (`stores`) */ stored?: number;
   stats: Stats;
   hp: number;
@@ -153,6 +154,7 @@ export type Battle = {
   /** on which turn each of those was brought down who get up again (`Def.corners`) */ down?: Record<string, number>;
   /** where somebody who dives comes up next (`Def.dives`) */ dive?: [number, number];
   /** the others are finished, and the player's next turn has yet to begin (their report may still be on the screen) */ dawn?: boolean;
+  /** notices of this turn that haven't been read to the end yet (`game/due.ts`) */ untold?: string[];
   /** what the others' turn brought, told in one go before the company's next one */ report?: News[];
 };
 /** a line of that report: somebody grew, or something broke or was won */

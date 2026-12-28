@@ -314,14 +314,21 @@ export function release(b: Battle, x: number, y: number): Roll & { hurt: number[
 }
 
 // ------------------------------------------------------------------ somebody who dives
-/** comes up where it was going to, or at the next place that is free, and picks the next one */
+/** where it will come up as things stand: where it was going to, or, if somebody is in the way there, at the nearest place that is free */
+export function rises(b: Battle): [number, number] | undefined {
+  const d = BATTLES[b.id]?.dives,
+    to = b.dive;
+  if (!d || !to) return;
+  return d.spots.filter(([x, y]) => !unitAt(b, x, y)).sort((p, q) => far(p, to) - far(q, to))[0];
+}
+const far = (p: [number, number], q: [number, number]) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]);
+/** comes up there and picks the next place */
 export function dive(b: Battle): Unit | undefined {
   const d = BATTLES[b.id]?.dives,
     u = d && byId(b, d.id);
   if (!d || !u || u.hp <= 0) return;
-  const free = d.spots.filter(([x, y]) => !unitAt(b, x, y)),
-    next = b.dive && free.find(([x, y]) => x === b.dive![0] && y === b.dive![1]);
-  if (b.turn > 1 && (next ?? free[0])) [u.x, u.y] = next ?? free[0]!;
+  const at = rises(b);
+  if (b.turn > 1 && at) [u.x, u.y] = at;
   // never where it is, and never the same way round twice
   const others = d.spots.filter(([x, y]) => x !== u.x || y !== u.y);
   b.dive = others[(b.seed + b.turn * 7) % others.length];

@@ -21,6 +21,7 @@ import {
   rescue,
   shielded,
   unitAt,
+  tally,
   verdict,
 } from '../src/rules/battle.ts';
 import { fresh, homecoming, repair, ways } from '../src/game/save.ts';
@@ -187,7 +188,7 @@ describe('those who have come for somebody, in smaller things', () => {
   it('are the last a foe goes for when somebody of the company is as near', () => {
     const { b, u, v } = two(),
       t = byId(b, 'hob')!,
-      f = foes(b).find((q) => q !== v && !q.sworn && !q.iron && q.items.length)!;
+      f = foes(b).find((q) => q !== v && !q.sworn && !q.iron && q.cls === 'champion')!;
     // (as easy to hurt as can be, and the other one as hard)
     Object.assign(u.stats, { def: 0, res: 0, spd: 0 });
     Object.assign(t.stats, { def: 12, res: 12 });
@@ -345,8 +346,26 @@ describe('a company that stands still', () => {
     expect(canCall(b, t, e)).toBe(true);
     expect(verdict(b)).toBeUndefined();
     e.held = undefined;
-    b.turn = 2;
-    expect(verdict(b)).toBe('won');
+    // at once, on the first turn as well: the line at the top says that everybody is awake
+    expect([b.turn, tally(b), verdict(b)]).toEqual([1, 'Everybody is awake', 'won']);
+  });
+  it('whoever stays at home makes no battle shorter: where the company itself is counted, every place is filled', () => {
+    let counted = 0;
+    for (const d of Object.values(BATTLES)) {
+      if (d.guests) continue;
+      const co = { ...fresh(1, true).co, units: ALL.map(hero) },
+        begun = (picked: string[] | null) => start(d.id, co, picked, 1),
+        [all, none, some] = [begun(null), begun([]), begun(['magnus', 'signe'])];
+      // (whoever has to walk off the field has it easier with fewer people, and is weaker for it on the way)
+      if (d.goal.kind !== 'leave') expect(tally(none), d.id).toBe(tally(all));
+      if (!still(all).length) continue;
+      counted++;
+      expect(none.units.filter((u) => u.side === 'player').length, d.id).toBe(d.slots!);
+      expect(still(none).length).toBe(still(all).length);
+      // and who comes is still the player's choice, as far as there are places
+      for (const id of ['magnus', 'signe']) expect(byId(some, id), id).toBeDefined();
+    }
+    expect(counted).toBe(1);
   });
   it('no song wakes anybody', () => {
     const b = field('c25'),

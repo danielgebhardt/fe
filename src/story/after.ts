@@ -2,6 +2,7 @@
  * What became of everybody (SPOILERS): the pages after the last battle. A text may only name people the story can't lose (`plot` in `cast.ts`), and people of the towns;
  * what somebody does together with a friend stands in `TOGETHER` and is only read out if both are there and as close as they can get.
  */
+import { version } from './script.ts';
 import { pair } from '../rules/battle.ts';
 import type { Game } from '../game/save.ts';
 import { CAST } from './cast.ts';
@@ -63,7 +64,7 @@ export const FATES: Record<string, Fate> = {
   },
   rhosyn: {
     as: 'Rhosyn Dacre, captain of twelve',
-    text: 'Her wing came back to her one by one, and each of them had something to say to her first. She stood there and let them say it. They fly along the coast now and look for ships in trouble. Mabyn sings while they do it. Thimble has learned to bear it.',
+    text: 'if saw:s13:struck:1|saw:s13:struck:2|saw:s13:struck:3|saw:s13:struck:4\nWhoever is left of her wing came back to her one by one, and each of them had something to say to her first.\nelse\nHer wing came back to her one by one, and each of them had something to say to her first.\nfi\n She stood there and let them say it. They fly along the coast now and look for ships in trouble. Mabyn sings while they do it. Thimble has learned to bear it.',
   },
   perpetua: {
     as: 'Mother Perpetua, who is resting',
@@ -138,7 +139,8 @@ export const TOGETHER: Record<string, string> = {
     'They built the ledge bigger. Two riders live up there, one gryphon and one wyvern, and there are guests nearly every night. Nobody walks around in the dark any more.',
   'rhosyn+tamsin':
     'Tamsin went along when Rhosyn stood in front of her wing. Rhosyn had said no. She carried the pole that day, and Tamsin had to stand beside it.',
-  'hob+rhosyn': 'He still says eleven names every evening, after the horses. She says the twelfth, wherever she is: "One Hob. Nobody\'s missing."',
+  'hob+rhosyn':
+    'He still says eleven names every evening, after the horses. She says the twelfth, wherever she is:\nif saw:s13:struck:1|saw:s13:struck:2|saw:s13:struck:3|saw:s13:struck:4\n"One Hob. He\'s here."\nelse\n"One Hob. Nobody\'s missing."\nfi',
   'linnet+perpetua':
     'Every town on the list sends a turnip to Saint Avis at harvest time. Linnet put them up to it. Perpetua knows exactly who it was, and prays for her, a little ironically.',
   'magnus+perpetua': 'He has got beyond "Hello" by now. The eel is mentioned often.',
@@ -149,7 +151,7 @@ export const TOGETHER: Record<string, string> = {
   'hob+tolly': 'At midnight Hob walks past the bakery and says a name, not very loudly. From inside somebody says, "Here."',
   'edda+tolly':
     'On the evening before the first snow two people hop once around the well of Larkmoor. By now the children do it, too, and nobody knows any more where the custom comes from.',
-  'finch+tolly': 'Number four hundred and six has a stone of its own behind the bakery. It is very small, and there is a proper spoon carved on it.',
+  'finch+tolly': 'Number four hundred and six has a stone of its own behind the bakery. It is very small, and there is a very good spoon carved on it.',
   'jory+magnus':
     'The song about the lantern took four years. It has a verse for each stone of the ford. When it is sung on the ferry, Magnus goes across once more than he needs to.',
   'corbin+jory': 'The song about the egg has nineteen verses now. All of them are true. Corbin insists on that, and does what he can.',
@@ -247,6 +249,9 @@ export type Page = { faces: string[]; name: string; text: string[]; gone?: boole
 /** page by page, for this company: first everybody who came along and is still there, then those who fell, and the others at the end */
 export function after(g: Pick<Game, 'co' | 'lost' | 'away' | 'seen'>): Page[] {
   const order = Object.keys(FATES),
+    // (some of it goes by what happened in a battle)
+    who = { here: new Set(g.seen), gone: new Set<string>() },
+    said = (t: string) => version(t, who),
     // whoever the story can't lose is only hurt, and gets well again
     there = new Set([...g.co.units.map((u) => u.id), ...g.away.map((u) => u.id), ...g.lost.filter((id) => CAST[id]?.plot)]),
     ties = (h: string) =>
@@ -273,7 +278,7 @@ export function after(g: Pick<Game, 'co' | 'lost' | 'away' | 'seen'>): Page[] {
       .filter((h) => there.has(h))
       .map((h): Page => {
         const close = ties(h);
-        return { faces: [h, ...close.map((q) => q.o)], name: FATES[h]!.as, text: [FATES[h]!.text, ...close.map((q) => q.text)] };
+        return { faces: [h, ...close.map((q) => q.o)], name: FATES[h]!.as, text: [FATES[h]!.text, ...close.map((q) => q.text)].map(said) };
       }),
     // the city chooses her, whether she ever came along or not
     ...(there.has('isaura') || g.lost.includes('isaura') ? [] : [{ faces: ['isaura'], name: FATES.isaura!.as, text: [FATES.isaura!.text] }]),

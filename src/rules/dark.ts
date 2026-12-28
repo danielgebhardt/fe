@@ -6,6 +6,8 @@ import type { Battle, Unit } from './types.ts';
 /** how far the light of a brazier and of a carried torch reaches */
 export const LAMP = 3;
 export const TORCH = 2;
+/** and how much farther than others a thief sees */
+export const THIEF = 2;
 function around(b: Battle, x0: number, y0: number, n: number, out: Set<number>) {
   for (let dy = -n; dy <= n; dy++)
     for (let dx = -(n - Math.abs(dy)); dx <= n - Math.abs(dy); dx++) {
@@ -16,7 +18,7 @@ function around(b: Battle, x0: number, y0: number, n: number, out: Set<number>) 
 }
 const burning = (u: Unit) => !!u.status?.some((s) => s.kind === 'torch');
 /** thieves are used to the dark */
-export const sightOf = (b: Battle, u: Unit) => BATTLES[b.id]!.dark!.sight + (burning(u) ? 3 : 0) + (cls(u).steal ? 2 : 0);
+export const sightOf = (b: Battle, u: Unit) => BATTLES[b.id]!.dark!.sight + (burning(u) ? 3 : 0) + (cls(u).steal ? THIEF : 0);
 /** every tile a lamp or a torch shines on */
 export function lamplit(b: Battle): Set<number> {
   const out = new Set<number>();
