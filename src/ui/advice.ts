@@ -11,8 +11,8 @@ export function advice(g: Game, d: Def): string[] {
     crest = [...g.co.convoy, ...g.co.units.flatMap((u) => u.items)].find((c) => item(c).use === 'promote');
   return [
     ...(side ? [`This is one of the hard ones, and your people could use some practice. ${BATTLES[side.battle!]!.name} is still open on the map.`] : []),
-    ...(side && crest && g.co.units.some((u) => canDrink(u, item(crest)))
-      ? ["You also have a Knight's Crest that nobody has used. Whoever is promoted is stronger at once."]
+    ...(crest && g.co.units.some((u) => canDrink(u, item(crest)))
+      ? [`You ${side ? 'also ' : ''}have a Knight's Crest that nobody has used. Whoever is promoted is stronger at once.`]
       : []),
   ];
 }

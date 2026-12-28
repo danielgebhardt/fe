@@ -4,7 +4,7 @@ import { convinced, fresh, homecoming, newcomers } from '../src/game/save.ts';
 import { think, threat } from '../src/rules/ai.ts';
 import { begin, byId, canRescue, dist, endTurn, key, perfect, unitAt, verdict, witnessed } from '../src/rules/battle.ts';
 import { bruise, again, burned, dive, featsAt, payday, perform, piles, release, rolls, struckOf } from '../src/rules/feats.ts';
-import { aided, arrivals, hero, seats, start, type Company } from '../src/rules/setup.ts';
+import { aided, arrivals, few, hero, standing, seats, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { PLACES } from '../src/story/route.ts';
@@ -72,26 +72,40 @@ describe('the one whose life a battle is about', () => {
 });
 
 describe('those who step in where hardly anybody is left', () => {
-  it('come only for a company that can not fill its places, one for every second person it is short of, and stand on free ground', () => {
+  it('come only for a company that can not fill its places, the more the fewer are left, and stand on free ground', () => {
     let n = 0;
     for (const d of Object.values(BATTLES).filter((q) => q.aid)) {
       n++;
       const names = new Set(d.aid!.who.map(([c]) => (d.along?.[c] ?? d.foes[c])!.name)),
         there = (ids: string[], lost: string[] = []) => {
           const b = start(d.id, co(ids), null, 1, undefined, lost);
-          expect(new Set(b.units.filter((u) => !u.carriedBy).map((u) => key(b, u.x, u.y))).size).toBe(b.units.length);
+          expect(
+            b.units.filter((u) => b.units.some((v) => v !== u && v.x === u.x && v.y === u.y)).map((u) => u.id),
+            d.id,
+          ).toEqual([]);
+          // (and nobody of the company can be put where one of them stands)
+          expect(
+            standing(b).filter(([x, y]) => b.units.some((u) => names.has(u.name) && u.x === x && u.y === y)),
+            d.id,
+          ).toEqual([]);
           return b.units.filter((u) => names.has(u.name) && (u.guest || u.side === 'ally')).length;
         },
         all = [...FEW, 'finch', 'wystan', 'garrick', 'perpetua', 'emeric', 'nadira'];
       expect(there(all), d.id).toBe(0);
-      expect(there(['tamsin'], all.slice(1)), d.id).toBe(d.aid!.who.length);
-      // it is said how many they are, for as long as the battle lasts, and nothing where nobody came
-      expect(
-        [0, 1, 2, 3, 6].map((few) => aided(d, { few })),
-        d.id,
-      ).toEqual([undefined, d.aid!.note[0], d.aid!.note[0], d.aid!.note[1], d.aid!.note[1]]);
-      const short = 2 + all.length - d.slots!; // (so many that two places stay empty)
-      expect(there(all.slice(0, -short), all.slice(-short)), d.id).toBe(1);
+      // one after the other falls, and it is said how many step in, for as long as the battle lasts, and nothing where nobody came
+      let last = 0;
+      for (let left = Math.min(all.length, d.slots!); left > 0; left--) {
+        const lost = all.slice(left),
+          short = few(d, co(all.slice(0, left)).units, lost),
+          come = there(all.slice(0, left), lost);
+        expect(come, `${d.id}, ${short} short`).toBe(
+          Math.min(d.aid!.who.length, d.aid!.from ? (short < d.aid!.from ? 0 : short - d.aid!.from + 2) : Math.ceil(short / 2)),
+        );
+        expect(come).toBeGreaterThanOrEqual(last);
+        expect(aided(d, { few: short }), d.id).toBe(come ? d.aid!.note[come > 1 ? 1 : 0] : undefined);
+        last = come;
+      }
+      expect(last, d.id).toBeGreaterThan(3);
     }
     expect(n).toBeGreaterThan(1);
   });

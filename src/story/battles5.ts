@@ -953,7 +953,7 @@ const c26: Def = {
       ['d', 13, 17],
       ['e', 3, 17],
       ['f', 14, 17],
-      ['n', 6, 18],
+      ['n', 8, 19],
     ],
     note: [
       'Somebody from the bridges steps up beside you. He untied his ribbon this morning, and he came back anyway.',

@@ -5,7 +5,7 @@ import { think } from '../src/rules/ai.ts';
 import { byId, dist, foes, reach, unkey } from '../src/rules/battle.ts';
 import { ahead, behind, best, harden, HARD, might, MOST_AHEAD, PACE, rank, STEP } from '../src/rules/pace.ts';
 import { CLASSES } from '../src/rules/data.ts';
-import { arrivals, hero, joined, returning, start, type Company } from '../src/rules/setup.ts';
+import { arrivals, few, hero, joined, returning, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { arrive, fresh, homecoming, repair, reunited, welcome, type Game } from '../src/game/save.ts';
 import { advice } from '../src/ui/advice.ts';
@@ -60,8 +60,9 @@ describe('foes who keep up', () => {
       ).toBeUndefined();
     }
   });
-  it('all of them are better by the same steps, whenever and however they come, and nobody else is', () => {
-    let later = 0;
+  it("all of them are better by the same steps, whenever and however they come, and so are people of nobody's side who may have to be protected, but nobody of the company", () => {
+    let later = 0,
+      friends = 0;
     for (const id of Object.keys(PACE)) {
       const co = strong(id, 4),
         a = start(id, co, null, 1),
@@ -74,9 +75,11 @@ describe('foes who keep up', () => {
         expect(p.map((u) => u.id)).toEqual(q.map((u) => u.id));
         for (const [i, u] of p.entries()) {
           const v = structuredClone(q[i]!),
-            own = v.side !== 'enemy' || v.iron || people.has(v.id) || v.march;
+            own = v.side === 'player' || v.iron || people.has(v.id) || v.march;
           expect(u.stats, `${id} ${when} ${u.id}`).toEqual((own ? v : harden(v, n)).stats);
           if (!own) expect(u.hp).toBe(u.stats.hp);
+          if (!own) expect(u.stats.hp - q[i]!.stats.hp, `${id} ${u.id}`).toBe(2 * n);
+          if (!own && u.side === 'ally') friends++;
         }
       };
       same(a.units, b.units, 'at the start');
@@ -90,6 +93,7 @@ describe('foes who keep up', () => {
       }
     }
     expect(later).toBeGreaterThan(100);
+    expect(friends).toBeGreaterThan(20);
   });
   it('a kept battle goes on with the foes it began with', () => {
     const g = party('c17', 'plain');
@@ -104,6 +108,38 @@ describe('foes who keep up', () => {
     // one that was kept by a version that didn't know about it stays as it was
     delete g.battle.ahead;
     expect(opened(g).ahead).toBeUndefined();
+  });
+});
+
+describe('a company that is short of people', () => {
+  it('has a harder time of it late in the game only when more than two places stay empty, and loses nothing by the fifth', () => {
+    for (const id of ['c10', 's8', 'c14', 'c20', 'c26']) {
+      const d = BATTLES[id]!,
+        all = [...new Set([...Object.values(d.start), ...Object.keys(CAST)])].slice(0, d.slots),
+        short = (n: number) =>
+          few(
+            d,
+            all.slice(0, all.length - n).map((h) => ({ id: h })),
+            all.slice(all.length - n),
+          );
+      expect([0, 1, 2, 3, 4, 5, 6].map(short), id).toEqual(id === 'c10' ? [0, 1, 2, 3, 4, 5, 6] : [0, 0, 0, 1, 3, 5, 6]);
+    }
+  });
+  it('still meets foes who keep up with the rest of it as long as nothing is made easier for it', () => {
+    const d = BATTLES.c20!,
+      ids = [...new Set([...Object.values(d.start), ...Object.keys(CAST)])].slice(0, d.slots! + 1),
+      ahead = (n: number) =>
+        start(
+          'c20',
+          strong('c20', 4, ids.slice(0, d.slots! - n)),
+          null,
+          1,
+          undefined,
+          Object.keys(CAST).filter((h) => !ids.slice(0, d.slots! - n).includes(h)),
+        ).ahead;
+    expect(ahead(2)).toBe(ahead(0));
+    expect(ahead(0)).toBeGreaterThan(3);
+    expect(ahead(3)).toBeUndefined();
   });
 });
 
@@ -188,7 +224,10 @@ describe('good advice before a hard battle', () => {
       expect(t[0]).toContain('still open');
       g.co.units[1]!.level = 12;
       g.co.convoy.push({ id: 'crest', uses: 1 });
-      expect(advice(g, BATTLES[id]!)[1]).toContain('Crest');
+      expect(advice(g, BATTLES[id]!)[1]).toContain('also have a Knight');
+      // (and that is said as well where nothing is left to be done on the side)
+      g.done = WHOLE.filter((q) => q.startsWith('s') || WHOLE.indexOf(q) < WHOLE.indexOf(id));
+      expect(advice(g, BATTLES[id]!)).toEqual([expect.stringContaining('You have a Knight')]);
       seen++;
     }
     expect(seen).toBe(5);

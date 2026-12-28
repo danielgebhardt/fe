@@ -93,8 +93,10 @@ export type Def = {
   /** two who have never fought alone: once one of them has fallen, the other gets stronger every turn */ twins?: [string, string];
   /** what somebody finds in their bag at the start, if there is room */ gives?: [who: string, item: string][];
   waves?: Wave[];
-  /** people of nobody's who step in beside a company that has lost most of its own: one of them for every second place it can't fill. The note says so when the battle begins. */ aid?: {
+  /** the foes don't know where this one is before that turn; those who are sent to them (`ai: 'seek'`) do */ hidden?: { id: string; until: number };
+  /** people of nobody's who step in beside a company that has lost most of its own: one of them for every second place it can't fill, or two of them once it is short of `from` people and one more for each after that. The note says so when the battle begins. */ aid?: {
     who: [foe: string, x: number, y: number][];
+    from?: number;
     /** for one of them, and for several */ note: [string, string];
   };
   /** more foes, beside those in `marks`: they are there for a company that can fill its places. For whoever has lost too many people some of them stay away, and all the others are weaker (`few` in `rules/setup.ts`) */ crowd?: [
@@ -1369,6 +1371,8 @@ add({
   chests: { '1,1': 'boots', '12,1': 'silverbow', '1,9': 'physic', '12,9': 'longbow' },
   quotes: { philippa: { fight: 'Wipe your feet, dears. This is a family business.', dies: 'Not on... the good rug...' } },
 });
+const FISHERS =
+  "Some of the fishermen from the harbor have seen how few of you there are. They know every step of these sands. They have brought their axes, and until the carts are across, they'll go where you send them.";
 {
   const rows = [
     'ff.....:...f.szz~~',
@@ -1432,6 +1436,29 @@ add({
       ['a', 13, 16],
       ['c', 13, 20],
     ],
+    along: Object.fromEntries(
+      [1, 2, 3, 4].map((i) => [
+        `fisher${i}`,
+        {
+          name: 'One of the Fishermen',
+          cls: 'warrior',
+          lv: 4,
+          items: ['steelaxe', 'handaxe', 'vulnerary'],
+          face: `villager:fisher${i}:m2`,
+          plus: { hp: 8, skl: 3, def: 4, res: 4 },
+        },
+      ]),
+    ),
+    aid: {
+      who: [
+        ['fisher1', 6, 3],
+        ['fisher2', 9, 3],
+        ['fisher3', 3, 2],
+        ['fisher4', 10, 2],
+      ],
+      from: 7,
+      note: [FISHERS, FISHERS],
+    },
     foes: {
       7: { cls: 'cart', lv: 5, items: [], side: 'ally', ai: 'walk', to: [12, 21], id: 'cart1', name: "Nia's Cart", face: 'nia' },
       8: { cls: 'cart', lv: 5, items: [], side: 'ally', ai: 'walk', to: [13, 21], id: 'cart2', name: "The Twins' Cart", face: 'twin' },
@@ -1589,7 +1616,7 @@ add({
     who: [
       ['u', 7, 4],
       ['u', 9, 4],
-      ['u', 6, 7],
+      ['u', 5, 7],
       ['u', 11, 6],
     ],
     note: [

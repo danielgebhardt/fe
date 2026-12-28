@@ -242,7 +242,7 @@ const c19: Def = {
       ['q', 5, 11],
       ['q', 9, 11],
       ['q', 3, 12],
-      ['q', 11, 12],
+      ['q', 12, 12],
     ],
     note: [
       "One of Lord Maule's old knights has seen how few of you there are. He gets off his horse and stands beside you, so that the others can run.",
