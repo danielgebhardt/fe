@@ -14,7 +14,7 @@ import type { Battle, Unit } from '../src/rules/types.ts';
 import { repair, ways, type Game } from '../src/game/save.ts';
 import { KEY } from '../src/name.ts';
 import { OF_THEIR_OWN } from './parties.ts';
-import { careful, spot, type View } from './robot.ts';
+import { careful, isDeed, spot, type View } from './robot.ts';
 import { differs, letters, plain } from '../e2e/same.ts';
 
 /** the parts of a battle on the screen that a player on paper has to know about */
@@ -389,27 +389,7 @@ function battle(f: Fight): string {
   if (f.state === 'menu') {
     const l = acts(),
       by = (...t: string[]) => l.find((e) => t.includes(label(e))),
-      first = by(
-        'Read',
-        'Knock',
-        'Say the name',
-        'Call',
-        'Pull',
-        'Behind it',
-        'Seize',
-        'Speak',
-        'Silence it',
-        'Stop the barge',
-        'Escape',
-        'Leave',
-        'Talk',
-        'Persuade',
-        'Send home',
-        'Whistle',
-        'Let it roll',
-        'Visit',
-        'Open',
-      ),
+      first = l.find((e) => isDeed(label(e))),
       w = plan;
     plan = null;
     if (taps > 45) return click(by('Wait'));

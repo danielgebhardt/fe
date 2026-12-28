@@ -118,6 +118,11 @@ await p.waitForFunction('!__bn.app.spare', undefined, { timeout: 60000 });
 await p.locator('#load').click();
 await p.locator('#slot2').click();
 await p.waitForFunction('__bn.game.fight');
+// a rule is told when a battle goes on: nothing moves behind it, so hardly anything is drawn
+await p.locator('.veil .lesson').waitFor();
+await js('(window.N = 0, __bn.app.stage.render = () => { N++; })');
+r = await rate();
+must(r < 12, `behind a rule that is told in a battle ${r.toFixed(0)}`);
 await p.waitForFunction('!__bn.app.spare', undefined, { timeout: 60000 });
 must(
   await js(`import('/src/game/atlas.ts').then((A) => { A.expectCountry(__bn.app, __bn.game.g.done); return __bn.app.spare() === true; })`),

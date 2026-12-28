@@ -157,7 +157,10 @@ export class Fight implements Scene {
   }
   // ------------------------------------------------------------------ the frame of the screen
   get busy() {
-    return this.view.busy || this.fx.busy || this.state === 'busy';
+    return this.moving || this.state === 'busy';
+  }
+  get moving() {
+    return this.view.busy || this.fx.busy;
   }
   step(dt: number) {
     if (this.away) return;

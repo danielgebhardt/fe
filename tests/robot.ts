@@ -35,6 +35,30 @@ const simple = ({ act: a, ...p }: Pl): Plan => ({
 });
 /** what the careful player of `tools/person.ts` would do */
 export const careful = (b: Battle, u: Unit, pass: number): Plan => simple(wise(b, u, pass));
+/** the buttons that do what a battle is about; both players who tap know them from here, so that a new word on a button is learned in one place */
+const DEEDS = [
+  'Read',
+  'Knock',
+  'Say the name',
+  'Call',
+  'Pull',
+  'Behind it',
+  'Seize',
+  'Speak',
+  'Silence it',
+  'Stop the barge',
+  'Escape',
+  'Leave',
+  'Talk',
+  'Persuade',
+  'Send home',
+  'Whistle',
+  'Let it roll',
+  'Visit',
+  'Open',
+];
+/** (a button may say more than its first word: "Call, 1 of 2") */
+export const isDeed = (t: string) => DEEDS.includes(t) || /^Call\b/.test(t);
 /** the next tap; says what it did */
 export function step(bn: { app: import('../src/game/app.ts').App; game: import('../src/game/campaign.ts').Campaign }): string {
   const veil = shown('.veil'),
@@ -133,32 +157,14 @@ export function step(bn: { app: import('../src/game/app.ts').App; game: import('
   const act = (t: string) => [...document.querySelectorAll<HTMLElement>('.acts button:not(.off)')].find((e) => e.textContent!.trim() === t);
   if (F.state === 'menu') {
     const w = want!;
-    for (const t of [
-      'Silence it',
-      'Say the name',
-      'Call',
-      'Pull',
-      'Knock',
-      'Stop the barge',
-      'Speak',
-      'Persuade',
-      'Send home',
-      'Whistle',
-      'Let it roll',
-      'Read',
-      'Seize',
-      'Escape',
-      'Leave',
-      'Talk',
-      'Visit',
-      'Open',
-    ]) {
-      const e = act(t);
-      if (e) {
-        e.click();
-        return did(t);
-      }
+    const deed = [...document.querySelectorAll<HTMLElement>('.acts button:not(.off)')].find((q) => isDeed(q.textContent!.trim()));
+    if (deed) {
+      const t = deed.textContent!.trim();
+      deed.click();
+      return did(t);
     }
+    // the rules say something can be done here, and there is no button for it (or one with a word this player doesn't know)
+    if (w.act.k === 'feat' && !['hold', 'lift', 'set'].includes(w.act.f.k)) return `STUCK no button for "${w.act.f.k}" on ${b.id}`;
     const e =
       w.act.k === 'attack'
         ? (act('Attack') ?? act('Strike a sleeper'))
