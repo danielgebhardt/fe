@@ -39,8 +39,8 @@ export class App {
   private due = 0;
   private stir = 0;
   private touched = 0;
-  /** something to work on bit by bit while nobody needs the processor: returns true once it is done */
-  spare: (() => boolean) | null = null;
+  /** something to work on bit by bit while nobody needs the processor: returns true once it is done, `rest` if that is enough for this picture */
+  spare: (() => boolean | 'rest') | null = null;
   constructor() {
     this.stage = new Stage(this.canvas);
     this.g = this.top.getContext('2d')!;
@@ -104,7 +104,9 @@ export class App {
       t = performance.now();
     if (!f) return;
     do {
-      if (f()) {
+      const done = f();
+      if (done === 'rest') return;
+      if (done) {
         this.spare = null;
         return;
       }

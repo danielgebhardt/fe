@@ -502,13 +502,13 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
   return out;
 }
 /** Somebody gets a thing. With full hands it goes to the wagon, which can't be reached in a battle; so a key stays, and what this person needs least goes. Says what went to the wagon. */
-export function take(b: Battle, u: Unit, c: Carried): string | undefined {
+export function take(b: Battle, u: Unit, c: Carried, /** needed at once, so it stays as a key does */ now = false): string | undefined {
   if (u.items.length < 5) {
     u.items.push(c);
     return;
   }
   const spare =
-    item(c).kind === 'key' || ['door', 'chest', 'key'].includes(item(c).use ?? '')
+    now || item(c).kind === 'key' || ['door', 'chest', 'key'].includes(item(c).use ?? '')
       ? u.items.filter((q, i) => i > 0 && !item(q).only && !['door', 'chest'].includes(item(q).use ?? ''))
       : [];
   const value = (q: Carried) => (item(q).price * q.uses) / item(q).uses,
@@ -699,6 +699,9 @@ export const canHelp = (c: Carried, v: Unit) => {
       ? !v.status?.some((s) => s.kind === 'ward' && s.turns > 4)
       : v.hp < v.stats.hp;
 };
+/** how much a thing that raises a number for good would really do for somebody: nobody gets past what their class can reach */
+export const raises = (u: Unit, i: Item): number =>
+  i.stat === 'mov' ? i.amount! : Math.max(0, Math.min(i.amount!, cls(u).cap[i.stat as Stat] - u.stats[i.stat as Stat]));
 export const canDrink = (u: Unit, i: Item, b?: Battle | null) =>
   i.kind === 'use' &&
   canUse(u, i) &&
@@ -709,7 +712,7 @@ export const canDrink = (u: Unit, i: Item, b?: Battle | null) =>
       : i.use === 'torch'
         ? !!b && !!BATTLES[b.id]?.dark && !u.status?.some((s) => s.kind === 'torch' && s.turns > 1)
         : i.use === 'boost'
-          ? true
+          ? raises(u, i) > 0
           : i.use === 'promote'
             ? cls(u).tier === 1 && u.level >= 10 && !!cls(u).to?.length && !u.lead
             : false);
@@ -721,13 +724,11 @@ export function drink(b: Battle, u: Unit, c: Carried): { hp: number; stat?: stri
   if (i.use === 'cure') u.status = u.status?.filter((s) => s.kind !== 'poison');
   if (i.use === 'torch') u.status = [...(u.status ?? []).filter((s) => s.kind !== 'torch'), { kind: 'torch', turns: 5 }];
   if (i.use === 'boost') {
-    if (i.stat === 'mov') u.mov = (u.mov ?? 0) + i.amount!;
-    else {
-      const s = i.stat as Stat;
-      u.stats[s] = Math.min(cls(u).cap[s], u.stats[s] + i.amount!);
-      if (s === 'hp') u.hp += i.amount!;
-    }
-    r = { hp: 0, stat: i.stat, n: i.amount };
+    const n = raises(u, i);
+    if (i.stat === 'mov') u.mov = (u.mov ?? 0) + n;
+    else u.stats[i.stat as Stat] += n;
+    if (i.stat === 'hp') u.hp += n;
+    r = { hp: 0, stat: i.stat, n };
   }
   r.hp = u.hp - was;
   if (i.use !== 'promote') wear(b, u, c);
@@ -844,6 +845,8 @@ export const canPlay = (u: Unit, v: Unit) =>
   !!cls(u).plays && v !== u && v.side === u.side && v.hp > 0 && !v.held && v.done && !v.carriedBy && !cls(v).plays && !asleep(v) && dist(u, v) === 1;
 export function pipe(b: Battle, u: Unit, v: Unit): Earned {
   rested(v);
+  // (a tune is no answer to the word that holds them there)
+  if (grip(b, v, 'stand')?.has(key(b, v.x, v.y))) v.spent = movement(v);
   grow(b, u.id, v.id, 1);
   return earn(b, u, PIPE);
 }

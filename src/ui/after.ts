@@ -53,11 +53,7 @@ export function afterPages(app: App, g: Game, back: () => void = () => {}) {
           el('h2', {}, 'The End'),
           el('p', {}, `${g.done.length} battles won in ${g.turns} turns. ${time} on the road.`),
           el('p', {}, 'Thank you for playing.'),
-          el(
-            'p',
-            'dim',
-            'The road stays open: whatever is left on the map can still be done, and the tower is always there. These pages are in the menu of the map.',
-          ),
+          el('p', 'dim', 'The road stays open: the tower, the shops and your friends are still there. These pages are in the menu of the map.'),
         );
       card.append(
         el(

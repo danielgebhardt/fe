@@ -37,7 +37,7 @@ import { asleep } from '../rules/column.ts';
 import { cornersOf, grip, holder, spread, zone } from '../rules/corners.ts';
 import { beside as facing, canCall, canName, chill, found, pairs, rouse, rouses, still } from '../rules/names.ts';
 import { gloomed, lights, unseen } from '../rules/dark.ts';
-import { aided, arrivals, carried, expected, hero, joined, reads, standing, start, type Arrival, type Company } from '../rules/setup.ts';
+import { aided, arrivals, carried, expected, hero, joined, reads, standing, start, stowed, type Arrival, type Company } from '../rules/setup.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { CAST } from '../story/cast.ts';
 import { keepSettings, settings } from './settings.ts';
@@ -813,6 +813,7 @@ export class Fight implements Scene {
       if (b.turn === 1 && ['bells', 'boats', 'moot', 'winch', 'herd', 'save'].includes(b.goal.kind)) await teach(this.app, b.goal.kind);
       const aid = aided(this.def, b);
       if (b.turn === 1 && aid) await notice(this.app, aid);
+      if (b.turn === 1) for (const t of stowed(b)) await notice(this.app, t);
       if (b.turn === 1 && this.def.life && R.byId(b, this.def.life)?.firm) await teach(this.app, 'life');
       if (b.turn === 1 && this.def.house) await teach(this.app, this.def.house.lesson ?? 'house');
       if (b.turn === 1 && this.def.logs) await teach(this.app, 'logs');

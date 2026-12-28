@@ -3,7 +3,7 @@ import { BATTLES, howOf, type Def, type Foe, type Wave } from '../story/battles.
 import { CAST, type Hero } from '../story/cast.ts';
 import { CLASSES, ITEMS, STATS, type Kind } from './data.ts';
 import { threat } from './ai.ts';
-import { byId, key, unitAt } from './battle.ts';
+import { byId, key, take, unitAt } from './battle.ts';
 import { owed, rising } from './corners.ts';
 import { CALLS } from './names.ts';
 import { doze, inStep, march } from './column.ts';
@@ -211,6 +211,18 @@ const crowd = (l: [string, number, number][] | undefined, short = 0) => (l ?? []
 const helpers = (short: number) => Math.ceil(short / 2);
 /** what is said about them: when the battle begins, and in the menu for as long as it lasts */
 export const aided = (d: Def, b: Pick<Battle, 'few'>): string | undefined => (d.aid && b.few ? d.aid.note[helpers(b.few) > 1 ? 1 : 0] : undefined);
+/** what somebody with full hands has put into the wagon to take what they were given (`Def.gives`) */
+export const stowed = (b: Battle): string[] =>
+  (BATTLES[b.id]!.gives ?? []).flatMap(([w, i]) => {
+    const f = Object.keys(b.flags).find((k) => k.startsWith(`gave:${w}:`)),
+      out = f?.split(':')[2],
+      who = byId(b, w)?.name;
+    return !out
+      ? []
+      : out === i
+        ? [`${who}'s hands are full, so the ${ITEMS[i]!.name} is in the wagon.`]
+        : [`${who} has a ${ITEMS[i]!.name} in hand now. The ${ITEMS[out]!.name} is in the wagon.`];
+  });
 /** and all the others are a level weaker for each */
 const eased = (f: Foe, short = 0): Foe => (short && !f.hero && (f.side ?? 'enemy') === 'enemy' ? { ...f, lv: Math.max(1, f.lv - short) } : f);
 export function start(
@@ -311,7 +323,9 @@ export function start(
   if (d.goal.kind === 'winch') b.wound = 0;
   for (const [w, i] of d.gives ?? []) {
     const u = units.find((q) => q.id === w);
-    if (u && u.items.length < 5 && !u.items.some((c) => c.id === i)) u.items.push(carried(i));
+    if (!u || u.items.some((c) => c.id === i)) continue;
+    const out = take(b, u, carried(i), true);
+    if (out) b.flags[`gave:${w}:${out}`] = true;
   }
   for (const [x, y] of bars(d).first) b.rows[y] = `${b.rows[y]!.slice(0, x)}B${b.rows[y]!.slice(x + 1)}`;
   if (d.waves?.some((w) => w.side !== 'player')) b.flags.more = true;
