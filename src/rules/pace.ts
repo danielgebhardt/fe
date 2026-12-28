@@ -67,8 +67,11 @@ export const ahead = (id: string, units: Unit[], /** people the battle has place
 /** The stretch that is hardest for whoever goes straight through the story: below this, a side battle first is good advice (halfway between a company that has played everything and one that hasn't). */
 export const HARD: Record<string, number> = { c5: 48, c6: 52, c7: 58, c8: 64, c9: 68 };
 export const behind = (id: string, units: Unit[]): boolean => best(units, might) < (HARD[id] ?? 0);
-/** From chapter 14 on a company has more people than any battle has places for, and one or two empty places are no hardship yet: of so many places nobody can fill, this is how many count (`few` in `setup.ts`): none of two, one of three, three of four, and all of them from five on. */
-export const missed = (id: string, gap: number): number => ((PACE[id]?.[0] ?? 0) >= PACE.c14![0] ? Math.min(gap, Math.max(0, gap - 2, 2 * gap - 5)) : gap);
+/**
+ * From chapter 16 on a company has more people than any battle has places for, and one empty place is no hardship yet: of so many places nobody can fill, this is how many count (`few` in `setup.ts`): all but one, and from five on all of them.
+ * On paper that leaves nine battles of ten won. Letting off two of three or four leaves some that hardly anybody wins, and chapter 15 is hard enough as it is: there everybody counts.
+ */
+export const missed = (id: string, gap: number): number => ((PACE[id]?.[0] ?? 0) >= PACE.c16![0] && gap < 5 ? Math.max(0, gap - 1) : gap);
 /** what a foe gets for each step: about what somebody of the company learns with a level. People of nobody's side get the same, or a strong company could protect them worse than a weak one. */
 export function harden(u: Unit, n = 0): Unit {
   if (!n || u.side === 'player' || u.iron) return u;

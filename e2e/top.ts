@@ -122,6 +122,8 @@ for (const [width, height] of [
   await p.goto(`${HOME}/?map=c18&mid`);
   await p.waitForFunction('window.__bn?.ready');
   const [names, cut, high] = (await p.evaluate(`(async () => {
+    // (a weight that nothing has used yet is only fetched once something does, and until then another, wider typeface stands in for it)
+    await Promise.all([...document.fonts].map((q) => q.load()));
     const [{ forecastCard }, R, S, { BATTLES }, { button, el }, { sign }] = await Promise.all(['/src/ui/cards.ts', '/src/rules/battle.ts', '/src/rules/setup.ts', '/src/story/battles.ts', '/src/ui/dom.ts', '/src/art/icons.ts'].map((q) => import(q)));
     const keys = el('div', 'keys', button([sign('back'), 'Back'], () => {}), button([sign('next'), 'Next'], () => {}), button([sign('fight'), 'Attack'], () => {}, { class: 'main go red' })); // (as many as there ever are)
     const dock = document.querySelector('.dock'), cut = [];

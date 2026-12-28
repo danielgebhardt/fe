@@ -112,8 +112,8 @@ describe('foes who keep up', () => {
 });
 
 describe('a company that is short of people', () => {
-  it('has a harder time of it late in the game only when more than two places stay empty, and loses nothing by the fifth', () => {
-    for (const id of ['c10', 's8', 'c14', 'c20', 'c26']) {
+  it('is let off late in the game only when more than one place stays empty, and loses nothing by the fifth', () => {
+    for (const id of ['c10', 's8', 'c15', 'c16', 'c20', 'c26']) {
       const d = BATTLES[id]!,
         all = [...new Set([...Object.values(d.start), ...Object.keys(CAST)])].slice(0, d.slots),
         short = (n: number) =>
@@ -122,7 +122,7 @@ describe('a company that is short of people', () => {
             all.slice(0, all.length - n).map((h) => ({ id: h })),
             all.slice(all.length - n),
           );
-      expect([0, 1, 2, 3, 4, 5, 6].map(short), id).toEqual(id === 'c10' ? [0, 1, 2, 3, 4, 5, 6] : [0, 0, 0, 1, 3, 5, 6]);
+      expect([0, 1, 2, 3, 4, 5, 6].map(short), id).toEqual(['c10', 's8', 'c15'].includes(id) ? [0, 1, 2, 3, 4, 5, 6] : [0, 0, 1, 2, 3, 5, 6]);
     }
   });
   it('still meets foes who keep up with the rest of it as long as nothing is made easier for it', () => {
@@ -137,9 +137,9 @@ describe('a company that is short of people', () => {
           undefined,
           Object.keys(CAST).filter((h) => !ids.slice(0, d.slots! - n).includes(h)),
         ).ahead;
-    expect(ahead(2)).toBe(ahead(0));
+    expect(ahead(1)).toBe(ahead(0));
     expect(ahead(0)).toBeGreaterThan(3);
-    expect(ahead(3)).toBeUndefined();
+    expect(ahead(2)).toBeUndefined();
   });
 });
 
