@@ -67,6 +67,7 @@ const own = (f: Foe): Partial<Unit> => ({
   ...(f.leaves && { leaves: f.leaves }),
   ...(f.clever && { clever: true }),
   ...(f.home && { home: true }),
+  ...(f.firm && { firm: true }),
 });
 export function foe(f: Foe, x: number, y: number, key: string): Unit {
   if (f.hero) {
@@ -121,6 +122,12 @@ export function foe(f: Foe, x: number, y: number, key: string): Unit {
     ...own(f),
   };
 }
+/** somebody out of a tale (`Def.guests`), on the company's side for as long as it is told */
+function guest(d: Def, id: string): Unit {
+  const { lead, ...f } = d.guests![id]!,
+    u = foe({ ...f, id, face: id }, 0, 0, id);
+  return { ...u, side: 'player', lead, grow: { ...CLASSES[f.cls]!.grow } };
+}
 export type Company = {
   units: Unit[];
   bonds: Record<string, number>;
@@ -173,10 +180,11 @@ export function joined(u: Unit) {
   }
   u.side = 'player';
   u.ai = u.sight = u.to = u.iron = u.mild = u.sworn = undefined;
-  u.lord = u.hunts = u.leaves = u.clever = u.home = u.post = undefined;
+  u.lord = u.hunts = u.leaves = u.clever = u.home = u.post = u.firm = undefined;
 }
 /** how many people can be chosen besides those who are there anyway; whoever has fallen for good takes nobody's place */
-export const seats = (d: Def, lost: string[]): number => Math.max(0, (d.slots ?? 99) - Object.values(d.start).filter((h) => !lost.includes(h)).length);
+export const seats = (d: Def, lost: string[]): number =>
+  d.guests ? 0 : Math.max(0, (d.slots ?? 99) - Object.values(d.start).filter((h) => !lost.includes(h)).length);
 /** who was hurt in the scene before this battle and stays out of it */
 export const hurt = (d: Def, units: { id: string }[]): string | undefined => d.absent?.find((id) => units.some((u) => u.id === id));
 export const MOST_SHORT = 9;
@@ -192,6 +200,10 @@ export function few(d: Def, units: { id: string }[], lost: string[]): number {
 export const howAhead = (d: Def, units: { id: string }[], lost: string[]): string => howOf(d, { id: d.id, few: few(d, units, lost) });
 /** two of the crowd stay away for each person the company is short of */
 const crowd = (l: [string, number, number][] | undefined, short = 0) => (l ?? []).slice(0, Math.max(0, (l ?? []).length - 2 * short));
+/** so many of those who only step in where hardly anybody is left (`Def.aid`): one for every second person the company is short of */
+const helpers = (short: number) => Math.ceil(short / 2);
+/** what is said about them: when the battle begins, and in the menu for as long as it lasts */
+export const aided = (d: Def, b: Pick<Battle, 'few'>): string | undefined => (d.aid && b.few ? d.aid.note[helpers(b.few) > 1 ? 1 : 0] : undefined);
 /** and all the others are a level weaker for each */
 const eased = (f: Foe, short = 0): Foe => (short && !f.hero && (f.side ?? 'enemy') === 'enemy' ? { ...f, lv: Math.max(1, f.lv - short) } : f);
 export function start(
@@ -218,7 +230,9 @@ export function start(
     joined(u);
     units.push(u);
   };
-  for (const [h, [x, y]] of Object.entries(fixed)) if (!lost.includes(h)) put(structuredClone(co.units.find((u) => u.id === h) ?? hero(h)), x, y);
+  for (const [h, [x, y]] of Object.entries(fixed))
+    if (d.guests) put(guest(d, h), x, y);
+    else if (!lost.includes(h)) put(structuredClone(co.units.find((u) => u.id === h) ?? hero(h)), x, y);
   const later = joins(d),
     out = hurt(d, co.units),
     rest = co.units
@@ -253,6 +267,7 @@ export function start(
     }),
   );
   for (const [c, x, y] of crowd(d.crowd, short)) units.push(foe(eased(d.foes[c]!, short), x, y, c));
+  for (const [c, x, y] of (d.aid?.who ?? []).slice(0, helpers(short))) units.push(foe(d.foes[c]!, x, y, c));
   if (d.column)
     d.column.lanes.forEach((y, l) => {
       for (let x = 0; x < d.rows[0]!.length; x++)
@@ -273,7 +288,7 @@ export function start(
     flags: {},
     bonds: { ...co.bonds },
     ranks: { ...co.ranks },
-    convoy: co.convoy.map((c) => ({ ...c })),
+    convoy: d.guests ? [] : co.convoy.map((c) => ({ ...c })), // (nobody in a tale can reach into the wagon)
     ...(short && { few: short }),
     casual: co.casual,
     found: [],
@@ -404,7 +419,7 @@ function beside(b: Battle, x0: number, y0: number): [number, number] | null {
     x >= 0 &&
     x < b.rows[0]!.length &&
     !b.units.some((u) => u.hp > 0 && !u.carriedBy && u.x === x && u.y === y) &&
-    !'~^#KvcGBbRUYytZEI'.includes(b.rows[y]![x]!);
+    !'~^#KvcGBbRUYytZEI%&'.includes(b.rows[y]![x]!);
   for (let r = 0; r < 4; r++)
     for (let dx = -r; dx <= r; dx++) for (let dy = -(r - Math.abs(dx)); dy <= r - Math.abs(dx); dy++) if (free(x0 + dx, y0 + dy)) return [x0 + dx, y0 + dy];
   return null;

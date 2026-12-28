@@ -1,7 +1,7 @@
 /** What single battles ask for that no other one does: bells, boats on a river, lords who listen, a winch, a household, men at a gate, a purse. */
 import { BATTLES, type Def } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
-import { byId, depart, dist, key, setLetter, terrain, unitAt, cls, OUT, inside } from './battle.ts';
+import { byId, depart, dist, fell, key, setLetter, terrain, unitAt, cls, OUT, inside } from './battle.ts';
 import type { Battle, Unit } from './types.ts';
 
 // ------------------------------------------------------------------ bells
@@ -231,9 +231,106 @@ export function goodbye(b: Battle, u: Unit, v: Unit): string {
 }
 export const struckHome = (b: Battle) => b.units.filter((u) => u.home && u.hp <= 0).length;
 
+// ------------------------------------------------------------------ a village, and a garrison that can be woken
+/** how many villages have been burned */
+export const burned = (b: Battle): number => b.rows.reduce((n, r, y) => n + [...r].filter((c, x) => c === 'r' && BATTLES[b.id]!.rows[y]![x] === 'V').length, 0);
+/** how many of those were struck down whom the story counts */
+export const struckOf = (b: Battle): number =>
+  b.units.filter((u) => u.side === 'enemy' && u.hp <= 0 && !u.boss && u.name === BATTLES[b.id]?.spare?.name).length;
+
+// ------------------------------------------------------------------ whom some of them have come for
+/** those who `hunts` have come for this one: a lord at a moot, or the one whose life the battle is about */
+export const prey = (b: Battle, v: Unit) => !!v.lord || v.id === BATTLES[b.id]?.life;
+
+// ------------------------------------------------------------------ a line that breaks
+/** those who held it turn and walk */
+export function breaking(b: Battle): Unit[] {
+  if (BATTLES[b.id]?.breaks?.turn !== b.turn) return [];
+  const all = b.units.filter((u) => u.side === 'ally' && u.to && u.hp > 0 && u.ai !== 'walk');
+  for (const u of all) u.ai = 'walk';
+  return all;
+}
+
+// ------------------------------------------------------------------ somebody who gives orders
+/** the leader picks those who will act twice, at the start of the company's turn: whoever is nearest to one of them, so that it matters. Not those with torches: two houses in one turn would leave no time to do anything about it. */
+export function command(b: Battle): Unit[] {
+  const o = BATTLES[b.id]?.orders,
+    by = o && byId(b, o.by);
+  b.told = undefined;
+  if (!o || !by || by.hp <= 0) return [];
+  const ours = b.units.filter((u) => u.side !== 'enemy' && u.hp > 0 && !u.carriedBy),
+    near = (u: Unit) => Math.min(...ours.map((v) => dist(u, v)));
+  const who = b.units
+    .filter((u) => u.side === 'enemy' && u !== by && u.hp > 0 && !u.carriedBy && !['hold', 'heal', 'raze'].includes(u.ai ?? ''))
+    .map((u) => ({ u, n: near(u) }))
+    .sort((p, q) => p.n - q.n)
+    .slice(0, o.n)
+    .map((q) => q.u);
+  b.told = who.map((u) => u.id);
+  return who;
+}
+
+// ------------------------------------------------------------------ piles of logs
+export type Roll = { way: [number, number][]; hits: Unit[] };
+/** the way a pile takes, and whom it meets: it ends at the first tile that nobody could walk on */
+export function rolls(b: Battle, x: number, y: number): Roll {
+  const d = BATTLES[b.id]?.logs,
+    out: Roll = { way: [], hits: [] };
+  if (!d || b.rows[y]?.[x] !== '&') return out;
+  for (let i = x + d.dir[0], j = y + d.dir[1]; inside(b, i, j) && terrain(b, i, j).cost.foot < 90; i += d.dir[0], j += d.dir[1]) {
+    out.way.push([i, j]);
+    const u = unitAt(b, i, j);
+    if (u) out.hits.push(u);
+  }
+  return out;
+}
+/** the piles beside somebody that aren't gone yet */
+export const piles = (b: Battle, x: number, y: number): [number, number][] =>
+  BATTLES[b.id]?.logs
+    ? (
+        [
+          [0, 1],
+          [0, -1],
+          [1, 0],
+          [-1, 0],
+        ] as const
+      )
+        .map(([i, j]): [number, number] => [x + i, y + j])
+        .filter(([i, j]) => b.rows[j]?.[i] === '&')
+    : [];
+/** how much each of them loses: nobody dies of it who is in the company */
+export const bruise = (b: Battle, u: Unit) => Math.min(BATTLES[b.id]?.logs?.hurt ?? 0, u.side === 'enemy' ? u.hp : u.hp - 1);
+export function release(b: Battle, x: number, y: number): Roll & { hurt: number[] } {
+  const r = rolls(b, x, y),
+    hurt = r.hits.map((u) => bruise(b, u));
+  setLetter(b, x, y, '.');
+  r.hits.forEach((u, i) => {
+    u.hp -= hurt[i]!;
+    if (u.hp <= 0) fell(b, u);
+  });
+  return { ...r, hurt };
+}
+
+// ------------------------------------------------------------------ somebody who dives
+/** comes up where it was going to, or at the next place that is free, and picks the next one */
+export function dive(b: Battle): Unit | undefined {
+  const d = BATTLES[b.id]?.dives,
+    u = d && byId(b, d.id);
+  if (!d || !u || u.hp <= 0) return;
+  const free = d.spots.filter(([x, y]) => !unitAt(b, x, y)),
+    next = b.dive && free.find(([x, y]) => x === b.dive![0] && y === b.dive![1]);
+  if (b.turn > 1 && (next ?? free[0])) [u.x, u.y] = next ?? free[0]!;
+  // never where it is, and never the same way round twice
+  const others = d.spots.filter(([x, y]) => x !== u.x || y !== u.y);
+  b.dive = others[(b.seed + b.turn * 7) % others.length];
+  return u;
+}
+
 // ------------------------------------------------------------------ a purse
-/** those who would be paid if the turn ended now, and act twice for it */
+/** those who have been told to act twice, or would be paid if the turn ended now, and act twice for it */
 export function payday(b: Battle): Set<string> {
+  const o = BATTLES[b.id]?.orders;
+  if (o && b.told && (byId(b, o.by)?.hp ?? 0) > 0) return new Set(b.told.filter((id) => (byId(b, id)?.hp ?? 0) > 0 && !byId(b, id)!.carriedBy));
   const p = BATTLES[b.id]?.pays,
     by = p && byId(b, p.by);
   if (!p || !by || by.hp <= 0 || by.side !== 'enemy' || !by.items.some((c) => c.id === 'purse')) return new Set();
@@ -263,7 +360,7 @@ export function again(u: Unit): boolean {
 }
 
 // ------------------------------------------------------------------ all of it, for whoever plays on paper
-export type Feat = { k: 'silence' } | { k: 'moor' } | { k: 'speak' } | { k: 'sway'; v: Unit } | { k: 'dismiss'; v: Unit };
+export type Feat = { k: 'silence' } | { k: 'moor' } | { k: 'speak' } | { k: 'sway'; v: Unit } | { k: 'dismiss'; v: Unit } | { k: 'roll'; x: number; y: number };
 /** what somebody could do for the goal from a tile, besides fighting */
 export function featsAt(b: Battle, u: Unit, x: number, y: number): Feat[] {
   const g = b.goal,
@@ -272,6 +369,7 @@ export function featsAt(b: Battle, u: Unit, x: number, y: number): Feat[] {
   if (on(ringing(b))) out.push({ k: 'silence' });
   if (on(tillers(b))) out.push({ k: 'moor' });
   if (g.kind === 'moot' && u.lead && g.x === x && g.y === y && wonOver(b).length >= g.need) out.push({ k: 'speak' });
+  for (const [i, j] of piles(b, x, y)) if (rolls(b, i, j).hits.some((v) => v.side === 'enemy')) out.push({ k: 'roll', x: i, y: j });
   for (const v of b.units) {
     if (dist(v, { x, y }) !== 1) continue;
     if (canSway(b, u, v)) out.push({ k: 'sway', v });
@@ -284,6 +382,7 @@ export function perform(b: Battle, u: Unit, f: Feat) {
   else if (f.k === 'moor') moor(b, u.x, u.y);
   else if (f.k === 'speak') b.flags.seized = true;
   else if (f.k === 'sway') sway(b, f.v, u.id);
+  else if (f.k === 'roll') release(b, f.x, f.y);
   else depart(b, f.v);
 }
 /** the tiles this battle wants somebody at now */

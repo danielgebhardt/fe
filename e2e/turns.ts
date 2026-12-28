@@ -168,7 +168,17 @@ await go(0.3);
 must(await js('window.arrived'), 'a pinch while the camera is on its way holds nothing up');
 await js(`${F}.view.look(${sx}, ${sy}, true)`);
 await go(0.2);
+await js(
+  `(() => { window.felt = []; const f = ${F}; for (const k of ['tap', 'hold', 'dragged'].filter((q) => f[q])) { const was = f[k].bind(f); f[k] = (...a) => { felt.push(k + ' ' + a.map(Math.round) + ' ' + f.state); return was(...a); }; } })()`,
+);
 await tile(sx, sy);
+if (!(await js(`${F}.state === 'picked'`)))
+  console.log(
+    'instead',
+    await js(
+      `JSON.stringify([${F}.state, felt, ${F}.view.want, ${F}.app.stage.screenAt(${sx} + .5, ${sy} + .6, 0), [...document.querySelectorAll('.page, .card, .bmenu')].map((e) => e.className)])`,
+    ),
+  );
 must(await js(`${F}.state === 'picked'`), 'somebody is picked');
 await click('#danger');
 must(await js(`${F}.danger && ${F}.state === 'picked'`), 'danger can be switched on now');

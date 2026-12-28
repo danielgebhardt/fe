@@ -23,7 +23,8 @@ import {
 } from './battle.ts';
 import { ebb, floods, lasts, marked } from './ground.ts';
 import { asleep } from './column.ts';
-import { aloof, payday } from './feats.ts';
+import { aloof, payday, prey } from './feats.ts';
+import { BATTLES } from '../story/battles.ts';
 import type { Battle, Carried, Unit } from './types.ts';
 
 export type Order = {
@@ -49,19 +50,24 @@ function worth(b: Battle, u: Unit, w: Carried, v: Unit, x: number, y: number): n
   let s = Math.min(v.hp, f.a.dmg * hits) * p * 1.6 + (f.a.dmg >= v.hp ? 28 * p : kill ? 18 * p * p : 0) + (f.a.crit / 100) * 8;
   s += v.lead ? 6 : 0;
   s += u.side === 'enemy' && marked(b) === v.id ? 60 : 0;
-  s += u.hunts && v.lord ? 50 : 0;
+  s += u.hunts && prey(b, v) ? 50 : 0;
   s += cls(v).magic || !weapons(v).length ? 3 : 0;
   s -= f.d.can ? Math.min(u.hp, f.d.dmg * f.d.times) * (f.d.hit / 100) * 0.35 : -4;
   const t = terrain(b, x, y);
   return s + t.avo * 0.06 + t.def * 0.8;
 }
 /** whom somebody would go for at all: lords who haven't made up their mind are left alone, except by those who came for them */
-const after = (u: Unit, v: Unit) => (aloof(v) ? !!u.hunts : u.hunts && u.boss ? !!v.lord : u.side === 'enemy' || !v.home);
+const after = (b: Battle, u: Unit, v: Unit) => {
+  if (v.iron) return false;
+  if (u.ai === 'halt') return v.side === 'ally';
+  if (v.id === BATTLES[b.id]?.life || aloof(v)) return !!u.hunts;
+  return u.hunts && u.boss ? prey(b, v) : u.side === 'enemy' || !v.home;
+};
 function bestHit(b: Battle, u: Unit, stop: Reach): { s: number; o: Order } | null {
   let best: { s: number; o: Order } | null = null;
   const ws = weapons(u);
   for (const v of b.units) {
-    if (v.hp <= 0 || v.carriedBy || !foes(u, v) || !after(u, v)) continue;
+    if (v.hp <= 0 || v.carriedBy || !foes(u, v) || !after(b, u, v)) continue;
     for (const k of stop.keys()) {
       const [x, y] = unkey(b, k),
         d = dist({ x, y }, v);
@@ -216,6 +222,10 @@ function flee(b: Battle, u: Unit, wait: Order): Order {
   return wait;
 }
 
+/** this near somebody of the company makes her stand still */
+export const HALT = 2;
+/** somebody of the company stands in front of one who won't touch them */
+export const halted = (b: Battle, u: Unit) => b.units.some((v) => v.side === 'player' && v.hp > 0 && !v.carriedBy && dist(u, v) <= HALT);
 export function think(b: Battle, u: Unit): Order {
   const ai = u.ai ?? 'charge',
     here: [number, number][] = [[u.x, u.y]],
@@ -224,6 +234,7 @@ export function think(b: Battle, u: Unit): Order {
   if (ai === 'walk') return stroll(b, u, wait);
   if (ai === 'flee') return flee(b, u, wait);
   if (ai === 'watch' && !b.flags.alarm) return wait;
+  if (ai === 'halt' && halted(b, u)) return wait;
   const full = reach(b, u).stop,
     stop: Reach = ai === 'hold' ? new Map([[key(b, u.x, u.y), { cost: 0, from: null }]]) : full;
   // healers look after their own first
@@ -277,8 +288,8 @@ export function think(b: Battle, u: Unit): Order {
   }
   if (hit) return hit.o;
   if (ai === 'hold') return wait;
-  const all = b.units.filter((v) => v.hp > 0 && !v.carriedBy && foes(u, v) && after(u, v)),
-    lords = u.hunts ? all.filter((v) => v.lord) : [],
+  const all = b.units.filter((v) => v.hp > 0 && !v.carriedBy && foes(u, v) && after(b, u, v)),
+    lords = u.hunts ? all.filter((v) => prey(b, v)) : [],
     targets = lords.length ? lords : all;
   if (ai === 'wait') {
     const s = u.sight ?? 0;
@@ -336,7 +347,7 @@ export function ground(b: Battle, u: Unit): Reach {
 export const meek = (u: Unit) => u.ai === 'none' || u.ai === 'flee' || u.ai === 'walk';
 /** the tiles a unit could hit next turn */
 export function threat(b: Battle, u: Unit): Set<number> {
-  if (u.carriedBy || meek(u) || asleep(u) || aloof(u) || (u.hunts && u.boss)) return new Set(); // (one who only strikes at the lords is no danger to the company)
+  if (u.carriedBy || meek(u) || asleep(u) || aloof(u) || (u.hunts && u.boss) || (u.ai === 'halt' && halted(b, u))) return new Set(); // (one who only strikes at the lords is no danger to the company)
   const out = new Set<number>(),
     r = [...ground(b, u).keys()],
     W = b.rows[0]!.length;

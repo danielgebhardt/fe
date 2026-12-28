@@ -6,13 +6,14 @@ import { lock } from './parts.ts';
 import { BEAST, type Rig } from './rig.ts';
 
 export type Mount = {
-  kind: 'horse' | 'gryphon' | 'wyvern' | 'hound';
+  kind: 'horse' | 'gryphon' | 'wyvern' | 'hound' | 'goose';
   coat: Ramp;
   mane?: Ramp;
   cloth: Ramp;
   trim: Ramp;
   barding?: Ramp;
   /** pulls a cart with a hood of linen; this is the paint of its box */ cart?: Ramp;
+  /** nobody sits on it */ empty?: boolean;
 };
 /** how a beast is stretched for the small figures of the map */
 export type Shape = { X: number; Y: number; Z: number; R: number; H: number; L: number };
@@ -21,7 +22,13 @@ export const LITTLE: Shape = { X: 1.35, Y: 0.6, Z: 0.74, R: 1.02, H: 1.5, L: 1.3
 /** a hound carries nobody and is a good deal lower than a horse */
 const DOG: Shape = { X: 0.8, Y: 0.66, Z: 0.78, R: 0.74, H: 0.86, L: 1 };
 const PUP: Shape = { X: 1.15, Y: 0.52, Z: 0.68, R: 0.92, H: 1.55, L: 1 };
-export const stretch = (kind: Mount['kind'], small: boolean): Shape => (kind === 'hound' ? (small ? PUP : DOG) : small ? LITTLE : BIG);
+/** a goose is as big as she thinks she is */
+const GANDER: Shape = { X: 0.95, Y: 0.86, Z: 0.95, R: 1, H: 0.95, L: 1 };
+const GOSLING: Shape = { X: 1.35, Y: 0.76, Z: 0.86, R: 1.1, H: 1.5, L: 1 };
+export const stretch = (kind: Mount['kind'], small: boolean): Shape =>
+  kind === 'hound' ? (small ? PUP : DOG) : kind === 'goose' ? (small ? GOSLING : GANDER) : small ? LITTLE : BIG;
+/** those that carry nobody */
+export const alone = (kind: Mount['kind'] | undefined) => kind === 'hound' || kind === 'goose';
 type Ring = { p: V3; r: number | [number, number]; b: number };
 
 /** a body along a path, each ring carried by a bone of its own */
@@ -82,13 +89,17 @@ export function joints(kind: Mount['kind'], S: Shape): Record<number, V3> {
   J[BEAST.body] = P(0, 0.68, 0);
   J[BEAST.neck] = P(0, wy ? 0.72 : 0.78, wy ? 0.34 : 0.3);
   J[BEAST.head] = wy ? P(0, 1.02, 0.62) : kind === 'hound' ? P(0, 0.96, 0.53) : P(0, 1.06, 0.52);
+  if (kind === 'goose') {
+    J[BEAST.neck] = P(0, 0.62, 0.22);
+    J[BEAST.head] = P(0, 1.12, 0.36);
+  }
   J[BEAST.jaw] = J[BEAST.head]!;
   J[BEAST.tail0] = P(0, 0.74, wy ? -0.36 : -0.42);
   J[BEAST.tail1] = P(0, wy ? 0.62 : 0.55, wy ? -0.85 : -0.52);
   for (const k of Object.keys(LEG) as Leg[]) {
     const [sx, sz] = LEG[k],
       x = 0.085 * sx,
-      z = sz > 0 ? 0.27 : wy ? -0.16 : -0.29;
+      z = kind === 'goose' ? 0 : sz > 0 ? 0.27 : wy ? -0.16 : -0.29;
     J[BEAST[`${k}0`]] = P(x, 0.64, z);
     J[BEAST[`${k}1`]] = P(x, 0.35, sz > 0 ? z : z - 0.05);
     J[BEAST[`${k}2`]] = P(x, 0.08, sz > 0 ? z : z - 0.03);
@@ -700,6 +711,112 @@ export function hound(m: Mesh, M: Mount, S: Shape) {
   );
 }
 
+/** a goose: a boat with a neck, a beak on top and an opinion about everybody */
+export function goose(m: Mesh, M: Mount, S: Shape) {
+  const P = (x: number, y: number, z: number): V3 => [x * S.X, y * S.Y, z * S.Z],
+    B = BEAST,
+    R = S.R,
+    down: Paint = { ramp: M.coat },
+    gray: Paint = { ramp: M.mane ?? 'slate' },
+    orange: Paint = { ramp: 'orange' },
+    hp = joints('goose', S)[B.head]!,
+    H = (x: number, y: number, z: number): V3 => [hp[0] + x * S.H, hp[1] + y * S.H, hp[2] + z * S.H],
+    hr = (a: number, b: number): [number, number] => [a * S.H, b * S.H];
+  hose(
+    m,
+    (
+      [
+        [-0.47, 0.66, 0.03, 0.02],
+        [-0.4, 0.62, 0.09, 0.06],
+        [-0.27, 0.54, 0.16, 0.14],
+        [-0.1, 0.48, 0.205, 0.2],
+        [0.08, 0.48, 0.21, 0.215],
+        [0.22, 0.52, 0.17, 0.19],
+        [0.31, 0.57, 0.1, 0.12],
+        [0.35, 0.6, 0.03, 0.04],
+      ] as const
+    ).map(([z, y, a, b]) => ({ p: P(0, y, z), r: [a * R, b * R] as [number, number], b: B.body })),
+    down,
+    12,
+  );
+  // tail feathers, and a wing folded on each side with its long feathers crossed over the tail
+  for (let i = -2; i <= 2; i++)
+    lock(
+      m,
+      P(i * 0.03, 0.63, -0.38),
+      P(i * 0.05, 0.68, -0.48),
+      P(i * 0.07, 0.72, -0.57),
+      0.04 * R,
+      { ...down, bone: B.tail0, tone: i % 2 ? 0.4 : -0.3 },
+      { n: 3, seg: 5 },
+    );
+  for (const s of [-1, 1]) {
+    m.ball(...P(0.16 * s, 0.56, -0.02), 0.075 * R, 0.135 * R, 0.25 * S.Z, { ...gray, bone: B.body, tone: 0.3 }, 10, 6);
+    for (let i = 0; i < 5; i++)
+      lock(
+        m,
+        P(0.19 * s, 0.6 - i * 0.045, -0.06),
+        P(0.175 * s, 0.61 - i * 0.03, -0.28),
+        P(0.07 * s, 0.66 - i * 0.02, -0.5 + i * 0.03),
+        0.045 * R,
+        { ...(i < 2 ? gray : down), bone: B.body, tone: i % 2 ? -0.5 : 0.3 },
+        { n: 4, seg: 5, flat: 0.5 },
+      );
+  }
+  for (const k of ['bl', 'br'] as Leg[]) {
+    const x = 0.085 * LEG[k][0];
+    hose(
+      m,
+      [
+        { p: P(x, 0.42, 0), r: 0.05 * R, b: B[`${k}0`] },
+        { p: P(x, 0.26, 0), r: 0.026 * R, b: B[`${k}0`] },
+        { p: P(x, 0.05, 0), r: 0.022 * R, b: B[`${k}1`] },
+      ],
+      orange,
+      6,
+    );
+    m.face([P(x, 0.03, -0.03), P(x + 0.07, 0.015, 0.13), P(x, 0.015, 0.16), P(x - 0.07, 0.015, 0.13)], { ...orange, bone: B[`${k}2`] }, undefined, [0, 1, 0.1]);
+  }
+  hose(
+    m,
+    [
+      { p: P(0, 0.56, 0.24), r: [0.11 * R, 0.12 * R], b: B.body },
+      { p: P(0, 0.72, 0.36), r: [0.068 * R, 0.075 * R], b: B.neck },
+      { p: P(0, 0.88, 0.36), r: [0.05 * R, 0.055 * R], b: B.neck },
+      { p: P(0, 1.02, 0.32), r: [0.046 * R, 0.05 * R], b: B.neck },
+      { p: hp, r: hr(0.052, 0.054), b: B.neck },
+    ],
+    down,
+    10,
+    false,
+  );
+  m.ball(...H(0, 0.015, 0.02), 0.062 * S.H, 0.06 * S.H, 0.08 * S.H, { ...down, bone: B.head }, 10, 7);
+  hose(
+    m,
+    [
+      { p: H(0, 0.012, 0.075), r: hr(0.036, 0.038), b: B.head },
+      { p: H(0, 0, 0.13), r: hr(0.03, 0.022), b: B.head },
+      { p: H(0, -0.008, 0.19), r: hr(0.02, 0.012), b: B.head },
+      { p: H(0, -0.012, 0.205), r: hr(0.008, 0.006), b: B.head },
+    ],
+    orange,
+    8,
+  );
+  hose(
+    m,
+    [
+      { p: H(0, -0.02, 0.07), r: hr(0.026, 0.014), b: B.jaw },
+      { p: H(0, -0.03, 0.17), r: hr(0.013, 0.007), b: B.jaw },
+    ],
+    { ...orange, tone: -0.8 },
+    6,
+  );
+  for (const s of [-1, 1]) {
+    m.ball(...H(0.052 * s, 0.03, 0.05), 0.011 * S.H, 0.014 * S.H, 0.014 * S.H, { ramp: 'black', bone: B.head, tone: -1 }, 6, 4);
+    // she has never been anything but cross
+    m.tube([H(0.06 * s, 0.056, 0.02), H(0.04 * s, 0.042, 0.085)], [0.009 * S.H, 0.007 * S.H], { ...gray, bone: B.head, tone: -0.4 }, { seg: 5 });
+  }
+}
 function cart(m: Mesh, S: Shape, paint: Ramp) {
   const small = S !== BIG,
     k = small ? 1.5 : 1.25,

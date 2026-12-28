@@ -16,7 +16,8 @@ export type Ai =
   | /** goes to a place of its own (`to`) and never fights */ 'walk'
   | /** makes for a tile (`to`) and only fights what is in the way */ 'seek'
   | /** stands guard and sees `sight` tiles far; once anybody was seen, all of these come */ 'watch'
-  | /** runs for its place (`to`), around everybody, and never fights */ 'flee';
+  | /** runs for its place (`to`), around everybody, and never fights */ 'flee'
+  | /** comes on after those who walk by themselves, and stands still as long as somebody of the company is within `HALT` tiles */ 'halt';
 export type Unit = {
   id: string;
   name: string;
@@ -63,6 +64,7 @@ export type Unit = {
   /** answers with whatever weapon is better against the one who comes */ clever?: boolean;
   /** one of a household: obeys somebody who isn't worth it. Nobody of the company strikes back at them */ home?: boolean;
   /** one of the men who hold a gate and are replaced when they fall */ post?: boolean;
+  /** won't be picked up and carried */ firm?: boolean;
 };
 /** `ear`: the one of the company whose word counts twice; `heard`: who has spoken to them already (`*blow` = was struck by the other side) */
 export type Lord = { ear: string; words: number; heard: string[] };
@@ -95,7 +97,9 @@ export type Goal =
   /** those who run (`ai: 'flee'`) are stopped, all but so many; any of these tiles is a way out for them */
   | { kind: 'herd'; spare: number; tiles: [number, number][] }
   /** a winch with several handles: anybody at one when the company's turn ends turns it a little further, and a foe at one turns it back */
-  | { kind: 'winch'; tiles: [number, number][]; need: number };
+  | { kind: 'winch'; tiles: [number, number][]; need: number }
+  /** this one is brought down before more than so many villages have burned */
+  | { kind: 'save'; id: string; most: number };
 /** `y`: the northern row of it; not there yet without one. `off`: it got away */
 export type Boat = { y?: number; still?: boolean; off?: boolean };
 export type Battle = {
@@ -125,6 +129,8 @@ export type Battle = {
   /** the turn on which the lead reached what the company came for: the water rises from then on */ read?: number;
   /** the boats on the river: the row their front is at now, and whether they are made fast */ boats?: Boat[];
   /** how far the winch has been turned */ wound?: number;
+  /** who has been told to act twice when the others' turn comes (`Def.orders`) */ told?: string[];
+  /** where somebody who dives comes up next (`Def.dives`) */ dive?: [number, number];
   /** the others are finished, and the player's next turn has yet to begin (their report may still be on the screen) */ dawn?: boolean;
   /** what the others' turn brought, told in one go before the company's next one */ report?: News[];
 };

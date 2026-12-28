@@ -8,19 +8,8 @@ import { CAST } from './cast.ts';
 import { BOSSES } from './looks.ts';
 export const PEOPLE: Record<string, { name: string; look: Look; face: Sitter }> = {
   crane: {
-    name: 'General Crane',
-    look: {
-      skin: 'skindark',
-      hair: 'hairblack',
-      style: 'crop',
-      female: true,
-      main: 'black',
-      second: 'slate',
-      trim: 'steel',
-      metal: 'iron',
-      armor: 3,
-      cape: 'slate',
-    },
+    name: 'Crane',
+    look: BOSSES.crane!,
     face: {
       skull: { top: -0.2, cheek: 0.6, low: 0.5, long: 0.6 },
       beak: 'broad',
@@ -110,6 +99,65 @@ export const PEOPLE: Record<string, { name: string; look: Look; face: Sitter }> 
     name: 'Tolly',
     look: CAST.tolly!.look,
     face: { skull: { top: 0.2, cheek: 0.3, low: -0.3 }, beak: 'snub', neck: -0.4, iris: 'ice', tin: true, smile: -0.4, blush: 0.3 },
+  },
+  dorrit: {
+    name: 'Dorrit Birch',
+    look: {
+      skin: 'skintan',
+      hair: 'hairbrown',
+      style: 'bun',
+      female: true,
+      main: 'teal',
+      second: 'white',
+      trim: 'linen',
+      skirt: 'tunic',
+      scarf: 'yellow',
+      broad: 1.12,
+      tall: 0.88,
+    },
+    face: {
+      skull: { top: 0.1, cheek: 0.9, low: 0.2, long: -0.3 },
+      beak: 'snub',
+      nose: 0.3,
+      neck: 0.2,
+      iris: 'bark',
+      age: 2,
+      stern: -0.2,
+      smile: 0.6,
+      brow: 0.3,
+      blush: 1,
+      freckles: true,
+    },
+  },
+  marsh: {
+    name: 'Mr. Marsh',
+    look: {
+      skin: 'skin',
+      hair: 'hairsilver',
+      style: 'short',
+      beard: 'mustache',
+      main: 'olive',
+      second: 'linen',
+      trim: 'leather',
+      skirt: 'coat',
+      hat: 'cap',
+      hatRamp: 'olive',
+      quiver: true,
+      tall: 1.04,
+      broad: 0.98,
+    },
+    face: {
+      skull: { top: -0.1, cheek: -0.2, low: 0, long: 0.7 },
+      beak: 'straight',
+      nose: 0.6,
+      neck: 0.2,
+      iris: 'teal',
+      age: 3,
+      stern: -0.2,
+      smile: 0.3,
+      gaunt: 0.4,
+      blush: 0.6,
+    },
   },
   barnaby: {
     name: 'Barnaby',
@@ -472,7 +520,11 @@ export function villager(id: string): { look: Look; face: Sitter } {
 const bosses = new Map<string, string>();
 export function nameOf(id: string): string {
   if (id.startsWith('villager')) return 'Villager';
-  if (!bosses.size) for (const d of Object.values(BATTLES)) for (const f of Object.values(d.foes)) if (f.id && f.name) bosses.set(f.id, f.name);
+  if (!bosses.size)
+    for (const d of Object.values(BATTLES)) {
+      for (const f of Object.values(d.foes)) if (f.id && f.name) bosses.set(f.id, f.name);
+      for (const [k, g] of Object.entries(d.guests ?? {})) bosses.set(k, g.name);
+    }
   return CAST[id]?.name ?? PEOPLE[id]?.name ?? bosses.get(id) ?? (id.split(':').length > 3 ? id.split(':').at(-1)!.replaceAll('_', ' ') : id);
 }
 /** as whom somebody on the field speaks. Most men have no name of their own, only a number: their picture and what they are called go along, also into what was said */

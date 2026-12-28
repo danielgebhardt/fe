@@ -40,5 +40,6 @@ export type Sound =
   | 'march'
   | 'pipe'
   | 'growl'
+  | 'honk'
   | 'bell';
 export const sfx = (s: Sound) => sound(s);

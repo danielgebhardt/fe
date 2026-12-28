@@ -4,6 +4,7 @@ import * as R from '../src/rules/battle.ts';
 type Fight = import('../src/game/fight.ts').Fight;
 const shown = (q: string) => [...document.querySelectorAll<HTMLElement>(q)].filter((e) => !e.closest('.out')).pop();
 let stuck = 0,
+  /** gets nowhere in this battle and begins it again */ anew = false,
   waited = 0,
   last = '';
 export type View = { tile: (sx: number, sy: number) => [number, number]; field: { land: { height: (x: number, y: number) => number } } };
@@ -37,6 +38,12 @@ export function step(bn: { app: import('../src/game/app.ts').App; game: import('
     if (skip) skip.click();
     else stage.click();
     return did('talk');
+  }
+  if (veil && anew) {
+    const yes = veil.querySelector<HTMLElement>('#yes');
+    (yes ?? veil.querySelector<HTMLElement>('#again'))!.click();
+    if (yes) anew = false;
+    return yes ? 'ANEW' : did('begins again');
   }
   if (veil) {
     const b = veil.querySelector<HTMLElement>('#yes, #retry, #battle, .ask .btn.main');
@@ -96,7 +103,22 @@ export function step(bn: { app: import('../src/game/app.ts').App; game: import('
   const act = (t: string) => [...document.querySelectorAll<HTMLElement>('.acts button')].find((e) => e.textContent!.trim() === t);
   if (F.state === 'menu') {
     const w = want!;
-    for (const t of ['Silence it', 'Stop the barge', 'Speak', 'Persuade', 'Send home', 'Read', 'Seize', 'Escape', 'Leave', 'Talk', 'Visit', 'Open']) {
+    for (const t of [
+      'Silence it',
+      'Stop the barge',
+      'Speak',
+      'Persuade',
+      'Send home',
+      'Whistle',
+      'Let it roll',
+      'Read',
+      'Seize',
+      'Escape',
+      'Leave',
+      'Talk',
+      'Visit',
+      'Open',
+    ]) {
       const e = act(t);
       if (e) {
         e.click();
@@ -117,7 +139,11 @@ export function step(bn: { app: import('../src/game/app.ts').App; game: import('
     return did('back');
   }
   if (F.state === 'idle') {
-    if (b.turn > 40) return `STUCK turn ${b.turn}`;
+    if (b.turn > 40) {
+      anew = true;
+      shown('#menu')!.click();
+      return did(`gets nowhere, turn ${b.turn}`);
+    }
     if (b.turn >= 3 && b.rows.some((r) => r.includes('D'))) {
       b.rows = b.rows.map((r) => r.replaceAll('D', 'i'));
       F.view.field.change(b.rows);

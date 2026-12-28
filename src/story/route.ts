@@ -11,10 +11,10 @@ export const LAND = [
   '^^^^f..f^^^^^^^^^^^^^^^^^^^C^^^^f::s~~',
   '^^^^ff..f^^^^^^^^^^^^^^^^^^:^^^^^::.s~',
   '^^^f.....f^^^^^^^^^^^^^^^.f:f^^^::::s~',
-  '^^f......fff^^^ff.^^^^^ff..:..f^^ff:s~',
-  '^f...mm.....ff....^^^^ff...::..fff.:s~',
-  '^f..mmmm.m....H...^^^ff....T::::::::Hs',
-  'f..mm~mmmm...::..f^^^f~~....:....f.:s~',
+  '^^f......fff^^^ff:^^^^^ff..:..f^^ff:s~',
+  '^f...mm.....ff.:::^^^^ff...::..fff.:s~',
+  '^f..mmmm.m....H:..^^^ff....T::::::::Hs',
+  'f..mm~mmmm...:::.f^^^f~~....:....f.:s~',
   'f...mm~mm.:::::...^^f~~~f...:...ff.:~~',
   '......~mm...ff:.f.^^:~~~:...:..ccc.:~~',
   '.f..~~~~~.....:...^f:..f:...:..cCc.:s~',
@@ -33,7 +33,7 @@ export const LAND = [
   'ff..::::::::::::::::::::::::::.....ff.',
   'fff.......f...ff.f^ff........:..f...H.',
   '^fff...ff......fff^^f..f.....:....H...',
-  '^^^ff.fff..f..ff^^^^^ff...f..::::::...',
+  '^^^ff.fff..f..ff^^^^^ff...f..::::::::.',
   '^^^^ffff.ffff^^^^^^^^^ff.....f.....ff.',
   '^^^^^^ffffff^^^^^^^^^^^fff..ff..ffffff',
 ];
@@ -50,6 +50,11 @@ export type Place = {
   /** what is said about it once it is won */ after?: string;
   /** come along from here on */ joins?: string[];
   /** come along afterwards, if they aren't there already */ then?: string[];
+  /** comes along afterwards if in one of these battles no more than `most` were struck down whom the story counts */ trusts?: {
+    who: string;
+    most: number;
+    of: string[];
+  };
   /** no longer along afterwards */ leaves?: string[];
   /** go their own way for a while afterwards, with everything they have, until a battle brings them back (`returns`); `or` as well if nobody of `first` is left */ parts?: {
     who: string[];
@@ -410,6 +415,68 @@ export const PLACES: Place[] = [
     after: "Lucan's home. The hall is open to everybody now, and the big chair belongs to a cat.",
   },
   {
+    id: 'pomfret2',
+    name: "Pomfret's Keep",
+    at: [32, 16],
+    over: 'pomfret',
+    battle: 'c18',
+    needs: ['c17'],
+    text: "The regent has invited the company to supper in the baron's old dining room. Both sides may bring eight people.",
+    after: "The baron's old dining room has a hole in the paneling now, and nobody has come to fix it.",
+  },
+  {
+    id: 'harrow',
+    name: 'Harrow Field',
+    at: [17, 9],
+    battle: 'c19',
+    needs: ['c18'],
+    text: 'A battle was fought here twelve years ago. Lord Maule is marching over the same field with two thousand people.',
+    after: 'A field with a road through it, and very straight rows of graves. There are hardly any new ones.',
+  },
+  {
+    id: 'larkmoor2',
+    name: 'Larkmoor',
+    at: [33, 31],
+    over: 'larkmoor',
+    battle: 'c20',
+    needs: ['c19'],
+    trusts: { who: 'isaura', most: 3, of: ['c11', 'c20'] },
+    text: "Tamsin's home. Somebody is coming to make an example of it, and he has brought torches.",
+    after: "Tamsin's home. There is a line in front of the well, day and night, and everybody in it knows a name.",
+  },
+  {
+    id: 'carthill',
+    name: 'Cart Hill',
+    at: [28, 14],
+    battle: 's12',
+    needs: ['c17'],
+    side: true,
+    text: 'A steep hill with a good view. Garrick knows it from long ago, and has begun to tell a story about it.',
+    after: 'A steep hill with a good view. On top of it somebody has dug a hole, and filled it in again very neatly.',
+  },
+  {
+    id: 'needles',
+    name: 'The Needles',
+    at: [33, 7],
+    battle: 's13',
+    needs: ['c18'],
+    who: 'rhosyn',
+    side: true,
+    text: "Tall rocks with an old stable for wyverns between them. Rhosyn's wing used to live there, and some of it still does.",
+    after: 'Tall rocks with an old stable for wyverns between them. The wyverns come out one at a time, to eat.',
+  },
+  {
+    id: 'pond',
+    name: 'Larkmoor Pond',
+    at: [36, 31],
+    battle: 's14',
+    needs: ['c20'],
+    who: 'edda',
+    side: true,
+    text: "The village bell lies at the bottom of the pond. There is a goose on top, and she doesn't want to talk about it.",
+    after: 'A quiet pond behind the village. The goose lives under the bell now, and hits it when she wants her dinner.',
+  },
+  {
     id: 'tower',
     name: "Percival's Tower",
     at: [33, 27],
@@ -465,6 +532,12 @@ export const WHOLE = [
   'c16',
   's11',
   'c17',
+  's12',
+  'c18',
+  's13',
+  'c19',
+  'c20',
+  's14',
 ];
 /** who comes to the company in which battle */
 export const COMES: Record<string, string[]> = {
@@ -484,5 +557,6 @@ export const COMES: Record<string, string[]> = {
   c15: ['ambrose'],
   c16: ['ottilie'],
   c17: ['garrick'],
+  c20: ['isaura'],
   t8: ['percival'],
 };

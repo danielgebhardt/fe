@@ -6,7 +6,7 @@ import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
 import { ITEMS, CLASSES } from '../rules/data.ts';
-import { latest, open, PLACES, promised, type Place } from '../story/route.ts';
+import { byBattle, latest, open, PLACES, promised, type Place } from '../story/route.ts';
 export type Game = {
   v: 1;
   slot: number;
@@ -148,7 +148,8 @@ function heirloom(units: Unit[], wagon: Carried[], aside: Carried[] = []) {
     if (i.lasting && units.some((u) => u.id === i.only)) {
       const all = [...units.flatMap((u) => u.items), ...wagon, ...aside].filter((c) => c.id === i.id);
       if (all.length) for (const c of all) c.uses = i.uses;
-      else wagon.push({ id: i.id, uses: i.uses });
+      // (what they set out with; something they have been given is only there if they have been given it)
+      else if (CAST[i.only!]?.items.some((c) => c.id === i.id)) wagon.push({ id: i.id, uses: i.uses });
     }
 }
 /** a kept battle with everything a battle needs, or nothing: what is missing is as it is when that battle begins */
@@ -360,10 +361,20 @@ export function told(g: Game, /** on the field, and not in the scene before it *
       ...g.done.map((id) => `won:${id}`),
       ...saw,
       ...hurt.map((id) => `hurt:${id}`),
+      ...(g.next ? convinced(g, g.next.id).map((id) => `comes:${id}`) : []),
     ],
     [...g.lost.filter((id) => !hurt.includes(id)), ...(back ? [] : g.away.map((u) => u.id))],
   ];
 }
+/** those who come along after a battle only if the company has given them a reason to (`Place.trusts`) */
+export const convinced = (g: Game, id: string): string[] => {
+  const t = byBattle(id)?.trusts;
+  if (!t || g.co.units.some((u) => u.id === t.who) || g.lost.includes(t.who)) return [];
+  return t.of.some((c) => g.seen.some((q) => q.startsWith(`saw:${c}:struck:`) && Number(q.split(':')[3]) <= t.most)) ? [t.who] : [];
+};
+/** everybody who joins the company once this battle is over */
+export const newcomers = (g: Game, id: string): string[] =>
+  [...promised(id), ...convinced(g, id)].filter((h) => !g.co.units.some((u) => u.id === h) && !g.lost.includes(h));
 /** the places that can be gone to: a side battle about somebody waits while they are gone, for good or for now */
 export const ways = (g: Game): Place[] => {
   const missing = [...g.lost, ...g.away.map((u) => u.id)];
@@ -378,8 +389,9 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     came: string[] = [],
     casual = co.casual || !!BATTLES[b.id]!.friendly,
     sure = new Set(promised(b.id).filter((id) => !before.has(id)));
+  const tale = !!BATTLES[b.id]!.guests; // it was only told: nobody of the company was in it
   for (const u of b.units) {
-    if (u.side !== 'player') continue;
+    if (u.side !== 'player' || tale) continue;
     const v = structuredClone(u);
     if (b.aside?.[u.id]) v.items = b.aside[u.id]!.map((c) => ({ ...c }));
     v.hp = v.stats.hp;
@@ -413,13 +425,15 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
   }
   together(b);
   catchUp(g, home, b);
-  co.bonds = { ...b.bonds };
-  co.ranks = { ...b.ranks };
+  if (!tale) {
+    co.bonds = { ...b.bonds };
+    co.ranks = { ...b.ranks };
+  }
   const again = g.done.includes(b.id) /* a floor of the tower: the prize is given once */,
     extra = perfect(b) ? BATTLES[b.id]!.extra : undefined;
-  co.gold = b.gold + (again ? 0 : (BATTLES[b.id]!.gold ?? 0) + (extra?.gold ?? 0));
+  co.gold = (tale ? co.gold : b.gold) + (again ? 0 : (BATTLES[b.id]!.gold ?? 0) + (extra?.gold ?? 0));
   co.convoy = [
-    ...b.convoy.map((c) => ({ ...c })),
+    ...(tale ? co.convoy : b.convoy).map((c) => ({ ...c })),
     ...left,
     ...(again ? [] : [extra?.item, BATTLES[b.id]!.prize?.item, BATTLES[b.id]!.prize?.also]).flatMap((i) => (i ? [carried(i)] : [])),
   ];

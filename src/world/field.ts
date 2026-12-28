@@ -279,6 +279,9 @@ export class Groundwork {
           else if (c === 't') W.monolith(m, x, y, up(x + 0.5, y + 0.5), 1, !k.snow);
           else if (c === 'N') W.slab(m, x, y, up(x + 0.5, y + 0.5));
           else if (c === 'W') W.winch(m, ...put(0.5, 0.5));
+          else if (c === '%')
+            W.table(m, x, y, up(x + 0.5, y + 0.5), g.at(x, y - 1) === '%', g.at(x, y + 1) === '%', g.at(x - 1, y) === '%', g.at(x + 1, y) === '%');
+          else if (c === '&') W.logs(m, ...put(0.5, 0.5));
           else if (c === 'Z') W.hole(m, x, y, up(x + 0.5, y + 0.5) + 0.012, (i, j) => g.at(x + i, y + j) === 'Z');
           else if (c === 'L') P.tent(m, ...put(0.5, 0.45), 'crimson');
           else if (c === 'M') {
@@ -287,7 +290,7 @@ export class Groundwork {
             this.sails.push([a, b + 1.14, z + 0.54]);
           }
           // paved ground, and a carpet that runs from the throne to the door
-          if (('iXxDpuSL'.includes(c) || (inside && 'RUYyd'.includes(c))) && !S.cave) {
+          if (('iXxDpuSL%'.includes(c) || (inside && 'RUYyd'.includes(c))) && !S.cave) {
             P.floor(m, x, y, up(x + 0.5, y + 0.5) + 0.012, S);
             if (inside && 'iu'.includes(c)) {
               let q = y - 1;

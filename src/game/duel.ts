@@ -6,6 +6,7 @@ import { arena, LINE, MIDDLE } from '../world/arena.ts';
 import type { Field } from '../world/field.ts';
 import { Figure } from '../figure/figure.ts';
 import { at as moment, attack, block, dodge, fall, hurt, idle, STAND, styleOf, type Motion } from '../figure/motion.ts';
+import { alone } from '../figure/beast.ts';
 import { toolMesh } from '../figure/body.ts';
 import type { Tool, ToolLook } from '../figure/parts.ts';
 import { Prop } from '../figure/prop.ts';
@@ -155,7 +156,8 @@ class Actor {
   tl: ToolLook;
   rides: boolean;
   flies: boolean;
-  /** runs by itself: low, and with teeth */ hound: boolean;
+  /** runs by itself: low, and with teeth or a beak */ hound: boolean;
+  goose: boolean;
   gone = false;
   ramp: Ramp = 'steel';
   still = 0;
@@ -181,7 +183,8 @@ class Actor {
     this.x0 = x;
     this.rides = !!L.mount;
     this.flies = L.mount?.kind === 'gryphon' || L.mount?.kind === 'wyvern';
-    this.hound = L.mount?.kind === 'hound';
+    this.hound = alone(L.mount?.kind);
+    this.goose = L.mount?.kind === 'goose';
     this.base = y + (this.flies ? 0.42 : 0);
     this.fig = new Figure(stage, L, false, TALL);
     this.fig.hold(t, l);
@@ -591,7 +594,7 @@ export async function duel(app: App, host: Host & Scene, q: Bout): Promise<void>
         fx.dust([P.fig.at.x + P.dir * 0.15, P.y, LINE], P.dir, 1.3, dirt);
       }
       if (c2 === 'leap') sfx('leap');
-      if (c2 === 'charge' && !magic) sfx(P.flies ? 'wing' : P.hound ? 'growl' : 'charge');
+      if (c2 === 'charge' && !magic) sfx(P.flies ? 'wing' : P.goose ? 'honk' : P.hound ? 'growl' : 'charge');
       if (c2 === 'charge' && magic) {
         fx.cast([P.fig.at.x, P.base, LINE], 1.3, aura(I.look));
         sfx('charge');

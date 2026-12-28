@@ -1,4 +1,4 @@
-/** Things that single battles are about: a bell in its frame, standing stones, a winch, a hole in a floor, and barges. */
+/** Things that single battles are about: a bell in its frame, standing stones, a winch, a hole in a floor, a laid table, a pile of logs, and barges. */
 import { DZ as D } from '../gfx/stage.ts';
 import { newId, type Mesh, type Paint, type V3 } from '../gfx/mesh.ts';
 import { hash2 } from '../gfx/noise.ts';
@@ -335,4 +335,69 @@ export function barge(m: Mesh, w: number, l: number, tiller: [number, number], s
   pole(m, [tx + 0.3, dk, tz + end * 0.22], [tx + 0.3, dk + 0.44, tz + end * 0.22], 0.05, { ramp: 'timber', tone: 0.6, id: q });
   pole(m, [tx + 0.3, dk + 0.42, tz + end * 0.5], [tx + 0.12, dk + 0.5, tz - end * 0.2], 0.04, { ramp: 'wood', tone: 0.9, id: q });
   pole(m, [tx + 0.12, dk + 0.5, tz - end * 0.2], [tx + 0.09, dk + 0.515, tz - end * 0.32], 0.05, { ramp: 'crimson', tone: 0.6, id: q });
+}
+
+/** a long table with a white cloth, laid for more people than will sit down; tiles that touch are one table */
+export function table(m: Mesh, tx: number, ty: number, y: number, n: boolean, s: boolean, w: boolean, e: boolean) {
+  const id = 7000, // (one id for the whole table, so that no line runs between its tiles)
+    x0 = tx + (w ? 0 : 0.1),
+    x1 = tx + 1 - (e ? 0 : 0.1),
+    z0 = (ty + (n ? 0 : 0.12)) * D,
+    z1 = (ty + 1 - (s ? 0 : 0.12)) * D,
+    cx = (x0 + x1) / 2,
+    cz = (z0 + z1) / 2,
+    h = 0.42,
+    cloth: Paint = { ramp: 'linen', tone: 0.6, id };
+  m.box(cx, y + h, cz, x1 - x0, 0.045, z1 - z0, { ramp: 'linen', tone: -0.2, id }, { top: cloth });
+  if (!s) m.box(cx, y + 0.17, z1 - 0.01, x1 - x0, 0.26, 0.02, { ramp: 'linen', tone: -0.5, id });
+  for (const [a, open] of [
+    [x0 + 0.01, w],
+    [x1 - 0.01, e],
+  ] as const)
+    if (!open) m.box(a, y + 0.17, cz, 0.02, 0.26, z1 - z0, { ramp: 'linen', tone: -0.7, id });
+  // legs under the cloth
+  for (const [a, open] of [
+    [x0 + 0.1, w],
+    [x1 - 0.1, e],
+  ] as const)
+    if (!open) m.box(a, y, z1 - 0.08, 0.07, h, 0.07, { ramp: 'timber', tone: -0.6, id: id + 1 });
+  const k = (i: number) => hash2(tx, ty, 60 + i),
+    top = y + h + 0.045;
+  // plates, a jug or a candle, and something to eat
+  for (const [i, q] of [-1, 1].entries()) {
+    const px = cx + (k(i) - 0.5) * 0.2,
+      pz = cz + q * (z1 - z0) * 0.3;
+    m.ball(px, top + 0.005, pz, 0.1, 0.012, 0.09, { ramp: 'stone', tone: 0.9, id: id + 2 + i }, 10, 3);
+    m.ball(px + (k(i + 2) - 0.5) * 0.04, top + 0.03, pz, 0.045, 0.03, 0.04, { ramp: k(i + 4) > 0.5 ? 'bark' : 'olive', tone: 0.4, id: id + 4 + i }, 7, 4);
+  }
+  const jx = cx + (k(7) > 0.5 ? 0.26 : -0.26);
+  if (k(6) > 0.45) {
+    pole(m, [jx, top, cz], [jx, top + 0.2, cz], 0.022, { ramp: 'linen', tone: 1, id: id + 6 }, 6);
+    m.ball(jx, top + 0.235, cz, 0.018, 0.034, 0.018, { ramp: 'gold', tone: 2, id: id + 6 }, 5, 4);
+    m.ball(jx, top + 0.01, cz, 0.06, 0.018, 0.06, { ramp: 'bronze', id: id + 7 }, 8, 4);
+  } else {
+    m.ball(jx, top + 0.07, cz, 0.055, 0.075, 0.055, { ramp: 'bronze', id: id + 8 }, 8, 6);
+    pole(m, [jx, top + 0.12, cz], [jx, top + 0.18, cz], 0.03, { ramp: 'bronze', tone: 0.4, id: id + 8 }, 7);
+  }
+}
+/** logs on two stakes, ready to go */
+export function logs(m: Mesh, x: number, y: number, z: number) {
+  const id = newId();
+  for (const [i, [dz, h]] of (
+    [
+      [0.27, 0],
+      [0, 0],
+      [-0.27, 0],
+      [0.135, 0.23],
+      [-0.135, 0.23],
+      [0, 0.46],
+    ] as const
+  ).entries()) {
+    const r = 0.135,
+      a = x - 0.47 + (i % 3) * 0.03,
+      b = x + 0.46 - (i % 2) * 0.04;
+    pole(m, [a, y + r + h, z + dz], [b, y + r + h, z + dz], r, { ramp: 'bark', pat: 'bark', tone: (i % 3) * 0.3 - 0.2, id: id + i }, 8);
+    for (const e of [a - 0.004, b + 0.004]) m.ball(e, y + r + h, z + dz, 0.012, r * 0.86, r * 0.86, { ramp: 'wood', tone: 0.9, id: id + i }, 4, 7);
+  }
+  for (const s of [-1, 1]) pole(m, [x + s * 0.27, y, z + 0.45], [x + s * 0.27, y + 0.36, z + 0.42], 0.04, { ramp: 'timber', tone: 0.5, id: id + 7 });
 }

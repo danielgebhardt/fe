@@ -69,7 +69,8 @@ describe('every company in every battle', () => {
             hp: 1,
           } satisfies Partial<Unit>);
         const people = [...g.co.units, ...g.away].map((u) => u.id),
-          lead = b.units.find((u) => u.lead)!;
+          // (nobody of the company is in a tale, and nothing that happens in it reaches the one at home)
+          lead = (BATTLES[id]!.guests ? g.co : b).units.find((u) => u.lead)!;
         lead.stored = 230;
         g.battle = undefined;
         homecoming(g, b);

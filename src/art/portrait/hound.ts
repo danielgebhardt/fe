@@ -1,4 +1,4 @@
-/** The face of a hunting dog, for the cards. */
+/** The faces of a hunting dog and of a goose, for the cards. */
 import type { Ramp } from '../../gfx/palette.ts';
 import { brush, oval, Pen, shape } from './pen.ts';
 
@@ -58,5 +58,32 @@ export function houndFace(coat: Ramp, pale: Ramp, collar: Ramp): HTMLCanvasEleme
   }
   ear(-1);
   ear(1);
+  return p.done();
+}
+
+/** seen a little from the side, as she looks at somebody who has come too near */
+export function gooseFace(coat: Ramp, gray: Ramp): HTMLCanvasElement {
+  const p = new Pen();
+  // breast and folded wing
+  p.form(shape('18,160! 22,132 42,116 70,112 104,118 122,136 128,160!'), coat, { t: 3, sh: [6, 5], li: [3, 4] });
+  p.form(shape('14,160! 18,138 34,124 52,130 60,146 60,160!'), gray, { t: 3, sh: [4, 4], li: [2, 3] });
+  // the neck, straight up
+  p.form(shape('58,120 62,98 62,78 60,62 78,52 94,62 93,82 96,102 104,124 82,130'), coat, { t: 3, sh: [6, 2], li: [3, 2] });
+  // the head
+  p.form(shape('76,30 92,32 102,44 102,58 94,68 80,72 66,68 58,56 60,40'), coat, { t: 3, sh: [4, 5], li: [3, 3] });
+  // the beak, half open
+  p.form(shape('96,60 112,64 126,70 130,74 122,76 108,74 95,70'), 'orange', { t: 3, sh: [1, 2], shade: 1 });
+  p.form(shape('96,42 110,46 126,54 136,62! 128,65 112,63 95,64 92,53'), 'orange', { t: 3, sh: [2, 3], li: [2, 2], light: 4 });
+  p.fill(oval(112, 52, 2, 1.1), 'black', 1);
+  // an eye that has seen you, and a brow that doesn't approve
+  p.fill(oval(85, 48, 5.2, 5), 'orange', 2);
+  p.fill(oval(85.4, 48, 4, 4), 'black', 0);
+  p.fill(oval(84, 46.4, 1.2, 1.2), 'white', 5);
+  p.line(
+    brush([[73, 40] as [number, number], [82, 41], [92, 46]], (t) => 1.6 * Math.sin(t * 3)),
+    gray,
+    1,
+    0.9,
+  );
   return p.done();
 }

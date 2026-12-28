@@ -57,6 +57,13 @@ The answers for part C, as it was built:
 | 16 | five lords on the field who don't move | hired men go for the lords; Trent looks in and leaves by himself | three lords out of five: each has a person who needs one word only and can be won over by any two people without them. Ottilie comes along afterwards also if she was struck down (she wears a bandage) | the rolls from 15, the people of the barges |
 | 17 | Garrick at the inner gate with tin in his eyes, the doors locked | two more men every other turn, and two troops | nobody by name. Edda gives away her ribbon in the scene, and she can't be gone | the two ribbons of 4, rule 6. If he fell before or in 4: `hurt:garrick`, he comes back in scenes only |
 
+The answers for part D, as it was built:
+| | Begins | Gets worse by the turn | Whom the goal needs | What has to have happened before |
+|---|---|---|---|---|
+| 18 | the regent sits at the table and neither fights nor is carried (`life`, `firm`); the first men are in the kitchen and at two doors | one more way in every turn from the second to the fifth | Veyne has to live, anybody can guard him. Those with a red ring (`hunts`) and Alban go for him alone, everybody else for the company | rule of the chair: forty thousand hang on Veyne, so his death would end the war in the worst way. Maule's grief for a son nobody had spoken of (16) |
+| 19 | fourteen of Maule's people hold a line, and break after the first turn (`breaks`) | the road from the north fills up; Crane comes on two tiles after the line (`halt`) | eight of the fourteen get away. Crane can't be hurt, stands still within two tiles of anybody of the company, and only ever strikes at Maule's | Harrow Field from the talks with Garrick (17); Perpetua knows what was confessed, and doesn't say it |
+| 20 | Larkmoor's own garrison at the bridge, asleep on its feet; Trent in the old fort | torches: one more pair of hands from west, north and east (turns 4, 5, 6) | Trent falls before a third house burns (`save`). A house somebody has visited or stands at is safe. Two of his people act twice each turn, named beforehand (`orders`), never those with torches. If Captain Fennimore falls, the garrison wakes | Crane has laid down her command after 19. She comes along (`trusts`) if at most three sleepers fell in 11, or at most three of the garrison here |
+
 ### Bosses: each asks for something else, none has a big pool of health
 A hint before the battle, none during it, and a visible sign when something changes.
 | No. | Who | What they do |
@@ -82,7 +89,7 @@ A hint before the battle, none during it, and a visible sign when something chan
 | 25 | nobody | |
 | 26 | The First Banner, a captain of cloth at each corner | Each corner plays back a word, as a danger on the ground that binds nobody: "Stand!" (whoever begins the turn there can't leave that turn), "Stop!" (whoever comes near has one step left), "Swear." (whoever ends a turn there alone turns their back on the others: no help from friends), "Stay with me" (hits nobody, heals the other three). Someone with an answer isn't touched by theirs (each corner has a list, see the table of the fallen in the story; the last on it is always there), and anybody else can hold it all the same. A captain comes back unless all four corners are held; then the pole has three turns bare |
 
-## Side battles (11 live, 4 new)
+## Side battles (14 live, 1 new)
 Each belongs to one of the company, tells something about them, and gives a person or a weapon. Open until chapter 24, and never needed. If the person it belongs to has fallen, it stays closed (6, 8 and 13 can always be played).
 They are played in any order, long after they opened: their scenes name no next place, no "tonight we leave", and no reason that a later chapter has settled, or have an `if won:…` for it. Nothing the story needs is told only here.
 | Id | After | Name | Whose | Mission | Reward |
@@ -128,7 +135,7 @@ A living friend makes chapter 25 quicker for somebody, and is never needed: Osri
 
 ## Growth
 - About half a level per foe: who fights often is at 9 or 10 after chapter 6, promoted (level 10 or more) between chapters 9 and 14. From then on they learn at two fifths of the pace (`SETTLED` in `battle.ts`), because nearly all foes are in their second class by then and pay a lot: about one level a chapter with the story alone, a little more with everything.
-  The best eight on average, as `npx tsx tools/levels.ts` measures it (the check on GitHub runs it; ten more in the second class, 30 is the last level): before chapter 10 about 12 (13 to 15 with everything), before 14 about 13 (15), before 17 about 17 (22), and at the end about 24 (28 to 29). The last level is for the very end and for whoever does everything; give the tool a line in `PLAN` with every part that is built, and slow things down again if they run ahead. Foes reach level 20 around chapter 20: after that they get better by `plus`, weapons and rules.
+  The best eight on average, as `npx tsx tools/levels.ts` measures it (the check on GitHub runs it; ten more in the second class, 30 is the last level): before chapter 10 about 12 (13 to 15 with everything), before 14 about 13 (15), before 17 about 17 (22), before 20 about 20 (25), and at the end about 24 (28 to 29). The last level is for the very end and for whoever does everything; give the tool a line in `PLAN` with every part that is built, and slow things down again if they run ahead. Foes reach level 20 around chapter 20: after that they get better by `plus`, weapons and rules.
 - Newcomers come a little under the average of the best eight.
 - **Crests**: one a chapter from 7 to 16, two each in 19 and 22, and in shops from chapter 9 on: 14 by the way, enough for a whole company with the tower.
 - **Tamsin** is made a banneret at the end of chapter 13 without a crest. If a player has used one on her before, she gets a Ring of Might instead.
@@ -159,7 +166,7 @@ Each part is put live once it passes its checks, with side battles and friends' 
 | A | 7, 8, 9, s4, s5, tower 1 to 4, the wider map | 1, 2, 3, part of 6 and 4, 7 |
 | B | 10 to 13, s6 to s8 | 4, 5, Jory, setting free |
 | C (built) | 14 to 17, s9 to s11, tower 5 to 8 | bells, boats, lords, runners, a winch, a household |
-| D | 18 to 20, s12 to s14 | none: a rest for the rules and room for the story |
+| D (built) | 18 to 20, s12 to s14 | one life to guard, a line that breaks, a general who only halts, orders, torches, logs, a tale with people of its own, somebody who dives |
 | E | 21 to 26, s15, tower 9 to 12, the pages after the end | decks, crowd, chapter 25 |
 
 ## What Daniel's play has taught so far

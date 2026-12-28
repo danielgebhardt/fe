@@ -133,6 +133,189 @@ export function classLook(cls: string, t: Team, n: number): Look {
 }
 const own = (cls: string, t: Partial<Team>, o: Partial<Look>, n = 0): Look => ({ ...classLook(cls, { ...TEAM.enemy!, ...t }, n), ...o });
 export const BOSSES: Record<string, Look> = {
+  // chapters 18 to 20 and the side battles that open there
+  crane: own('general', TEAM.enemy!, {
+    skin: 'skindark',
+    hair: 'hairblack',
+    style: 'crop',
+    beard: 'none',
+    female: true,
+    hat: 'none',
+    main: 'black',
+    second: 'slate',
+    trim: 'steel',
+    metal: 'iron',
+    cape: 'slate',
+    broad: 1.1,
+    tall: 1.08,
+  }),
+  veyne: own('sage', TEAM.enemy!, {
+    skin: 'skin',
+    hair: 'white',
+    style: 'swept',
+    beard: 'none',
+    hat: 'none',
+    main: 'slate',
+    second: 'linen',
+    trim: 'steel',
+    cape: 'slate',
+    capeLen: 0.6,
+    skirt: 'robe',
+    tall: 1.04,
+    broad: 0.82,
+  }),
+  alban: own(
+    'champion',
+    { main: 'violet', trim: 'gold', cape: 'violet' },
+    { skin: 'skin', hair: 'hairblack', style: 'swept', beard: 'none', hat: 'none', second: 'black', capeLen: 0.6, tall: 1.05 },
+  ),
+  fennimore: own('general', TEAM.sworn!, {
+    skin: 'skintan',
+    hair: 'hairbrown',
+    style: 'short',
+    beard: 'mustache',
+    hat: 'none',
+    sash: 'white',
+    eyes: 'light',
+    broad: 1.1,
+  }),
+  stroud: own('wyvernlord', TEAM.sworn!, {
+    skin: 'skin',
+    hair: 'hairblond',
+    style: 'crop',
+    beard: 'goatee',
+    hat: 'none',
+    sash: 'white',
+    eyes: 'light',
+    tall: 1.04,
+  }),
+  cadoc: own('wyvern', TEAM.sworn!, {
+    skin: 'skintan',
+    hair: 'hairsilver',
+    style: 'short',
+    beard: 'full',
+    hat: 'none',
+    scarf: 'orange',
+    sash: 'white',
+    eyes: 'light',
+  }),
+  ifan: own('wyvern', TEAM.sworn!, {
+    skin: 'skindark',
+    hair: 'hairblack',
+    style: 'curly',
+    beard: 'none',
+    hat: 'none',
+    scarf: 'orange',
+    sash: 'white',
+    eyes: 'light',
+  }),
+  nest: own('wyvern', TEAM.sworn!, {
+    female: true,
+    skin: 'skin',
+    hair: 'hairred',
+    style: 'braids',
+    beard: 'none',
+    hat: 'none',
+    scarf: 'orange',
+    sash: 'white',
+    eyes: 'light',
+  }),
+  owen: own('wyvern', TEAM.sworn!, {
+    skin: 'skin',
+    hair: 'hairred',
+    style: 'messy',
+    beard: 'stubble',
+    hat: 'none',
+    scarf: 'orange',
+    sash: 'white',
+    eyes: 'light',
+    broad: 1.15,
+  }),
+  harbottle: own('reaver', TEAM.brigand!, {
+    skin: 'skin',
+    hair: 'hairred',
+    style: 'long',
+    beard: 'long',
+    hat: 'horned',
+    main: 'crimson',
+    broad: 1.4,
+    tall: 1.1,
+  }),
+  rosamund: own(
+    'banneret',
+    { main: 'crimson', second: 'cloth', trim: 'gold', cape: 'white', metal: 'steel' },
+    { female: true, skin: 'skin', hair: 'hairred', style: 'long', beard: 'none', hat: 'none', tall: 1.04, mount: horse('horsewhite', 'crimson', 'gold') },
+  ),
+  sirgarrick: own(
+    'paladin',
+    { main: 'navy', second: 'black', trim: 'gold', cape: 'navy', metal: 'iron' },
+    { skin: 'skin', hair: 'hairbrown', style: 'crop', beard: 'stubble', hat: 'none', tall: 1.03, broad: 1.08, mount: horse('horsebay', 'navy', 'gold') },
+  ),
+  ned: own('warrior', TEAM.player!, {
+    skin: 'skin',
+    hair: 'hairbrown',
+    style: 'messy',
+    beard: 'none',
+    hat: 'cap',
+    hatRamp: 'leather',
+    bare: false,
+    main: 'leather',
+    second: 'linen',
+    trim: 'leather',
+    armor: 0,
+    cape: undefined,
+    fur: undefined,
+    broad: 1,
+    tall: 1.02,
+  }),
+  meg: own('marksman', TEAM.player!, {
+    female: true,
+    skin: 'skin',
+    hair: 'white',
+    style: 'bun',
+    beard: 'none',
+    hat: 'none',
+    main: 'olive',
+    cape: 'olive',
+    capeLen: 0.6,
+    tall: 0.92,
+  }),
+  cuthbert: own('general', TEAM.player!, { skin: 'skin', hair: 'hairblond', style: 'short', beard: 'full', hat: 'none', broad: 1.25 }),
+  cuthberttwo: own('general', TEAM.player!, {
+    skin: 'skintan',
+    hair: 'hairblack',
+    style: 'bald',
+    beard: 'full',
+    hat: 'none',
+    main: 'teal',
+    cape: 'teal',
+    broad: 1.25,
+  }),
+  bede: own('bishop', TEAM.player!, { female: true, skin: 'skindark', hair: 'hairblack', style: 'bun', beard: 'none', hat: 'veil', hatRamp: 'white' }),
+  perrin: own('swordmaster', TEAM.player!, {
+    skin: 'skin',
+    hair: 'hairblond',
+    style: 'tail',
+    beard: 'none',
+    hat: 'none',
+    main: 'violet',
+    cape: 'violet',
+    capeLen: 0.5,
+    broad: 0.95,
+  }),
+  dagny: own('halberdier', TEAM.player!, {
+    female: true,
+    skin: 'skin',
+    hair: 'hairblond',
+    style: 'braids',
+    beard: 'none',
+    hat: 'none',
+    fur: 'hide',
+    broad: 1.2,
+    tall: 1.1,
+  }),
+  tib: own('rogue', TEAM.player!, { skin: 'skintan', hair: 'hairbrown', style: 'spiky', beard: 'none', hat: 'none', main: 'olive', tall: 0.88, broad: 0.9 }),
+  ashe: own('sage', TEAM.player!, { skin: 'skindark', hair: 'hairsilver', style: 'short', beard: 'goatee', hat: 'none', main: 'brick', cape: 'brick' }),
   grubb: own('brigand', TEAM.brigand!, { skin: 'skintan', hair: 'hairred', style: 'messy', beard: 'full', hat: 'none', broad: 1.45, tall: 1.08 }),
   madoc: own(
     'fighter',
@@ -660,6 +843,16 @@ const houndLook = (n: number): Look =>
       trim: 'gold',
     },
   }) as Look;
+/** there is only one */
+const GOOSE = {
+  skin: 'skin',
+  hair: 'white',
+  style: 'short',
+  main: 'white',
+  second: 'white',
+  trim: 'orange',
+  mount: { kind: 'goose', coat: 'white', mane: 'hairsilver', cloth: 'white', trim: 'orange' },
+} as Look;
 /** What a promotion puts on somebody, in their own colors. The portrait stays as it is, and no hat hides the face. */
 const RAISED: Record<string, (l: Look) => Partial<Look>> = {
   warden: (l) => ({ armor: 3, skirt: 'tabard', cape: l.main, capeLen: 0.9, fur: 'white', hat: 'circlet', hatTrim: l.trim, broad: 1.12 }),
@@ -744,8 +937,11 @@ export function lookOf(u: Pick<Unit, 'id' | 'cls' | 'side' | 'sworn'>, o: { tour
           : (m ?? horse('horsebay', h.look.main, h.look.trim)),
     };
   }
+  // (its driver stands beside it)
+  if (u.id === 'firewood') return { ...cartLook(2), mount: { ...cartLook(2).mount!, empty: true } };
   if (u.cls === 'cart') return cartLook({ cart1: 0, cart2: 1, cart3: 2 }[u.id] ?? seedOf(u.id));
   if (u.cls === 'hound') return houndLook(seedOf(u.id));
+  if (u.cls === 'goose') return GOOSE;
   if (BOSSES[u.id]) return BOSSES[u.id]!;
   const t = o.tourney
       ? 'tourney'
@@ -763,7 +959,7 @@ export function lookOf(u: Pick<Unit, 'id' | 'cls' | 'side' | 'sworn'>, o: { tour
 /** the thing in somebody's hand, as it is drawn */
 export function toolOf(id: string | undefined, cls: string): [Tool, ToolLook] {
   const i: Item | undefined = id ? ITEMS[id] : undefined;
-  if (cls === 'hound') return ['none', {}];
+  if (cls === 'hound' || cls === 'goose') return ['none', {}];
   if (cls === 'piper') return ['pipe', { blade: 'wood', trim: 'gold' }];
   if (!i) return cls === 'cleric' || cls === 'almoner' || cls === 'bishop' ? ['staff', { glow: 'light' }] : ['none', {}];
   const fine: ToolLook = i.id.startsWith('silver')

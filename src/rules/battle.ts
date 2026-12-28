@@ -9,7 +9,26 @@ import { BATTLES } from '../story/battles.ts';
 import { ROOM } from './supplies.ts';
 import { joins } from './setup.ts';
 import { promised } from '../story/route.ts';
-import { aloof, away, callsLeft, hurry, listening, payday, ringing, runners, struckHome, sway, wind, winds, wonOver } from './feats.ts';
+import {
+  aloof,
+  away,
+  breaking,
+  burned,
+  callsLeft,
+  command,
+  dive,
+  hurry,
+  listening,
+  payday,
+  ringing,
+  runners,
+  struckHome,
+  struckOf,
+  sway,
+  wind,
+  winds,
+  wonOver,
+} from './feats.ts';
 
 export const cls = (u: Unit) => CLASSES[u.cls]!;
 export const item = (c: Carried | string): Item => {
@@ -254,7 +273,7 @@ export function spent(b: Battle): boolean {
 /** what is said about a defeat; nothing special if the banner has fallen in earnest */
 export const whyLost = (b: Battle): string | undefined => {
   const d = BATTLES[b.id]!;
-  return b.units.some((u) => u.lead && u.hp <= 0) ? (d.friendly ? d.lostText : undefined) : spent(b) ? (d.spentText ?? d.lostText) : d.lostText;
+  return b.units.some((u) => u.lead && u.hp <= 0) ? (d.friendly || d.guests ? d.lostText : undefined) : spent(b) ? (d.spentText ?? d.lostText) : d.lostText;
 };
 
 export type Blow = { by: 'a' | 'd'; hit: boolean; crit: boolean; dmg: number; hpA: number; hpD: number; broke?: string; heal?: number };
@@ -580,11 +599,16 @@ export function gain(b: Pick<Battle, 'seed'>, u: Unit, n: number): LevelUp | und
 export type Earned = { exp: number; from: number; up?: LevelUp; /** put aside for later (`stores`) */ stored?: number };
 /** those of the second class have less left to learn: without this the best are at the last level two thirds into the story (`tools/levels.ts`) */
 const SETTLED = 0.4;
+/** … and still slower from this level of the second class on, or whoever plays everything there is has nothing left to learn in the last chapters */
+const SEASONED = 10,
+  SLOW = 0.25;
+/** how much of what a blow teaches somebody keeps */
+const pace = (u: Unit) => (cls(u).tier === 1 ? 1 : u.level < SEASONED ? SETTLED : SLOW);
 /** everybody else at the last level of the first class can use a crest whenever they like; the lead has to wait for the story, and nothing she learns until then may be lost */
 export const stores = (u: Unit) => !!u.lead && u.level >= 20 && cls(u).tier === 1;
 export function earn(b: Battle, u: Unit, full: number): Earned {
   const from = u.exp,
-    n = cls(u).tier === 2 ? Math.ceil(full * SETTLED) : full;
+    n = Math.ceil(full * pace(u));
   if (n <= 0) return { exp: 0, from };
   let exp = 0,
     up: LevelUp | undefined;
@@ -694,7 +718,8 @@ export function drink(b: Battle, u: Unit, c: Carried): { hp: number; stat?: stri
 }
 /** how heavy a person somebody can carry */
 export const strength = (u: Unit) => (cls(u).traits?.some((t) => t === 'horse' || t === 'fly') ? 25 - u.stats.con : u.stats.con - 1);
-export const canRescue = (u: Unit, v: Unit) => u !== v && !v.lord && !u.carries && !v.carries && !v.carriedBy && !foes(u, v) && strength(u) >= v.stats.con;
+export const canRescue = (u: Unit, v: Unit) =>
+  u !== v && !v.lord && !v.firm && !u.carries && !v.carries && !v.carriedBy && !foes(u, v) && strength(u) >= v.stats.con;
 export function rescue(u: Unit, v: Unit) {
   u.carries = v.id;
   v.carriedBy = u.id;
@@ -746,6 +771,7 @@ export type Dawn = {
   hurt?: number;
   /** turns that one of two friends has been alone */ rage?: number;
   /** gets the paper everybody is after */ paper?: boolean;
+  /** was told to act twice */ told?: boolean;
 }[];
 /** walls, houses and thickets stop a look */
 export const blind = (b: Battle, x: number, y: number) =>
@@ -809,6 +835,11 @@ export function begin(b: Battle, side: Side): Dawn {
       b.flags.alarm = true;
   }
   if (side === 'enemy' && BATTLES[b.id]?.scent) b.mark = scent(b)?.id;
+  if (side === 'player') {
+    breaking(b);
+    for (const u of command(b)) out.push({ id: u.id, told: true });
+    dive(b);
+  }
   if (side === 'player' && b.goal.kind === 'paper' && b.turn > 1) {
     const to = heir(b);
     if (to && b.paper) {
@@ -875,13 +906,18 @@ export function behind(b: Battle): Unit[] {
     wall = g.kind === 'leave' ? g.wall : undefined;
   return b.units.filter((u) => u.side === 'player' && u.hp > 0 && !gone(b, u) && (wall === undefined || u.lead || u.y <= wall));
 }
+/** the one whose life this battle is about is gone */
+const fallenLife = (b: Battle) => {
+  const id = BATTLES[b.id]?.life;
+  return !!id && (byId(b, id)?.hp ?? 0) <= 0;
+};
 export function verdict(b: Battle): 'won' | 'lost' | undefined {
-  if (b.units.some((u) => u.lead && u.hp <= 0) || b.flags.lost) return 'lost';
+  if (b.units.some((u) => u.lead && u.hp <= 0) || b.flags.lost || fallenLife(b)) return 'lost';
   if (struckHome(b) > (BATTLES[b.id]?.house?.most ?? 99) || spent(b)) return 'lost';
   const g = b.goal,
     foesLeft = b.units.filter((u) => u.side === 'enemy' && u.hp > 0 && !u.carriedBy);
   if (g.kind === 'rout' && !foesLeft.length && !b.flags.more) return 'won';
-  if (g.kind === 'boss' && !foesLeft.some((u) => u.boss)) return 'won';
+  if (g.kind === 'boss' && b.units.some((u) => u.boss) && !foesLeft.some((u) => u.boss)) return 'won'; // (one who has yet to come hasn't been beaten)
   if (g.kind === 'hold' && (b.turn > g.turns || (!foesLeft.length && !b.flags.more))) return 'won';
   if (g.kind === 'leave' && !behind(b).length) return 'won';
   if (g.kind === 'bring') {
@@ -899,6 +935,10 @@ export function verdict(b: Battle): 'won' | 'lost' | undefined {
     const v = unitAt(b, g.x, g.y);
     if (v?.side === 'enemy') return 'lost';
     if (b.turn > g.turns || (!foesLeft.length && !b.flags.more)) return 'won';
+  }
+  if (g.kind === 'save') {
+    if (burned(b) > g.most) return 'lost';
+    if ((byId(b, g.id)?.hp ?? 0) <= 0) return 'won';
   }
   if (g.kind === 'bells' && !ringing(b).length) return 'won';
   if (g.kind === 'boats' && b.boats?.every((s) => s.still)) return 'won';
@@ -941,6 +981,7 @@ export function perfect(b: Battle): boolean {
   const g = b.goal;
   if (g.kind === 'moot') return wonOver(b).length === g.ids.length;
   if (g.kind === 'herd') return !away(b);
+  if (g.kind === 'save') return !burned(b);
   if (BATTLES[b.id]?.house) return !struckHome(b);
   return g.kind === 'paper'
     ? !b.units.some((u) => u.side === 'enemy' && u.hp <= 0 && !b.paper?.got.includes(u.id))
@@ -956,14 +997,20 @@ export function perfect(b: Battle): boolean {
 export const witnessed = (b: Battle): string[] => [
   ...(b.flags.awake ? ['awake'] : []),
   ...(BATTLES[b.id]?.column ? [`struck:${struckDown(b)}`] : []),
+  ...(BATTLES[b.id]?.spare ? [`struck:${struckOf(b)}`] : []),
+  ...(BATTLES[b.id]?.house ? [`struck:${struckHome(b)}`] : []),
   ...(b.units.some((u) => u.boss && u.side === 'enemy' && u.hp <= 0) ? ['boss'] : []),
   // those who had gone their own way are back
   ...(BATTLES[b.id]?.returns && b.units.some((u) => u.side === 'player' && u.back) ? ['back'] : []),
   // who has talked to whom in it
   ...(BATTLES[b.id]?.talks ?? []).filter((t) => b.flags[t.scene]).map((t) => `heard:${t.scene}`),
-  // somebody who might have come along and was struck down, by the company or, a lord, by the others; and one of a household whom everybody knows by name
+  // somebody who might have come along and was struck down, by the company or, a lord, by the others; one of a household whom everybody knows by name; and the captain of a garrison that can be woken
   ...(BATTLES[b.id]?.friendly ? [] : b.units)
-    .filter((u) => u.hp <= 0 && (u.lord || (u.side === 'enemy' && (CAST[u.id] || (u.home && u.face)))))
+    .filter(
+      (u) =>
+        u.hp <= 0 &&
+        (u.lord || (u.side === 'ally' && u.face && !u.to) || (u.side === 'enemy' && (CAST[u.id] || (u.face && (u.home || (u.sworn && BATTLES[b.id]?.spare)))))),
+    )
     .map((u) => `fell:${u.id}`),
   // somebody who joined in the middle of it, was struck down as one of the company, and comes along afterwards all the same
   ...(BATTLES[b.id]?.friendly
@@ -971,7 +1018,7 @@ export const witnessed = (b: Battle): string[] => [
     : [...joins(BATTLES[b.id]!)].filter((id) => promised(b.id).includes(id) && b.units.some((u) => u.id === id && u.side === 'player' && u.hp <= 0))
   ).map((id) => `fell:${id}`),
   ...wonOver(b).map((id) => `lord:${id}`),
-  ...((b.goal.kind === 'bring' || b.goal.kind === 'free' || BATTLES[b.id]?.house) && !perfect(b) ? ['broken'] : []),
+  ...((b.goal.kind === 'bring' || b.goal.kind === 'free' || b.goal.kind === 'save' || BATTLES[b.id]?.house) && !perfect(b) ? ['broken'] : []),
 ];
 /** how it stands in a battle where something is counted */
 export function tally(b: Battle): string {
@@ -1014,13 +1061,20 @@ export function tally(b: Battle): string {
     const n = runners(b).filter((u) => u.hp > 0 && !u.carriedBy).length;
     return `${n} still running${away(b) ? `, ${away(b)} got away` : ''}`;
   }
+  if (g.kind === 'save') {
+    const n = burned(b),
+      s = BATTLES[b.id]?.spare ? struckOf(b) : 0;
+    return `${n ? `${n} burned` : 'No house has burned'}${s ? `, ${s} of the garrison struck down` : ''}`;
+  }
   if (g.kind === 'winch') {
     const n = winds(b);
     return `${b.wound ?? 0} of ${g.need} turns of the winch${n ? ` (${n > 0 ? '+' : '−'}${Math.abs(n)} when this turn ends)` : ''}`;
   }
-  if (BATTLES[b.id]?.house) {
-    const n = struckHome(b);
-    return n ? `${n} of the household struck down` : 'Nobody of the household was struck down';
+  const house = BATTLES[b.id]?.house;
+  if (house) {
+    const n = struckHome(b),
+      of = house.of ?? 'the household';
+    return n ? `${n} of ${of} struck down` : `Nobody of ${of} was struck down`;
   }
   if (g.kind === 'paper') return `Page ${Math.min(g.pages, (b.paper?.got.length ?? 0) + 1)} of ${g.pages}: ${byId(b, b.paper?.by ?? g.first)?.name} has it`;
   if (g.kind === 'catch' && b.units.some((u) => u.ai === 'watch')) return b.flags.alarm ? 'The guards are after you' : 'Nobody has seen you yet';

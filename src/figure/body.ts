@@ -4,7 +4,7 @@ import type { Ramp } from '../gfx/palette.ts';
 import { BONE, SMALL, TALL, type Bone, type Build, type Chain } from './rig.ts';
 import { limb, loft, shield, tool, type Ring, type Shield, type Tool, type ToolLook } from './parts.ts';
 import { head, type HeadLook } from './hair.ts';
-import { beast, hound, stretch, type Mount } from './beast.ts';
+import { alone, beast, goose, hound, stretch, type Mount } from './beast.ts';
 
 export type Skirt = 'none' | 'tunic' | 'tabard' | 'robe' | 'coat' | 'tassets';
 export type Look = HeadLook & {
@@ -75,9 +75,13 @@ export function body(L: Look, small: boolean): Made {
   const Y = (t: number) => b.hip + (b.shoulder - b.hip) * t; // 0 at the hips, 1 at the shoulders
   const c = 'chest' as Bone,
     h = 'hips' as Bone;
-  // a hound runs by itself
-  if (L.mount?.kind === 'hound') {
-    hound(m, L.mount, stretch('hound', small));
+  // a hound runs by itself, and so does a goose
+  if (L.mount && alone(L.mount.kind)) {
+    (L.mount.kind === 'hound' ? hound : goose)(m, L.mount, stretch(L.mount.kind, small));
+    return { mesh: m, chains, build: b };
+  }
+  if (L.mount?.empty) {
+    beast(m, L.mount, stretch(L.mount.kind, small));
     return { mesh: m, chains, build: b };
   }
   // ---- trunk

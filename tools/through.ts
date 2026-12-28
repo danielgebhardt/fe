@@ -21,7 +21,7 @@ await p.addInitScript(() => {
   (window as never as { __manual: boolean }).__manual = true;
   (window as never as { __name: unknown }).__name = (f: unknown) => f;
 });
-await p.goto('http://localhost:5210' + url);
+await p.goto(`http://localhost:${process.env.PORT || 5210}` + url);
 await p.waitForFunction('window.__bn?.ready');
 if (!arg('scenes'))
   await p.evaluate(async () => {
@@ -38,13 +38,15 @@ if (url === '/') {
 if (arg('ahead'))
   await p.evaluate(
     async (n) => {
-      const { gain } = (await import('/src/rules/battle.ts' as string)) as typeof import('../src/rules/battle.ts'),
+      const { cls, gain, promote } = (await import('/src/rules/battle.ts' as string)) as typeof import('../src/rules/battle.ts'),
         { ITEMS } = (await import('/src/rules/data.ts' as string)) as typeof import('../src/rules/data.ts'),
         g = (window as never as { __bn: { game: { g: import('../src/game/save.ts').Game } } }).__bn.game.g;
+      // from chapter 18 on nobody is in their first class any more
+      if (g.done.includes('c17')) for (const u of g.co.units) if (!u.lead && cls(u).tier === 1 && cls(u).to?.length) promote(u, cls(u).to![0]!);
       for (const u of g.co.units) {
         for (let i = 0; i < n; i++) gain({ seed: 77 + i } as import('../src/rules/types.ts').Battle, u, 100);
         u.items = u.items.map((c) => {
-          const id = c.id.replace(/^iron/, 'steel');
+          const id = c.id.replace(/^iron/, 'steel').replace(/^steel/, g.done.includes('c17') ? 'silver' : 'steel');
           return id !== c.id && ITEMS[id] ? { ...c, id, uses: ITEMS[id]!.uses } : c;
         });
       }
@@ -55,6 +57,7 @@ const t0 = Date.now(),
   log: string[] = [],
   to = arg('to');
 let end = '',
+  /** how often it may begin again; the hardest battles are lost by it more often than won */ TRIES = 7,
   tries = 0,
   frames = 0;
 const seen = new Set<string>();
@@ -93,7 +96,7 @@ for (let i = 0; i < 4000 && !end && Date.now() - t0 < Number(arg('limit') || 540
         }
         const s = step(n.__bn);
         if (s !== '-') out.push(s);
-        if (/^(STUCK|MAP|LOST)/.test(s)) break;
+        if (/^(STUCK|MAP|LOST|ANEW)/.test(s)) break;
       }
       return out;
     }, !!arg('panels'))
@@ -101,16 +104,17 @@ for (let i = 0; i < 4000 && !end && Date.now() - t0 < Number(arg('limit') || 540
   frames++;
   log.push(...r);
   let s = r.at(-1) ?? '';
-  // the simple player may lose now and then and tries again; a defeat without one is an error of the game
+  // the simple player may lose now and then, or get nowhere, and tries again; a defeat without one is an error of the game
+  if (s === 'ANEW' && tries++ >= TRIES) end = 'gets nowhere again and again';
   if (s === 'LOST') {
     const real = await p.evaluate(async () => {
       const w = window as never as { __bn: { game: { g: { next?: unknown } } }; __fell?: string };
       return w.__fell === 'lost' && !w.__bn.game.g.next;
     });
-    if (real && tries++ < 3) {
+    if (real && tries++ < TRIES) {
       await p.evaluate(`window.__fell = undefined; document.querySelector('.veil:not(.out) #retry').click()`);
       s = '';
-    } else s = real ? 'LOST four times' : 'LOST without a defeat';
+    } else s = real ? 'LOST too often' : 'LOST without a defeat';
   }
   if (/^(STUCK|MAP|LOST|CRASH)/.test(s)) end = s;
   if (arg('shots') && i % 6 === 0) {

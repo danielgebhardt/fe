@@ -80,6 +80,8 @@ export const TERRAIN: Record<string, Terrain> = {
   l: T('Bell', 1, 10, 1, 1, 1, 1, 1),
   W: T('Winch', 0, 10, 1, 1, 1, 1, 1),
   I: T('Sunken ferry', 0, 0, X, X, X, X, X, { see: true }),
+  '%': T('Table', 0, 0, X, X, X, X, X, { see: true }),
+  '&': T('Log pile', 0, 0, X, X, X, X, X, { see: true }),
   L: T("Lord's tent", 2, 10, 1, 1, 1, 1, 1, { heal: 10 }),
 };
 
@@ -227,7 +229,20 @@ W('boathook', 'Boat Hook', 'axe', 'D', 11, 75, 0, 11, R12, 40, 6000, 'A long pol
 W('wardenlance', "Warden's Lance", 'lance', 'C', 12, 80, 10, 9, R1, 45, 6000, 'The lance of the lords of Ferrers. Strong against armor and horses.', {
   eff: ['armor', 'horse'],
 });
+W('winglance', 'Wing Lance', 'lance', 'C', 8, 80, 0, 8, R1, 30, 9000, 'Eleven riders gave it to their captain. It strikes twice when you attack.', {
+  brave: true,
+});
+W('rosamund', "Rosamund's Sword", 'sword', 'D', 13, 95, 10, 5, R1, 40, 0, "It belonged to Tamsin's mother. It never wears out.", {
+  only: 'tamsin',
+  lasting: true,
+});
+W('rosamundold', "Rosamund's Sword", 'sword', 'D', 13, 95, 10, 5, R1, 40, 0, 'It is new, and it was expensive.', { lasting: true });
+W('poacherbow', "Poacher's Bow", 'bow', 'C', 11, 80, 10, 7, [2, 3], 40, 7000, 'It reaches as far as the old oak, three tiles. Strong against fliers.', {
+  eff: ['fly'],
+});
 W('pan', 'Frying Pan', 'axe', 'E', 4, 75, 0, 6, R1, 60, 40, 'It was made for eggs.');
+W('beak', 'Beak', 'axe', 'E', 9, 95, 10, 2, R1, 99, 0, 'It looks harmless on a pond.', { lasting: true, look: 'teeth' });
+W('wingbeat', 'Wingbeat', 'axe', 'E', 6, 80, 0, 4, [1, 2], 99, 0, 'It throws a lot of water, and most of it hits.', { lasting: true, look: 'teeth' });
 W('teeth', 'Teeth', 'sword', 'E', 6, 90, 5, 2, R1, 99, 0, 'They never wear out.', { lasting: true, look: 'teeth' });
 const S = (
   id: string,
@@ -702,6 +717,9 @@ C('cart', 'Cart', 1, 5, 'foot', {}, [30, 0, 0, 1, 0, 8, 5, 20], [80, 0, 0, 10, 2
 });
 C('hound', 'Hound', 1, 7, 'hound', { sword: 1 }, [16, 4, 5, 8, 0, 2, 0, 5], [60, 35, 45, 50, 20, 12, 10, 0], 'Runs through a forest as if it were a meadow.', {
   power: 2,
+});
+C('goose', 'Goose', 2, 5, 'fly', { axe: 71 }, [40, 14, 14, 14, 10, 8, 10, 9], [60, 30, 30, 30, 20, 20, 20, 0], 'At home on a pond. Bites.', {
+  power: 5,
 });
 C('brigand', 'Brigand', 1, 5, 'wild', { axe: 1 }, [20, 5, 1, 5, 0, 3, 0, 12], [80, 50, 25, 30, 15, 12, 5, 0], 'At home in the mountains. Burns villages.', {
   to: ['reaver'],
