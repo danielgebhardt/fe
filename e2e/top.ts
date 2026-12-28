@@ -3,7 +3,7 @@
  * every tile has enough of it in sight for a finger, and the forecast tells only of blows that will be struck (`npx tsx e2e/top.ts [c1,c2,…]`, needs `npm run dev`).
  */
 import { availableParallelism } from 'node:os';
-import { launch } from './browser.ts';
+import { HOME, launch } from './browser.ts';
 import { BATTLES } from '../src/story/battles.ts';
 const ids = process.argv[2]?.split(',') ?? Object.keys(BATTLES);
 const b = await launch();
@@ -19,7 +19,7 @@ const worker = async () => {
   await p.addInitScript('window.__manual = true; window.__name = (f) => f');
   for (let q = queue.shift(); q; q = queue.shift()) {
     await p.setViewportSize({ width: q.w, height: q.h });
-    await p.goto(`http://localhost:5210/?map=${q.id}&mid`);
+    await p.goto(`${HOME}/?map=${q.id}&mid`);
     await p.waitForFunction('window.__bn?.ready');
     // the middle of the first row, as far down as a finger can pull the map
     const [y, foot] = await p.evaluate<[number, number]>(`(async () => {
@@ -60,7 +60,7 @@ await Promise.all(Array.from({ length: Math.max(1, availableParallelism() >> 1) 
 const p = await b.newPage({ viewport: { width: 360, height: 640 } });
 // a long page keeps its title and its way out in sight, wherever it is scrolled to
 await p.addInitScript('window.__name = (f) => f');
-await p.goto('http://localhost:5210/?map=c2&mid');
+await p.goto(`${HOME}/?map=c2&mid`);
 await p.waitForFunction('window.__bn?.ready');
 const seen = await p.evaluate(`(async () => {
   const [{ saidPage }, { said }] = await Promise.all(['/src/ui/help.ts', '/src/game/said.ts'].map((q) => import(q)));
@@ -75,7 +75,7 @@ for (const [y, there] of seen as [number, boolean][]) {
   console.log(there ? 'ok' : 'NO', `the way out of a long page, scrolled to ${y}`);
 }
 if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
-await p.goto('http://localhost:5210/src/name.ts');
+await p.goto(`${HOME}/src/name.ts`);
 const card = await p.evaluate(`(async () => {
   const [{ forecastCard }, R, S] = await Promise.all(['/src/ui/cards.ts', '/src/rules/battle.ts', '/src/rules/setup.ts'].map((q) => import(q)));
   const b = S.start('c2', { units: [S.hero('tamsin')], convoy: [], gold: 0, bonds: {}, ranks: {}, casual: true }, null, 1),

@@ -2,7 +2,7 @@
  * Plays through the game in a browser by tapping: `npx tsx tools/through.ts "/?done=p0&next=c1" [--to=c2] [--scenes] [--shots=<dir>] [--ahead=<levels>]` (needs `npm run dev`).
  * Stops at the map once the battle `--to` (or the first one) is won, or when something hangs.
  */
-import { launch } from '../e2e/browser.ts';
+import { HOME, launch } from '../e2e/browser.ts';
 const url = process.argv[2] ?? '/',
   arg = (k: string) => {
     const a = process.argv.find((q) => q.startsWith(`--${k}`));
@@ -21,7 +21,7 @@ await p.addInitScript(() => {
   (window as never as { __manual: boolean }).__manual = true;
   (window as never as { __name: unknown }).__name = (f: unknown) => f;
 });
-await p.goto(`http://localhost:${process.env.PORT || 5210}` + url);
+await p.goto(HOME + url);
 await p.waitForFunction('window.__bn?.ready');
 if (!arg('scenes'))
   await p.evaluate(async () => {

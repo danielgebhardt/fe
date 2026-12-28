@@ -6,7 +6,7 @@ import { lock } from './parts.ts';
 import { BEAST, type Rig } from './rig.ts';
 
 export type Mount = {
-  kind: 'horse' | 'gryphon' | 'wyvern' | 'hound' | 'goose';
+  kind: 'horse' | 'gryphon' | 'wyvern' | 'hound' | 'goose' | 'crate';
   coat: Ramp;
   mane?: Ramp;
   cloth: Ramp;
@@ -28,7 +28,7 @@ const GOSLING: Shape = { X: 1.35, Y: 0.76, Z: 0.86, R: 1.1, H: 1.5, L: 1 };
 export const stretch = (kind: Mount['kind'], small: boolean): Shape =>
   kind === 'hound' ? (small ? PUP : DOG) : kind === 'goose' ? (small ? GOSLING : GANDER) : small ? LITTLE : BIG;
 /** those that carry nobody */
-export const alone = (kind: Mount['kind'] | undefined) => kind === 'hound' || kind === 'goose';
+export const alone = (kind: Mount['kind'] | undefined) => kind === 'hound' || kind === 'goose' || kind === 'crate';
 type Ring = { p: V3; r: number | [number, number]; b: number };
 
 /** a body along a path, each ring carried by a bone of its own */
@@ -1078,3 +1078,27 @@ export const astride = (p: import('./rig.ts').Pose, small: boolean): import('./r
   lf: small ? [0.09, 0.09, 0.05, 0.1, 0.5] : [0.115, 0.13, 0.08, 0.12, 0.35],
   rf: small ? [-0.09, 0.09, 0.05, 0.1, -0.5] : [-0.115, 0.13, 0.08, 0.12, -0.35],
 });
+
+/** a crate stands where it was put down: boards, battens, a rope with a knot, and books that show under a cloth */
+export function crate(m: Mesh, M: Mount, S: Shape) {
+  const b = BEAST.body,
+    k = S.H,
+    wood: Paint = { ramp: M.coat, pat: 'planks', bone: b },
+    dark: Paint = { ramp: M.trim, bone: b },
+    W = 0.5 * k,
+    H = 0.4 * k,
+    Z = 0.36 * k;
+  m.box(0, 0.02, 0, W, H, Z, wood);
+  for (const s of [-1, 1]) {
+    m.box(s * (W / 2 - 0.03 * k), 0.01, 0, 0.07 * k, H + 0.03 * k, Z + 0.03 * k, dark);
+    m.box(0, s > 0 ? H - 0.03 * k : 0.01, Z / 2, W + 0.02 * k, 0.06 * k, 0.03 * k, dark);
+  }
+  m.box(0, 0.02, 0, 0.045 * k, H + 0.035 * k, Z + 0.05 * k, { ramp: M.cloth, tone: -0.4, bone: b });
+  const books: [number, number, Ramp][] = [
+    [-0.16, 0.09, 'crimson'],
+    [-0.05, 0.12, 'navy'],
+    [0.08, 0.07, 'green'],
+    [0.17, 0.1, 'gold'],
+  ];
+  for (const [x, h, ramp] of books) m.box(x * k, H + 0.02 * k, -0.02 * k, 0.08 * k, h * k, 0.2 * k, { ramp, tone: 0.2, bone: b });
+}

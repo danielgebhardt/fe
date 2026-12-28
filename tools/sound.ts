@@ -2,6 +2,7 @@
  * Whether music stays easy on the processor and comes back after a phone has taken the sound away: `npx tsx tools/sound.ts [seconds] [song...]` (needs `npm run dev`).
  * The load is the share of its time that the browser spends on sound; it must not climb while a song goes on (it once did, because finished notes were never taken out).
  */
+import { HOME } from '../e2e/browser.ts';
 import { chromium } from 'playwright';
 const secs = Number(process.argv[2] ?? 16),
   songs = process.argv.length > 3 ? process.argv.slice(3) : ['siege', 'foe'];
@@ -23,7 +24,7 @@ async function open(song: string) {
     'window.__name = (f) => f; const A = AudioContext; window.AC = []; window.AudioContext = class extends A { constructor(o) { super(o); window.AC.push(this); } get currentTime() { return this.frozen ?? super.currentTime; } }',
   );
   await p.route('**/blank', (r) => r.fulfill({ contentType: 'text/html', body: '<body>' }));
-  await p.goto('http://localhost:5210/blank');
+  await p.goto(`${HOME}/blank`);
   await p.evaluate(`import('/src/audio/engine.ts').then(async (e) => { window.E = e; e.unlock(); e.playMusic('${song}'); })`);
   await p.waitForTimeout(2500);
   return { p, load: async () => (await c.send('WebAudio.getRealtimeData', { contextId: id as never })).realtimeData.renderCapacity * 100 };

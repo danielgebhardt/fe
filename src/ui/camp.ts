@@ -158,12 +158,13 @@ export function companyPage(app: App, g: Game, back: () => void) {
 export function towerPage(app: App, g: Game, p: Place, go: (id: string, picked: string[] | null) => void, back: () => void) {
   const won = (id: string) => g.done.includes(id),
     next = p.floors!.find((id) => !won(id)),
-    wants = p.higher?.needs.filter((id) => !won(id)) ?? [],
-    above = wants.length ? p.floors!.indexOf(p.higher!.floor) : 99;
+    /** what has to be won before the doors of this floor open */
+    wanted = (n: number) => (p.higher ?? []).filter((h) => n > p.floors!.indexOf(h.floor)).flatMap((h) => h.needs.filter((id) => !won(id)));
   const row = (id: string, n: number) => {
     const d = BATTLES[id]!,
       left = !!d.absent?.some((h) => g.lost.includes(h)), // whoever waits up there has come along, and has fallen since
-      shut = n > above || left,
+      wants = wanted(n),
+      shut = wants.length > 0 || left,
       open = !shut && (won(id) || id === next),
       why = left
         ? 'Nobody is waiting up here any more.'

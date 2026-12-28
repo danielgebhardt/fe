@@ -87,3 +87,20 @@ export function gooseFace(coat: Ramp, gray: Ramp): HTMLCanvasElement {
   );
   return p.done();
 }
+
+/** a crate of books, as it waits to be carried out */
+export function crateFace(): HTMLCanvasElement {
+  const p = new Pen();
+  // the books on top
+  p.form(shape('40,52! 58,48! 60,72! 42,74!'), 'crimson', { t: 3, sh: [3, 2] });
+  p.form(shape('58,42! 78,40! 79,72! 60,72!'), 'navy', { t: 3, sh: [3, 2] });
+  p.form(shape('79,50! 98,46! 100,72! 80,72!'), 'green', { t: 3, sh: [3, 2] });
+  p.form(shape('99,54! 116,56! 114,74! 100,72!'), 'gold', { t: 3, sh: [3, 2] });
+  // the box: boards, battens, a rope
+  p.form(shape('26,72! 134,72! 130,150! 30,150!'), 'wood', { t: 3, sh: [6, 4], li: [2, 3] });
+  for (const y of [90, 110, 130]) p.fill(shape(`28,${y}! 132,${y}! 132,${y + 1.4}! 28,${y + 1.4}!`), 'wood', 1);
+  for (const x of [28, 118]) p.form(shape(`${x},70! ${x + 14},70! ${x + 13},152! ${x + 1},152!`), 'timber', { t: 3, sh: [3, 2] });
+  p.form(shape('74,68! 86,68! 85,152! 75,152!'), 'linen', { t: 3, sh: [2, 2] });
+  p.form(shape('66,98 80,92 94,98 90,110 80,106 70,110'), 'linen', { t: 3, sh: [2, 2] });
+  return p.done();
+}

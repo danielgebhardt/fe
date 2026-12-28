@@ -4,7 +4,6 @@
  * Runs in the page: `e2e/closing.ts` says when.
  */
 import { decide, inTurn, type Plan } from './sim.ts';
-import { wise, type Pl } from '../tools/person.ts';
 import * as R from '../src/rules/battle.ts';
 import { expected } from '../src/rules/setup.ts';
 import { ROOM } from '../src/rules/supplies.ts';
@@ -15,7 +14,7 @@ import type { Battle, Unit } from '../src/rules/types.ts';
 import { repair, ways, type Game } from '../src/game/save.ts';
 import { KEY } from '../src/name.ts';
 import { OF_THEIR_OWN } from './parties.ts';
-import { spot, type View } from './robot.ts';
+import { careful, spot, type View } from './robot.ts';
 import { differs, letters, plain } from '../e2e/same.ts';
 
 /** the parts of a battle on the screen that a player on paper has to know about */
@@ -312,20 +311,6 @@ function blind(f: Fight): number | undefined {
 }
 const label = (e: HTMLElement) => e.textContent!.trim();
 const LEARNED = 4;
-/** the same move in the words of the simple player; what they have no word for is offered as a button and gets tapped by itself */
-const simple = ({ act: a, ...p }: Pl): Plan => ({
-  ...p,
-  act:
-    a.k === 'attack'
-      ? { k: 'attack', w: a.w!, v: a.v! }
-      : a.k === 'staff'
-        ? { k: 'staff', c: a.w!, v: a.v! }
-        : a.k === 'drink'
-          ? { k: 'drink', c: a.w! }
-          : a.k === 'feat'
-            ? { k: 'feat', f: a.f! }
-            : { k: 'wait' },
-});
 function battle(f: Fight): string {
   const b = f.b,
     acts = () => visible('.acts button').filter((e) => !e.classList.contains('off')),
@@ -354,12 +339,13 @@ function battle(f: Fight): string {
       return click(visible('#menu')[0]);
     }
     const left = b.units.filter((u) => u.side === 'player' && u.hp > 0 && !u.done && !u.carriedBy).sort(inTurn);
-    if (!left.length) return click(visible('#end')[0]);
+    // (nothing has come of a lot of taps: the turn is over)
+    if (!left.length || taps > 60) return click(visible('#end')[0]);
     if (luck() < 0.03) return click(visible('#end')[0]);
     // somebody who has lost a few times plays it safe
     const wild = Math.max(0, 0.5 - tries() * 0.1);
     // the simple player loses some battles again and again; whoever has lost `LEARNED` times plays like the careful one of `tools/person.ts`
-    const think = tries() < LEARNED ? decide : (c: Battle, v: Unit, pass: number) => simple(wise(c, v, pass));
+    const think = tries() < LEARNED ? decide : careful;
     let u = left[0]!;
     if (luck() < wild) {
       u = one(left);
@@ -405,6 +391,11 @@ function battle(f: Fight): string {
       by = (...t: string[]) => l.find((e) => t.includes(label(e))),
       first = by(
         'Read',
+        'Knock',
+        'Say the name',
+        'Call',
+        'Pull',
+        'Behind it',
         'Seize',
         'Speak',
         'Silence it',
@@ -423,7 +414,17 @@ function battle(f: Fight): string {
     plan = null;
     if (taps > 45) return click(by('Wait'));
     if (w && wants !== 'any') {
-      const e = first ?? (wants === 'attack' ? by('Attack') : wants === 'staff' ? by('Heal') : (by('Door', 'Break') ?? by('Wait'))); // (the player on paper needs a key for a door, and may have thrown it away)
+      const e =
+        first ??
+        (wants === 'attack'
+          ? by('Attack', 'Strike a sleeper')
+          : wants === 'staff'
+            ? by('Heal')
+            : w.act.k === 'feat' && w.act.f.k === 'lift'
+              ? by('Rescue')
+              : w.act.k === 'feat' && w.act.f.k === 'set'
+                ? by('Set down')
+                : (by('Door', 'Break') ?? by('Wait'))); // (the player on paper needs a key for a door, and may have thrown it away)
       if (wants === 'attack' && 'v' in w.act) target = w.act.v.id;
       if (w.act.k === 'drink' && !first) {
         sip = { at: f.plan!.u.items.indexOf(w.act.c), n: 0 };
@@ -457,7 +458,10 @@ function battle(f: Fight): string {
     return click(visible('#go')[0]);
   }
   if (f.state === 'drop') {
-    const [x, y] = one(f.dropSpots(f.plan!.u));
+    const g = f.b.goal,
+      all = f.dropSpots(f.plan!.u),
+      home = g.kind === 'bring' ? all.filter(([i, j]) => g.tiles.some(([p, q]) => p === i && q === j)) : [],
+      [x, y] = one(home.length ? home : all);
     tile(x, y);
     return 'sets down';
   }

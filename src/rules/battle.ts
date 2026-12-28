@@ -3,7 +3,9 @@ import { CLASSES, ITEMS, need, rankOf, STATS, TERRAIN, type Item, type Kind, typ
 import type { Battle, Carried, Side, Unit } from './types.ts';
 import { asleep, startle, struckDown } from './column.ts';
 import { gloomed } from './dark.ts';
+import { forsaken, grip, holding, lies, mended, spread } from './corners.ts';
 import { heir, scent, snatch } from './ground.ts';
+import { bereft, beside, found, freeze, pairs, reunions, snuffed, still, missed } from './names.ts';
 import { CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
 import { ROOM } from './supplies.ts';
@@ -95,7 +97,9 @@ export function reach(
       all.set(k, { cost: 0, from: null });
       open.push([0, ...unkey(b, k)]);
     }
-  const who = new Map<number, Unit>();
+  // whoever comes near one of the corners has one step left (a way that is only planned doesn't stop there)
+  const brake = o.steps === undefined ? grip(b, u, 'stop') : undefined,
+    who = new Map<number, Unit>();
   for (const v of b.units) if (v.hp > 0 && !v.carriedBy) who.set(key(b, v.x, v.y), v);
   while (open.length) {
     let bi = 0;
@@ -115,7 +119,8 @@ export function reach(
         v = who.get(k);
       if (v && foes(u, v) && !o.ignore) continue;
       const L = o.smash ? letter(b, nx, ny) : '',
-        nc = c + (L === 'B' ? 6 : L === 'b' ? 3 : terrain(b, nx, ny).cost[type]);
+        n = c + (L === 'B' ? 6 : L === 'b' ? 3 : terrain(b, nx, ny).cost[type]),
+        nc = brake?.has(k) && !brake.has(key(b, x, y)) ? Math.max(n, max - 1) : n;
       if (nc > max || (all.get(k)?.cost ?? Infinity) <= nc) continue;
       all.set(k, { cost: nc, from: key(b, x, y) });
       open.push([nc, nx, ny]);
@@ -197,6 +202,7 @@ function odds(b: Battle, u: Unit, w: Carried | undefined, v: Unit, vw: Carried |
     vi = vw && item(vw),
     can = !!i && inRange(i, d),
     tri = (b.rule === 'turned' ? -triangle(i, vi) || 0 : triangle(i, vi)) as -1 | 0 | 1,
+    much = b.rule === 'triple' ? tri * 3 : tri,
     eff = effective(i, v),
     as = speed(u, i),
     vas = speed(v, vi);
@@ -210,15 +216,18 @@ function odds(b: Battle, u: Unit, w: Carried | undefined, v: Unit, vw: Carried |
     !!i.pair && b.units.some((q) => q !== u && q.hp > 0 && !q.carriedBy && !foes(u, q) && dist(q, at) === 1 && q.items.some((c) => c.id === i.pair)) ? 1 : 0;
   const near = !!i.magic && !(i.kind === 'sword' && d === 1),
     wrank = i.kind !== 'use' && i.kind !== 'key' && rankOf(u.wexp[i.kind] ?? 0) === 'S';
-  const atk = stat(u, 'pow') + (i.mt! + tri) * (eff ? 3 : 1) + h.atk + both * PAIR.dmg,
+  const atk = stat(u, 'pow') + (i.mt! + much) * (eff ? 3 : 1) + h.atk + both * PAIR.dmg,
     def = (near ? stat(v, 'res') : stat(v, 'def')) + t.def + g.def;
-  const hit = i.hit! + stat(u, 'skl') * 2 + Math.floor(stat(u, 'lck') / 2) + tri * 15 + h.hit + both * PAIR.hit + (wrank ? 5 : 0),
+  const hit = i.hit! + stat(u, 'skl') * 2 + Math.floor(stat(u, 'lck') / 2) + much * 15 + h.hit + both * PAIR.hit + (wrank ? 5 : 0),
     avo = vas * 2 + stat(v, 'lck') + t.avo + g.avo;
   const crit = i.crit! + Math.floor(stat(u, 'skl') / 2) + (cls(u).crit ?? 0) + h.crit + (wrank ? 5 : 0) - stat(v, 'lck') - g.dodge;
-  const asleep = v.status?.some((s) => s.kind === 'sleep');
+  const asleep = v.status?.some((s) => s.kind === 'sleep'),
+    // somebody big stands in front of them, or this floor of the tower wants everybody to fight by themselves
+    half = shielded(b, v) || (b.rule === 'apart' && b.units.some((q) => q !== u && q.hp > 0 && !q.carriedBy && !foes(u, q) && dist(q, at) === 1)),
+    full = Math.max(0, atk - def);
   return {
-    dmg: v.iron || (i.kind === 'bow' && v.items.some((c) => item(c).id === 'thedoor')) ? 0 : Math.max(0, atk - def),
-    hit: asleep ? 100 : Math.min(100, Math.max(0, hit - avo)),
+    dmg: v.iron || (i.kind === 'bow' && v.items.some((c) => item(c).id === 'thedoor')) ? 0 : half ? Math.ceil(full / 2) : full,
+    hit: asleep || (b.rule === 'sure' && hit - avo > 0) ? 100 : Math.min(100, Math.max(0, hit - avo)),
     crit: Math.min(100, Math.max(0, crit)),
     times: (as - vas >= 4 ? 2 : 1) * (i.brave ? 2 : 1),
     can,
@@ -227,6 +236,12 @@ function odds(b: Battle, u: Unit, w: Carried | undefined, v: Unit, vw: Carried |
     as,
     weapon: w,
   };
+}
+/** somebody stands right beside the one who takes half of every blow for them */
+export function shielded(b: Battle, v: Unit): boolean {
+  const s = BATTLES[b.id]?.shield,
+    by = s && byId(b, s.by);
+  return !!by && by !== v && by.hp > 0 && !by.carriedBy && by.side === v.side && dist(by, v) <= s.range;
 }
 /** what a fight would look like, from a given tile */
 export function forecast(b: Battle, a: Unit, w: Carried, d: Unit, x = a.x, y = a.y): Forecast {
@@ -250,8 +265,9 @@ export function forecast(b: Battle, a: Unit, w: Carried, d: Unit, x = a.x, y = a
   const D = odds(b, d, dw, a, w, n, d.x, d.y);
   a.x = px;
   a.y = py;
-  // on some floors of the tower nobody strikes back, and nobody of the company lifts a hand against people who only do as they are told
-  if (b.rule === 'polite' || (a.home && d.side === 'player')) Object.assign(D, { can: false, dmg: 0, hit: 0, crit: 0, times: 0, tri: 0, eff: false });
+  // on some floors of the tower nobody strikes back, and nobody of the company lifts a hand against people who only do as they are told, or for whom somebody has come
+  if (b.rule === 'polite' || ((a.home || missed(b, a)) && d.side !== 'enemy'))
+    Object.assign(D, { can: false, dmg: 0, hit: 0, crit: 0, times: 0, tri: 0, eff: false });
   if (metBoss(b, a, d)) A.dmg = 0;
   return { a: A, d: D, dist: n };
 }
@@ -456,7 +472,7 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
     }
     if (v.hp <= 0) u.wins = (u.wins ?? 0) + 1;
     if (u.side !== 'player') continue;
-    const n = x && !slept ? expFor(u, v, dealt > 0, v.hp <= 0) : 0; // nobody learns anything from striking a sleeper
+    const n = !x || slept ? 0 : v.back ? 1 : expFor(u, v, dealt > 0, v.hp <= 0); // nobody learns anything from striking a sleeper, and little from somebody who gets up again and again
     const e = earn(b, u, n);
     if (e.exp || e.stored) out.exp.push({ id: u.id, n: e.exp, from: e.from, ...(e.stored && { stored: e.stored }) });
     if (e.up) out.ups.push(e.up);
@@ -525,6 +541,8 @@ export function fell(b: Battle, u: Unit) {
     c.carriedBy = undefined;
   }
   b.gone.push(u.id);
+  bereft(b, u);
+  lies(b, u);
 }
 
 /** how far the leader of a column holds those who walk in it */
@@ -733,6 +751,11 @@ export function drop(b: Battle, u: Unit, x: number, y: number) {
   v.x = x;
   v.y = y;
   v.done = true;
+  // put down where they wanted to be: that is the end of their way
+  const own = beside(b, v),
+    g = b.goal;
+  if (own) found(b, own, v);
+  else if (g.kind === 'bring' && v.side === 'ally' && v.to && g.tiles.some(([i, j]) => i === x && j === y)) depart(b, v);
   return v;
 }
 /** has something a thief could take, and isn't too fast for this one */
@@ -772,6 +795,10 @@ export type Dawn = {
   /** turns that one of two friends has been alone */ rage?: number;
   /** gets the paper everybody is after */ paper?: boolean;
   /** was told to act twice */ told?: boolean;
+  /** stood too long in the snow */ cold?: boolean;
+  /** was alone at the wrong corner */ alone?: boolean;
+  /** can't leave the tile this turn */ fixed?: boolean;
+  /** put out this lamp */ lamp?: [number, number];
 }[];
 /** walls, houses and thickets stop a look */
 export const blind = (b: Battle, x: number, y: number) =>
@@ -814,7 +841,7 @@ function widowed(b: Battle): Unit | undefined {
 }
 /** a piper lets somebody beside them who has finished act once more */
 export const canPlay = (u: Unit, v: Unit) =>
-  !!cls(u).plays && v !== u && v.side === u.side && v.hp > 0 && v.done && !v.carriedBy && !cls(v).plays && !asleep(v) && dist(u, v) === 1;
+  !!cls(u).plays && v !== u && v.side === u.side && v.hp > 0 && !v.held && v.done && !v.carriedBy && !cls(v).plays && !asleep(v) && dist(u, v) === 1;
 export function pipe(b: Battle, u: Unit, v: Unit): Earned {
   rested(v);
   grow(b, u.id, v.id, 1);
@@ -839,6 +866,7 @@ export function begin(b: Battle, side: Side): Dawn {
     breaking(b);
     for (const u of command(b)) out.push({ id: u.id, told: true });
     dive(b);
+    for (const n of freeze(b)) out.push({ ...n, cold: true });
   }
   if (side === 'player' && b.goal.kind === 'paper' && b.turn > 1) {
     const to = heir(b);
@@ -857,6 +885,20 @@ export function begin(b: Battle, side: Side): Dawn {
           u.hp -= n;
           if (n > 0) out.push({ id: u.id, hurt: n });
         }
+  }
+  if (side === 'enemy') {
+    const lamp = snuffed(b);
+    if (lamp) {
+      setLetter(b, ...lamp, 'R');
+      out.push({ id: BATTLES[b.id]!.snuffs!, lamp });
+    }
+    for (const u of b.units) {
+      const n = forsaken(b, u);
+      if (!n) continue;
+      u.hp -= n;
+      out.push({ id: u.id, hurt: n, alone: true });
+    }
+    out.push(...mended(b));
   }
   const alone = side === 'enemy' && widowed(b);
   if (alone && (alone.rage ?? 0) < RAGE.most) {
@@ -887,7 +929,11 @@ export function begin(b: Battle, side: Side): Dawn {
       if (u.status.some((s) => s.kind === 'sleep' && s.turns > 0)) u.done = true;
       u.status = u.status.filter((s) => s.turns > 0);
     }
-    if (u.carriedBy) u.done = true;
+    if (u.carriedBy || u.held) u.done = true;
+    else if (side === 'player' && grip(b, u, 'stand')?.has(key(b, u.x, u.y))) {
+      u.spent = movement(u);
+      out.push({ id: u.id, fixed: true });
+    }
   }
   return out;
 }
@@ -940,6 +986,18 @@ export function verdict(b: Battle): 'won' | 'lost' | undefined {
     if (burned(b) > g.most) return 'lost';
     if ((byId(b, g.id)?.hp ?? 0) <= 0) return 'won';
   }
+  if (g.kind === 'seize' && g.turns && b.turn > g.turns && !b.flags.seized) return 'lost';
+  if (g.kind === 'fetch' && g.who && b.read !== undefined && (byId(b, g.who)?.hp ?? 0) <= 0) return 'lost';
+  if (g.kind === 'meet') {
+    const { met, open } = reunions(b);
+    if (met + open < g.need || pairs(b).some((p) => p.state === 'lost' && g.must.includes(p.of.id))) return 'lost';
+    if (!open) return 'won';
+    if (b.turn > g.turns) return met >= g.need && !pairs(b).some((p) => p.state === 'open' && g.must.includes(p.of.id)) ? 'won' : 'lost';
+  }
+  if (g.kind === 'wake') {
+    if (!still(b).length && b.turn > 1) return 'won';
+    if (b.turn > g.turns) return 'lost';
+  }
   if (g.kind === 'bells' && !ringing(b).length) return 'won';
   if (g.kind === 'boats' && b.boats?.every((s) => s.still)) return 'won';
   if (g.kind === 'winch' && (b.wound ?? 0) >= g.need) return 'won';
@@ -982,6 +1040,7 @@ export function perfect(b: Battle): boolean {
   if (g.kind === 'moot') return wonOver(b).length === g.ids.length;
   if (g.kind === 'herd') return !away(b);
   if (g.kind === 'save') return !burned(b);
+  if (g.kind === 'meet') return pairs(b).every((p) => p.state === 'met');
   if (BATTLES[b.id]?.house) return !struckHome(b);
   return g.kind === 'paper'
     ? !b.units.some((u) => u.side === 'enemy' && u.hp <= 0 && !b.paper?.got.includes(u.id))
@@ -1018,7 +1077,12 @@ export const witnessed = (b: Battle): string[] => [
     : [...joins(BATTLES[b.id]!)].filter((id) => promised(b.id).includes(id) && b.units.some((u) => u.id === id && u.side === 'player' && u.hp <= 0))
   ).map((id) => `fell:${id}`),
   ...wonOver(b).map((id) => `lord:${id}`),
-  ...((b.goal.kind === 'bring' || b.goal.kind === 'free' || b.goal.kind === 'save' || BATTLES[b.id]?.house) && !perfect(b) ? ['broken'] : []),
+  ...pairs(b)
+    .filter((p) => p.state === 'met')
+    .map((p) => `found:${p.of.id}`),
+  ...((b.goal.kind === 'bring' || b.goal.kind === 'free' || b.goal.kind === 'save' || b.goal.kind === 'meet' || BATTLES[b.id]?.house) && !perfect(b)
+    ? ['broken']
+    : []),
 ];
 /** how it stands in a battle where something is counted */
 export function tally(b: Battle): string {
@@ -1066,6 +1130,19 @@ export function tally(b: Battle): string {
       s = BATTLES[b.id]?.spare ? struckOf(b) : 0;
     return `${n ? `${n} burned` : 'No house has burned'}${s ? `, ${s} of the garrison struck down` : ''}`;
   }
+  if (g.kind === 'seize' && g.turns) {
+    const n = g.turns - b.turn + 1;
+    return n > 1 ? `${n} turns left` : n === 1 ? 'This is the last turn!' : '';
+  }
+  if (g.kind === 'meet') {
+    const { met, open, lost } = reunions(b);
+    return `${met} of ${g.need} have found each other, ${open} on the way${lost ? `, ${lost} too late` : ''}`;
+  }
+  if (g.kind === 'wake') {
+    const n = still(b).length;
+    return n ? `${n} still stand${n === 1 ? 's' : ''} there` : 'Everybody is awake';
+  }
+  if (g.kind === 'corners') return spread(b) ? 'All four corners are held. Pull!' : `${holding(b)} of 4 corners held`;
   if (g.kind === 'winch') {
     const n = winds(b);
     return `${b.wound ?? 0} of ${g.need} turns of the winch${n ? ` (${n > 0 ? '+' : '−'}${Math.abs(n)} when this turn ends)` : ''}`;
@@ -1095,6 +1172,11 @@ export const gone = (b: Battle, u: Unit): boolean => u.carriedBy === OUT || (!!u
 /** the tiles this battle is about */
 export const spots = (g: Battle['goal']): [number, number][] =>
   'x' in g ? [[g.x, g.y]] : g.kind === 'leave' || g.kind === 'bring' || g.kind === 'winch' || g.kind === 'bells' || g.kind === 'herd' ? g.tiles : [];
+/** may this one leave here with what the company came for? The lead does, or the person it was about, once they have been found */
+export const mayGo = (b: Battle, u: Unit): boolean => {
+  const g = b.goal;
+  return g.kind === 'fetch' && b.read !== undefined && (g.who ? u.id === g.who : !!u.lead) && g.tiles.some(([x, y]) => x === u.x && y === u.y);
+};
 /** where somebody has been already: houses, villages and chests, as "x,y" */
 export const seen = (b: Battle) =>
   new Set(

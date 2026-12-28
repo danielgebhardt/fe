@@ -1,11 +1,12 @@
 /** Works songs out in a browser and says how loud each part is: `npx tsx tools/hear.ts [dir for wav files] [song...]` (needs `npm run dev`) */
+import { HOME } from '../e2e/browser.ts';
 import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 const [dir, ...names] = process.argv.slice(2),
   b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }),
   p = await b.newPage();
 await p.addInitScript('window.__name = (f) => f');
-await p.goto('http://localhost:5210/figures.html');
+await p.goto(`${HOME}/figures.html`);
 const all = names.length
   ? names
   : ((await p.evaluate(async () => Object.keys(((await import('/src/audio/songs.ts' as string)) as { SONGS: object }).SONGS))) as string[]);

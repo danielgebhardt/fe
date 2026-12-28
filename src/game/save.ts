@@ -6,7 +6,7 @@ import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
 import { ITEMS, CLASSES } from '../rules/data.ts';
-import { byBattle, latest, open, PLACES, promised, type Place } from '../story/route.ts';
+import { byBattle, latest, nextOf, open, PLACES, promised, type Place } from '../story/route.ts';
 export type Game = {
   v: 1;
   slot: number;
@@ -172,7 +172,12 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
     person(u, was);
     if (u.lord && !(Array.isArray(u.lord.heard) && typeof u.lord.words === 'number')) u.lord = was?.lord;
     if (was?.post) u.post = true; // (kept before 2026-12-28, the first men at a gate weren't counted among those who hold it)
-    if (u.side === 'player') joined(u);
+    if (u.side === 'player') {
+      const { held, frost } = u; // (these are only over when the battle is)
+      joined(u);
+      if (typeof held === 'number') u.held = held;
+      if (frost && typeof frost.n === 'number') u.frost = frost;
+    }
     // (kept before 2026-12-27, a battle didn't say who in it had come back)
     if (u.side === 'player' && BATTLES[b.id]!.returns && g.away.some((v) => v.id === u.id)) u.back = true;
   }
@@ -378,6 +383,8 @@ export const newcomers = (g: Game, id: string): string[] =>
 /** the places that can be gone to: a side battle about somebody waits while they are gone, for good or for now */
 export const ways = (g: Game): Place[] => {
   const missing = [...g.lost, ...g.away.map((u) => u.id)];
+  const now = nextOf(g.done);
+  if (now?.now) return [now];
   return PLACES.filter((p) => open(p, g.done, missing) && latest(p, g.done, missing) === p);
 };
 /** a battle is over: who comes home, and with what */
@@ -391,7 +398,7 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     sure = new Set(promised(b.id).filter((id) => !before.has(id)));
   const tale = !!BATTLES[b.id]!.guests; // it was only told: nobody of the company was in it
   for (const u of b.units) {
-    if (u.side !== 'player' || tale) continue;
+    if (u.side !== 'player' || tale || u.guest) continue;
     const v = structuredClone(u);
     if (b.aside?.[u.id]) v.items = b.aside[u.id]!.map((c) => ({ ...c }));
     v.hp = v.stats.hp;

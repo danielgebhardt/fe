@@ -7,10 +7,12 @@
 import { LATER_SCENES } from './scenes2.ts';
 import { PART_C_SCENES } from './scenes3.ts';
 import { PART_D_SCENES } from './scenes4.ts';
+import { PART_E_SCENES } from './scenes5.ts';
 export const SCENES: Record<string, string> = {
   ...LATER_SCENES,
   ...PART_C_SCENES,
   ...PART_D_SCENES,
+  ...PART_E_SCENES,
   // ================================================================ Prologue
   p0a: `
 bg H green morning

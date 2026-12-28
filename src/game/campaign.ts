@@ -27,6 +27,7 @@ import {
 } from './save.ts';
 import { bringIn, sendOut, sendRaw } from '../ui/transfer.ts';
 import { recall } from './said.ts';
+import { afterPages } from '../ui/after.ts';
 import { recapPage } from '../ui/help.ts';
 import { atHome } from '../story/script.ts';
 import { whyLost, witnessed } from '../rules/battle.ts';
@@ -440,9 +441,9 @@ export class Campaign {
     const gone = (p.leaves ?? []).filter((h) => CAST[h]);
     for (const h of gone) await notice(this.app, `${nameOf(h)} is no longer with the company. The things they carried are in the wagon.`);
     if (p.goods && p.battle) await notice(this.app, `The shops of ${place(p.id).name} are open to you now.`);
+    if (id === 'c26') await new Promise<void>((done) => afterPages(this.app, g, done));
     g.news = undefined;
     keep(g); // told to the end; whoever closes the game before that hears it again
-    if (!nextOf(g.done)) await notice(this.app, 'This is as far as the road goes for now. The story continues in the next part.');
   }
   private battle(g: Game, resume: boolean, picked: string[] | null = null): Promise<'on' | 'title'> {
     this.tell(g, true);

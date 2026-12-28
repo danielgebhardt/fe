@@ -1,11 +1,14 @@
 /** Plays a battle by tapping, as a person would, with the choices of the player on paper. Run in the page by tools/through.ts. */
-import { decide, inTurn } from './sim.ts';
-import * as R from '../src/rules/battle.ts';
+import { decide, inTurn, type Plan } from './sim.ts';
+import { wise, type Pl } from '../tools/person.ts';
+import { unseen } from '../src/rules/dark.ts';
+import type { Battle, Unit } from '../src/rules/types.ts';
 type Fight = import('../src/game/fight.ts').Fight;
 const shown = (q: string) => [...document.querySelectorAll<HTMLElement>(q)].filter((e) => !e.closest('.out')).pop();
 let stuck = 0,
   /** gets nowhere in this battle and begins it again */ anew = false,
   waited = 0,
+  /** defeats; from the third battle on the careful player taps instead of the simple one */ fell = 0,
   last = '';
 export type View = { tile: (sx: number, sy: number) => [number, number]; field: { land: { height: (x: number, y: number) => number } } };
 /** where on the screen a finger meets this tile: a little below the middle, or higher where the bank in front covers that (deep water) */
@@ -17,6 +20,22 @@ export function spot(stage: { screenAt: (x: number, y: number, h: number) => [nu
     });
   return at(f ?? 0.6);
 }
+/** the same move in the words of the simple player; what they have no word for is offered as a button and gets tapped by itself */
+const simple = ({ act: a, ...p }: Pl): Plan => ({
+  ...p,
+  act:
+    a.k === 'attack'
+      ? { k: 'attack', w: a.w!, v: a.v! }
+      : a.k === 'staff'
+        ? { k: 'staff', c: a.w!, v: a.v! }
+        : a.k === 'drink'
+          ? { k: 'drink', c: a.w! }
+          : a.k === 'feat'
+            ? { k: 'feat', f: a.f! }
+            : { k: 'wait' },
+});
+/** what the careful player of `tools/person.ts` would do */
+export const careful = (b: Battle, u: Unit, pass: number): Plan => simple(wise(b, u, pass));
 /** the next tap; says what it did */
 export function step(bn: { app: import('../src/game/app.ts').App; game: import('../src/game/campaign.ts').Campaign }): string {
   const veil = shown('.veil'),
@@ -42,12 +61,18 @@ export function step(bn: { app: import('../src/game/app.ts').App; game: import('
   if (veil && anew) {
     const yes = veil.querySelector<HTMLElement>('#yes');
     (yes ?? veil.querySelector<HTMLElement>('#again'))!.click();
-    if (yes) anew = false;
+    if (yes) {
+      anew = false;
+      fell++;
+    }
     return yes ? 'ANEW' : did('begins again');
   }
   if (veil) {
     const b = veil.querySelector<HTMLElement>('#yes, #retry, #battle, .ask .btn.main');
-    if (veil.querySelector('#retry')) return 'LOST';
+    if (veil.querySelector('#retry')) {
+      fell++;
+      return 'LOST';
+    }
     if (b) {
       b.click();
       return did(`button ${b.id}`);
@@ -93,18 +118,30 @@ export function step(bn: { app: import('../src/game/app.ts').App; game: import('
   if (F.state === 'aim') {
     const A = (f as unknown as { aim: { d: { id: string }; w: unknown } }).aim,
       w = want;
-    if (w && w.act.k !== 'wait' && 'v' in w.act && A.d.id !== w.act.v.id) {
+    // (the player on paper sees in the dark; on the screen it is somebody else then)
+    if (w && w.act.k !== 'wait' && 'v' in w.act && A.d.id !== w.act.v.id && !unseen(b).has(w.act.v.id)) {
       const v = w.act.v;
       tile(v.x, v.y);
     }
-    shown('#go')!.click();
+    const go = shown('#go');
+    if (!go) {
+      // nobody to strike from here after all
+      want = { ...w!, act: { k: 'wait' } };
+      shown('#back')?.click();
+      return did('no aim');
+    }
+    go.click();
     return did('go');
   }
-  const act = (t: string) => [...document.querySelectorAll<HTMLElement>('.acts button')].find((e) => e.textContent!.trim() === t);
+  const act = (t: string) => [...document.querySelectorAll<HTMLElement>('.acts button:not(.off)')].find((e) => e.textContent!.trim() === t);
   if (F.state === 'menu') {
     const w = want!;
     for (const t of [
       'Silence it',
+      'Say the name',
+      'Call',
+      'Pull',
+      'Knock',
       'Stop the barge',
       'Speak',
       'Persuade',
@@ -125,13 +162,28 @@ export function step(bn: { app: import('../src/game/app.ts').App; game: import('
         return did(t);
       }
     }
-    const e = w.act.k === 'attack' ? act('Attack') : w.act.k === 'staff' ? act('Heal') : null;
+    const e =
+      w.act.k === 'attack'
+        ? (act('Attack') ?? act('Strike a sleeper'))
+        : w.act.k === 'staff'
+          ? act('Heal')
+          : w.act.k === 'feat' && w.act.f.k === 'lift'
+            ? act('Rescue')
+            : w.act.k === 'feat' && w.act.f.k === 'set'
+              ? act('Set down')
+              : null;
     if (e) {
       e.click();
       return did(w.act.k);
     }
     act('Wait')!.click();
     return did(`wait ${who}`);
+  }
+  if (F.state === 'drop') {
+    const w = want!;
+    if (w.act.k === 'feat' && w.act.f.k === 'set') tile(w.act.f.x, w.act.f.y);
+    else shown('#back')!.click();
+    return did('sets down');
   }
   if (F.state === 'picked') {
     const b2 = shown('#back')!;
@@ -155,7 +207,7 @@ export function step(bn: { app: import('../src/game/app.ts').App; game: import('
     }
     for (let pass = 0; pass < 3; pass++)
       for (const u of open) {
-        const p = decide(b, u, pass);
+        const p = (fell < 2 ? decide : careful)(b, u, pass);
         if (pass < 2 && p.s < 0) continue;
         want = p;
         who = u.id;
@@ -172,4 +224,3 @@ export function step(bn: { app: import('../src/game/app.ts').App; game: import('
 }
 let want: ReturnType<typeof decide> | null = null,
   who = '';
-void R;

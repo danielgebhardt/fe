@@ -1,5 +1,5 @@
 /** What a picture costs: triangles, and milliseconds per frame without a graphics card, standing still and while the map is dragged (`npx tsx tools/cost.ts [maps… | world]`, needs `npm run dev`). Only good for comparing before and after. */
-import { launch } from '../e2e/browser.ts';
+import { HOME, launch } from '../e2e/browser.ts';
 const b = await launch();
 const maps = process.argv.slice(2);
 for (const m of maps.length ? maps : ['p0', 'c2', 'c6']) {
@@ -8,7 +8,7 @@ for (const m of maps.length ? maps : ['p0', 'c2', 'c6']) {
     (window as never as { __manual: boolean }).__manual = true;
   });
   const t0 = Date.now();
-  await p.goto(`http://localhost:5210/?${m === 'world' ? 'done=p0,c1,c2,c3,c4,c5,c6,c7,c8,c9' : `map=${m}&mid`}`);
+  await p.goto(`${HOME}/?${m === 'world' ? 'done=p0,c1,c2,c3,c4,c5,c6,c7,c8,c9' : `map=${m}&mid`}`);
   await p.waitForFunction('window.__bn?.ready');
   const ready = Date.now() - t0;
   const r = await p.evaluate(`(() => {

@@ -1,5 +1,5 @@
 /** Every text of the story in the speech box, on small screens: `npx tsx tools/speech.ts` lists those that don't fit (needs `npm run dev`; SPOILERS). */
-import { launch } from '../e2e/browser.ts';
+import { HOME, launch } from '../e2e/browser.ts';
 import { SCENES } from '../src/story/scenes.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
@@ -20,7 +20,7 @@ await Promise.all(
   (['360x640', '390x844', '412x892', '740x360'] as const).map(async (size) => {
     const [width, height] = size.split('x').map(Number) as [number, number],
       p = await b.newPage({ viewport: { width, height } });
-    await p.goto('http://localhost:5210/');
+    await p.goto(`${HOME}/`);
     await p.waitForFunction('window.__bn?.ready');
     await p.evaluate('document.fonts.ready');
     const over =

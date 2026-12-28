@@ -3205,3 +3205,65 @@ button.goal {
   font-size: 15px;
   color: #a5e08a;
 }
+/* what became of everybody */
+.after {
+  text-align: center;
+  width: min(460px, 100%);
+  height: min(720px, 100%);
+  display: flex;
+  flex-direction: column;
+}
+.after > * {
+  flex: none;
+}
+.after .keys {
+  margin-top: auto;
+}
+.after .who {
+  height: 210px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+}
+.after .who canvas {
+  height: 260px;
+  image-rendering: pixelated;
+}
+.after .who.gone canvas {
+  filter: grayscale(0.8) brightness(0.8);
+}
+.after h2 {
+  margin: 12px 0 8px;
+}
+.after p {
+  font: 500 19px/1.35 var(--serif);
+  text-align: left;
+  margin-bottom: 10px;
+}
+.after .tie {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.after .tie canvas {
+  width: 56px;
+  flex: none;
+}
+@media (max-height: 560px) {
+  .after {
+    width: min(760px, 100%);
+    display: block;
+  }
+  .after .who {
+    float: left;
+    width: 220px;
+    height: 180px;
+    margin-right: 14px;
+  }
+  .after h2 {
+    text-align: left;
+  }
+  .after .keys {
+    clear: both;
+  }
+}

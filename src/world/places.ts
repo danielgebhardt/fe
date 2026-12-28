@@ -4,7 +4,7 @@ import { DZ, type Lamp } from '../gfx/stage.ts';
 import { Mesh, newId, type Paint, type V3 } from '../gfx/mesh.ts';
 import type { Ramp } from '../gfx/palette.ts';
 import type { Grid } from './land.ts';
-import { gable, home, visited } from './houses.ts';
+import { gable, home, visited, snowed } from './houses.ts';
 
 type Smoke = [number, number, number][];
 const D = DZ; // how deep a tile is
@@ -654,6 +654,29 @@ export function lever(m: Mesh, x: number, y: number, z: number, turned: boolean)
     );
   }
   m.ball(x, cy, z + 0.14, 0.07, 0.07, 0.05, { ramp: 'iron', id, tone: 0.8 }, 7, 5);
+}
+/** a carpet on a tall frame, as they hang in a palace; it is pushed to one side once somebody has gone behind it */
+export function arras(m: Mesh, x: number, y: number, z: number, open: boolean) {
+  const id = newId(),
+    wd: Paint = { ramp: 'wood', id, tone: -0.3 },
+    cloth = newId(),
+    w = open ? 0.24 : 0.72,
+    cx = open ? x - 0.24 : x;
+  for (const s of [-1, 1]) {
+    m.box(x + s * 0.42, y, z, 0.07, 1.2, 0.08, wd);
+    m.box(x + s * 0.42, y, z, 0.12, 0.07, 0.34, wd);
+    m.ball(x + s * 0.42, y + 1.24, z, 0.05, 0.05, 0.05, { ramp: 'gold', id, tone: 0.6 }, 6, 4);
+  }
+  m.box(x, y + 1.12, z, 0.92, 0.06, 0.07, { ...wd, tone: 0.3 });
+  m.box(cx, y + 0.1, z + 0.02, w, 1.02, 0.05, { ramp: 'crimson', id: cloth, tone: -0.2 });
+  for (const h of [0.1, 0.98]) m.box(cx, y + h, z + 0.055, w, 0.09, 0.02, { ramp: 'gold', id: cloth, tone: 0 });
+  if (open) for (const q of [-0.07, 0.02]) m.box(cx + q, y + 0.12, z + 0.05, 0.03, 0.98, 0.02, { ramp: 'crimson', id: cloth, tone: -1.4 });
+  else {
+    // a tree with a bird on either side of it
+    m.box(cx, y + 0.34, z + 0.055, 0.05, 0.34, 0.02, { ramp: 'gold', id: cloth, tone: -0.4 });
+    m.ball(cx, y + 0.76, z + 0.05, 0.17, 0.14, 0.03, { ramp: 'olive', id: cloth, tone: 0.4 }, 8, 5);
+    for (const s of [-1, 1]) m.ball(cx + s * 0.22, y + 0.46, z + 0.05, 0.07, 0.05, 0.03, { ramp: 'linen', id: cloth, tone: 0.2 }, 6, 4);
+  }
 }
 /** somebody in old mail who sat down nine hundred years ago, hands on the knees, and is still waiting */
 export function seated(m: Mesh, x: number, y: number, z: number, k: number, n: number) {
@@ -1654,7 +1677,7 @@ export function chapel(m: Mesh, x: number, y: number, z: number) {
   m.ball(tx, y + h + 0.18, tz, 0.05, 0.06, 0.05, { ramp: 'iron', id: q }, 6, 4);
 }
 /** the houses of a town, wall to wall; `x`, `y` = a tile of the block, drawn by itself so that any shape of block works */
-export function townhouse(m: Mesh, rnd: Rnd, g: Grid, tx: number, ty: number, y: number, smoke: Smoke) {
+export function townhouse(m: Mesh, rnd: Rnd, g: Grid, tx: number, ty: number, y: number, smoke: Smoke, snow = false) {
   const is = (i: number, j: number) => g.at(tx + i, ty + j) === 'j',
     k = hash2(tx, ty, 31),
     front = !is(0, 1),
@@ -1668,6 +1691,7 @@ export function townhouse(m: Mesh, rnd: Rnd, g: Grid, tx: number, ty: number, y:
     w = 0.98;
   m.box(x, y - 0.1, z, w, h + 0.1, D * 0.92, { ramp: wall, pat: wall === 'stonewarm' ? 'masonry' : 'none', id });
   gable(m, x, y + h, z, w - 0.06, D * 0.86, 0.34 + k * 0.12, roof, id, { over: 0.05, pat: roof === 'thatch' ? 'thatch' : 'tiles' });
+  if (snow) snowed(m, x, y + h, z, w - 0.06, D * 0.86, 0.34 + k * 0.12, id);
   if (rnd() > 0.5) {
     const c = x + (rnd() - 0.5) * 0.5;
     m.box(c, y + h + 0.1, z - 0.1, 0.12, 0.42, 0.12, { ramp: 'stone', pat: 'masonry', id });

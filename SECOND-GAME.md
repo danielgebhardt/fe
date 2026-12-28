@@ -1,0 +1,45 @@
+# Starting a second game from this one
+
+Notes for whoever builds the next game of this kind (a sequel, a prequel or something else that looks and plays like Banneret). No plot in here. `CLAUDE.md` says how things work in detail; this file says what to take, what to leave, and what cost the most time to learn.
+
+## What is what
+| Part | For another game |
+|---|---|
+| `src/rules/` | Take as it is. Pure, no drawing, a battle is plain JSON. It reads battles, people and places from `src/story/` through a handful of imports (`BATTLES`, `CAST`, `byBattle`): those are the seam. |
+| `src/gfx/`, `src/world/`, `src/figure/`, `src/art/portrait/`, `src/audio/engine.ts` | Take. New grounds, houses and clothes are added beside the old ones. Songs belong to this game. |
+| `src/game/`, `src/ui/` | Take. Story comes in as ids only. A few texts name the lead or the banner (`ui/help.ts`, `ui/lessons.ts`): look for names there. |
+| `src/story/` | Leave, but copy its shape: `types` of `Def`, `Place`, `cast`, the script language and its reader (`script.ts`) are framework, everything in quotes is this story. |
+| `tests/`, `tools/`, `e2e/` | Take all of it, first of all. Most of it runs over whatever stands in `BATTLES`, `SCENES`, `CAST` and `PLACES`. Tests named after one chapter (`feats*.test.ts`) show how each rule is tested; their maps have to be replaced by small ones. |
+| Keys and caches | `banneret.*` and `banneret-*` stand in `name.ts`, `save.ts` and the service worker: another prefix, and never the same origin keys. |
+
+What would help before starting, and was left alone on purpose while this game is being played:
+1. Types of `Def`, `Foe`, `Place` and `Scene` moved from `src/story/` to `src/rules/`, so that the rules import no story at all and are given a book of battles instead.
+2. The lead's id (`tamsin`), the banner's effect and the one person who promotes without a crest as data of the game instead of names in the code.
+3. The rule tests on small maps of their own, not on chapters.
+
+## The order that worked
+1. The outline of the whole story and a table of all battles (goal, what is different, size) before chapter 1. No two battles with the same goal or the same trick next to each other.
+2. For every battle four answers, written down before its map: how it begins, the one thing that gets worse by the turn, whom the goal needs and what counts instead if that person is gone, and what has to have happened before.
+3. The rule and its small test, then the map, then the scenes, then the numbers.
+4. Parts of three to six chapters go live together, each after a review by somebody who hasn't built it.
+
+## What finds mistakes, by what it found
+- **Closing the game at every single moment** (`e2e/closing.ts`): anything shown before it is kept, or kept without being shown. Nothing else finds these. Build it with the first battle.
+- **A player who taps** (`tools/through.ts`, `tests/whim.ts`): a rule can be right on paper while no button leads to it. One chapter could be won by every paper player and by nobody on the screen.
+- **Whole games on paper** (`tools/person.ts`, `tools/classic.ts`): dead ends of small companies, levels that run away, gold that is worth nothing. A single battle tried with a made-up company shows none of that.
+- **Awkward companies** (`tests/parties.ts`): one person left, full bags, everything worn out, a game kept by an old version.
+- **Taking a rule out on purpose** and seeing whether a test notices. Most new rules went unnoticed the first time.
+- **Rules about all scenes** (`tests/cast.test.ts`, `tests/story.test.ts`, `tests/asked.test.ts`): nobody speaks who may have fallen, nobody is asked for something no battle writes down, every face that is asked for exists. A person who first appears under one id and joins under another can speak on after falling: give them one id from the start.
+- **A reader from outside** for story and balance: the builder doesn't see the gaps.
+
+## Lessons about difficulty
+- A person who likes the genre plays better than the best simple player on paper. Aim for 0.4 to 1.1 people down in a battle for the planner in `tools/person.ts`.
+- Levels alone change nearly nothing. What counts is how many foes strike in the same turn, from how far away they notice somebody, and what they carry.
+- Every battle needs an answer for a company of one to three people (`crowd`, `aid`), or Classic ends in a battle that can't be won. Taking foes out isn't always easier for a small company; measure it.
+- A paper player must not know more than the screen shows, or a battle in the dark looks easier than it is.
+- Weeks of play later somebody still has a save from the first day. Ids never change, new fields always have a default, and one kept game of every version stays in `tests/kept/`.
+
+## Lessons about the screen
+- Two marks on one tile: show both. What is used up looks used up. What will happen next turn is on the map a turn before.
+- If a player says that something can't be done, look at the screen first, not at the rules.
+- Look at every map, scene and page as a picture on a phone, also the ones that passed every test: missing backgrounds, empty faces and cut-off towers only show there.

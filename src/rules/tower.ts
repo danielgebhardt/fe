@@ -4,7 +4,7 @@ import { ITEMS } from './data.ts';
 import type { Battle, Carried, Unit } from './types.ts';
 import { canUse } from './battle.ts';
 
-export type Rule = 'far' | 'bare' | 'turned' | 'one' | 'polite' | 'falls' | 'mirror' | 'once';
+export type Rule = 'far' | 'bare' | 'turned' | 'one' | 'polite' | 'falls' | 'mirror' | 'once' | 'sure' | 'apart' | 'triple' | 'two';
 /** `sign` = what is written at the door, `short` = the reminder at the top of the screen */
 export const RULES: Record<Rule, { sign: string; short: string }> = {
   far: { sign: 'Only weapons that strike from two tiles away. Staves and bottles may come along, too.', short: 'Only weapons that strike from two tiles away' },
@@ -20,6 +20,13 @@ export const RULES: Record<Rule, { sign: string; short: string }> = {
     short: 'The floor falls away',
   },
   mirror: { sign: 'You fight yourselves. Everybody up there has put on your clothes and taken the same weapons.', short: 'You fight your own doubles' },
+  sure: { sign: 'Nobody ever misses up here. Every blow lands, yours and theirs.', short: 'Every blow lands' },
+  apart: {
+    sign: 'Everybody fights for themselves. Whoever attacks or strikes back with a friend right beside them does only half the damage. That goes for both sides.',
+    short: 'Beside a friend, blows do half the damage',
+  },
+  triple: { sign: 'The weapon triangle counts three times as much.', short: 'The weapon triangle counts triple' },
+  two: { sign: 'They come two by two. As soon as two of them have fallen, the next two come up the stairs.', short: 'They come two by two' },
   once: { sign: 'Everybody may attack Sir Percival once. A second attack does nothing to him.', short: 'Each of you may attack Sir Percival once' },
 };
 const tool = (i: Item) => i.kind !== 'use' && i.kind !== 'key';

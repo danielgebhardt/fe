@@ -2,7 +2,7 @@
  * How quickly a battle goes, by touch: how many taps an attack takes, also from another tile or with another weapon, and how long the same foes' turn lasts with every fight shown from the side and without;
  * what that turn brought is told in one go. `npx tsx e2e/pace.ts [360x640] [folder for pictures]` (needs `npm run dev`)
  */
-import { launch } from './browser.ts';
+import { HOME, launch } from './browser.ts';
 import { trial } from '../src/game/trial.ts';
 import { carried, start } from '../src/rules/setup.ts';
 import { terrain } from '../src/rules/battle.ts';
@@ -88,7 +88,7 @@ B.units[2]!.exp = 99;
 B.units[2]!.stats.hp = B.units[2]!.hp = 40;
 const levels = B.units[0]!.level + B.units[2]!.level;
 const open2 = async (scenes: unknown) => {
-  await p.goto('http://localhost:5210/src/name.ts');
+  await p.goto(`${HOME}/src/name.ts`);
   await p.evaluate(
     ([k, t, s, v]) => {
       for (const x of Object.keys(localStorage)) if (/save|stamp/.test(x)) localStorage.removeItem(x);
@@ -98,7 +98,7 @@ const open2 = async (scenes: unknown) => {
     },
     [`${KEY}.save1.v1`, JSON.stringify({ ...g, battle: B }), `${KEY}.settings.v1`, scenes === undefined ? '' : JSON.stringify({ scenes })],
   );
-  await p.goto('http://localhost:5210/');
+  await p.goto(`${HOME}/`);
   await p.waitForFunction('window.__bn?.ready');
   await go(0.8);
   await click('#continue');

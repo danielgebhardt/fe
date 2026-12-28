@@ -13,7 +13,8 @@ import { PLACES, byBattle } from '../src/story/route.ts';
 import { play } from './sim.ts';
 const WAY = ['p0', 'c1', 'c2', 'c3', 's2', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'],
   HIGH = [...WAY, 'c10', 'c11', 'c12', 'c13', 'c14', 'c15'],
-  game = (floor = 1) => ({ ...trial([...(floor > 4 ? HIGH : WAY)]), slot: 1 });
+  TOP = [...HIGH, 'c16', 'c17', 'c18', 'c19', 'c20', 'c21'],
+  game = (floor = 1) => ({ ...trial([...(floor > 8 ? TOP : floor > 4 ? HIGH : WAY)]), slot: 1 });
 const ids = (l: { id: string }[]) => l.map((c) => c.id);
 
 describe('the tower', () => {
@@ -84,7 +85,7 @@ describe('the tower', () => {
         expect(u.hp).toBe(u.stats.hp);
       }
       expect(g.co.gold).toBe(gold + d.gold!);
-      expect(ids(g.co.convoy)).toEqual([...ids(JSON.parse(wagon)), d.prize!.item]);
+      expect(ids(g.co.convoy)).toEqual([...ids(JSON.parse(wagon)), d.prize!.item, ...(d.prize!.also ? [d.prize!.also] : [])]);
       expect(item({ id: d.prize!.item, uses: 1 })).toBeTruthy();
       g.done.push(d.id);
       const again = start(d.id, g.co, null, 9),
@@ -92,7 +93,7 @@ describe('the tower', () => {
       expect(h.battle?.id).toBe(d.id);
       homecoming(g, again);
       expect(g.co.gold).toBe(gold + d.gold!);
-      expect(g.co.convoy.length).toBe(JSON.parse(wagon).length + 1);
+      expect(g.co.convoy.length).toBe(JSON.parse(wagon).length + (d.prize!.also ? 2 : 1));
     });
   it('lets nobody strike back on the fifth floor, on either side', () => {
     const b = start('t5', game(5).co, null, 1),

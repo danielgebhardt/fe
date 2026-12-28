@@ -24,6 +24,8 @@ import {
 import { ebb, floods, lasts, marked } from './ground.ts';
 import { asleep } from './column.ts';
 import { aloof, payday, prey } from './feats.ts';
+import { vacant } from './corners.ts';
+import { missed, sought } from './names.ts';
 import { BATTLES } from '../story/battles.ts';
 import type { Battle, Carried, Unit } from './types.ts';
 
@@ -37,6 +39,7 @@ export type Order = {
     | { kind: 'loot'; x: number; y: number }
     | { kind: 'smash'; x: number; y: number }
     | { kind: 'leave' }
+    | /** has found the one they came for */ { kind: 'meet'; target: string }
     | { kind: 'wait' };
 };
 
@@ -58,10 +61,10 @@ function worth(b: Battle, u: Unit, w: Carried, v: Unit, x: number, y: number): n
 }
 /** whom somebody would go for at all: lords who haven't made up their mind are left alone, except by those who came for them */
 const after = (b: Battle, u: Unit, v: Unit) => {
-  if (v.iron) return false;
+  if (v.iron || v.held || v.seeks === u.id) return false; // (nobody strikes somebody who only stands there, or their own mother)
   if (u.ai === 'halt') return v.side === 'ally';
-  if (v.id === BATTLES[b.id]?.life || aloof(v)) return !!u.hunts;
-  return u.hunts && u.boss ? prey(b, v) : u.side === 'enemy' || !v.home;
+  if (aloof(v) || (v.id === BATTLES[b.id]?.life && Object.values(BATTLES[b.id]!.foes).some((f) => f.hunts))) return !!u.hunts;
+  return u.hunts && u.boss ? prey(b, v) : u.side === 'enemy' || (!v.home && !missed(b, v));
 };
 function bestHit(b: Battle, u: Unit, stop: Reach): { s: number; o: Order } | null {
   let best: { s: number; o: Order } | null = null;
@@ -74,7 +77,8 @@ function bestHit(b: Battle, u: Unit, stop: Reach): { s: number; o: Order } | nul
       if (d > 3) continue;
       for (const w of ws) {
         if (!inRange(item(w), d)) continue;
-        const s = worth(b, u, w, v, x, y) - stop.get(k)!.cost * 0.02;
+        // (those who have only come to look for somebody are struck when nobody of the company is near)
+        const s = worth(b, u, w, v, x, y) - stop.get(k)!.cost * 0.02 - (v.seeks ? 45 : 0);
         if (!best || s > best.s) best = { s, o: { id: u.id, path: path(b, stop, x, y), act: { kind: 'attack', target: v.id, weapon: w } } };
       }
     }
@@ -172,9 +176,13 @@ function stroll(b: Battle, u: Unit, wait: Order): Order {
 }
 /** makes for a tile: walks on if there is a way, breaks a barricade that is in it, and hits whoever is beside the road */
 function seek(b: Battle, u: Unit, stop: Reach, hit: Order | null, wait: Order): Order {
-  const to = u.to!,
+  const to = vacant(b, u) ?? u.to!,
     goal = key(b, ...to);
-  if (stop.has(goal)) return { id: u.id, path: path(b, stop, ...to), act: { kind: 'wait' } };
+  if (stop.has(goal)) {
+    // whoever comes along to help holds the place and fights from there
+    const held = u.side === 'ally' ? bestHit(b, u, new Map([[goal, { cost: 0, from: null }]])) : null;
+    return { ...(held?.o ?? { id: u.id, act: { kind: 'wait' as const } }), path: path(b, stop, ...to) };
+  }
   const free = reach(b, u, { steps: 98, smash: true }).all,
     wide = free.has(goal) ? free : reach(b, u, { steps: 98, smash: true, ignore: true }).all;
   if (!wide.has(goal)) return hit ?? wait;
@@ -222,6 +230,17 @@ function flee(b: Battle, u: Unit, wait: Order): Order {
   return wait;
 }
 
+/** goes straight to the one they have come for, whoever is on the way */
+function search(b: Battle, u: Unit, wait: Order): Order {
+  const v = sought(b, u);
+  if (!v) return wait;
+  const stop = reach(b, u).stop,
+    near = [...stop.keys()].filter((k) => dist(v, { x: unkey(b, k)[0], y: unkey(b, k)[1] }) === 1).sort((p, q) => stop.get(p)!.cost - stop.get(q)!.cost)[0];
+  if (near !== undefined) return { id: u.id, path: path(b, stop, ...unkey(b, near)), act: { kind: 'meet', target: v.id } };
+  const p = toward(b, u, stop, [[v.x, v.y]]);
+  return p ? { id: u.id, path: p, act: { kind: 'wait' } } : wait;
+}
+
 /** this near somebody of the company makes her stand still */
 export const HALT = 2;
 /** somebody of the company stands in front of one who won't touch them */
@@ -235,6 +254,7 @@ export function think(b: Battle, u: Unit): Order {
   if (ai === 'flee') return flee(b, u, wait);
   if (ai === 'watch' && !b.flags.alarm) return wait;
   if (ai === 'halt' && halted(b, u)) return wait;
+  if (u.seeks) return search(b, u, wait);
   const full = reach(b, u).stop,
     stop: Reach = ai === 'hold' ? new Map([[key(b, u.x, u.y), { cost: 0, from: null }]]) : full;
   // healers look after their own first
@@ -344,10 +364,10 @@ export function ground(b: Battle, u: Unit): Reach {
   return u.paid || payday(b).has(u.id) ? walk(once.keys()) : once;
 }
 /** somebody who never strikes first, whoever is near: they only run, walk or stand there */
-export const meek = (u: Unit) => u.ai === 'none' || u.ai === 'flee' || u.ai === 'walk';
+export const meek = (u: Unit) => u.ai === 'none' || u.ai === 'flee' || u.ai === 'walk' || !!u.seeks;
 /** the tiles a unit could hit next turn */
 export function threat(b: Battle, u: Unit): Set<number> {
-  if (u.carriedBy || meek(u) || asleep(u) || aloof(u) || (u.hunts && u.boss) || (u.ai === 'halt' && halted(b, u))) return new Set(); // (one who only strikes at the lords is no danger to the company)
+  if (u.carriedBy || meek(u) || asleep(u) || aloof(u) || (u.hunts && u.boss && !BATTLES[b.id]?.quarry) || (u.ai === 'halt' && halted(b, u))) return new Set(); // (one who only strikes at the lords is no danger to the company)
   const out = new Set<number>(),
     r = [...ground(b, u).keys()],
     W = b.rows[0]!.length;

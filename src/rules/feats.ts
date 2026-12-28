@@ -1,7 +1,9 @@
 /** What single battles ask for that no other one does: bells, boats on a river, lords who listen, a winch, a household, men at a gate, a purse. */
 import { BATTLES, type Def } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
-import { byId, depart, dist, fell, key, setLetter, terrain, unitAt, cls, OUT, inside } from './battle.ts';
+import { byId, depart, dist, fell, key, setLetter, terrain, unitAt, cls, OUT, inside, canRescue, rescue, drop } from './battle.ts';
+import { cornersOf, holder, spread } from './corners.ts';
+import { canCall, canName, found, rouse } from './names.ts';
 import type { Battle, Unit } from './types.ts';
 
 // ------------------------------------------------------------------ bells
@@ -240,7 +242,7 @@ export const struckOf = (b: Battle): number =>
 
 // ------------------------------------------------------------------ whom some of them have come for
 /** those who `hunts` have come for this one: a lord at a moot, or the one whose life the battle is about */
-export const prey = (b: Battle, v: Unit) => !!v.lord || v.id === BATTLES[b.id]?.life;
+export const prey = (b: Battle, v: Unit) => !!v.lord || v.id === BATTLES[b.id]?.life || v.id === BATTLES[b.id]?.quarry;
 
 // ------------------------------------------------------------------ a line that breaks
 /** those who held it turn and walk */
@@ -360,7 +362,19 @@ export function again(u: Unit): boolean {
 }
 
 // ------------------------------------------------------------------ all of it, for whoever plays on paper
-export type Feat = { k: 'silence' } | { k: 'moor' } | { k: 'speak' } | { k: 'sway'; v: Unit } | { k: 'dismiss'; v: Unit } | { k: 'roll'; x: number; y: number };
+export type Feat =
+  | { k: 'name'; v: Unit }
+  | { k: 'call'; v: Unit }
+  | { k: 'pull' }
+  | /** picks up something that has to be brought away, and sets it down */ { k: 'lift'; v: Unit }
+  | { k: 'set'; x: number; y: number }
+  | /** stays on a corner */ { k: 'hold' }
+  | { k: 'silence' }
+  | { k: 'moor' }
+  | { k: 'speak' }
+  | { k: 'sway'; v: Unit }
+  | { k: 'dismiss'; v: Unit }
+  | { k: 'roll'; x: number; y: number };
 /** what somebody could do for the goal from a tile, besides fighting */
 export function featsAt(b: Battle, u: Unit, x: number, y: number): Feat[] {
   const g = b.goal,
@@ -369,10 +383,17 @@ export function featsAt(b: Battle, u: Unit, x: number, y: number): Feat[] {
   if (on(ringing(b))) out.push({ k: 'silence' });
   if (on(tillers(b))) out.push({ k: 'moor' });
   if (g.kind === 'moot' && u.lead && g.x === x && g.y === y && wonOver(b).length >= g.need) out.push({ k: 'speak' });
+  if (g.kind === 'corners' && u.lead && g.x === x && g.y === y && spread(b)) out.push({ k: 'pull' });
+  if (g.kind === 'corners' && !u.lead && u.side === 'player' && cornersOf(b).some((c) => c.at[0] === x && c.at[1] === y)) out.push({ k: 'hold' });
+  if (g.kind === 'bring' && u.carries)
+    for (const [i, j] of g.tiles) if (dist({ x: i, y: j }, { x, y }) === 1 && !unitAt(b, i, j)) out.push({ k: 'set', x: i, y: j });
   for (const [i, j] of piles(b, x, y)) if (rolls(b, i, j).hits.some((v) => v.side === 'enemy')) out.push({ k: 'roll', x: i, y: j });
   for (const v of b.units) {
     if (dist(v, { x, y }) !== 1) continue;
+    if (g.kind === 'bring' && cls(v).thing && canRescue(u, v)) out.push({ k: 'lift', v });
     if (canSway(b, u, v)) out.push({ k: 'sway', v });
+    if (canName(b, u, v)) out.push({ k: 'name', v });
+    if (canCall(b, u, v)) out.push({ k: 'call', v });
     if (canDismiss(b, { ...u, x, y }, v)) out.push({ k: 'dismiss', v });
   }
   return out;
@@ -380,7 +401,12 @@ export function featsAt(b: Battle, u: Unit, x: number, y: number): Feat[] {
 export function perform(b: Battle, u: Unit, f: Feat) {
   if (f.k === 'silence') b.flags[`seen:${u.x},${u.y}`] = true;
   else if (f.k === 'moor') moor(b, u.x, u.y);
-  else if (f.k === 'speak') b.flags.seized = true;
+  else if (f.k === 'speak' || f.k === 'pull') b.flags.seized = true;
+  else if (f.k === 'hold') return;
+  else if (f.k === 'lift') rescue(u, f.v);
+  else if (f.k === 'set') drop(b, u, f.x, f.y);
+  else if (f.k === 'name') found(b, f.v);
+  else if (f.k === 'call') rouse(b, u, f.v);
   else if (f.k === 'sway') sway(b, f.v, u.id);
   else if (f.k === 'roll') release(b, f.x, f.y);
   else depart(b, f.v);
@@ -394,6 +420,17 @@ export function calls(b: Battle, u: Unit): [number, number][] {
   if (g.kind === 'moot') {
     if (wonOver(b).length >= g.need) return u.lead ? [[g.x, g.y]] : [];
     return b.units.filter((v) => canSway(b, u, v)).map((v) => [v.x, v.y]);
+  }
+  if (g.kind === 'bring') {
+    if (u.carries) return g.tiles;
+    return b.units.filter((v) => cls(v).thing && canRescue(u, v)).map((v) => [v.x, v.y]);
+  }
+  if (g.kind === 'meet') return b.units.filter((v) => canName(b, u, v)).map((v) => [v.x, v.y]);
+  if (g.kind === 'wake') return b.units.filter((v) => canCall(b, u, v)).map((v) => [v.x, v.y]);
+  if (g.kind === 'corners') {
+    if (u.lead) return [[g.x, g.y]];
+    // (whoever holds a corner stays there)
+    return cornersOf(b).flatMap((c) => ((holder(b, c) ?? u) === u ? [c.at] : []));
   }
   return [];
 }

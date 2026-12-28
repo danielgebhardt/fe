@@ -1,5 +1,5 @@
 /** What the game costs while nobody needs anything from it: pictures a second, music that is turned off, and the world map, which is worked out beforehand. `npx tsx e2e/battery.ts` (needs `npm run dev`) */
-import { launch } from './browser.ts';
+import { HOME, launch } from './browser.ts';
 import { trial } from '../src/game/trial.ts';
 import { KEY } from '../src/name.ts';
 const b = await launch('--autoplay-policy=no-user-gesture-required');
@@ -14,12 +14,12 @@ const js = <T = unknown>(s: string) => p.evaluate(s) as Promise<T>,
 await p.addInitScript(
   `const A = AudioContext; window.AC = []; window.AudioContext = class extends A { constructor(o) { super(o); window.AC.push(this); } }; localStorage.setItem('${KEY}.taught.v1', '["wear","friends"]')`,
 );
-await p.goto('http://localhost:5210/src/name.ts');
+await p.goto(`${HOME}/src/name.ts`);
 await p.evaluate(
   ([k, t]) => localStorage.setItem(k!, t!),
   [`${KEY}.save1.v1`, JSON.stringify({ ...trial(['p0', 'c1', 'c2']), slot: 1, saved: Date.now(), news: undefined })],
 );
-await p.goto('http://localhost:5210/');
+await p.goto(`${HOME}/`);
 await p.waitForFunction('window.__bn?.ready');
 // this machine has no graphics card: only the pictures are counted, not drawn
 await js('(window.N = 0, __bn.app.stage.render = () => { N++; })');

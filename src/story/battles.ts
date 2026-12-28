@@ -6,9 +6,11 @@ import { CLASSES } from '../rules/data.ts';
 import type { Flow, Works } from '../rules/ground.ts';
 import type { Rule } from '../rules/tower.ts';
 import { paceOf, type Boats } from '../rules/feats.ts';
+import type { Corner } from '../rules/corners.ts';
 import { LATER } from './battles2.ts';
 import { PART_C } from './battles3.ts';
 import { PART_D } from './battles4.ts';
+import { PART_E } from './battles5.ts';
 import { FLOORS } from './tower.ts';
 
 /** a foe: class, level, what it carries (`!` in front = falls to whoever beats it) */
@@ -37,6 +39,8 @@ export type Foe = {
   clever?: boolean;
   home?: boolean;
   firm?: boolean;
+  /** the id of the one this person has come for */ seeks?: string;
+  /** the one of the company who knows this person's name */ heeds?: string;
 };
 /** somebody out of a tale: their look and face stand under their id with everybody else's */
 export type Guest = { name: string; cls: string; lv: number; items: string[]; lead?: boolean; plus?: Foe['plus'] };
@@ -44,6 +48,7 @@ export type Wave = {
   turn: number;
   /** comes once somebody who walks by themselves has got as far as this row, whatever turn it is */ past?: { id: string; y: number };
   /** counted from the turn on which the lead has read what she came for */ read?: boolean;
+  /** comes as soon as nobody of theirs is left, one of these waves after the other, whatever turn it is */ next?: boolean;
   who: [foe: string, x: number, y: number][];
   /** and these too, as long as the company isn't short of people (`few`) */ crowd?: [foe: string, x: number, y: number][];
   note?: string;
@@ -176,6 +181,26 @@ export type Def = {
     id: string;
     spots: [number, number][];
   };
+  /** somebody of another story who comes along in this battle only: led by the player, never one of the company. Those in `start` are there from the beginning, `finds` is met where the lead goes to */ along?: Record<
+    string,
+    Guest
+  >;
+  finds?: { id: string; at: [number, number]; /** what the button says */ word: string };
+  /** as long as this one stands, a lamp near the company goes out at the start of each of the others' turns */ snuffs?: string;
+  /** beside this one everybody else of theirs is only half as easy to hurt */ shield?: { by: string; range: number };
+  /** the one a leader who `hunts` has come for, and nobody else */ quarry?: string;
+  /** the floor doesn't fall away (`falls`), it catches fire */ burns?: boolean;
+  /** everybody of the company stands still from the beginning but the ones in `but`, and the first of `or` who is there, whose scene tells at the beginning how they got free; `last` hears nothing until all the others have been called */ held?: {
+    but: string[];
+    or: [who: string, scene: string][];
+    last: string;
+  };
+  /** whoever stands on one tile in the snow for longer than `from` turns loses health, more with every turn, unless a fire is near */ cold?: {
+    from: number;
+    hurt: number;
+  };
+  /** four corners, each with somebody who gets up again and a word that is a danger around it (`rules/corners.ts`) */ corners?: Corner[];
+  /** everybody else of the company comes on this turn */ rest?: { turn: number; at: [number, number][]; note: string };
   /** one foe that comes on and can't be stopped: the tiles it reaches next turn always show */ hunter?: string;
 };
 const brig = (lv: number, o: Partial<Foe> = {}): Foe => ({ cls: 'brigand', lv, items: ['ironaxe'], ...o });
@@ -1850,9 +1875,37 @@ add({
   ],
   quotes: {},
 });
-for (const d of [...LATER, ...PART_C, ...PART_D]) add(d);
+for (const d of [...LATER, ...PART_C, ...PART_D, ...PART_E]) add(d);
 for (const d of FLOORS) add(d);
-export const ORDER = ['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13', 'c14', 'c15', 'c16', 'c17', 'c18', 'c19', 'c20'];
+export const ORDER = [
+  'p0',
+  'c1',
+  'c2',
+  'c3',
+  'c4',
+  'c5',
+  'c6',
+  'c7',
+  'c8',
+  'c9',
+  'c10',
+  'c11',
+  'c12',
+  'c13',
+  'c14',
+  'c15',
+  'c16',
+  'c17',
+  'c18',
+  'c19',
+  'c20',
+  'c21',
+  'c22',
+  'c23',
+  'c24',
+  'c25',
+  'c26',
+];
 
 const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 /** how a battle works, with numbers as they are in this very battle: one that was kept by an older version may have others */

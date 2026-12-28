@@ -5,8 +5,9 @@ import { threat } from '../src/rules/ai.ts';
 import { aboard, arrivals, hero, joined, joins, start, type Company } from '../src/rules/setup.ts';
 import { BATTLES, type Def } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
+import { BOSSES } from '../src/story/looks.ts';
 import { byBattle, COMES as JOINS, promised, WHOLE } from '../src/story/route.ts';
-import { nameOf, voice } from '../src/story/people.ts';
+import { nameOf, PEOPLE, voice } from '../src/story/people.ts';
 import { SCENES } from '../src/story/scenes.ts';
 import { fresh, homecoming, told } from '../src/game/save.ts';
 import { atHome, company, linesFor, onField } from '../src/story/script.ts';
@@ -34,6 +35,10 @@ for (const d of Object.values(BATTLES)) {
             ]),
   );
   put(d.reads);
+  // names that are called, on the bridges and in the snow, and the corners of the cloth: whoever isn't there has somebody else to speak for them
+  if (d.goal.kind === 'meet') for (const s of ['c22m', 'c22r']) put(s, 'rhosyn');
+  for (const [id, s] of [...(d.held?.or ?? []), ...(d.held ? [[d.held.last, 'c25e'] as const] : [])]) put(s, id);
+  for (const k of d.corners ?? []) put(k.scene, 'osric');
   for (const w of d.waves ?? []) put(w.scene, ...w.who.map(([k]) => d.foes[k]?.hero ?? k));
   for (const t of d.talks ?? []) put(t.scene, t.a, t.b);
   for (const o of d.boats?.list ?? []) put(o.scene);
@@ -352,5 +357,12 @@ describe('when the captain of the Sworn falls', () => {
     const { f } = fell('c2', 'rusk');
     expect(f.dead).toEqual(['rusk']);
     expect(f.woke).toBeUndefined();
+  });
+});
+describe('faces', () => {
+  it('a face that a battle asks for has been painted', () => {
+    const asked = Object.values(BATTLES).flatMap((d) => Object.values(d.foes).flatMap((f) => [f.face, f.look].filter(Boolean).map((x) => `${d.id} ${x}`)));
+    expect(asked.length).toBeGreaterThan(20);
+    expect(asked.filter((x) => !/ villager|:/.test(x) && ![CAST, BOSSES, PEOPLE].some((of) => x.split(' ')[1]! in of))).toEqual([]);
   });
 });

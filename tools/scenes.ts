@@ -1,5 +1,5 @@
 /** One picture out of every scene: `npx tsx tools/scenes.ts <dir> [--size=] [--tap=3] p0a c1a ...` (needs `npm run dev`; SPOILERS) */
-import { launch } from '../e2e/browser.ts';
+import { HOME, launch } from '../e2e/browser.ts';
 const [dir, ...rest] = process.argv.slice(2),
   arg = (k: string, d: string) => rest.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d,
   ids = rest.filter((a) => !a.startsWith('--')),
@@ -15,7 +15,7 @@ await Promise.all(
       await p.addInitScript(() => {
         (window as never as { __manual: boolean }).__manual = true;
       });
-      await p.goto(`http://localhost:5210/?map=p0&scene=${id}`);
+      await p.goto(`${HOME}/?map=p0&scene=${id}`);
       await p.waitForFunction('window.__bn?.ready');
       const go = (n: number) =>
         p.evaluate(async (k) => {

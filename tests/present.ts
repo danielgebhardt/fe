@@ -12,7 +12,11 @@ export const NOT_YET = new Map<string, string[]>();
 for (const d of Object.values(BATTLES))
   for (const id of d.then?.filter((q) => d.absent?.includes(q)) ?? []) {
     const p = byBattle(d.id)!,
-      way = [...p.needs, ...(p.floors ? p.floors.slice(0, p.floors.indexOf(d.id) + 1) : [d.id]), ...(p.higher?.needs ?? [])];
+      way = [
+        ...p.needs,
+        ...(p.floors ? p.floors.slice(0, p.floors.indexOf(d.id) + 1) : [d.id]),
+        ...(p.higher ?? []).filter((h) => p.floors!.indexOf(d.id) >= p.floors!.indexOf(h.floor)).flatMap((h) => h.needs),
+      ];
     for (const q of way)
       for (const s of [BATTLES[q]?.before, ...(q === d.id ? [] : [BATTLES[q]?.after])]) if (s) NOT_YET.set(s, [...(NOT_YET.get(s) ?? []), id]);
   }
