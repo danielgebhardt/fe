@@ -13,7 +13,8 @@ import { PLACES, byBattle } from '../src/story/route.ts';
 import { play } from './sim.ts';
 const WAY = ['p0', 'c1', 'c2', 'c3', 's2', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'],
   HIGH = [...WAY, 'c10', 'c11', 'c12', 'c13', 'c14', 'c15'],
-  game = (floor = 1) => ({ ...trial([...(floor > 4 ? HIGH : WAY)]), slot: 1 });
+  TOP = [...HIGH, 'c16', 'c17', 'c18', 'c19', 'c20', 'c21'],
+  game = (floor = 1) => ({ ...trial([...(floor > 8 ? TOP : floor > 4 ? HIGH : WAY)]), slot: 1 });
 const ids = (l: { id: string }[]) => l.map((c) => c.id);
 
 describe('the tower', () => {
@@ -84,7 +85,7 @@ describe('the tower', () => {
         expect(u.hp).toBe(u.stats.hp);
       }
       expect(g.co.gold).toBe(gold + d.gold!);
-      expect(ids(g.co.convoy)).toEqual([...ids(JSON.parse(wagon)), d.prize!.item]);
+      expect(ids(g.co.convoy)).toEqual([...ids(JSON.parse(wagon)), d.prize!.item, ...(d.prize!.also ? [d.prize!.also] : [])]);
       expect(item({ id: d.prize!.item, uses: 1 })).toBeTruthy();
       g.done.push(d.id);
       const again = start(d.id, g.co, null, 9),
@@ -92,7 +93,7 @@ describe('the tower', () => {
       expect(h.battle?.id).toBe(d.id);
       homecoming(g, again);
       expect(g.co.gold).toBe(gold + d.gold!);
-      expect(g.co.convoy.length).toBe(JSON.parse(wagon).length + 1);
+      expect(g.co.convoy.length).toBe(JSON.parse(wagon).length + (d.prize!.also ? 2 : 1));
     });
   it('lets nobody strike back on the fifth floor, on either side', () => {
     const b = start('t5', game(5).co, null, 1),
@@ -110,6 +111,50 @@ describe('the tower', () => {
       expect(forecast(b, a, a.items[0]!, d).d.can).toBe(true);
       b.rule = 'polite';
     }
+  });
+  it('lets every blow land on the ninth, counts neighbors on the tenth and the triangle threefold on the eleventh', () => {
+    const two = (floor: number) => {
+      const g = game(floor),
+        b = start(`t${floor}`, g.co, null, 3),
+        u = b.units.find((q) => q.side === 'player' && q.items.some((c) => item(c).kind === 'sword' && !item(c).range?.includes(2)))!,
+        v = b.units.find((q) => q.side === 'enemy' && q.items[0] && item(q.items[0]).range?.[0] === 1)!,
+        w = u.items.find((c) => item(c).kind === 'sword')!;
+      b.units = b.units.filter((q) => q === u || q === v || q === mate);
+      Object.assign(u, { x: 8, y: 8 });
+      Object.assign(v, { x: 8, y: 7 });
+      return { b, u, v, w };
+    };
+    let mate: Unit | undefined;
+    // the ninth: whatever could land at all, lands
+    const a = two(9);
+    a.v.stats.spd = 25;
+    const plain = { ...a.b, rule: undefined };
+    expect(forecast(plain, a.u, a.w, a.v).a.hit).toBeLessThan(100);
+    expect(forecast(a.b, a.u, a.w, a.v).a.hit).toBe(100);
+    expect(forecast(a.b, a.u, a.w, a.v).d.hit).toBe(100);
+    // the tenth: with a friend beside them they do half of it, whoever attacks
+    const c = two(10);
+    c.u.stats.pow = 40;
+    c.v.stats.pow = 40;
+    const full = forecast(c.b, c.u, c.w, c.v);
+    mate = { ...structuredClone(c.u), id: 'mate', x: 7, y: 8 };
+    c.b.units.push(mate);
+    const beside = forecast(c.b, c.u, c.w, c.v);
+    expect([beside.a.dmg, beside.d.dmg]).toEqual([Math.ceil(full.a.dmg / 2), full.d.dmg]);
+    mate.x = 6;
+    expect(forecast(c.b, c.u, c.w, c.v).a.dmg).toBe(full.a.dmg);
+    Object.assign(mate, { side: 'enemy', x: 7, y: 7 });
+    expect(forecast(c.b, c.u, c.w, c.v).d.dmg).toBe(Math.ceil(full.d.dmg / 2));
+    // the eleventh
+    const e = two(11);
+    e.v.items = [{ id: 'ironaxe', uses: 40 }];
+    Object.assign(e.v.stats, { spd: 20, def: 0 });
+    e.u.stats.skl = 0;
+    const once = forecast({ ...e.b, rule: undefined }, e.u, e.w, e.v).a,
+      thrice = forecast(e.b, e.u, e.w, e.v).a;
+    expect(once.tri).toBe(1);
+    expect(thrice.dmg - once.dmg).toBe(2);
+    expect(thrice.hit - once.hit).toBeGreaterThan(0);
   });
   it('takes the floor away from the edges on the sixth: shown a turn before, never under anybody for good, and enough of it stays', () => {
     const b = start('t6', game(6).co, null, 1);

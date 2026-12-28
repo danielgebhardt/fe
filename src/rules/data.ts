@@ -82,6 +82,8 @@ export const TERRAIN: Record<string, Terrain> = {
   I: T('Sunken ferry', 0, 0, X, X, X, X, X, { see: true }),
   '%': T('Table', 0, 0, X, X, X, X, X, { see: true }),
   '&': T('Log pile', 0, 0, X, X, X, X, X, { see: true }),
+  '!': T('Fire', 0, 0, X, X, X, X, X),
+  $: T('The First Banner', 0, 0, 1, 1, 1, 1, 1),
   L: T("Lord's tent", 2, 10, 1, 1, 1, 1, 1, { heal: 10 }),
 };
 
@@ -240,6 +242,21 @@ W('rosamundold', "Rosamund's Sword", 'sword', 'D', 13, 95, 10, 5, R1, 40, 0, 'It
 W('poacherbow', "Poacher's Bow", 'bow', 'C', 11, 80, 10, 7, [2, 3], 40, 7000, 'It reaches as far as the old oak, three tiles. Strong against fliers.', {
   eff: ['fly'],
 });
+W('candlelight', 'Candlelight', 'light', 'C', 11, 95, 10, 6, R12, 35, 9000, 'Somebody wrote it down who had to read at night. It is very hard to blow out.', {
+  magic: true,
+  look: 'light',
+});
+W('marginalia', 'Marginalia', 'anima', 'C', 7, 85, 10, 7, R12, 30, 9000, 'A note at the edge of another spell. Whoever attacks with it strikes twice.', {
+  magic: true,
+  brave: true,
+  look: 'bolt',
+});
+W('curtainrod', 'Curtain Rod', 'lance', 'D', 12, 85, 10, 10, R1, 40, 9500, 'It is from the palace, and it is made of solid steel. Strong against fliers.', {
+  eff: ['fly'],
+});
+W('pieknife', 'Pie Knife', 'sword', 'E', 6, 100, 15, 2, R1, 45, 7000, 'It has been sharpened a great deal. Whoever attacks with it strikes twice.', {
+  brave: true,
+});
 W('pan', 'Frying Pan', 'axe', 'E', 4, 75, 0, 6, R1, 60, 40, 'It was made for eggs.');
 W('beak', 'Beak', 'axe', 'E', 9, 95, 10, 2, R1, 99, 0, 'It looks harmless on a pond.', { lasting: true, look: 'teeth' });
 W('wingbeat', 'Wingbeat', 'axe', 'E', 6, 80, 0, 4, [1, 2], 99, 0, 'It throws a lot of water, and most of it hits.', { lasting: true, look: 'teeth' });
@@ -321,6 +338,7 @@ export type Class = {
   power: number;
   canto?: boolean;
   /** lets somebody beside them act once more */ plays?: boolean;
+  /** not a person: it is carried, and fire is the end of it */ thing?: boolean;
   steal?: boolean;
   lock?: boolean;
   magic?: boolean;
@@ -714,6 +732,16 @@ C(
 );
 C('cart', 'Cart', 1, 5, 'foot', {}, [30, 0, 0, 1, 0, 8, 5, 20], [80, 0, 0, 10, 20, 25, 20, 0], "A pony cart. It finds its own way and doesn't fight.", {
   power: 1,
+});
+C('townsfolk', 'Townsperson', 1, 4, 'foot', {}, [20, 0, 1, 3, 4, 3, 2, 6], [60, 0, 10, 20, 30, 20, 20, 0], 'Somebody with a name on a piece of paper.', {
+  power: 1,
+});
+C('king', 'King', 1, 5, 'foot', {}, [18, 1, 3, 7, 8, 2, 4, 3], [50, 10, 30, 50, 50, 15, 30, 0], 'Ten years old. Remembers what everybody is called.', {
+  power: 1,
+});
+C('crate', 'Crate of Books', 1, 0, 'foot', {}, [20, 0, 0, 0, 0, 0, 0, 7], [0, 0, 0, 0, 0, 0, 0, 0], 'Heavy, and it burns well. Somebody has to carry it.', {
+  power: 1,
+  thing: true,
 });
 C('hound', 'Hound', 1, 7, 'hound', { sword: 1 }, [16, 4, 5, 8, 0, 2, 0, 5], [60, 35, 45, 50, 20, 12, 10, 0], 'Runs through a forest as if it were a meadow.', {
   power: 2,

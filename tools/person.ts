@@ -2,6 +2,7 @@
  * A person on paper: plays battles and whole games with the live rules (houses, chests, keys, canto, shops, crests, friends, homecoming, wear).
  * Four of them (`KIND`): careful, plain, careless, and a planner who tries several ways to play each turn. `tests/sim.ts` is the small one that only fights.
  */
+import { spread } from '../src/rules/corners.ts';
 import {
   armed,
   batter,
@@ -25,6 +26,7 @@ import {
   item,
   key,
   letter,
+  mayGo,
   movement,
   path,
   pens,
@@ -49,12 +51,14 @@ import { call, coming, heir, pull, shift, smash } from '../src/rules/ground.ts';
 import { again, burned, calls, escape, featsAt, perform, type Feat } from '../src/rules/feats.ts';
 import { FLOORS } from '../src/story/tower.ts';
 import { BATTLES } from '../src/story/battles.ts';
-import { arrivals, carried, hero, hurt, joined, joins, returning, seats, start, type Company } from '../src/rules/setup.ts';
+import { found, pairs } from '../src/rules/names.ts';
+import { arrivals, carried, hero, hurt, joined, joins, reads, returning, seats, start, type Company } from '../src/rules/setup.ts';
 import { homecoming, fresh, newcomers, part, raise, reunited, type Game } from '../src/game/save.ts';
 import { PLACES, byBattle, WHOLE } from '../src/story/route.ts';
 import { BONDS, CAST } from '../src/story/cast.ts';
 import { ITEMS, CLASSES } from '../src/rules/data.ts';
 import { suggest } from '../src/rules/suggest.ts';
+import { unseen } from '../src/rules/dark.ts';
 import { useful } from '../src/rules/tower.ts';
 import type { Battle, Carried, Unit } from '../src/rules/types.ts';
 export { BATTLES, WHOLE, ITEMS, CLASSES, CAST };
@@ -71,6 +75,7 @@ export type W = {
   pick: 'strong' | 'first';
   plan?: number;
   heal: number;
+  /** nobody is promoted before this level (10 is the earliest) */ crest?: number;
 };
 export const KIND: Record<string, W> = {
   careful: { name: 'careful', fear: 1, counter: 0.8, leadFear: 2.2, hurry: 1.2, greed: 1, pot: 0.5, canto: true, shop: 'good', pick: 'strong', heal: 1 },
@@ -140,20 +145,28 @@ const D4 = [
   [-1, 0],
 ] as const;
 /** what one has come for may stand behind a locked door: then it is broken down, key or not */
-const besieged = (b: Battle) => b.goal.kind === 'seize' || (b.goal.kind === 'boss' && !!(BATTLES[b.id]!.post ?? BATTLES[b.id]!.house));
+const besieged = (b: Battle) =>
+  b.goal.kind === 'seize' || (b.goal.kind === 'fetch' && b.read !== undefined) || (b.goal.kind === 'boss' && !!(BATTLES[b.id]!.post ?? BATTLES[b.id]!.house));
 const hasKey = (u: Unit, what: 'D' | 'X') =>
   u.cls === 'rogue' || u.items.some((i) => (i.id === 'lockpick' && canUse(u, item(i))) || i.id === (what === 'D' ? 'doorkey' : 'chestkey'));
 function field(b: Battle, type: string, goals: [number, number][], doors: boolean): Float64Array {
   const w = b.rows[0]!.length,
     h = b.rows.length,
     d = new Float64Array(w * h).fill(999),
-    q: number[] = [];
+    q: number[] = [],
+    D = BATTLES[b.id]!,
+    planks =
+      D.flow?.kind === 'planks'
+        ? [D.rows, D.flow.rows].flatMap((m) => m.flatMap((r, y) => [...r].flatMap((c, x) => ('=|'.includes(c) ? [`${x},${y}`] : []))))
+        : undefined;
   const cost = (x: number, y: number) => {
     const l = b.rows[y]![x]!;
     if (l === 'D') return doors ? 3 : 999;
     if (l === 'G') return 2;
     if (l === 'B' || l === 'b') return 999;
     const c = terrain(b, x, y).cost[type as 'foot'];
+    // (planks that lie there every other time are a way as well)
+    if (c >= 90 && planks?.includes(`${x},${y}`)) return 2;
     return c >= 90 ? 999 : c;
   };
   for (const [x, y] of goals) {
@@ -199,6 +212,7 @@ class Mind {
   foesT: { u: Unit; t: Set<number> }[];
   wet: Set<number>;
   seen: Set<number>;
+  /** who stands in the dark: nobody on paper knows more about them than somebody in front of the screen does */ hid: Set<string>;
   doors: boolean;
   keys: boolean;
   d;
@@ -209,8 +223,11 @@ class Mind {
     public w: W,
   ) {
     this.d = BATTLES[b.id]!;
+    // nobody waits for ever: from the twelfth turn on even the careful one dares more and more
+    if (b.turn > 12) this.w = { ...w, fear: w.fear / (1 + (b.turn - 12) * 0.25) };
+    this.hid = unseen(b);
     this.foesT = b.units
-      .filter((u) => u.side === 'enemy' && u.hp > 0 && u.ai !== 'none' && !asleep(u) && !(u.ai === 'watch' && !b.flags.alarm))
+      .filter((u) => u.side === 'enemy' && u.hp > 0 && !this.hid.has(u.id) && u.ai !== 'none' && !asleep(u) && !(u.ai === 'watch' && !b.flags.alarm))
       .map((u) => ({ u, t: threat(b, u) }));
     this.wet = new Set(
       coming(b)
@@ -272,9 +289,12 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
     out = !!fetch && b.read !== undefined,
     leave = g.kind === 'leave' || out,
     seize = g.kind === 'seize' ? g : null,
-    bossDead = !b.units.some((v) => v.boss && v.hp > 0),
+    bossDead = !b.units.some((v) => v.boss && v.hp > 0) || !!seize?.turns,
+    goes = out && fetch?.who ? u.id === fetch.who : u.lead,
+    wanted = new Set(pairs(b).map((p) => p.of.id)),
     carts = g.kind === 'bring' ? b.units.filter((v) => v.side === 'ally' && v.hp > 0 && !v.carriedBy) : [];
-  const lives = d.life ? byId(b, d.life) : undefined,
+  // (one who walks about with the company is looked after by whoever is near, and only as long as there are foes)
+  const lives = d.life && b.units.some((v) => v.side === 'enemy' && v.hp > 0) && !(g.kind === 'corners' && (u.lead || spread(b))) ? byId(b, d.life) : undefined,
     halts = b.units.find((v) => v.ai === 'halt');
   const near = b.units.filter((v) => v.side === 'player' && v.hp > 0 && !v.carriedBy && v !== u),
     memo = new Map<number, number>();
@@ -284,7 +304,7 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
     let e = memo.get(k);
     if (e === undefined) {
       const q = M.risk(u, x, y),
-        m = u.lead ? w.leadFear : 1;
+        m = u.lead || u.guest ? w.leadFear : 1;
       e = (q >= u.hp * 0.85 ? 60 * m + (q - u.hp * 0.85) * 2 : q * 0.8 * m * (0.5 + 0.8 * (1 - (u.hp - q) / u.stats.hp))) * w.fear;
       memo.set(k, e);
     }
@@ -307,7 +327,9 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
     );
   };
   const exits = leave ? M.far(u, 'exit', () => (fetch ? fetch.tiles : spots(g))) : null;
-  const foesHere = b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy && !v.iron && !v.home && !asleep(v)),
+  // (the way leads toward all of them, as one looks for people in the dark; what is weighed and struck are those who can be seen)
+  const foesAll = b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy && !v.iron && !v.home && !wanted.has(v.id) && !asleep(v)),
+    foesHere = foesAll.filter((v) => !M.hid.has(v.id)),
     wants = calls(b, u),
     herd = g.kind === 'herd' ? foesHere.filter((v) => v.ai === 'flee') : [];
   // with up to three people left nobody can be spared for foes or houses while a barge is adrift or a door has to be held
@@ -331,9 +353,9 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
   } else if (wants.length) {
     // everybody goes for the nearest of these, and clears the way to it
     aimF = M.far(u, `calls${wants.map(([x, y]) => `${x},${y}`).join(' ')}`, () => wants);
-    if (g.kind !== 'winch' && !(g.kind === 'moot' && u.lead)) {
+    if (g.kind !== 'winch' && !(g.kind === 'moot' && u.lead) && !(u.lead && spread(b)) && foesAll.some(strikes)) {
       aim2 = aimF;
-      aimF = M.far(u, 'foe', () => foesHere.filter((v) => strikes(v)).map((v) => [v.x, v.y]));
+      aimF = M.far(u, 'foe', () => foesAll.filter((v) => strikes(v)).map((v) => [v.x, v.y]));
     }
     // they wait on a landing for the next barge, and nobody runs along behind the last one
     if (last || (g.kind === 'boats' && adrift === 1 && b.boats!.every((q) => q.y !== undefined)))
@@ -351,13 +373,13 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
     aimF = M.far(u, 'seat', () => [[fetch.x, fetch.y]]);
     if (!u.lead) {
       aim2 = aimF;
-      aimF = M.far(u, 'foe', () => foesHere.map((v) => [v.x, v.y]));
+      aimF = M.far(u, 'foe', () => foesAll.map((v) => [v.x, v.y]));
     }
   } else if (tag === 'seat') aimF = M.far(u, 'seat', () => [[seize!.x, seize!.y]]);
   else if (!hold && !leave) {
-    const awake = foesHere.filter((v) => strikes(v));
+    const awake = foesAll.filter((v) => strikes(v));
     aimF = M.far(u, 'foe', () => awake.map((v) => [v.x, v.y]));
-    const boss = foesHere.find((v) => v.boss);
+    const boss = foesAll.find((v) => v.boss);
     if (boss && (seize || g.kind === 'boss' || g.kind === 'save')) aim2 = M.far(u, 'boss', () => [[boss.x, boss.y]]);
   }
   const things: [number, number][] = [];
@@ -369,7 +391,8 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
         if ('HVQ'.includes(letter(b, x, y))) things.push([x, y]);
       }
   }
-  const force = (!M.keys || g.kind === 'boss') && besieged(b) && weapons(u).length > 0,
+  // whoever stands right before a door strikes it, also when somebody else has the key: they may be standing in that one's way
+  const force = (!M.keys || g.kind === 'boss' || D4.some(([i, j]) => letter(b, u.x + i, u.y + j) === 'D')) && besieged(b) && weapons(u).length > 0,
     keyD = hasKey(u, 'D') || force,
     keyX = hasKey(u, 'X');
   let gate: Float64Array | null = null;
@@ -418,23 +441,28 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
       if (u.lead) put(1000, x, y, { k: 'seize' });
       else continue;
     }
-    if (fetch && !u.lead && [[fetch.x, fetch.y], ...fetch.tiles].some(([i, j]) => x === i && y === j)) continue;
+    if (fetch && !goes && [[fetch.x, fetch.y], ...fetch.tiles].some(([i, j]) => x === i && y === j)) continue;
     if (fetch && !out && u.lead && x === fetch.x && y === fetch.y) put(1000, x, y, { k: 'read' });
     if (canto) {
       put(-fear(x, y) * 1.1 + f0 - (exits ? exits[k]! * 2 : 0) - r.stop.get(k)!.cost * 0.01, x, y, { k: 'wait' });
       continue;
     }
     for (const q of featsAt(b, u, x, y))
-      put((q.k === 'speak' ? 1000 : q.k === 'dismiss' ? 45 : q.k === 'sway' ? (q.v.lord!.ear === u.id ? 95 : 70) : 110) - fear(x, y) * 0.6, x, y, {
-        k: 'feat',
-        f: q,
-      });
+      put(
+        (q.k === 'speak' || q.k === 'pull' ? 1000 : q.k === 'dismiss' ? 45 : q.k === 'sway' ? (q.v.lord!.ear === u.id ? 95 : 70) : 110) - fear(x, y) * 0.6,
+        x,
+        y,
+        {
+          k: 'feat',
+          f: q,
+        },
+      );
     if (g.kind === 'winch' && g.tiles.some(([i, j]) => i === x && j === y)) put(34 - fear(x, y) * 0.8, x, y, { k: 'wait' });
     if (w.shop === 'good')
       for (const v of foesHere)
         if (dist(v, { x, y }) === 1 && canSteal(u, v) && v.items.some((c) => c.id === 'purse')) put(75 - fear(x, y) * 0.6, x, y, { k: 'steal', v });
     if (tv && dist(tv, { x, y }) === 1) put(tv === M.prey ? 900 : 80 - fear(x, y) * 0.5, x, y, { k: 'talk', v: tv });
-    if (out && u.lead && exits![k] === 0) put(1000, x, y, { k: 'seize' });
+    if (mayGo(b, { ...u, x, y })) put(1000, x, y, { k: 'seize' });
     else if (exits && !fetch && exits[k] === 0)
       put(
         u.lead
@@ -619,7 +647,7 @@ function doAct(b: Battle, u: Unit, p: Pl, c: Ctx, w: W) {
   else if (A.k === 'steal') {
     const i = A.v!.items.findIndex((c) => c.id === 'purse');
     u.items.push(...A.v!.items.splice(i, 1));
-  } else if (A.k === 'read') b.read = b.turn;
+  } else if (A.k === 'read') reads(b);
   else if (A.k === 'leave') depart(b, u);
   else if (A.k === 'visit') {
     visit(b, u, c.co);
@@ -711,7 +739,8 @@ function other(b: Battle, u: Unit, c: Ctx) {
     const got = BATTLES[b.id]!.chests?.[`${A.x},${A.y}`];
     if (got && u.items.length < 5) u.items.push({ ...carried(got), drop: true });
     setLetter(b, A.x, A.y, 'x');
-  } else if (A.kind === 'smash') smash(b, A.x, A.y);
+  } else if (A.kind === 'meet') found(b, byId(b, A.target)!, u);
+  else if (A.kind === 'smash') smash(b, A.x, A.y);
   else if (A.kind === 'leave') {
     if (u.side === 'ally') depart(b, u);
     else escape(b, u);
@@ -937,7 +966,7 @@ export function camp(g: Life, w: W, next: string) {
     }
   const crest = () => all().find(({ c }) => item(c).use === 'promote');
   for (;;) {
-    const q = [...U].filter((u) => !u.lead && u.level >= 10 && cls(u).tier === 1 && cls(u).to?.length).sort((p, r) => r.level - p.level)[0];
+    const q = [...U].filter((u) => !u.lead && u.level >= (w.crest ?? 10) && cls(u).tier === 1 && cls(u).to?.length).sort((p, r) => r.level - p.level)[0];
     if (!q) break;
     let cr = crest();
     if (!cr && goods.has('crest') && co.gold >= 10000 && w.shop === 'good') {
@@ -1107,9 +1136,11 @@ export function after(g: Life, id: string, r: Rec) {
 }
 /** the battles in the order somebody plays them, each part of the tower as soon as its door is open */
 export function way(o: { sides: boolean; tower?: boolean }): string[] {
-  const floors = o.tower ? FLOORS.map((d) => d.id) : [],
-    higher = floors.indexOf(byBattle(FLOORS[0]!.id).higher!.floor);
-  return WHOLE.flatMap((q) => [q, ...(q === 'c9' ? floors.slice(0, higher) : q === 'c15' ? floors.slice(higher) : [])]).filter(
+  const p = byBattle(FLOORS[0]!.id),
+    ids = p.floors!,
+    steps = [{ floor: ids[0]!, needs: p.needs }, ...p.higher!].map((h) => ids.indexOf(h.floor)),
+    last = [p.needs, ...p.higher!.map((h) => h.needs)].map((n) => n.reduce((a, c) => (WHOLE.indexOf(a) > WHOLE.indexOf(c) ? a : c)));
+  return WHOLE.flatMap((q) => [q, ...(o.tower && last.includes(q) ? ids.slice(steps[last.indexOf(q)]!, steps[last.indexOf(q) + 1]) : [])]).filter(
     (q) => o.sides || !q.startsWith('s'),
   );
 }

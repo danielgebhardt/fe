@@ -1,6 +1,6 @@
 # The plan for chapters 7 to 26 (SPOILERS: Daniel plays without knowing any of this)
 
-> Parts A, B and C are built (2026-12-27): chapters 7 to 17, side battles 4 to 11, tower floors 1 to 8, friends' talks up to the third for everybody who has come so far. Next is part D. The rules of the banners and who knows what when stand in `SPOILERS-story.md`, and they come first.
+> All parts are built (2026-12-28): chapters 1 to 26, fifteen side battles, twelve floors, the pages after the end. The tables say what was planned; where the finished battle came out differently, the answers below them and `src/story/battles*.ts` count. The rules of the banners and who knows what when stand in `SPOILERS-story.md`, and they come first.
 
 What happens and why stands in `SPOILERS-story.md`. This is the framework: battles, people, rewards, new rules, order of building.
 Asked for by Daniel on 2026-12-26: 15 to 20 hours, more variety in missions, bigger maps, a dozen side battles more, a challenge tower, **no split path**. Daniel said yes to the structure the same day.
@@ -9,11 +9,9 @@ Asked for by Daniel on 2026-12-26: 15 to 20 hours, more variety in missions, big
 `npx tsx tools/length.ts` (fitted to Daniel's 59 minutes for prologue to chapter 2, give or take a quarter):
 | | Hours |
 |---|---|
-| Prologue to chapter 6 | 3.1 |
-| Chapters 7 to 26 | 12.2 |
-| 15 side battles (11 live) | 4.7 |
+| 15 side battles | 7.5 |
 | Tower, 12 floors once each | 2.1 |
-| **Story alone / everything** | **17 / 24** |
+| **Story alone / everything** | **20 / 30** (17 / 24 planned) |
 
 Sizes in the tables are people of ours, foes in all (with those who arrive later), and turns a person will take. They are what makes the length: a chapter of 12 people and 26 foes lasts about 40 minutes. Keep to 12 people as a rule; more make each turn long and not better. Three or four short chapters (13, 18, 23) stand between the long ones on purpose.
 When a chapter is built its row in `PLAN` of the tool is replaced by the real battle (add the id to `ORDER`).
@@ -64,6 +62,16 @@ The answers for part D, as it was built:
 | 19 | fourteen of Maule's people hold a line, and break after the first turn (`breaks`) | the road from the north fills up; Crane comes on two tiles after the line (`halt`) | eight of the fourteen get away. Crane can't be hurt, stands still within two tiles of anybody of the company, and only ever strikes at Maule's | Harrow Field from the talks with Garrick (17); Perpetua knows what was confessed, and doesn't say it |
 | 20 | Larkmoor's own garrison at the bridge, asleep on its feet; Trent in the old fort | torches: one more pair of hands from west, north and east (turns 4, 5, 6) | Trent falls before a third house burns (`save`). A house somebody has visited or stands at is safe. Two of his people act twice each turn, named beforehand (`orders`), never those with torches. If Captain Fennimore falls, the garrison wakes | Crane has laid down her command after 19. She comes along (`trusts`) if at most three sleepers fell in 11, or at most three of the garrison here |
 
+The answers for part E, as it was built:
+| | Begins | Gets worse by the turn | Whom the goal needs | What has to have happened before |
+|---|---|---|---|---|
+| 21 | the company on its own boats, Pask on the flagship in the north | every second turn some planks go and others come (`planks`, blue corners a turn before); whoever stands on one that goes is wet and bruised | Tamsin on his place, once he is down | the lords' boats (16), the barge people (15), Kerr's sheet (10) |
+| 22 | twelve people without weapons in the south, their twelve in the line; guards from Calloway in between | guards strike the people; the thirteenth turn is too late | eight pairs, Nia with Maud and somebody of ours with Mabyn among them (`must`). Rhosyn says Mabyn's name, or anybody if she isn't on the field; Nia and Mabyn can't be struck down | Rhosyn told Mabyn (7), Nia at the abbey (9), Fennimore and Dorrit (20) |
+| 23 | the company behind the kitchens in the dark, sight of 4 | Thrale puts out one lamp a turn, always the nearest | Osric out by the kitchen or the stairs, on his own feet or carried, Tamsin alive. A lone Tamsin gets help (`aid`) | the king has been kept safe since he was four (18) |
+| 24 | Roake beside the chair, who has come for Tamsin only (`quarry`) and shields whoever stands beside him | Veyne has eleven turns left, and that is all | Tamsin in front of the chair | the order in the desk (4, 18): the two pieces come together before he dies |
+| 25 | everybody stands still but Tamsin, Osric, Rhosyn and Crane if they are there, and one who gets free alone: Nadira, or somebody instead of her (`held.or`) | the cold: two turns on one tile are free, then health, more each turn, never the last | everybody called back by the end of turn twelve, Edda last. A friend needs one word, others two; Osric can call anybody. Tamsin and Osric must live | Roake laid the cloth over the pole (24), rule 9 |
+| 26 | half of the company on the square, the rest on turn 3 (`rest`) | nothing. Whoever guards a corner is up again after two turns | four people on four corners, anybody will do; Tamsin pulls. With fewer than four, helpers of the city hold corners (`aid`) | nobody hangs on the pole (25), rule 9 |
+
 ### Bosses: each asks for something else, none has a big pool of health
 A hint before the battle, none during it, and a visible sign when something changes.
 | No. | Who | What they do |
@@ -89,7 +97,7 @@ A hint before the battle, none during it, and a visible sign when something chan
 | 25 | nobody | |
 | 26 | The First Banner, a captain of cloth at each corner | Each corner plays back a word, as a danger on the ground that binds nobody: "Stand!" (whoever begins the turn there can't leave that turn), "Stop!" (whoever comes near has one step left), "Swear." (whoever ends a turn there alone turns their back on the others: no help from friends), "Stay with me" (hits nobody, heals the other three). Someone with an answer isn't touched by theirs (each corner has a list, see the table of the fallen in the story; the last on it is always there), and anybody else can hold it all the same. A captain comes back unless all four corners are held; then the pole has three turns bare |
 
-## Side battles (14 live, 1 new)
+## Side battles (all live)
 Each belongs to one of the company, tells something about them, and gives a person or a weapon. Open until chapter 24, and never needed. If the person it belongs to has fallen, it stays closed (6, 8 and 13 can always be played).
 They are played in any order, long after they opened: their scenes name no next place, no "tonight we leave", and no reason that a later chapter has settled, or have an `if won:…` for it. Nothing the story needs is told only here.
 | Id | After | Name | Whose | Mission | Reward |
@@ -105,18 +113,18 @@ They are played in any order, long after they opened: their scenes name no next 
 | s12 | 17 | Eleven People and a Cart | Garrick | Garrick tells it by the fire, and it is played as he tells it, twenty years ago: his old company of eleven (Rosamund, he, nine others, made up for this battle) against forty on a hill, with things to roll down it. Nobody of ours can be lost in a story. The sword is dug out afterwards, today | Rosamund's sword, for Tamsin |
 | s13 | 18 | Thimble's Wing | Rhosyn | All fliers: talk down four of her old wing among the others | Wing Lance; each one saved comes to chapter 22. Mabyn isn't among them: she is met at the bridges by everybody |
 | s14 | 20 | The Goose | Edda | Larkmoor sank its bell in the pond before Trent came, and needs it back. The goose lives there now, and is a boss | Poacher's Bow, three tiles |
-| s15 | 21 | The Burning College | Emeric, Ambrose | Carry six crates of books out of the fire | Two rare spells, and Hale's own page: why she made the law. Nothing in it is needed |
+| s15 | 21 | The Burning College | Emeric, Ambrose | Carry at least four of six crates of books out of the fire, past thieves who only don't want to be seen | Two rare spells, and Hale's own page: why she made the law. Nothing in it is needed |
 
 ## Sir Percival's Tower
 Percival is "too ill" for an oath and lives in a ruined tower behind Fairlawn, with everybody else who would rather not go to Calloway. They have nothing to do, so they fight each other for pie. He greets the company as strangers if side battle 2 wasn't played.
-- Floors 1 to 8 are live (`src/story/tower.ts`): only far weapons, no healing, the triangle turned round, one weapon each; nobody strikes back, the floor falls away from the edges, one's own doubles, everybody may attack the host once. Whatever is taken up is given back unused.
+- All twelve floors are live (`src/story/tower.ts`). The first eight: only far weapons, no healing, the triangle turned round, one weapon each; nobody strikes back, the floor falls away from the edges, one's own doubles, everybody may attack the host once; the last four: every blow lands, blows do half the damage beside a friend, the triangle counts three times, and two at a time come up the stairs. Whatever is taken up is given back unused.
 - Twelve small floors (6 people, 10 foes, about 10 minutes): 1 to 4 open after chapter 9, 5 to 8 after 15 (and side battle 2, so that he is never met as a stranger after he has come along), 9 to 12 after 21. Blunted weapons (`friendly`): nobody is lost, in Classic either.
 - Each floor has a rule of its own, on a sign at the door: only bows and magic; no healing; the triangle turned round; everybody has one weapon; the floor falls away; fight your own copies; and so on.
 - A prize once per floor (crests, rings, rare weapons), experience every time. A floor can be fought again as often as one likes, so that people who fell behind can catch up. No battle of the story is tuned for it.
 - Floor 8 is Percival himself: **he joins** (`host` on the field, `percival` in the company). It can be fought again while he is with the company, and he is up there and not among the six; once he has fallen for good nobody waits up there any more. Floor 12 has the best of the tower, two at a time.
 - Whoever has been met in the tower stands in the crowd of chapter 22.
 
-## Company: 22 now, 24 at the end
+## Company: 24 at the end
 | Who | Class | Level | Comes |
 |---|---|---|---|
 | Rhosyn Dacre | wyvern rider | 11 | 7, by talking to Signe or Tamsin; by herself afterwards if nobody did |
@@ -148,7 +156,7 @@ Drowned Tomb (24,14, live), the Meres (10,13, live), West Road (16,16, live), Be
 Old places are visited again: the Old Watch (17), Pomfret's Keep (18), Larkmoor (20). A place then needs more than one battle, which `PLACES` can't do yet.
 Shops stay open. The year goes on: June, July (9, 10), August (11 to 13), September (14 to 16), October (17 to 20), November (21 to 23), first snow (24).
 
-## Rules that have to be built
+## Rules that had to be built (all done)
 In `src/rules/`, pure and tested like the others, each shown on the map and in the forecast where it changes one:
 1. More than one place or goal at once, goals about allies (reach, protect, escape one by one), turn limits, a goal that counts (7, 8, 9, 14, 16, 20, 22). `Goal` today knows rout, seize, boss, hold and escape by the leader.
 2. Ground that changes by the turn or by a lever, shown a turn ahead (8, 10, 15, 21, 24).
@@ -167,7 +175,7 @@ Each part is put live once it passes its checks, with side battles and friends' 
 | B | 10 to 13, s6 to s8 | 4, 5, Jory, setting free |
 | C (built) | 14 to 17, s9 to s11, tower 5 to 8 | bells, boats, lords, runners, a winch, a household |
 | D (built) | 18 to 20, s12 to s14 | one life to guard, a line that breaks, a general who only halts, orders, torches, logs, a tale with people of its own, somebody who dives |
-| E | 21 to 26, s15, tower 9 to 12, the pages after the end | decks, crowd, chapter 25 |
+| E (built) | 21 to 26, s15, tower 9 to 12, the pages after the end | decks, people who look for each other, a guest who has to get out, a race, standing still and being called, the cold, four corners |
 
 ## What Daniel's play has taught so far
 - Two marks on one tile: show both. What is used up must look used up. If something seems impossible, look at the screen and not only at the rules (fords).

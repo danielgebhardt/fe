@@ -202,7 +202,7 @@ export class Piece {
   private brush(gx: number, h: number, gy: number, on: boolean) {
     if (!this.leaves) {
       if (!on) return;
-      this.leaves = new Prop(this.view.stage, underbrush(this.view.def.ground === 'snow' ? 'snow' : 'leaf'), 2);
+      this.leaves = new Prop(this.view.stage, underbrush(this.view.def.ground?.startsWith('snow') ? 'snow' : 'leaf'), 2);
     }
     const q = this.leaves;
     q.mesh.visible = on && !this.hidden;
@@ -589,9 +589,11 @@ export class MapView {
           ? 0.1 - this.field.land.height(a + 0.5, b + FEET)
           : c === 'N'
             ? SLAB
-            : 'iXxDpuS'.includes(c)
-              ? 0.02
-              : 0;
+            : c === '$'
+              ? 0.05
+              : 'iXxDpuS!'.includes(c)
+                ? 0.02
+                : 0;
     };
     const x0 = Math.floor(x),
       y0 = Math.floor(y),

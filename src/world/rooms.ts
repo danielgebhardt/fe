@@ -1,9 +1,10 @@
 /** Backs for fights and talks, seen from the side: the wall of a hall, of a cave, of a castle, and what a village street or a meadow has standing about. People are taller there than on the map, so everything is built to their size. */
-import { hash2, noise2, type Rnd } from '../gfx/noise.ts';
+import { hash2, noise2, rng, type Rnd } from '../gfx/noise.ts';
 import { DZ, type Lamp } from '../gfx/stage.ts';
 import { Mesh, newId, type Paint, type V3 } from '../gfx/mesh.ts';
 import type { Ramp } from '../gfx/palette.ts';
-import { gable, home as dwelling } from './houses.ts';
+import { gable, home as dwelling, snowed } from './houses.ts';
+
 import { banner, type Style, seated } from './places.ts';
 
 const X0 = -5,
@@ -889,6 +890,120 @@ export function crossing(m: Mesh, x: number, y: number, z0: number, z1: number) 
             { seg: 5 },
           );
       }
+    }
+  }
+}
+/** a bridge of white stone that comes toward the eye, with a parapet on both sides */
+export function causeway(m: Mesh, x: number, y: number, z0: number, z1: number) {
+  const id = newId(),
+    w = 2.6,
+    n = 14,
+    d = (z1 - z0) / n,
+    X = (k: number): number => x + (0.5 - k) * 2.4,
+    P = (k: number): number => y + 0.16 + Math.sin(k * Math.PI) * 0.2,
+    white: Paint = { ramp: 'marble', id };
+  for (let i = 0; i < n; i++) {
+    const k = (i + 0.5) / n,
+      z = z0 + (i + 0.5) * d;
+    m.box(X(k), P(k) - 0.5, z, w, 0.56, d * 1.02, { ...white, pat: 'masonry', tone: -0.1 });
+    for (const s of [-1, 1]) {
+      m.box(X(k) + s * w * 0.5, P(k), z, 0.2, 0.42, d * 1.02, { ...white, pat: 'masonry', tone: s < 0 ? 0 : -0.2 });
+      m.box(X(k) + s * w * 0.5, P(k) + 0.42, z, 0.28, 0.08, d * 1.02, { ...white, tone: 0.4 });
+      if (i % 5 === 1) {
+        m.box(X(k) + s * w * 0.5, P(k) - 0.4, z, 0.36, 1.2, 0.3, { ...white, tone: 0.2 });
+        m.ball(X(k) + s * w * 0.5, P(k) + 0.92, z, 0.17, 0.17, 0.17, { ...white, tone: 0.5 }, 8, 6);
+      }
+    }
+  }
+}
+/** a street of the capital: houses wall to wall, those farther up the hill looking over their roofs, and the palace above all of them */
+export function street(m: Mesh, up: (x: number, y: number) => number, z: number, snow: boolean, seed: number) {
+  const r = rng(seed * 13 + 5),
+    white: Paint = { ramp: snow ? 'snow' : 'slate', id: 0 };
+  // the palace: far away, and pale because of it
+  {
+    const id = newId(),
+      y = up(9.5, 0) + 1.9,
+      at = z - 2.6,
+      stone: Paint = { ramp: 'stone', tone: 0.7, id };
+    m.box(9.7, y, at, 4.2, 1.35, 0.6, stone);
+    for (const [x, h, w] of [
+      [7.7, 1.9, 0.6],
+      [9.1, 2.2, 0.66],
+      [10.4, 2.05, 0.5],
+      [11.7, 1.7, 0.62],
+    ] as const) {
+      m.box(x, y, at + 0.1, w, h, 0.7, stone);
+      m.lathe(
+        x,
+        y + h,
+        at + 0.1,
+        [
+          [w * 0.66, 0],
+          [w * 0.3, 0.45],
+          [0.02, 0.95],
+        ],
+        { ...white, tone: snow ? 0 : 0.5, id },
+        { seg: 8, flat: true },
+      );
+      for (const k of [0.35, 0.62]) m.box(x, y + h * k, at + 0.46, 0.1, 0.22, 0.02, { ramp: 'navy', tone: 0.3, id });
+    }
+  }
+  // two rows of houses, the one behind a good deal higher up
+  for (const [back, lift, k] of [
+    [1.5, 1.05, 0.64],
+    [0, 0, 0.8],
+  ] as const) {
+    let x = -4 - r();
+    while (x < 23) {
+      const w = (1.5 + r() * 0.7) * k,
+        floors = r() > 0.45 ? 3 : 2,
+        h = floors * 0.82 * k + 0.1,
+        id = newId(),
+        X = x + w / 2,
+        Z = z - back,
+        y = up(Math.min(18, Math.max(0, X)), 2) + lift,
+        wall = (['plaster', 'linen', 'stonewarm', 'plaster'] as const)[Math.floor(r() * 4)]!,
+        roof = (['roofred', 'slate', 'roofred', 'roofblue'] as const)[Math.floor(r() * 4)]!,
+        rise = (0.75 + r() * 0.3) * k,
+        f = Z + 0.5,
+        timber: Paint = { ramp: 'timber', pat: 'timber', id };
+      m.box(X, y - 0.3 - lift, Z, w - 0.02, h + 0.3 + lift, 1, { ramp: wall, pat: wall === 'stonewarm' ? 'masonry' : 'none', tone: back ? -0.2 : 0, id });
+      m.grain = 1.8;
+      gable(m, X, y + h, Z, w - 0.14, 1, rise, roof, id, { over: 0.08, thick: 0.08, pat: 'tiles' });
+      m.grain = 1;
+      if (snow) snowed(m, X, y + h, Z, w - 0.14, 1, rise, id);
+      if (r() > 0.4) {
+        const c = X + (r() - 0.5) * w * 0.5;
+        m.box(c, y + h + rise * 0.4, Z - 0.1, 0.24, rise * 0.95, 0.24, { ramp: 'stone', pat: 'masonry', id });
+        if (snow) m.box(c, y + h + rise * 1.35, Z - 0.1, 0.26, 0.07, 0.26, { ...white, id });
+      }
+      for (const s of [-0.5, 0.5]) m.box(X + s * (w - 0.1), y - 0.05, f, 0.09, h + 0.05, 0.05, timber);
+      const doorway = !back && r() > 0.3 ? (r() > 0.5 ? 0.24 : -0.24) : 0;
+      for (let i = 0; i < floors; i++) {
+        const base = y + 0.1 + i * 0.82 * k;
+        if (i) m.box(X, base - 0.06, f, w - 0.04, 0.09, 0.06, timber);
+        for (const s of [-0.24, 0.24]) {
+          if (!i && s === doorway) {
+            m.box(X + s * w, y - 0.05, f + 0.01, 0.42, 0.78, 0.05, timber);
+            m.box(X + s * w, y - 0.05, f + 0.03, 0.32, 0.7, 0.05, { ramp: 'wood', pat: 'planks', tone: -0.5, id });
+            continue;
+          }
+          const lit = r() > 0.62;
+          m.box(X + s * w, base + 0.18 * k, f + 0.01, 0.36 * k, 0.42 * k, 0.05, timber);
+          m.box(
+            X + s * w,
+            base + 0.23 * k,
+            f + 0.03,
+            0.27 * k,
+            0.32 * k,
+            0.05,
+            lit ? { ramp: 'glow', pat: 'glow', tone: -0.6, id } : { ramp: 'navy', tone: -0.2, id },
+          );
+          m.box(X + s * w, base + 0.14 * k, f + 0.05, 0.42 * k, 0.05, 0.1, snow ? { ...white, id } : timber);
+        }
+      }
+      x += w;
     }
   }
 }

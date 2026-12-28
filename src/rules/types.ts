@@ -53,7 +53,7 @@ export type Unit = {
   group?: number;
   /** where somebody who walks by themselves is going */ to?: [number, number];
   /** no weapon does anything to this one */ iron?: boolean;
-  /** came back in the middle of this battle */ back?: boolean;
+  /** came back in the middle of this battle, or got up again */ back?: boolean;
   /** came along in a column that walks in its sleep */ march?: boolean;
   /** how many turns one of two sworn friends has been without the other: they grow stronger by it */ rage?: number;
   /** never takes the last point of health from anybody but the lead */ mild?: boolean;
@@ -65,12 +65,18 @@ export type Unit = {
   /** one of a household: obeys somebody who isn't worth it. Nobody of the company strikes back at them */ home?: boolean;
   /** one of the men who hold a gate and are replaced when they fall */ post?: boolean;
   /** won't be picked up and carried */ firm?: boolean;
+  /** has come to find this one, and walks up to them; both leave as soon as they stand side by side */ seeks?: string;
+  /** stands in the wrong line until this one of the company says their name; anybody else can do it if that one isn't there */ heeds?: string;
+  /** is on the company's side in this battle only, and goes home by themselves afterwards */ guest?: boolean;
+  /** stands still until somebody calls them: so many words are still needed */ held?: number;
+  /** how many turns somebody has stood in the snow on one tile, and which */ frost?: { n: number; x: number; y: number };
 };
 /** `ear`: the one of the company whose word counts twice; `heard`: who has spoken to them already (`*blow` = was struck by the other side) */
 export type Lord = { ear: string; words: number; heard: string[] };
 export type Goal =
   | { kind: 'rout' }
-  | { kind: 'seize'; x: number; y: number }
+  /** the lead gets to this tile, and in some battles there are only so many turns for it */
+  | { kind: 'seize'; x: number; y: number; turns?: number }
   | { kind: 'boss' }
   | { kind: 'hold'; turns: number }
   | { kind: 'escape'; x: number; y: number }
@@ -82,8 +88,8 @@ export type Goal =
   | { kind: 'free'; need: number }
   /** no foe may stand on this tile until these turns are over */
   | { kind: 'guard'; x: number; y: number; turns: number }
-  /** the lead gets to this tile, reads what is there, and leaves by one of the others */
-  | { kind: 'fetch'; x: number; y: number; tiles: [number, number][] }
+  /** the lead gets to this tile, reads what is there, and leaves by one of the others; or somebody is met there (`Def.finds`), and `who` it is has to get out */
+  | { kind: 'fetch'; x: number; y: number; tiles: [number, number][]; who?: string }
   /** somebody has to be talked to before they are gone */
   | { kind: 'catch'; id: string }
   /** a paper of so many pages passes from foe to foe: whoever has it has to fall, once for every page, and nobody else. `first` holds it at the start */
@@ -99,7 +105,13 @@ export type Goal =
   /** a winch with several handles: anybody at one when the company's turn ends turns it a little further, and a foe at one turns it back */
   | { kind: 'winch'; tiles: [number, number][]; need: number }
   /** this one is brought down before more than so many villages have burned */
-  | { kind: 'save'; id: string; most: number };
+  | { kind: 'save'; id: string; most: number }
+  /** so many people find the one they have come for, those in `must` among them, before the turns are over */
+  | { kind: 'meet'; need: number; must: string[]; turns: number }
+  /** everybody who stands still is called back before the turns are over */
+  | { kind: 'wake'; turns: number }
+  /** all corners (`Def.corners`) are held at the same time, and then the lead pulls on this tile */
+  | { kind: 'corners'; x: number; y: number };
 /** `y`: the northern row of it; not there yet without one. `off`: it got away */
 export type Boat = { y?: number; still?: boolean; off?: boolean };
 export type Battle = {
@@ -130,6 +142,7 @@ export type Battle = {
   /** the boats on the river: the row their front is at now, and whether they are made fast */ boats?: Boat[];
   /** how far the winch has been turned */ wound?: number;
   /** who has been told to act twice when the others' turn comes (`Def.orders`) */ told?: string[];
+  /** on which turn each of those was brought down who get up again (`Def.corners`) */ down?: Record<string, number>;
   /** where somebody who dives comes up next (`Def.dives`) */ dive?: [number, number];
   /** the others are finished, and the player's next turn has yet to begin (their report may still be on the screen) */ dawn?: boolean;
   /** what the others' turn brought, told in one go before the company's next one */ report?: News[];

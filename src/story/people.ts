@@ -1,11 +1,11 @@
 /** Those who speak but never fight, or not yet (SPOILERS). */
 import type { Unit } from '../rules/types.ts';
 import type { Look } from '../figure/body.ts';
-import type { Ramp } from '../gfx/palette.ts';
 import type { Sitter } from '../art/portrait/index.ts';
 import { BATTLES } from './battles.ts';
 import { CAST } from './cast.ts';
 import { BOSSES } from './looks.ts';
+export { villager } from './villager.ts';
 export const PEOPLE: Record<string, { name: string; look: Look; face: Sitter }> = {
   crane: {
     name: 'Crane',
@@ -102,19 +102,7 @@ export const PEOPLE: Record<string, { name: string; look: Look; face: Sitter }> 
   },
   dorrit: {
     name: 'Dorrit Birch',
-    look: {
-      skin: 'skintan',
-      hair: 'hairbrown',
-      style: 'bun',
-      female: true,
-      main: 'teal',
-      second: 'white',
-      trim: 'linen',
-      skirt: 'tunic',
-      scarf: 'yellow',
-      broad: 1.12,
-      tall: 0.88,
-    },
+    look: BOSSES.dorrit!,
     face: {
       skull: { top: 0.1, cheek: 0.9, low: 0.2, long: -0.3 },
       beak: 'snub',
@@ -131,21 +119,7 @@ export const PEOPLE: Record<string, { name: string; look: Look; face: Sitter }> 
   },
   marsh: {
     name: 'Mr. Marsh',
-    look: {
-      skin: 'skin',
-      hair: 'hairsilver',
-      style: 'short',
-      beard: 'mustache',
-      main: 'olive',
-      second: 'linen',
-      trim: 'leather',
-      skirt: 'coat',
-      hat: 'cap',
-      hatRamp: 'olive',
-      quiver: true,
-      tall: 1.04,
-      broad: 0.98,
-    },
+    look: BOSSES.marsh!,
     face: {
       skull: { top: -0.1, cheek: -0.2, low: 0, long: 0.7 },
       beak: 'straight',
@@ -188,18 +162,7 @@ export const PEOPLE: Record<string, { name: string; look: Look; face: Sitter }> 
   },
   nia: {
     name: 'Nia',
-    look: {
-      skin: 'skintan',
-      hair: 'hairblack',
-      style: 'braids',
-      female: true,
-      main: 'teal',
-      second: 'linen',
-      trim: 'leather',
-      skirt: 'tunic',
-      scarf: 'brick',
-      tall: 0.8,
-    },
+    look: BOSSES.nia!,
     face: {
       skull: { top: 0.7, cheek: 0.6, low: -0.4, long: -0.6 },
       beak: 'snub',
@@ -274,19 +237,7 @@ export const PEOPLE: Record<string, { name: string; look: Look; face: Sitter }> 
   },
   bargeman: {
     name: 'Eben Tull',
-    look: {
-      skin: 'skintan',
-      hair: 'hairsilver',
-      style: 'messy',
-      beard: 'full',
-      main: 'navy',
-      second: 'linen',
-      trim: 'leather',
-      skirt: 'coat',
-      hat: 'cap',
-      hatRamp: 'teal',
-      broad: 1.2,
-    },
+    look: BOSSES.bargeman!,
     face: {
       skull: { top: 0, cheek: 0.7, low: 0.9, long: 0.1 },
       beak: 'broken',
@@ -365,19 +316,7 @@ export const PEOPLE: Record<string, { name: string; look: Look; face: Sitter }> 
   },
   tulle: {
     name: 'Colette Tulle',
-    look: {
-      skin: 'skindark',
-      hair: 'hairblack',
-      style: 'long',
-      female: true,
-      main: 'blossom',
-      second: 'white',
-      trim: 'gold',
-      skirt: 'tunic',
-      scarf: 'yellow',
-      tall: 1.02,
-      broad: 0.94,
-    },
+    look: BOSSES.tulle!,
     face: {
       skull: { top: 0.1, cheek: 0.3, low: -0.5, long: 0.2 },
       beak: 'straight',
@@ -393,19 +332,7 @@ export const PEOPLE: Record<string, { name: string; look: Look; face: Sitter }> 
   },
   fallow: {
     name: 'Mrs. Fallow',
-    look: {
-      skin: 'skintan',
-      hair: 'white',
-      style: 'braids',
-      female: true,
-      main: 'leather',
-      second: 'linen',
-      trim: 'bronze',
-      skirt: 'tunic',
-      scarf: 'teal',
-      broad: 1.02,
-      tall: 0.94,
-    },
+    look: BOSSES.fallow!,
     face: {
       skull: { top: 0, cheek: 0.2, low: 0, long: 0.3 },
       beak: 'hook',
@@ -475,55 +402,13 @@ export const PEOPLE: Record<string, { name: string; look: Look; face: Sitter }> 
     },
   },
 };
-/** a townsperson, always the same one for the same key; `:f3` at its end = an old woman (`Gift.as`) */
-export function villager(id: string): { look: Look; face: Sitter } {
-  const [, key = '', as] = id.split(':');
-  let h = 11;
-  for (const c of key) h = (h * 33 + c.charCodeAt(0)) >>> 0;
-  const n = (k: number) => {
-      h = Math.imul(h ^ (h >>> 13), 0x5bd1e995) >>> 0;
-      return h % k;
-    },
-    pick = <T>(a: readonly T[]) => a[n(a.length)]!;
-  const he = n(2),
-    years = n(4),
-    female = as ? as[0] === 'f' : he === 0,
-    age = as ? [0.6, 1, 2, 3][Number(as[1])]! : [1, 2, 3, 0.6][years]!,
-    skin = pick(['skin', 'skintan', 'skindark', 'skin'] as Ramp[]),
-    fair = skin === 'skin';
-  return {
-    look: {
-      skin,
-      hair: age >= 3 ? 'hairsilver' : pick((fair ? ['hairbrown', 'hairblack', 'hairred', 'hairblond'] : ['hairblack', 'hairbrown']) as Ramp[]),
-      style: female ? pick(['bun', 'braids', 'bob', 'pony'] as const) : pick(['short', 'crop', 'messy', 'curly'] as const),
-      female,
-      main: pick(['olive', 'brick', 'teal', 'leather', 'roofgreen'] as Ramp[]),
-      second: 'linen',
-      trim: 'leather',
-      skirt: 'tunic',
-      beard: female || age < 1 ? 'none' : pick(['none', 'full', 'mustache', 'stubble'] as const),
-      scarf: n(5) === 0 ? 'orange' : undefined,
-      broad: female ? 1 : 1.08,
-    },
-    face: {
-      iris: pick((fair ? ['bark', 'green', 'blue', 'teal'] : ['bark', 'bark', 'green']) as Ramp[]),
-      age,
-      stern: -0.4,
-      smile: 0.3,
-      jaw: n(3) / 3,
-      nose: n(3) / 3,
-      freckles: n(4) === 0,
-      ...(age < 1 ? { size: 0.9, dy: 6, neck: -0.5, eye: 0.6, beak: 'snub' as const, skull: { top: 0.7, cheek: 0.8, low: -0.5, long: -0.7 } } : {}),
-    },
-  };
-}
 const bosses = new Map<string, string>();
 export function nameOf(id: string): string {
   if (id.startsWith('villager')) return 'Villager';
   if (!bosses.size)
     for (const d of Object.values(BATTLES)) {
       for (const f of Object.values(d.foes)) if (f.id && f.name) bosses.set(f.id, f.name);
-      for (const [k, g] of Object.entries(d.guests ?? {})) bosses.set(k, g.name);
+      for (const [k, g] of Object.entries({ ...d.guests, ...d.along })) bosses.set(k, g.name);
     }
   return CAST[id]?.name ?? PEOPLE[id]?.name ?? bosses.get(id) ?? (id.split(':').length > 3 ? id.split(':').at(-1)!.replaceAll('_', ' ') : id);
 }

@@ -2,7 +2,7 @@
  * Going back to the start of the turn, by touch: after waiting by mistake, after closing the game, twice in a row and after a defeat.
  * `npx tsx e2e/round.ts [412x892] [folder for pictures]` (needs `npm run dev`)
  */
-import { launch } from './browser.ts';
+import { HOME, launch } from './browser.ts';
 import type { Game } from '../src/game/save.ts';
 import { trial } from '../src/game/trial.ts';
 import { hurry } from '../src/rules/feats.ts';
@@ -35,7 +35,7 @@ const g: Game = { ...trial(['p0', 'c1']), slot: 1 };
 g.battle = start('c2', g.co, null, 5);
 g.battle.phase = 'player';
 g.picked = null; // a save from before there was a copy of the turn's start
-await p.goto('http://localhost:5210/');
+await p.goto(`${HOME}/`);
 await p.evaluate(([k, t]) => localStorage.setItem(k!, t!), [`${KEY}.save1.v1`, JSON.stringify(g)]);
 await p.reload();
 const go = async (s: number) => {

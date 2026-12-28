@@ -1,6 +1,7 @@
 /** A scene that asks for something nothing ever writes down always tells the other story, and nobody notices. */
 import { expect, it } from 'vitest';
 import { witnessed } from '../src/rules/battle.ts';
+import { pairs } from '../src/rules/names.ts';
 import { foe, hero, joins, start } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
@@ -28,6 +29,7 @@ function sights(id: string): Set<string> {
   look(() => {});
   look((c) => (d.talks ?? []).forEach((t) => (c.flags[t.scene] = true)));
   look((c) => c.goal.kind === 'moot' && c.goal.ids.forEach((q) => (c.flags[`lord:${q}`] = true)));
+  for (const p of pairs(b)) look((c) => (c.flags[`found:${p.of.id}`] = true));
   look((c) => (c.units.find((u) => u.side === 'player')!.back = true));
   b.units.forEach((_, i) => look((c) => (c.units[i]!.hp = 0)));
   for (const counted of [(u: Unit) => !!u.home, (u: Unit) => !!u.march, (u: Unit) => u.name === d.spare?.name])
@@ -48,7 +50,9 @@ it('a scene only asks about something that can have happened', () => {
   let asked = 0;
   for (const [id, text] of Object.entries(SCENES)) {
     // a scene that names no battle means the one it belongs to
-    const own = Object.values(BATTLES).filter((d) => JSON.stringify([d.before, d.opening, d.after, d.waves, d.talks, d.events]).includes(`"${id}"`));
+    const own = Object.values(BATTLES).filter((d) =>
+      JSON.stringify([d.before, d.opening, d.after, d.waves, d.talks, d.events, d.reads, d.corners, d.held]).includes(`"${id}"`),
+    );
     for (const q of text.matchAll(/saw:([\w:]+)/g)) {
       const part = q[1]!.split(':'),
         named = BATTLES[part[0]!] ? part.shift()! : undefined;

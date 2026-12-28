@@ -1,8 +1,9 @@
 /**
- * Plays through the game in a browser by tapping: `npx tsx tools/through.ts "/?done=p0&next=c1" [--to=c2] [--scenes] [--shots=<dir>] [--ahead=<levels>]` (needs `npm run dev`).
+ * Plays through the game in a browser by tapping: `npx tsx tools/through.ts "/?done=p0&next=c1" [--to=c2] [--scenes] [--shots=<dir>] [--ahead=<levels>] [--careful]` (needs `npm run dev`).
  * Stops at the map once the battle `--to` (or the first one) is won, or when something hangs.
  */
-import { launch } from '../e2e/browser.ts';
+import { ahead } from './ahead.ts';
+import { HOME, launch } from '../e2e/browser.ts';
 const url = process.argv[2] ?? '/',
   arg = (k: string) => {
     const a = process.argv.find((q) => q.startsWith(`--${k}`));
@@ -21,7 +22,7 @@ await p.addInitScript(() => {
   (window as never as { __manual: boolean }).__manual = true;
   (window as never as { __name: unknown }).__name = (f: unknown) => f;
 });
-await p.goto(`http://localhost:${process.env.PORT || 5210}` + url);
+await p.goto(HOME + url);
 await p.waitForFunction('window.__bn?.ready');
 if (!arg('scenes'))
   await p.evaluate(async () => {
@@ -34,25 +35,8 @@ if (url === '/') {
     await p.locator(k).click({ force: true });
   }
 }
-// the company of `?done=` is a poor one: from chapter 5 on the simple player needs better weapons and a few levels more, as real players have by then
-if (arg('ahead'))
-  await p.evaluate(
-    async (n) => {
-      const { cls, gain, promote } = (await import('/src/rules/battle.ts' as string)) as typeof import('../src/rules/battle.ts'),
-        { ITEMS } = (await import('/src/rules/data.ts' as string)) as typeof import('../src/rules/data.ts'),
-        g = (window as never as { __bn: { game: { g: import('../src/game/save.ts').Game } } }).__bn.game.g;
-      // from chapter 18 on nobody is in their first class any more
-      if (g.done.includes('c17')) for (const u of g.co.units) if (!u.lead && cls(u).tier === 1 && cls(u).to?.length) promote(u, cls(u).to![0]!);
-      for (const u of g.co.units) {
-        for (let i = 0; i < n; i++) gain({ seed: 77 + i } as import('../src/rules/types.ts').Battle, u, 100);
-        u.items = u.items.map((c) => {
-          const id = c.id.replace(/^iron/, 'steel').replace(/^steel/, g.done.includes('c17') ? 'silver' : 'steel');
-          return id !== c.id && ITEMS[id] ? { ...c, id, uses: ITEMS[id]!.uses } : c;
-        });
-      }
-    },
-    Number(arg('ahead')),
-  );
+if (process.argv.includes('--careful')) await p.evaluate('window.__careful = true');
+if (arg('ahead')) await ahead(p, Number(arg('ahead')));
 const t0 = Date.now(),
   log: string[] = [],
   to = arg('to');

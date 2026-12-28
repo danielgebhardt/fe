@@ -6,6 +6,7 @@ import type { Mount } from '../figure/beast.ts';
 import { ITEMS, type Item } from '../rules/data.ts';
 import type { Unit } from '../rules/types.ts';
 import { CAST } from './cast.ts';
+import { villager } from './villager.ts';
 
 type Team = { main: Ramp; second: Ramp; trim: Ramp; cape: Ramp; metal: Ramp };
 const TEAM: Record<string, Team> = {
@@ -132,7 +133,206 @@ export function classLook(cls: string, t: Team, n: number): Look {
   return { ...b, ...m[cls] };
 }
 const own = (cls: string, t: Partial<Team>, o: Partial<Look>, n = 0): Look => ({ ...classLook(cls, { ...TEAM.enemy!, ...t }, n), ...o });
+/** somebody out of the big cloth, by their class */
+function woven(cls: string, trim: Ramp, o: Partial<Look>, n = 0): Look {
+  const L = classLook(cls, { main: 'linen', second: 'cloth', trim, cape: 'linen', metal: 'cloth' }, n),
+    W: Partial<Look> = {
+      skin: 'linen',
+      hair: 'cloth',
+      boots: 'cloth',
+      gloves: 'cloth',
+      eyes: 'linen',
+      main: 'linen',
+      second: 'cloth',
+      shieldRamp: 'linen',
+      hatRamp: 'cloth',
+      fur: undefined,
+    };
+  return { ...L, ...W, sash: trim, ...(L.mount && { mount: { ...L.mount, coat: 'linen', mane: 'cloth', cloth: 'cloth', trim } }), ...o };
+}
 export const BOSSES: Record<string, Look> = {
+  dorrit: {
+    skin: 'skintan',
+    hair: 'hairbrown',
+    style: 'bun',
+    female: true,
+    main: 'teal',
+    second: 'white',
+    trim: 'linen',
+    skirt: 'tunic',
+    scarf: 'yellow',
+    broad: 1.12,
+    tall: 0.88,
+  } as Look,
+  marsh: {
+    skin: 'skin',
+    hair: 'hairsilver',
+    style: 'short',
+    beard: 'mustache',
+    main: 'olive',
+    second: 'linen',
+    trim: 'leather',
+    skirt: 'coat',
+    hat: 'cap',
+    hatRamp: 'olive',
+    quiver: true,
+    tall: 1.04,
+    broad: 0.98,
+  } as Look,
+  nia: {
+    skin: 'skintan',
+    hair: 'hairblack',
+    style: 'braids',
+    female: true,
+    main: 'teal',
+    second: 'linen',
+    trim: 'leather',
+    skirt: 'tunic',
+    scarf: 'brick',
+    tall: 0.8,
+  } as Look,
+  bargeman: {
+    skin: 'skintan',
+    hair: 'hairsilver',
+    style: 'messy',
+    beard: 'full',
+    main: 'navy',
+    second: 'linen',
+    trim: 'leather',
+    skirt: 'coat',
+    hat: 'cap',
+    hatRamp: 'teal',
+    broad: 1.2,
+  } as Look,
+  fallow: {
+    skin: 'skintan',
+    hair: 'white',
+    style: 'braids',
+    female: true,
+    main: 'leather',
+    second: 'linen',
+    trim: 'bronze',
+    skirt: 'tunic',
+    scarf: 'teal',
+    broad: 1.02,
+    tall: 0.94,
+  } as Look,
+  tulle: {
+    skin: 'skindark',
+    hair: 'hairblack',
+    style: 'long',
+    female: true,
+    main: 'blossom',
+    second: 'white',
+    trim: 'gold',
+    skirt: 'tunic',
+    scarf: 'yellow',
+    tall: 1.02,
+    broad: 0.94,
+  } as Look,
+
+  // chapters 21 to 26
+  osric: {
+    skin: 'skin',
+    hair: 'hairblond',
+    style: 'bob',
+    beard: 'none',
+    main: 'violet',
+    second: 'white',
+    trim: 'gold',
+    skirt: 'coat',
+    hat: 'circlet',
+    hatTrim: 'gold',
+    tall: 0.76,
+    broad: 0.9,
+  } as Look,
+  maud: {
+    skin: 'skintan',
+    hair: 'hairblack',
+    style: 'bun',
+    beard: 'none',
+    female: true,
+    main: 'teal',
+    second: 'linen',
+    trim: 'leather',
+    skirt: 'tunic',
+    scarf: 'brick',
+  } as Look,
+  mabyn: own('wyvern', TEAM.sworn!, {
+    female: true,
+    skin: 'skintan',
+    hair: 'hairred',
+    style: 'tail',
+    beard: 'none',
+    hat: 'none',
+    scarf: 'orange',
+    sash: 'white',
+    eyes: 'light',
+    tall: 1.02,
+  }),
+  thrale: own('archhexer', TEAM.enemy!, {
+    skin: 'skin',
+    hair: 'hairsilver',
+    style: 'bald',
+    beard: 'none',
+    hat: 'none',
+    main: 'black',
+    second: 'white',
+    trim: 'gold',
+    cape: 'black',
+    capeLen: 0.8,
+    tall: 1.12,
+    broad: 0.84,
+  }),
+  roake: own('general', TEAM.sworn!, {
+    skin: 'skin',
+    hair: 'hairsilver',
+    style: 'crop',
+    beard: 'full',
+    hat: 'none',
+    metal: 'steel',
+    main: 'violet',
+    trim: 'gold',
+    cape: 'violet',
+    sash: 'white',
+    eyes: 'light',
+    broad: 1.42,
+    tall: 1.12,
+  }),
+  vane: own('archhexer', TEAM.enemy!, {
+    female: true,
+    skin: 'skin',
+    hair: 'hairblack',
+    style: 'bun',
+    beard: 'none',
+    hat: 'none',
+    main: 'crimson',
+    second: 'black',
+    trim: 'gold',
+    cape: 'black',
+    capeLen: 0.8,
+    tall: 1.04,
+    broad: 0.9,
+  }),
+  // people of cloth: nothing on them has a color of its own, and they have no eyes
+  cloth: woven('halberdier', 'crimson', {}),
+  wordstand: woven('general', 'crimson', { female: true, hat: 'none', style: 'tail', broad: 1.2 }),
+  wordstop: woven('swordmaster', 'crimson', { female: true, hat: 'none', style: 'pony' }),
+  wordswear: woven('champion', 'crimson', { hat: 'none', style: 'swept', beard: 'goatee', shield: undefined, tall: 1.06 }),
+  wordstay: woven('bishop', 'gold', { hat: 'crown', style: 'long', beard: 'long', tall: 1.14, broad: 1.1 }),
+  aurec: own('bishop', TEAM.enemy!, {
+    skin: 'skintan',
+    hair: 'hairsilver',
+    style: 'long',
+    beard: 'long',
+    hat: 'crown',
+    main: 'linen',
+    second: 'crimson',
+    trim: 'gold',
+    cape: 'crimson',
+    tall: 1.12,
+    broad: 1.06,
+  }),
   // chapters 18 to 20 and the side battles that open there
   crane: own('general', TEAM.enemy!, {
     skin: 'skindark',
@@ -492,6 +692,57 @@ export const BOSSES: Record<string, Look> = {
     second: 'linen',
     broad: 1.2,
     tall: 1.02,
+  }),
+  perkin: own('marksman', TEAM.tourney!, {
+    skin: 'skin',
+    hair: 'hairblond',
+    style: 'messy',
+    beard: 'none',
+    hat: 'none',
+    main: 'teal',
+    second: 'linen',
+    trim: 'gold',
+    tall: 0.9,
+    broad: 0.88,
+  }),
+  hermit: own('general', TEAM.tourney!, {
+    skin: 'skintan',
+    hair: 'white',
+    style: 'long',
+    beard: 'long',
+    hat: 'none',
+    main: 'slate',
+    second: 'linen',
+    trim: 'leather',
+    cape: 'olive',
+  }),
+  tansy: own('champion', TEAM.tourney!, {
+    female: true,
+    skin: 'skindark',
+    hair: 'hairsilver',
+    style: 'bun',
+    beard: 'none',
+    hat: 'none',
+    main: 'white',
+    second: 'teal',
+    trim: 'teal',
+    broad: 1.15,
+  }),
+  augusta: own('banneret', TEAM.tourney!, {
+    female: true,
+    skin: 'skin',
+    hair: 'white',
+    style: 'bun',
+    beard: 'none',
+    hat: 'cap',
+    hatRamp: 'violet',
+    hatTrim: 'white',
+    main: 'violet',
+    second: 'white',
+    trim: 'gold',
+    cape: 'black',
+    tall: 0.94,
+    broad: 0.92,
   }),
   dobbs: own('general', TEAM.tourney!, {
     hat: 'none',
@@ -853,6 +1104,16 @@ const GOOSE = {
   trim: 'orange',
   mount: { kind: 'goose', coat: 'white', mane: 'hairsilver', cloth: 'white', trim: 'orange' },
 } as Look;
+/** a wooden crate of books, with a rope around it */
+const CRATE = {
+  skin: 'wood',
+  hair: 'wood',
+  style: 'short',
+  main: 'wood',
+  second: 'linen',
+  trim: 'leather',
+  mount: { kind: 'crate', coat: 'wood', cloth: 'linen', trim: 'timber' },
+} as Look;
 /** What a promotion puts on somebody, in their own colors. The portrait stays as it is, and no hat hides the face. */
 const RAISED: Record<string, (l: Look) => Partial<Look>> = {
   warden: (l) => ({ armor: 3, skirt: 'tabard', cape: l.main, capeLen: 0.9, fur: 'white', hat: 'circlet', hatTrim: l.trim, broad: 1.12 }),
@@ -914,7 +1175,7 @@ const seedOf = (s: string) => {
   for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return h;
 };
-export function lookOf(u: Pick<Unit, 'id' | 'cls' | 'side' | 'sworn'>, o: { tourney?: boolean } = {}): Look {
+export function lookOf(u: Pick<Unit, 'id' | 'cls' | 'side' | 'sworn'> & Partial<Pick<Unit, 'look' | 'face'>>, o: { tourney?: boolean } = {}): Look {
   if (u.id.startsWith('double:')) {
     // somebody who has put on their clothes, and is a little too short and too wide for them
     const like = lookOf({ ...u, id: u.id.slice(7) });
@@ -942,7 +1203,12 @@ export function lookOf(u: Pick<Unit, 'id' | 'cls' | 'side' | 'sworn'>, o: { tour
   if (u.cls === 'cart') return cartLook({ cart1: 0, cart2: 1, cart3: 2 }[u.id] ?? seedOf(u.id));
   if (u.cls === 'hound') return houndLook(seedOf(u.id));
   if (u.cls === 'goose') return GOOSE;
+  if (u.cls === 'crate') return CRATE;
+  if (u.look === 'cloth') return woven(u.cls, 'crimson', {}, seedOf(u.id));
   if (BOSSES[u.id]) return BOSSES[u.id]!;
+  if (u.cls === 'townsfolk') return BOSSES[u.face ?? ''] ?? villager(`villager:${u.id}`).look;
+  // (somebody out of the crowd looks the same on the field and in the speech box)
+  if (u.face?.startsWith('villager:')) return villager(u.face).look;
   const t = o.tourney
       ? 'tourney'
       : u.sworn
@@ -959,7 +1225,7 @@ export function lookOf(u: Pick<Unit, 'id' | 'cls' | 'side' | 'sworn'>, o: { tour
 /** the thing in somebody's hand, as it is drawn */
 export function toolOf(id: string | undefined, cls: string): [Tool, ToolLook] {
   const i: Item | undefined = id ? ITEMS[id] : undefined;
-  if (cls === 'hound' || cls === 'goose') return ['none', {}];
+  if (cls === 'hound' || cls === 'goose' || cls === 'crate' || cls === 'townsfolk' || cls === 'king') return ['none', {}];
   if (cls === 'piper') return ['pipe', { blade: 'wood', trim: 'gold' }];
   if (!i) return cls === 'cleric' || cls === 'almoner' || cls === 'bishop' ? ['staff', { glow: 'light' }] : ['none', {}];
   const fine: ToolLook = i.id.startsWith('silver')

@@ -5,9 +5,135 @@ import { gooseFace, houndFace } from './portrait/hound.ts';
 import { CAST } from '../story/cast.ts';
 import { BOSSES, lookOf } from '../story/looks.ts';
 import { PEOPLE, villager } from '../story/people.ts';
+import { crateFace } from './portrait/hound.ts';
 import type { Look } from '../figure/body.ts';
 export type { Mood } from './portrait/index.ts';
 export const SITTERS: Record<string, Sitter> = {
+  // chapters 21 to 26
+  osric: {
+    skull: { top: 0.8, cheek: 0.7, low: -0.5, long: -0.7 },
+    beak: 'snub',
+    iris: 'blue',
+    age: 0.6,
+    eye: 0.6,
+    stern: -0.4,
+    smile: 0.3,
+    size: 0.9,
+    dy: 6,
+    neck: -0.6,
+    freckles: true,
+  },
+  maud: {
+    skull: { top: 0.2, cheek: 0.5, low: -0.1, long: 0.1 },
+    beak: 'snub',
+    neck: -0.1,
+    iris: 'bark',
+    age: 2,
+    stern: -0.2,
+    smile: 0.2,
+    gaunt: 0.4,
+    lids: 0.3,
+  },
+  mabyn: {
+    skull: { top: 0, cheek: 0.4, low: 0.1, long: 0.4 },
+    beak: 'broken',
+    neck: 0.3,
+    iris: 'ice',
+    tin: true,
+    age: 1,
+    stern: 0.3,
+    smile: -0.3,
+    freckles: true,
+    scar: 'brow',
+  },
+  thrale: {
+    skull: { top: 0.6, cheek: -0.6, low: -0.4, long: 1.2, high: 0.6 },
+    beak: 'hook',
+    nose: 0.7,
+    neck: -0.3,
+    iris: 'slate',
+    age: 3,
+    stern: 0.6,
+    lids: 0.8,
+    gaunt: 1,
+    smile: -0.7,
+    brow: -0.2,
+  },
+  roake: {
+    skull: { top: -0.4, cheek: 0.6, low: 1, long: 0.5 },
+    beak: 'broad',
+    nose: 0.6,
+    neck: 1.2,
+    iris: 'ice',
+    tin: true,
+    age: 3,
+    stern: 0.1,
+    brow: 0.6,
+    jaw: 0.9,
+    smile: -0.1,
+    scar: 'nose',
+  },
+  vane: {
+    skull: { top: 0.3, cheek: -0.4, low: -0.3, long: 0.8 },
+    beak: 'straight',
+    nose: 0.4,
+    neck: -0.2,
+    iris: 'green',
+    age: 2,
+    stern: 0.6,
+    lids: 0.5,
+    slant: 0.6,
+    gaunt: 0.5,
+    smile: 0.3,
+    lips: 0.5,
+  },
+  cloth: { iris: 'linen', tin: true, stern: 0, smile: 0, blush: 0 },
+  wordstand: {
+    skull: { top: 0.2, cheek: 0.1, low: -0.1, long: 0.2 },
+    beak: 'straight',
+    iris: 'crimson',
+    tin: true,
+    age: 1,
+    stern: 0.8,
+    brow: 0.6,
+    smile: -0.6,
+    blush: 0,
+  },
+  wordstop: {
+    skull: { top: 0.3, cheek: 0.2, low: -0.5, long: -0.3 },
+    beak: 'straight',
+    iris: 'crimson',
+    tin: true,
+    eye: 0.3,
+    stern: 0.6,
+    smile: -0.5,
+    blush: 0,
+  },
+  wordswear: {
+    skull: { top: 0.5, cheek: -0.3, low: -0.4, long: 0.8, high: 0.4 },
+    beak: 'straight',
+    nose: 0.4,
+    iris: 'crimson',
+    tin: true,
+    age: 3,
+    stern: 0.2,
+    gaunt: 0.6,
+    smile: -0.2,
+    blush: 0,
+  },
+  wordstay: {
+    skull: { top: 0.1, cheek: 0.3, low: 0.4, long: 0.6 },
+    beak: 'hook',
+    nose: 0.5,
+    iris: 'gold',
+    tin: true,
+    age: 3,
+    stern: -0.7,
+    smile: -0.4,
+    lids: 0.4,
+    blush: 0,
+  },
+  aurec: { skull: { top: 0.1, cheek: 0.3, low: 0.4, long: 0.6 }, beak: 'hook', nose: 0.5, neck: 0.4, iris: 'bark', age: 3, stern: -0.7, smile: 0.1, lids: 0.6 },
   // chapters 18 to 20
   isaura: {
     skull: { top: -0.2, cheek: 0.6, low: 0.5, long: 0.6 },
@@ -574,6 +700,59 @@ export const SITTERS: Record<string, Sitter> = {
     smile: -0.3,
     jaw: 0.7,
   },
+  perkin: {
+    skull: { top: 0.4, cheek: 0.6, low: -0.4, long: -0.2 },
+    beak: 'snub',
+    nose: 0.1,
+    neck: -0.6,
+    iris: 'blue',
+    age: 1,
+    stern: -0.8,
+    smile: -0.2,
+    brow: -0.4,
+    freckles: true,
+    blush: 1,
+  },
+  hermit: {
+    skull: { top: 0.1, cheek: -0.3, low: 0.2, long: 0.8 },
+    beak: 'hook',
+    nose: 0.7,
+    neck: 0.2,
+    iris: 'teal',
+    age: 3,
+    stern: 0.4,
+    brow: 0.9,
+    gaunt: 0.6,
+    lids: 0.3,
+    smile: -0.2,
+  },
+  tansy: {
+    skull: { top: 0, cheek: 0.8, low: 0.4, long: 0 },
+    beak: 'broad',
+    nose: 0.3,
+    neck: 0.5,
+    iris: 'bark',
+    age: 3,
+    stern: 0.3,
+    smile: 0.7,
+    brow: 0.4,
+    jaw: 0.4,
+    lips: 0.7,
+  },
+  augusta: {
+    skull: { top: 0.2, cheek: 0, low: 0, long: 0.6 },
+    beak: 'hook',
+    nose: 0.6,
+    neck: -0.2,
+    iris: 'ice',
+    age: 3,
+    stern: 0.9,
+    brow: 0.9,
+    lids: 0.4,
+    gaunt: 0.3,
+    smile: -0.3,
+    lips: 0.4,
+  },
   dobbs: {
     skull: { top: 0.3, cheek: 0.2, low: 0.9, long: 0.9 },
     beak: 'straight',
@@ -770,11 +949,15 @@ const who = (id: string): [Look, Sitter] => {
     return [v.look, v.face];
   }
   if (PEOPLE[id]) return [PEOPLE[id]!.look, PEOPLE[id]!.face];
-  const [side, cls, uid] = id.split(':'),
-    L = CAST[id]
-      ? { ...CAST[id]!.look, mount: undefined }
-      : (BOSSES[id] ??
-        lookOf({ id: uid ?? id, cls: cls ?? 'soldier', side: side === 'ally' ? 'ally' : side === 'player' ? 'player' : 'enemy', sworn: side === 'sworn' }));
+  const [side, cls, uid] = id.split(':');
+  if (cls === 'townsfolk') {
+    const v = villager(`villager:${uid}`);
+    return [v.look, v.face];
+  }
+  const L = CAST[id]
+    ? { ...CAST[id]!.look, mount: undefined }
+    : (BOSSES[id] ??
+      lookOf({ id: uid ?? id, cls: cls ?? 'soldier', side: side === 'ally' ? 'ally' : side === 'player' ? 'player' : 'enemy', sworn: side === 'sworn' }));
   return [L, SITTERS[id] ?? (side === 'sworn' ? { tin: true, iris: 'ice', stern: -0.4 } : {})];
 };
 /** somebody's picture, painted once and kept */
@@ -789,7 +972,9 @@ export function picture(id: string, mood: Mood = 'plain', life: { blink?: number
         ? houndFace(L.mount.coat, L.mount.mane!, L.mount.cloth)
         : L.mount?.kind === 'goose'
           ? gooseFace(L.mount.coat, L.mount.mane!)
-          : portrait(L, s, mood, life);
+          : L.mount?.kind === 'crate'
+            ? crateFace()
+            : portrait(L, s, mood, life);
   }
   kept.set(key, c);
   if (kept.size > 90) kept.delete(kept.keys().next().value!);

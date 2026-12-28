@@ -24,7 +24,9 @@ describe('maps', () => {
       }
       for (const u of b.units) if (u.side === 'enemy' && !['heal', 'none', 'flee'].includes(u.ai ?? '')) expect(weapons(u).length, u.name).toBeGreaterThan(0);
       // open every door: the leader must be able to get to everything
-      const open = { ...b, rows: b.rows.map((r) => r.replaceAll('D', 'i').replaceAll('G', 'O')), units: [lead] },
+      // (and planks that lie now here, now there, lead on to the next ones)
+      const lie = (r: string, y: number) => (d.flow?.kind === 'planks' ? [...r].map((c, x) => (c === '~' ? d.flow!.rows[y]![x]! : c)).join('') : r),
+        open = { ...b, rows: b.rows.map((r, y) => lie(r, y).replaceAll('D', 'i').replaceAll('G', 'O')), units: [lead] },
         r = reach(open, { ...lead }, { steps: 98 }).all,
         get = (at: string) => {
           const [x, y] = at.split(',').map(Number) as [number, number];

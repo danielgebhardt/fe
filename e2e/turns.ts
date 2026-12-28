@@ -3,7 +3,7 @@
  * a rider who may only ride on, a page that explains itself, foes who are announced, and a phone that is turned.
  * `npx tsx e2e/turns.ts [412x892] [folder for pictures]` (needs `npm run dev`)
  */
-import { launch } from './browser.ts';
+import { HOME, launch } from './browser.ts';
 import { trial } from '../src/game/trial.ts';
 import { start } from '../src/rules/setup.ts';
 import type { Game } from '../src/game/save.ts';
@@ -68,7 +68,7 @@ const cont = async () => {
 };
 /** written from a page without the game, which keeps its own as it is left */
 const keep = async (q: Game) => {
-  await p.goto('http://localhost:5210/src/name.ts');
+  await p.goto(`${HOME}/src/name.ts`);
   await p.evaluate(
     ([k, t]) => {
       for (const x of Object.keys(localStorage)) if (/save|stamp/.test(x)) localStorage.removeItem(x);
@@ -76,9 +76,9 @@ const keep = async (q: Game) => {
     },
     [`${KEY}.save1.v1`, JSON.stringify(q)],
   );
-  await p.goto('http://localhost:5210/');
+  await p.goto(`${HOME}/`);
 };
-await p.goto('http://localhost:5210/');
+await p.goto(`${HOME}/`);
 await keep({ ...g, next: { id: 'c2', part: 'before', picked: null } });
 await p.reload();
 await p.waitForFunction('window.__bn?.ready');

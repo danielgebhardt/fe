@@ -33,6 +33,7 @@ export const GROUNDS: Record<
     style: P.Style;
     bare?: boolean;
     /** no torches on the walls */ unlit?: boolean;
+    /** bridges of white stone */ white?: boolean;
     roof: Ramp;
   }
 > = {
@@ -79,6 +80,37 @@ export const GROUNDS: Record<
     bare: true,
     roof: 'slate',
     style: { wall: 'stone', top: 'black', floor: 'wood', boards: true, inside: true, cave: false, banner: 'orange' },
+  },
+  /** the king's house: warm stone, dark walls, everything a little too big */
+  palace: {
+    g: { ground: 'floorwarm', road: 'floorwarm', sand: 'sand', bank: 'stone', cliff: 'stone', floor: 'floorwarm' },
+    leaf: ['leaf'],
+    pine: 'pine',
+    rock: 'rock',
+    bare: true,
+    roof: 'slate',
+    style: { wall: 'stonewarm', top: 'black', floor: 'floorwarm', inside: true, cave: false, banner: 'violet' },
+  },
+  /** streets and a square, with trees in it here and there */
+  city: {
+    g: { ground: 'grass', road: 'floor', sand: 'sand', bank: 'stone', cliff: 'stone', floor: 'floor' },
+    leaf: ['autumn', 'leaf', 'autumn'],
+    pine: 'pine',
+    rock: 'rock',
+    roof: 'slate',
+    white: true,
+    style: { wall: 'stone', top: 'stone', floor: 'floor', inside: false, cave: false, banner: 'slate' },
+  },
+  /** the same city under the first snow */
+  snowcity: {
+    g: { ground: 'snow', road: 'stone', sand: 'snow', bank: 'stone', cliff: 'stone', floor: 'floor' },
+    leaf: ['leafblue'],
+    pine: 'pine',
+    rock: 'rock',
+    snow: true,
+    roof: 'slate',
+    white: true,
+    style: { wall: 'stone', top: 'stone', floor: 'floor', inside: false, cave: false, banner: 'slate' },
   },
   marsh: {
     g: { ground: 'grassdry', road: 'mud', sand: 'mud', bank: 'mud', cliff: 'rockwarm', floor: 'mud' },
@@ -232,7 +264,8 @@ export class Groundwork {
             [0.84, 0.76, 0.85],
           ] as const)
             wood(...put(dx + rnd() * 0.06, dy + rnd() * 0.06), s * (0.92 + rnd() * 0.16), rnd() > 0.5);
-        } else if (c === '=' || c === '|') B.bridge(m, x, y, c === '=', g);
+        } else if (k.white && c === '|') W.arch(m, x, y, g);
+        else if (c === '=' || c === '|') B.bridge(m, x, y, c === '=', g);
         else if (c === 'I') W.wreck(m, x, y);
         else if (c === 'J') W.landing(m, x, y, !'~JE'.includes(g.at(x - 1, y)));
         if (!on && 'cC'.includes(c)) P.castle(m, g, x, y, up(x + 0.5, y + 0.5), S, false);
@@ -258,7 +291,7 @@ export class Groundwork {
           else if (c === 'u') P.stairs(m, ...put(0.5, 0.5), S);
           else if (c === 'A') {
             if (g.at(x - 1, y) !== 'A' && g.at(x, y - 1) !== 'A') P.chapel(m, x, up(x + 0.5, y + 2.5), y * DZ);
-          } else if (c === 'j') P.townhouse(m, rnd, g, x, y, up(x + 0.5, y + 0.5), this.smoke);
+          } else if (c === 'j') P.townhouse(m, rnd, g, x, y, up(x + 0.5, y + 0.5), this.smoke, k.snow);
           else if (c === 'Q' || c === 'q') P.pen(m, rnd, ...put(0.5, 0.5), c === 'q' ? 'gone' : map.seen?.has(`${x},${y}`) ? 'open' : 'shut');
           else if (c === 'P') {
             if (g.at(x - 1, y) !== 'P' && g.at(x, y - 1) !== 'P') {
@@ -266,7 +299,8 @@ export class Groundwork {
                 h = 1;
               while (x + w < g.w && g.at(x + w, y) === 'P') w++;
               while (y + h < g.h && g.at(x, y + h) === 'P') h++;
-              P.sloop(m, x + w / 2, shipAt(g.tidal), (y + h / 2) * DZ, w, h * DZ, !g.tidal);
+              if (w > h) W.hulk(m, x, y, w, h, shipAt(g.tidal), w > 7);
+              else P.sloop(m, x + w / 2, shipAt(g.tidal), (y + h / 2) * DZ, w, h * DZ, !g.tidal);
             }
           } else if (c === 'z') P.strand(m, rnd, x, y, up, near('~P'));
           else if (c === 'e') P.fence(m, g, x, y, up(x + 0.5, y + 0.5));
@@ -274,7 +308,7 @@ export class Groundwork {
           else if (c === 'g') P.graves(m, rnd, ...put(0.5, 0.5));
           else if (c === 'd') for (let i = 0; i < 4; i++) P.seated(m, ...put(0.27 + (i % 2) * 0.48, 0.24 + (i >> 1) * 0.46), 0.86, x * 13 + y * 29 + i);
           else if (c === 'R' || c === 'U') P.brazier(m, ...put(0.5, 0.5), c === 'U', this.lamps);
-          else if (c === 'Y' || c === 'y') P.lever(m, ...put(0.5, 0.5), c === 'y');
+          else if (c === 'Y' || c === 'y') (map.ground === 'palace' ? P.arras : P.lever)(m, ...put(0.5, 0.5), c === 'y');
           else if (c === 'l') W.belfry(m, ...put(0.5, 0.5), !!map.seen?.has(`${x},${y}`), k.roof);
           else if (c === 't') W.monolith(m, x, y, up(x + 0.5, y + 0.5), 1, !k.snow);
           else if (c === 'N') W.slab(m, x, y, up(x + 0.5, y + 0.5));
@@ -283,6 +317,8 @@ export class Groundwork {
             W.table(m, x, y, up(x + 0.5, y + 0.5), g.at(x, y - 1) === '%', g.at(x, y + 1) === '%', g.at(x - 1, y) === '%', g.at(x + 1, y) === '%');
           else if (c === '&') W.logs(m, ...put(0.5, 0.5));
           else if (c === 'Z') W.hole(m, x, y, up(x + 0.5, y + 0.5) + 0.012, (i, j) => g.at(x + i, y + j) === 'Z');
+          else if (c === '!') W.blaze(m, ...put(0.5, 0.5), this.lamps);
+          else if (c === '$') W.weave(m, x, y, up, (i, j) => g.at(x + i, y + j) === '$');
           else if (c === 'L') P.tent(m, ...put(0.5, 0.45), 'crimson');
           else if (c === 'M') {
             const [a, b, z] = put(0.5, 0.45);
@@ -290,7 +326,7 @@ export class Groundwork {
             this.sails.push([a, b + 1.14, z + 0.54]);
           }
           // paved ground, and a carpet that runs from the throne to the door
-          if (('iXxDpuSL%'.includes(c) || (inside && 'RUYyd'.includes(c))) && !S.cave) {
+          if (('iXxDpuSL%!'.includes(c) || (inside && 'RUYyd'.includes(c))) && !S.cave) {
             P.floor(m, x, y, up(x + 0.5, y + 0.5) + 0.012, S);
             if (inside && 'iu'.includes(c)) {
               let q = y - 1;

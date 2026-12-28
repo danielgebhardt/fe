@@ -48,7 +48,7 @@ describe('every company in every battle', () => {
           at = `${id} ${kind}`,
           ours = b.units.filter((u) => u.side === 'player');
         expect(ours.filter((u) => u.lead).length, at).toBe(1);
-        for (const u of ours) expect(g.lost, `${at} ${u.id}`).not.toContain(u.id);
+        for (const u of ours) if (!u.guest) expect(g.lost, `${at} ${u.id}`).not.toContain(u.id);
         const spots = b.units.filter((u) => !u.carriedBy).map((u) => `${u.x},${u.y}`);
         expect(new Set(spots).size, `${at}: one to a tile`).toBe(spots.length);
         // closed and opened again

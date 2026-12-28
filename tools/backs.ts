@@ -1,5 +1,5 @@
 /** Pictures of the backs of fights: `npx tsx tools/backs.ts <dir> [--size=412x892] p0:. c5:^ c3:i ...` = map and letter of the ground (needs `npm run dev`) */
-import { launch } from '../e2e/browser.ts';
+import { HOME, launch } from '../e2e/browser.ts';
 const [dir, ...rest] = process.argv.slice(2),
   size = rest.find((a) => a.startsWith('--size='))?.slice(7) ?? '412x892',
   ids = rest.filter((a) => !a.startsWith('--')),
@@ -17,7 +17,7 @@ await Promise.all(
       await p.addInitScript(() => {
         (window as never as { __manual: boolean }).__manual = true;
       });
-      await p.goto(`http://localhost:5210/?map=${map}&mid&duel`);
+      await p.goto(`${HOME}/?map=${map}&mid&duel`);
       await p.waitForFunction('window.__bn?.ready');
       await p.evaluate(async (g) => {
         const n = (window as never as { __bn: { bout: (...a: string[]) => Promise<void>; app: { frame: (d: number, x: boolean) => void } } }).__bn;

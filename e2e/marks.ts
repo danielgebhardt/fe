@@ -1,6 +1,6 @@
 /** Whether the tiles somebody can walk to, attack or be attacked on can be seen on every kind of ground: compares the picture with and without each mark (`npx tsx e2e/marks.ts [c1,c2,…]`, needs `npm run dev`). */
 import { availableParallelism } from 'node:os';
-import { launch } from './browser.ts';
+import { HOME, launch } from './browser.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { TERRAIN } from '../src/rules/data.ts';
 /** the least change of color (in Lab) that is still seen at a glance */
@@ -26,7 +26,7 @@ const worker = async () => {
     const c = await b.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1 }),
       p = await c.newPage();
     await p.addInitScript('window.__manual = true; window.__name = (f) => f');
-    await p.goto(`http://localhost:5210/?map=${id}&mid`);
+    await p.goto(`${HOME}/?map=${id}&mid`);
     await p.waitForFunction('window.__bn?.ready');
     await p.evaluate(async () => {
       const a = (window as never as { __bn: { app: { frame(d: number, on: boolean): void } } }).__bn.app;

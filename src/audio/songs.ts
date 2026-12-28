@@ -130,6 +130,10 @@ const SC1 = 'Dm C Bb Gm Dm/F Gm A A',
   SCB = 'Bb C F Dm Gm A Dm A';
 const SIEGE = all('Dm Dm Bb A', SC1, SC2, SCB, SC2);
 
+/** three notes down, as under the lake, and then the banner's tune, which begins in minor and doesn't stay there */
+const LAST_CALL = 'd5:6 c5:2 | bb4:8 | d5:4 e5:2 c5:2 | a4:8';
+const LAST = all('Dm C Bb A', SC1, 'Dm C Bb A', SCB, BC2, 'Dm C Bb A');
+
 const TOURNEY_1 =
   'e5:1 c#5:1 a4:2 e5:1 c#5:1 a4:2 | f#5:2 d5:1 e5:1 f#5:4 | e5:2 c#5:1 d5:1 e5:2 a5:2 | g#5:3 f#5:1 e5:4 | e5:1 c#5:1 a4:2 a5:2 g#5:1 f#5:1 | f#5:2 a5:2 d5:4 | b4:2 d5:1 c#5:1 b4:2 g#4:2 | a4:6 .:2';
 const TOURNEY_B =
@@ -366,6 +370,22 @@ export const SONGS: Record<string, Song> = {
       { inst: 'strings', vol: 0.85, notes: chords(SIEGE, 'a3', '0+1+2:2 0+1+2:1 0+1+2:1 0+1+2:2 0+1+2:1 0+1+2:1') },
       { inst: 'bass', vol: 1, notes: chords(SIEGE, 'd3', GALLOP) },
       { inst: 'drum', vol: 0.9, notes: all('c+k:8 k:8 k:4 k:4 k:2 k:2 k:1 k:1 k:1 k:1', times(16, MARCH)) },
+    ],
+  },
+  last: {
+    bpm: 112,
+    keep: true,
+    vol: 1.1,
+    parts: [
+      { inst: 'choir', vol: 0.8, notes: all(LAST_CALL, rest(64), LAST_CALL, chords(SCB, 'a3', WHOLE), chords(BC2, 'a3', WHOLE), rest(32)) },
+      { inst: 'viol', vol: 0.95, notes: all(rest(32), SIEGE_1, rest(32), SIEGE_B, rest(64), rest(32)) },
+      { inst: 'horn', vol: 0.8, notes: all(rest(32), rest(64), rest(32), SIEGE_B, rest(64), rest(32)) },
+      { inst: 'trumpet', vol: 0.9, notes: all(rest(32), rest(64), rest(32), rest(64), BANNER_2, rest(32)) },
+      { inst: 'flute', vol: 0.7, notes: all(rest(32), rest(64), rest(32), rest(64), BANNER_2, LAST_CALL) },
+      { inst: 'strings', vol: 0.8, notes: chords(LAST, 'a3', '0+1+2:3 0+1+2:3 0+1+2:2') },
+      { inst: 'harp', vol: 0.6, notes: chords(LAST, 'd4', RUN) },
+      { inst: 'bass', vol: 1, notes: chords(LAST, 'd3', 'b:3 b:3 f:2') },
+      { inst: 'drum', vol: 0.8, notes: all(times(2, CREEP), times(4, MARCH), times(2, CREEP), times(4, MARCH), times(4, MARCH), times(2, CREEP)) },
     ],
   },
   tourney: {

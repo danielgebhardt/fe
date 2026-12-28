@@ -37,7 +37,8 @@ import { asleep } from '../src/rules/column.ts';
 import { call, coming, shift, smash } from '../src/rules/ground.ts';
 import { again, calls, runners, escape, featsAt, perform, type Feat } from '../src/rules/feats.ts';
 import { BATTLES } from '../src/story/battles.ts';
-import { arrivals, carried, joined, start, type Company } from '../src/rules/setup.ts';
+import { found, pairs } from '../src/rules/names.ts';
+import { arrivals, carried, joined, reads, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Carried, Unit } from '../src/rules/types.ts';
 
 export type Deed =
@@ -110,6 +111,7 @@ function other(b: Battle, u: Unit, watch: Watch) {
     setLetter(b, o.act.x, o.act.y, 'x');
   }
   if (o.act.kind === 'smash') smash(b, o.act.x, o.act.y);
+  if (o.act.kind === 'meet') found(b, byId(b, o.act.target)!, u);
   if (o.act.kind === 'leave') {
     if (u.side === 'ally') depart(b, u);
     else escape(b, u);
@@ -128,6 +130,7 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
     ),
     fetch = d.goal.kind === 'fetch' ? d.goal : null,
     out = b.read !== undefined,
+    goes = out && fetch?.who ? u.id === fetch.who : u.lead,
     way = d.goal.kind === 'leave' ? wayTo(b, spots(d.goal)) : fetch ? wayTo(b, out ? fetch.tiles : [[fetch.x, fetch.y]]) : null,
     // in a house with many rooms the straight line is no help
     rooms = d.house
@@ -147,13 +150,14 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
     road = herd.flatMap((v) => runs(b, v)),
     // whoever sits at a table is guarded like a door, and first of all against those who came for them
     door = d.goal.kind === 'guard' ? d.goal : d.life ? byId(b, d.life)! : null;
+  const wanted = new Set(pairs(b).map((p) => p.of.id));
   let best: Plan = { s: -Infinity, x: u.x, y: u.y, act: { k: 'wait' } };
   const put = (s: number, x: number, y: number, act: Deed) => {
     if (s > best.s) best = { s, x, y, act };
   };
   const fear = (x: number, y: number, extra = 0) => {
     const e = risk(u, x, y) + extra,
-      k = u.lead ? 2.2 : 1;
+      k = u.lead || u.guest ? 2.2 : 1;
     return e >= u.hp * 0.85 ? 60 * k + (e - u.hp * 0.85) * 2 : e * 0.8 * k * (0.5 + 0.8 * (1 - (u.hp - e) / u.stats.hp));
   };
   const near = b.units.filter((v) => v.side === 'player' && v.hp > 0 && !v.carriedBy).filter((v) => v !== u);
@@ -162,9 +166,9 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
       c = near.length ? Math.min(...near.map((v) => dist(v, { x, y }))) : 0;
     return t.avo * 0.05 + t.def * 0.6 - Math.max(0, c - 3) * 2 - (carts.length ? Math.min(...carts.map((v) => dist(v, { x, y }))) * 0.5 : 0);
   };
-  const seize = 'x' in d.goal && d.goal.kind !== 'guard' && d.goal.kind !== 'moot' && !fetch ? d.goal : null,
+  const seize = 'x' in d.goal && d.goal.kind !== 'corners' && d.goal.kind !== 'guard' && d.goal.kind !== 'moot' && !fetch ? d.goal : null,
     wants = calls(b, u).map(([x, y]) => ({ x, y })),
-    bossDead = !b.units.some((v) => v.boss && v.hp > 0);
+    bossDead = !b.units.some((v) => v.boss && v.hp > 0) || (d.goal.kind === 'seize' && !!d.goal.turns);
   for (const k of r.stop.keys()) {
     if (wet.has(k) && u.hp < 99) {
       if (d.flow?.kind === 'tide') continue;
@@ -177,18 +181,19 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
         (way ? (way.get(k) ?? 40) * 0.8 : 0) -
         (seize && !u.lead && bossDead && x === seize.x && y === seize.y ? 500 : 0);
     if (seize && u.lead && bossDead && x === seize.x && y === seize.y) put(1000, x, y, { k: 'seize' });
-    if (fetch && !u.lead && [[fetch.x, fetch.y], ...fetch.tiles].some(([i, j]) => x === i && y === j)) continue;
-    if (fetch && u.lead && way!.get(k) === 0) put(1000, x, y, { k: out ? 'seize' : 'read' });
+    if (fetch && !goes && [[fetch.x, fetch.y], ...fetch.tiles].some(([i, j]) => x === i && y === j)) continue;
+    if (fetch && goes && way!.get(k) === 0) put(1000, x, y, { k: out ? 'seize' : 'read' });
     if (d.goal.kind === 'free' && letter(b, x, y) === 'Q' && !b.flags[`seen:${x},${y}`]) put(70 - fear(x, y) * 0.6, x, y, { k: 'free' });
     if (prey && dist(prey, { x, y }) === 1 && (d.talks ?? []).some((t) => t.a === u.id && t.b === prey.id)) put(900, x, y, { k: 'talk', v: prey });
     if (exits.has(k))
       put(90 - (u.lead ? near.filter((v) => !(d.goal.kind === 'leave' && d.goal.wall !== undefined && v.y > d.goal.wall)).length * 30 : 0), x, y, {
         k: 'leave',
       });
-    for (const f of featsAt(b, u, x, y)) put((f.k === 'speak' ? 1000 : f.k === 'dismiss' ? 45 : 90) - fear(x, y) * 0.6, x, y, { k: 'feat', f });
+    for (const f of featsAt(b, u, x, y))
+      put((f.k === 'speak' || f.k === 'pull' ? 1000 : f.k === 'dismiss' ? 45 : 90) - fear(x, y) * 0.6, x, y, { k: 'feat', f });
     if (d.goal.kind === 'winch' && d.goal.tiles.some(([i, j]) => i === x && j === y)) put(34 - fear(x, y) * 0.8, x, y, { k: 'wait' });
     for (const v of b.units) {
-      if (v.hp <= 0 || v.carriedBy || !foes(u, v) || asleep(v) || v.home || v.id === 'nadira') continue;
+      if (v.hp <= 0 || v.carriedBy || !foes(u, v) || asleep(v) || v.home || wanted.has(v.id) || v.id === 'nadira') continue;
       for (const w of weapons(u)) {
         const n = dist({ x, y }, v);
         if (!inRange(item(w), n)) continue;
@@ -334,7 +339,7 @@ export function play(id: string, co: Company, seed = 1, max = 40, watch: Watch =
           joined(A.v);
         } else if (A.k === 'seize') b.flags.seized = true;
         else if (A.k === 'feat') perform(b, u, A.f);
-        else if (A.k === 'read') b.read = b.turn;
+        else if (A.k === 'read') reads(b);
         else if (A.k === 'leave') depart(b, u);
         else if (A.k === 'free') b.flags[`seen:${u.x},${u.y}`] = true;
         else if (A.k === 'attack') {

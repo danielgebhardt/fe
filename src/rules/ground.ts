@@ -1,13 +1,14 @@
 /** Ground that changes from turn to turn: a tide that comes and goes, a gate that opens and shuts. What comes next is always known a turn ahead. */
 import { BATTLES, type Def } from '../story/battles.ts';
-import { byId, cls, dist, inside, key, reach, roll, setLetter, terrain, unitAt } from './battle.ts';
+import { byId, cls, dist, fell, inside, key, reach, roll, setLetter, terrain, unitAt } from './battle.ts';
 import { boatsNext, drift } from './feats.ts';
+import { snuffed } from './names.ts';
 import { aboard } from './setup.ts';
 import type { Battle, Unit } from './types.ts';
 
 /** `rows` is the map in its other state, which begins on turn `first`, lasts `stay[1]` turns, and then the first state comes back for `stay[0]` */
 export type Flow = {
-  kind: 'tide' | 'gate';
+  kind: 'tide' | 'gate' | /** boards from boat to boat, taken in here and put out there */ 'planks';
   first: number;
   stay: [number, number];
   rows: string[];
@@ -20,6 +21,8 @@ export type Works = {
   /** the size of the map: which part each tile belongs to, blank for none */ map: string[];
   /** the letter of a part before and after */ parts: Record<string, [string, string]>;
   /** by "x,y": which parts a lever turns over, and what it is */ levers: Record<string, { parts: string; text: string }>;
+  /** nobody else knows how they work, and what the button says then */ only?: string;
+  word?: string;
   /** on this turn the other side turns these parts over itself, if nobody has done it by then */ itself?: { turn: number; parts: string; note: string };
   /** the size of the map, a digit where water will stand: so many turns after the reading */ rise?: string[];
 };
@@ -64,13 +67,16 @@ function worked(b: Battle, d: Def, turn: number): [number, number, string][] {
 }
 /** the parts of the floor that are gone by that turn */
 function fallen(b: Battle, d: Def, turn: number): [number, number, string][] {
+  const gone = d.burns ? '!' : 'Z';
   return (d.falls ?? []).flatMap((r, y) =>
-    [...r].flatMap((c, x): [number, number, string][] => (c !== ' ' && turn >= Number(c) && b.rows[y]![x] !== 'Z' ? [[x, y, 'Z']] : [])),
+    [...r].flatMap((c, x): [number, number, string][] => (c !== ' ' && turn >= Number(c) && b.rows[y]![x] !== gone ? [[x, y, gone]] : [])),
   );
 }
 /** what will be different when the next turn begins */
 export const coming = (b: Battle): [number, number][] => {
   const d = BATTLES[b.id];
+  const lamp = snuffed(b);
+  if (lamp) return [lamp];
   return d?.flow || d?.works || d?.falls || d?.boats
     ? [...[...changes(b, d, b.turn + 1), ...worked(b, d, b.turn + 1), ...fallen(b, d, b.turn + 1)].map(([x, y]): [number, number] => [x, y]), ...boatsNext(b)]
     : [];
@@ -95,6 +101,7 @@ export type Sailed = ReturnType<typeof drift> & { units: Unit[] };
 type Washed = {
   tiles: [number, number][];
   washed: { id: string; hurt: number }[];
+  /** things that lay there and are gone for good */ burnt?: string[];
 }; /** the tiles one can't stay on for long: dry now, and under water as soon as the tide turns */
 export function floods(b: Battle): Set<string> {
   const d = BATTLES[b.id],
@@ -143,10 +150,13 @@ export function shift(b: Battle): Washed & { boats?: Sailed } {
 }
 /** the tiles from which somebody can still walk to the way out, where a battle has one behind it */
 const out = (b: Battle, u: Unit) =>
-  b.goal.kind === 'fetch' ? reach(b, { ...u, x: b.goal.tiles[0]![0], y: b.goal.tiles[0]![1] }, { steps: 98, ignore: true }).all : null;
+  b.goal.kind === 'fetch' && BATTLES[b.id]?.works?.rise
+    ? reach(b, { ...u, x: b.goal.tiles[0]![0], y: b.goal.tiles[0]![1] }, { steps: 98, ignore: true }).all
+    : null;
 function become(b: Battle, list: [number, number, string][]): Washed {
   const tiles: [number, number][] = [],
-    washed: Washed['washed'] = [];
+    washed: Washed['washed'] = [],
+    burnt: string[] = [];
   for (const [x, y, c] of list) {
     if (c === 'G' && unitAt(b, x, y)) continue; // it waits for whoever stands in it
     setLetter(b, x, y, c);
@@ -157,9 +167,15 @@ function become(b: Battle, list: [number, number, string][]): Washed {
       if (
         u.hp <= 0 ||
         u.carriedBy ||
-        (terrain(b, u.x, u.y).cost[cls(u).type] < 90 && !(b.read !== undefined && u.side === 'player' && !out(b, u)?.has(key(b, u.x, u.y))))
+        (terrain(b, u.x, u.y).cost[cls(u).type] < 90 && !(b.read !== undefined && u.side === 'player' && out(b, u)?.has(key(b, u.x, u.y)) === false))
       )
         continue;
+      if (cls(u).thing) {
+        u.hp = 0;
+        fell(b, u);
+        burnt.push(u.id);
+        continue;
+      }
       const at = dry(b, u);
       if (!at) continue;
       const n = Math.min(HURT, u.hp - 1);
@@ -171,7 +187,7 @@ function become(b: Battle, list: [number, number, string][]): Washed {
       }
       washed.push({ id: u.id, hurt: n });
     }
-  return { tiles, washed };
+  return { tiles, washed, burnt };
 }
 /** the nearest free dry tile; where there is a way out to get to, one that still leads there */
 function dry(b: Battle, u: Unit): [number, number] | null {
@@ -181,9 +197,9 @@ function dry(b: Battle, u: Unit): [number, number] | null {
     for (let x = 0; x < b.rows[0]!.length; x++) if (inside(b, x, y) && !unitAt(b, x, y) && terrain(b, x, y).cost[type] < 90) list.push([x, y]);
   const far = ([x, y]: [number, number]) => dist(u, { x, y });
   list.sort((p, q) => far(p) - far(q));
-  if (b.goal.kind === 'fetch') {
-    const ways = out(b, u)!,
-      at = list.find(([i, j]) => ways.has(key(b, i, j)));
+  const ways = out(b, u);
+  if (ways) {
+    const at = list.find(([i, j]) => ways.has(key(b, i, j)));
     if (at) return at;
   }
   return list[0] ?? null;

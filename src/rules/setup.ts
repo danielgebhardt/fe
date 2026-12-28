@@ -3,7 +3,9 @@ import { BATTLES, howOf, type Def, type Foe, type Wave } from '../story/battles.
 import { CAST, type Hero } from '../story/cast.ts';
 import { CLASSES, ITEMS, STATS, type Kind } from './data.ts';
 import { threat } from './ai.ts';
-import { key, unitAt } from './battle.ts';
+import { byId, key, unitAt } from './battle.ts';
+import { owed, rising } from './corners.ts';
+import { CALLS } from './names.ts';
 import { doze, inStep, march } from './column.ts';
 import { bars } from './ground.ts';
 import { called, drift, relief } from './feats.ts';
@@ -68,6 +70,8 @@ const own = (f: Foe): Partial<Unit> => ({
   ...(f.clever && { clever: true }),
   ...(f.home && { home: true }),
   ...(f.firm && { firm: true }),
+  ...(f.seeks && { seeks: f.seeks }),
+  ...(f.heeds && { heeds: f.heeds }),
 });
 export function foe(f: Foe, x: number, y: number, key: string): Unit {
   if (f.hero) {
@@ -122,11 +126,11 @@ export function foe(f: Foe, x: number, y: number, key: string): Unit {
     ...own(f),
   };
 }
-/** somebody out of a tale (`Def.guests`), on the company's side for as long as it is told */
+/** somebody out of a tale (`Def.guests`) or of another story (`Def.along`), on the company's side for as long as it lasts */
 function guest(d: Def, id: string): Unit {
-  const { lead, ...f } = d.guests![id]!,
-    u = foe({ ...f, id, face: id }, 0, 0, id);
-  return { ...u, side: 'player', lead, grow: { ...CLASSES[f.cls]!.grow } };
+  const { lead, ...f } = (d.guests ?? d.along)![id]!,
+    u = foe({ ...f, id, face: f.face ?? id }, 0, 0, id);
+  return { ...u, side: 'player', lead, ...(d.along && { guest: true, ai: undefined }), grow: { ...CLASSES[f.cls]!.grow } };
 }
 export type Company = {
   units: Unit[];
@@ -149,10 +153,12 @@ export function places(d: Def): { fixed: Record<string, [number, number]>; free:
   );
   return { fixed, free };
 }
+/** has been hurt too badly to fight, but stands there all the same until somebody calls them */
+const heldLast = (d: Def, h: string) => d.held?.last === h;
 /** the tiles people may be put on before a battle: also the one of somebody who would always stand there, but has fallen for good */
 export const spare = (d: Def, lost: string[]): [number, number][] => {
   const { fixed, free } = places(d);
-  return [...free, ...Object.keys(fixed).flatMap((h) => (lost.includes(h) ? [fixed[h]!] : []))];
+  return [...free, ...Object.keys(fixed).flatMap((h) => (lost.includes(h) && !heldLast(d, h) ? [fixed[h]!] : []))];
 };
 /** the same in a battle that has been set up */
 export const standing = (b: Battle): [number, number][] => {
@@ -181,6 +187,7 @@ export function joined(u: Unit) {
   u.side = 'player';
   u.ai = u.sight = u.to = u.iron = u.mild = u.sworn = undefined;
   u.lord = u.hunts = u.leaves = u.clever = u.home = u.post = u.firm = undefined;
+  u.seeks = u.heeds = u.frost = u.held = undefined;
 }
 /** how many people can be chosen besides those who are there anyway; whoever has fallen for good takes nobody's place */
 export const seats = (d: Def, lost: string[]): number =>
@@ -231,8 +238,10 @@ export function start(
     units.push(u);
   };
   for (const [h, [x, y]] of Object.entries(fixed))
-    if (d.guests) put(guest(d, h), x, y);
+    if (d.guests || d.along?.[h]) put(guest(d, h), x, y);
     else if (!lost.includes(h)) put(structuredClone(co.units.find((u) => u.id === h) ?? hero(h)), x, y);
+    // whoever has to be called last stands there also if they are too badly hurt to fight, and only for this: nothing of it comes home
+    else if (heldLast(d, h)) put({ ...hero(h), items: [], guest: true }, x, y);
   const later = joins(d),
     out = hurt(d, co.units),
     rest = co.units
@@ -267,7 +276,9 @@ export function start(
     }),
   );
   for (const [c, x, y] of crowd(d.crowd, short)) units.push(foe(eased(d.foes[c]!, short), x, y, c));
-  for (const [c, x, y] of (d.aid?.who ?? []).slice(0, helpers(short))) units.push(foe(d.foes[c]!, x, y, c));
+  for (const [c, x, y] of (d.aid?.who ?? []).slice(0, helpers(short)))
+    if (d.along?.[c]) put(guest(d, c), x, y);
+    else units.push(foe(d.foes[c]!, x, y, c));
   if (d.column)
     d.column.lanes.forEach((y, l) => {
       for (let x = 0; x < d.rows[0]!.length; x++)
@@ -306,6 +317,10 @@ export function start(
   if (d.waves?.some((w) => w.side !== 'player')) b.flags.more = true;
   if (d.rule) checkIn(b, d.rule);
   if (d.rule === 'mirror') doubles(b, d, co);
+  if (d.held) {
+    const first = d.held.or.find(([id]) => units.some((u) => u.id === id))?.[0];
+    for (const u of units) if (u.side === 'player' && !d.held.but.includes(u.id) && u.id !== first) u.held = CALLS;
+  }
   const own = units.filter((u) => placed.has(u.id));
   if (d.split === undefined) shelter(b, own);
   else
@@ -315,6 +330,18 @@ export function start(
         own.filter((u) => u.y < d.split! === north),
       );
   return b;
+}
+/** the lead is where the company wanted to get to: it has been read, or somebody is met there and comes along */
+export function reads(b: Battle): Unit | undefined {
+  const d = BATTLES[b.id]!,
+    f = d.finds;
+  b.read = b.turn;
+  if (!f) return;
+  const at = beside(b, ...f.at) ?? f.at,
+    u = guest(d, f.id);
+  Object.assign(u, { x: at[0], y: at[1] });
+  b.units.push(u);
+  return u;
 }
 /** who is aboard a boat that has just come */
 export function aboard(b: Battle, i: number): Unit[] {
@@ -387,23 +414,30 @@ function shelter(b: Battle, who: Unit[]) {
       [u.x, u.y] = tiles[i]!.p;
     });
 }
+const follows = (b: Battle, w: Wave) => `sprung:next${BATTLES[b.id]!.waves!.indexOf(w)}`;
 /** the turn on which a wave arrives */
-const comes = (b: Battle, w: Wave) =>
-  w.past
-    ? b.flags[`sprung:${w.past.y}`]
+const comes = (b: Battle, w: Wave): number =>
+  w.next
+    ? b.flags[follows(b, w)]
       ? 0
-      : b.units.some((u) => u.id === w.past!.id && u.hp > 0 && u.y <= w.past!.y)
+      : BATTLES[b.id]!.waves!.find((q) => q.next && !b.flags[follows(b, q)]) === w && !b.units.some((u) => u.side === 'enemy' && u.hp > 0 && !u.carriedBy)
         ? b.turn
         : 99
-    : w.read
-      ? b.read === undefined
-        ? 99
-        : b.read + w.turn
-      : w.turn;
+    : w.past
+      ? b.flags[`sprung:${w.past.y}`]
+        ? 0
+        : b.units.some((u) => u.id === w.past!.id && u.hp > 0 && u.y <= w.past!.y)
+          ? b.turn
+          : 99
+      : w.read
+        ? b.read === undefined
+          ? 99
+          : b.read + w.turn
+        : w.turn;
 /** where foes will arrive as soon as the player's turn is over: really played on a copy, so that somebody who stands on their place now sees them beside it */
 export function expected(b: Battle): [number, number][] {
   const soon = (BATTLES[b.id]!.waves ?? []).some((w) => (w.side ?? 'enemy') === 'enemy' && comes(b, w) === b.turn);
-  if (!soon && !called(b, b.turn).length && !relief(b).length) return [];
+  if (!soon && !called(b, b.turn).length && !relief(b).length && !rising(b).length) return [];
   return arrivals(structuredClone(b), 'enemy').flatMap((a) =>
     a.ways ? [] : a.units.filter((u) => u.side === 'enemy').map((u): [number, number] => [u.x, u.y]),
   );
@@ -419,7 +453,7 @@ function beside(b: Battle, x0: number, y0: number): [number, number] | null {
     x >= 0 &&
     x < b.rows[0]!.length &&
     !b.units.some((u) => u.hp > 0 && !u.carriedBy && u.x === x && u.y === y) &&
-    !'~^#KvcGBbRUYytZEI%&'.includes(b.rows[y]![x]!);
+    !'~^#KvcGBbRUYytZEI%&!'.includes(b.rows[y]![x]!);
   for (let r = 0; r < 4; r++)
     for (let dx = -r; dx <= r; dx++) for (let dy = -(r - Math.abs(dx)); dy <= r - Math.abs(dx); dy++) if (free(x0 + dx, y0 + dy)) return [x0 + dx, y0 + dy];
   return null;
@@ -463,8 +497,45 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
         return [u];
       });
     for (const { at, who } of called(b, b.turn)) out.push({ units: send(who, 'r'), bell: at });
+    // those who guard the corners get up again, good as new
+    const up = rising(b).flatMap((c) => {
+      const u = byId(b, c.by)!,
+        at = beside(b, ...c.at);
+      if (!at) return [];
+      Object.assign(u, { x: at[0], y: at[1], hp: u.stats.hp, done: true, back: true });
+      delete b.down![c.by];
+      return [u];
+    });
+    if (up.length) out.push({ units: up, note: up.length > 1 ? `${up.length} of the men of cloth get up again.` : `${up[0]!.name} gets up again.` });
     const men = relief(b);
     if (men.length) out.push({ units: send(men, 'g', true), note: d.post![men.length > 1 ? 'note' : 'one'] });
+  }
+  if (side === 'player' && d.rest?.turn === b.turn && co) {
+    const units = co.units
+      .filter((q) => !byId(b, q.id))
+      .flatMap((q, i) => {
+        const at = beside(b, ...d.rest!.at[i % d.rest!.at.length]!);
+        if (!at) return [];
+        const u: Unit = { ...structuredClone(q), x: at[0], y: at[1], hp: q.stats.hp, done: false, spent: 0, past: undefined };
+        joined(u);
+        b.units.push(u);
+        return [u];
+      });
+    if (units.length) out.push({ units, note: d.rest.note });
+  }
+  if (side === 'player') {
+    const more = owed(b).flatMap((c, i) => {
+      const at = beside(b, ...d.rest!.at[i % d.rest!.at.length]!);
+      if (!at) return [];
+      const u = foe(d.foes[c.else]!, ...at, `${c.else}o${b.turn}`);
+      b.units.push(u);
+      return [u];
+    });
+    if (more.length)
+      out.push({
+        units: more,
+        note: `${more.length > 1 ? 'Some more people come' : 'Somebody else comes'} out of the crowd, and onto the cloth. There is a corner that nobody is standing on.`,
+      });
   }
   for (const w of d.waves ?? []) {
     if (comes(b, w) !== b.turn || (w.side ?? 'enemy') !== side) continue;
@@ -493,6 +564,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
       units.push(u);
     }
     if (w.past) b.flags[`sprung:${w.past.y}`] = true;
+    if (w.next) b.flags[follows(b, w)] = true;
     out.push({ units, note: w.note, scene: w.scene });
   }
   // the foes of this turn come after the player's part of it: until then more are on the way

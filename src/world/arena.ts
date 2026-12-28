@@ -4,7 +4,7 @@ import { DZ } from '../gfx/stage.ts';
 import { Field, type MapPicture } from './field.ts';
 import { noise2, rng } from '../gfx/noise.ts';
 import { bush, pine, tree } from './plants.ts';
-import { camp, cave, cellar, crags, crossing, crypt, feast, goods, hall, hay, home, pavilion, rampart, ruin } from './rooms.ts';
+import { camp, causeway, cave, cellar, crags, crossing, crypt, feast, goods, hall, hay, home, pavilion, rampart, ruin, street } from './rooms.ts';
 import { chapel, mill, pen, sails } from './places.ts';
 import { barge, monolith } from './works.ts';
 
@@ -36,7 +36,7 @@ export function backdrop(c: string, ground: string, seed: number): MapPicture {
     deco.push((q, a) => cellar(q, 1.4 * DZ, a.style.wall, a.lamps, rng(seed + 5)));
     return done();
   }
-  if (ground === 'keep' || ground === 'tower' || ground === 'loft') {
+  if (ground === 'keep' || ground === 'tower' || ground === 'loft' || ground === 'palace') {
     for (let y = 0; y < H; y++) put(y, 'i');
     if (c === 'S') m[2]![9] = 'S';
     else if (c === 'X' || c === 'x') m[3]![12] = c;
@@ -161,6 +161,18 @@ export function backdrop(c: string, ground: string, seed: number): MapPicture {
         );
       }
     });
+    return done();
+  }
+  if (ground === 'city' || ground === 'snowcity') {
+    // the streets and the square; a bridge has the houses of the island behind it
+    const over = 'bridge=|~'.includes(c);
+    for (let y = 2; y < H; y++) put(y, c === '$' && y > 3 ? '$' : c === '.' || c === '$' ? '.' : ':');
+    if (over) {
+      for (let y = 3; y < 6; y++) put(y, '~');
+      for (let y = 8; y < H; y++) put(y, '=|'.includes(c) ? '~' : ':');
+      deco.push((q) => causeway(q, 10, -0.05, 2.75 * DZ, 6.15 * DZ));
+    }
+    deco.push((q, a) => street(q, (x, y) => up(a, x, y), 2 * DZ, a.snow, seed));
     return done();
   }
   near();

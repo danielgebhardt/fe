@@ -120,6 +120,95 @@ export const LESSONS: Record<string, { sign: string; title: string; text: () => 
       el('p', {}, 'Whoever stands on wet sand when the water comes back is carried to the nearest dry ground, and loses 5 health.'),
     ],
   },
+  planks: {
+    sign: 'visit',
+    title: 'Planks that come and go',
+    text: () => [
+      el(
+        'p',
+        {},
+        'The line at the top of the screen says how long the planks stay where they are. Blue corners show which go next, and where new ones will lie.',
+      ),
+      el('p', {}, 'Whoever still stands on a plank that is taken in gets wet, loses 5 health, and climbs out on the nearest boat.'),
+    ],
+  },
+  meet: {
+    sign: 'talk',
+    title: 'People who look for each other',
+    text: () => [
+      el('p', {}, 'A thread leads from everybody who has come to the one they have come for. Hold a finger on one of them, and their thread shines.'),
+      el('p', {}, 'They walk there by themselves, and as soon as they stand side by side, both of them are safe. Keep the others away from them.'),
+      el('p', {}, 'You can pick one of them up with Rescue and set them down beside the one they are looking for. That is a lot faster.'),
+    ],
+  },
+  wake: {
+    sign: 'talk',
+    title: 'Those who stand still',
+    text: () => [
+      el(
+        'p',
+        {},
+        'Walk up to somebody with a knot over their head and choose Call. A friend they have talked to on the way needs one call. Anybody else needs two.',
+      ),
+      el('p', {}, 'Whoever is awake can act from the next turn on, and call others, too.'),
+      el('p', {}, 'The foes have only come for Osric. If he falls, the battle is lost. Somebody can carry him.'),
+    ],
+  },
+  cold: {
+    sign: 'danger',
+    title: 'The cold',
+    text: () => [
+      el(
+        'p',
+        {},
+        'Whoever stands on the same tile for more than two turns begins to freeze, and it gets worse with every turn. A flake over their head warns you.',
+      ),
+      el('p', {}, 'A step to another tile is enough. Nobody freezes within two tiles of a fire, and whoever stands beside a bowl can light it.'),
+    ],
+  },
+  corners: {
+    sign: 'seize',
+    title: 'Four corners',
+    text: () => [
+      el('p', {}, 'Somebody of yours has to stand on each of the four gold corners at the same time. Then Tamsin can pull the loose end in the middle.'),
+      el('p', {}, 'Pink tiles show how far the word at each corner reaches. Pick somebody, and only the tiles that are a danger to them stay pink.'),
+      el('p', {}, 'The words get up again two turns after they have fallen. They stay down as long as somebody holds their corner.'),
+    ],
+  },
+  snuffs: {
+    sign: 'light',
+    title: 'Somebody puts out the lamps',
+    text: () => [
+      el(
+        'p',
+        {},
+        'Your people only see three tiles far here, but a lamp lights everything around it. Foes in the dark are there, even if nobody can see them.',
+      ),
+      el(
+        'p',
+        {},
+        'At the start of each enemy turn a lamp goes out: the one closest to you, with the blue corners. Whoever stands beside it can light it again.',
+      ),
+      el('p', {}, 'It ends when the one who does it falls.'),
+    ],
+  },
+  shield: {
+    sign: 'wait',
+    title: 'Somebody who takes the blows for others',
+    text: () => [
+      el('p', {}, 'Whoever stands right beside him wears a small shield, and every blow against them does only half the damage. The forecast knows about it.'),
+      el('p', {}, 'He walks toward Tamsin, and nobody else interests him. So where she goes, he goes.'),
+    ],
+  },
+  crates: {
+    sign: 'rescue',
+    title: 'Out of the fire',
+    text: () => [
+      el('p', {}, 'Stand beside a crate and choose Rescue to pick it up. Then carry it to the gold tiles in the south and set it down on one of them.'),
+      el('p', {}, "Whoever carries something is slow, and doesn't fight well. Somebody else can take the crate from them if they set it down on the way."),
+      el('p', {}, 'Tiles with blue corners burn when the next turn begins, and so does a crate that stands there.'),
+    ],
+  },
   gate: {
     sign: 'door',
     title: 'A gate that moves',

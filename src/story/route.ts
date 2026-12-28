@@ -65,7 +65,9 @@ export type Place = {
   /** whose story it is: nobody else can go there without them */ who?: string;
   /** one of these has to be there */ any?: string[];
   /** a tower: small battles one above the other, which can be fought again */ floors?: string[];
-  /** the first floor that stays shut until these battles are won */ higher?: { floor: string; needs: string[] };
+  /** from this floor on the doors stay shut until these battles are won */ higher?: { floor: string; needs: string[] }[];
+  /** while this battle is the story's next one, there is nowhere else to go */ now?: boolean;
+  /** a side battle that hasn't been fought by the time this one is won is over for good */ closes?: boolean;
   /** another battle at a place that has had one: once it can be fought, the older entry isn't shown any more, but its shop stays */ over?: string;
 };
 export const PLACES: Place[] = [
@@ -477,12 +479,103 @@ export const PLACES: Place[] = [
     after: 'A quiet pond behind the village. The goose lives under the bell now, and hits it when she wants her dinner.',
   },
   {
+    id: 'widewater',
+    name: 'The Wide Water',
+    at: [9, 18],
+    over: 'towpath',
+    battle: 'c21',
+    needs: ['c20'],
+    text: "The Ash is a mile wide here, and the regent's river fleet lies right across it, one boat beside the other.",
+    after: 'The Ash is a mile wide here. The boats that lay across it have been lent to people who want to get to Calloway.',
+  },
+  {
+    id: 'college',
+    name: 'The College',
+    at: [4, 22],
+    battle: 's15',
+    needs: ['c21'],
+    side: true,
+    text: 'There is smoke over the college of Calloway. Somebody is burning the library, and it is a very old library.',
+    after: 'The college of Calloway. The library has no roof any more, and the books are standing in the dining hall.',
+  },
+  {
+    id: 'calloway',
+    name: 'Calloway',
+    at: [4, 18],
+    battle: 'c22',
+    needs: ['c21'],
+    goods: [
+      'silversword',
+      'silverlance',
+      'silveraxe',
+      'silverbow',
+      'horselance',
+      'halberd',
+      'frost',
+      'leech',
+      'dawnray',
+      'physic',
+      'restore',
+      'elixir',
+      'torch',
+    ],
+    special: 'curtainrod',
+    text: 'The capital, on its island in the river. Thousands of the Sworn are standing at the White Bridges, and thousands of people are walking toward them.',
+    after: 'The capital, on its island in the river. Everybody in the streets is looking for somebody, and most of them have found them.',
+  },
+  {
+    id: 'palace',
+    name: 'The Palace',
+    at: [4, 18],
+    over: 'calloway',
+    battle: 'c23',
+    needs: ['c22'],
+    text: 'Somewhere in the palace is a boy who is being kept safe. It is best to go by night, and to bring something that shines.',
+    after: 'The palace of the kings. A lamp is burning in every window.',
+  },
+  {
+    id: 'hall',
+    name: 'The Long Hall',
+    at: [4, 18],
+    over: 'palace',
+    battle: 'c24',
+    needs: ['c23'],
+    closes: true,
+    text: "The regent is waiting in the Long Hall. Whoever still has something to do elsewhere should do it first: once the company goes in there, there won't be time for anything else.",
+    after: 'The Long Hall is empty.',
+  },
+  {
+    id: 'square',
+    name: 'The Square',
+    at: [4, 18],
+    over: 'hall',
+    battle: 'c25',
+    needs: ['c24'],
+    now: true,
+    text: 'The square in front of the palace. It is snowing, and nobody is moving.',
+    after: 'The square in front of the palace. It is still snowing.',
+  },
+  {
+    id: 'corners',
+    name: 'The Square',
+    at: [4, 18],
+    over: 'square',
+    battle: 'c26',
+    needs: ['c25'],
+    now: true,
+    text: 'The First Banner lies on the square, from one side to the other.',
+    after: 'The square in front of the palace. Somebody has shoveled the snow, and somebody else has built a king out of it.',
+  },
+  {
     id: 'tower',
     name: "Percival's Tower",
     at: [33, 27],
     needs: ['c9'],
-    floors: ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8'],
-    higher: { floor: 't5', needs: ['s2', 'c15'] },
+    floors: ['t1', 't2', 't3', 't4', 't5', 't6', 't7', 't8', 't9', 't10', 't11', 't12'],
+    higher: [
+      { floor: 't5', needs: ['s2', 'c15'] },
+      { floor: 't9', needs: ['c21'] },
+    ],
     text: 'A ruined tower behind Fairlawn, full of people who would rather not go to Calloway. They fight each other for pie.',
   },
 ];
@@ -491,7 +584,9 @@ export const byBattle = (id: string) => PLACES.find((p) => p.battle === id || p.
 /** who comes along once a battle is won, whatever happened in it */
 export const promised = (id: string): string[] => [...(byBattle(id)?.then ?? []), ...(BATTLES[id]!.then ?? [])];
 export const open = (p: Place, done: string[], /** fallen for good, or gone their own way for now */ missing: string[] = []) =>
-  p.needs.every((n) => done.includes(n)) && !((p.who ? missing.includes(p.who) : p.any?.every((id) => missing.includes(id))) && !done.includes(p.battle!));
+  p.needs.every((n) => done.includes(n)) &&
+  !(p.side && p.battle && !done.includes(p.battle) && PLACES.some((q) => q.closes && done.includes(q.battle!))) &&
+  !((p.who ? missing.includes(p.who) : p.any?.every((id) => missing.includes(id))) && !done.includes(p.battle!));
 /** what can be bought here, also when something else is going on at the same place */
 export const shopOf = (p: Place): Place | undefined => (p.goods ? p : p.over ? shopOf(place(p.over)) : undefined);
 /** the entry that stands for a place now */
@@ -538,6 +633,13 @@ export const WHOLE = [
   'c19',
   'c20',
   's14',
+  'c21',
+  's15',
+  'c22',
+  'c23',
+  'c24',
+  'c25',
+  'c26',
 ];
 /** who comes to the company in which battle */
 export const COMES: Record<string, string[]> = {

@@ -76,11 +76,11 @@ describe('those who step in where hardly anybody is left', () => {
     let n = 0;
     for (const d of Object.values(BATTLES).filter((q) => q.aid)) {
       n++;
-      const names = new Set(d.aid!.who.map(([c]) => d.foes[c]!.name)),
+      const names = new Set(d.aid!.who.map(([c]) => (d.along?.[c] ?? d.foes[c])!.name)),
         there = (ids: string[], lost: string[] = []) => {
           const b = start(d.id, co(ids), null, 1, undefined, lost);
           expect(new Set(b.units.filter((u) => !u.carriedBy).map((u) => key(b, u.x, u.y))).size).toBe(b.units.length);
-          return b.units.filter((u) => names.has(u.name) && u.side === 'ally').length;
+          return b.units.filter((u) => names.has(u.name) && (u.guest || u.side === 'ally')).length;
         },
         all = [...FEW, 'finch', 'wystan', 'garrick', 'perpetua', 'emeric', 'nadira'];
       expect(there(all), d.id).toBe(0);

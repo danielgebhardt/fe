@@ -3,12 +3,15 @@ import { SCENES } from '../src/story/scenes.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { BONDS, CAST } from '../src/story/cast.ts';
 import { PEOPLE, nameOf } from '../src/story/people.ts';
-import { LAND, PLACES } from '../src/story/route.ts';
+import { LAND, PLACES, WHOLE } from '../src/story/route.ts';
+import { fresh, ways } from '../src/game/save.ts';
 import { VIEWS } from '../src/world/arena.ts';
 import { MOODS as MOOD } from '../src/game/moods.ts';
-const bosses = new Set(Object.values(BATTLES).flatMap((d) => [...Object.values(d.foes).flatMap((f) => (f.id ? [f.id] : [])), ...Object.keys(d.guests ?? {})])),
+const bosses = new Set(
+    Object.values(BATTLES).flatMap((d) => [...Object.values(d.foes).flatMap((f) => (f.id ? [f.id] : [])), ...Object.keys({ ...d.guests, ...d.along })]),
+  ),
   known = (id: string) => !!CAST[id] || !!PEOPLE[id] || bosses.has(id) || /^villager:[a-z]+:[fm][0-3]$/.test(id);
-const GROUNDS = ['green', 'snow', 'keep', 'cave', 'tourney', 'tower', 'hall', 'tomb', 'marsh', 'column', 'dale'],
+const GROUNDS = ['green', 'snow', 'keep', 'cave', 'tourney', 'tower', 'hall', 'tomb', 'marsh', 'column', 'dale', 'palace', 'city', 'snowcity'],
   STARS = (t: string) => (t.match(/\*/g)?.length ?? 0) % 2 === 0,
   MOODS = ['plain', 'glad', 'sad', 'angry', 'shock', 'shut'];
 /** the longest lines the box holds on a small phone: measured by `tools/speech.ts` */
@@ -45,6 +48,20 @@ describe('scenes', () => {
     ).toEqual([]);
     expect(Object.keys(SCENES).filter((k) => k.includes('+') && !BONDS[k.split(':')[0]!])).toEqual([]);
   });
+  it('nobody who may have come along and fallen speaks on under the name they had before', () => {
+    // from the battle on after which Crane may come along, only `isaura` can be known to be gone
+    const later = WHOLE.slice(WHOLE.indexOf('c20') + 1)
+      .filter((q) => !BATTLES[q]!.guests)
+      .flatMap((q) => [
+        BATTLES[q]!.before,
+        BATTLES[q]!.after,
+        BATTLES[q]!.opening,
+        ...(BATTLES[q]!.waves ?? []).map((w) => w.scene),
+        ...(BATTLES[q]!.events ?? []).map((e) => e.scene),
+      ]);
+    expect(later.length).toBeGreaterThan(20);
+    expect(later.filter((q) => q && /^(left |right )?([\w|]+\|)?crane\b/m.test(SCENES[q]!))).toEqual([]);
+  });
   for (const [id, text] of Object.entries(SCENES))
     it(`${id} reads well`, () => {
       let open = 0;
@@ -74,10 +91,10 @@ describe('scenes', () => {
           open++;
           expect(
             r[0] === 'all' ||
-              /^saw:(\w+:)?(awake|boss|kept|back|fell:\w+|went:\w+|lord:\w+|broken|struck:\d+)$/.test(r[0]!.split('|')[0]!) ||
-              PLACES.some((p) => r[0] === `comes:${p.trusts?.who}`) ||
+              /^saw:(\w+:)?(awake|boss|kept|back|fell:\w+|went:\w+|lord:\w+|broken|struck:\d+|found:\w+)$/.test(r[0]!.split('|')[0]!) ||
+              PLACES.some((p) => r[0] === `comes:${p.trusts?.who}` && id === BATTLES[p.battle!]?.after) || // known only right after that battle
               Object.values(BATTLES).some((d) => d.talks?.some((t) => r[0] === `saw:heard:${t.scene}`)) ||
-              (r[0]!.startsWith('hurt:') && !!CAST[r[0]!.slice(5)]?.plot) ||
+              (r[0]!.startsWith('hurt:') && r[0]!.split('|').every((q) => q.startsWith('hurt:') && !!CAST[q.slice(5)]?.plot)) ||
               (r[0]!.startsWith('won:') ? !!BATTLES[r[0]!.slice(4)] : r[0]!.split(/[|&]/).every((q) => known(q.replace(/^(new|saw:fell):/, '')))),
             l,
           ).toBe(true);
@@ -115,5 +132,15 @@ describe('the country', () => {
     const w = Math.max(...LAND.map((r) => r.length));
     expect(LAND.map((r, i) => [i, r.length]).filter(([, n]) => n !== w)).toEqual([]);
     for (const p of PLACES) expect(':C|HT='.includes(LAND[p.at[1]]![p.at[0]]!), p.id).toBe(true);
+  });
+  it('a tap on a flag means this place, however far the story is', () => {
+    for (let n = 1; n <= WHOLE.length; n++) {
+      const shown = ways({ ...fresh(1, true), done: WHOLE.slice(0, n) });
+      for (const p of shown)
+        expect(
+          shown.filter((q) => q !== p && Math.hypot(q.at[0] - p.at[0], q.at[1] - p.at[1]) < 1).map((q) => `${p.id} and ${q.id}`),
+          `after ${WHOLE[n - 1]}`,
+        ).toEqual([]);
+    }
   });
 });

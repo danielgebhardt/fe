@@ -1,5 +1,6 @@
 /** Things that single battles are about: a bell in its frame, standing stones, a winch, a hole in a floor, a laid table, a pile of logs, and barges. */
-import { DZ as D } from '../gfx/stage.ts';
+import { DZ as D, type Lamp } from '../gfx/stage.ts';
+import type { Grid } from './land.ts';
 import { newId, type Mesh, type Paint, type V3 } from '../gfx/mesh.ts';
 import { hash2 } from '../gfx/noise.ts';
 import type { Ramp } from '../gfx/palette.ts';
@@ -400,4 +401,176 @@ export function logs(m: Mesh, x: number, y: number, z: number) {
     for (const e of [a - 0.004, b + 0.004]) m.ball(e, y + r + h, z + dz, 0.012, r * 0.86, r * 0.86, { ramp: 'wood', tone: 0.9, id: id + i }, 4, 7);
   }
   for (const s of [-1, 1]) pole(m, [x + s * 0.27, y, z + 0.45], [x + s * 0.27, y + 0.36, z + 0.42], 0.04, { ramp: 'timber', tone: 0.5, id: id + 7 });
+}
+
+/** a bridge of white stone from north to south: slabs, a parapet at its outer edges and piers in the water */
+export function arch(m: Mesh, tx: number, ty: number, g: Grid) {
+  const id = 251,
+    y = 0.02,
+    cz = (ty + 0.5) * D,
+    on = (s: number) => g.at(tx + s, ty) === '|',
+    a = tx + (on(-1) ? 0 : 0.1),
+    b = tx + (on(1) ? 1 : 0.9),
+    end = (s: number) => !'|~'.includes(g.at(tx, ty + s));
+  m.box(
+    (a + b) / 2,
+    y - 0.16,
+    cz,
+    b - a,
+    0.22,
+    D + (end(-1) || end(1) ? 0.3 : 0),
+    { ramp: 'stone', tone: 0.6, id },
+    { top: { ramp: 'stone', pat: 'floor', tone: 1.1, id } },
+  );
+  for (const s of [-1, 1]) {
+    if (on(s)) continue;
+    const x = tx + 0.5 + s * 0.44;
+    m.box(x, y + 0.06, cz, 0.12, 0.24, D, { ramp: 'white', tone: -1, id }, { top: { ramp: 'white', tone: -0.2, id } });
+    if (ty % 2 === 0 || end(-1) || end(1)) m.box(x, y + 0.06, cz, 0.18, 0.36, 0.2, { ramp: 'white', tone: -0.6, id: id + 1 });
+    if (ty % 2) m.box(tx + 0.5 + s * 0.2, y - 0.75, cz, 0.5, 0.62, 0.3, { ramp: 'stone', tone: -0.4, id });
+  }
+}
+/** something burns here that was a shelf a moment ago */
+export function blaze(m: Mesh, x: number, y: number, z: number, lamps: Lamp[]) {
+  const id = newId(),
+    n = (k: number) => hash2(Math.floor(x), Math.floor(z * 3), k);
+  for (let i = 0; i < 4; i++) {
+    const a = n(i) * 6.28,
+      r = 0.1 + n(i + 9) * 0.2;
+    m.box(x + Math.sin(a) * r, y, z + Math.cos(a) * r * 0.7, 0.34 - i * 0.04, 0.09, 0.08, { ramp: 'black', tone: 0.5 + n(i + 3), id });
+  }
+  for (let i = 0; i < 5; i++) {
+    const px = x + (n(i + 20) - 0.5) * 0.62,
+      pz = z + (n(i + 30) - 0.5) * 0.4,
+      k = 0.75 + n(i + 40) * 0.55;
+    for (const [r, h, t] of [
+      [0.17, 0.62, -0.9],
+      [0.11, 0.44, 0.5],
+      [0.06, 0.26, 1.7],
+    ] as const)
+      m.lathe(
+        px,
+        y + 0.02,
+        pz + (0.17 - r) * 0.8,
+        [
+          [r * 0.8 * k, 0],
+          [r * k, h * 0.2 * k],
+          [r * 0.7 * k, h * 0.5 * k],
+          [r * 0.28 * k, h * 0.8 * k],
+          [0.004, h * k],
+        ],
+        { ramp: 'fire', tone: t, id, sway: 0.8, pat: 'glow' },
+        { seg: 6 },
+      );
+  }
+  lamps.push({ x, y: y + 0.5, z, r: 2.4, color: '#ff8a3a', flicker: 0.5 });
+}
+/** somebody woven: a line for each row of stitches */
+const FOLK = ['.##.', '.##.', '####', '####', '.##.', '#..#'];
+/** a piece of a very big cloth that lies on the ground: gray, with a crimson hem, and rows of people woven into it */
+export function weave(m: Mesh, tx: number, ty: number, up: (x: number, y: number) => number, more: (dx: number, dy: number) => boolean) {
+  const N = 10,
+    id = 243,
+    lift = 0.05;
+  const hem = (i: number, j: number) => Math.min(more(-1, 0) ? 99 : i, more(1, 0) ? 99 : N - 1 - i, more(0, -1) ? 99 : j, more(0, 1) ? 99 : N - 1 - j);
+  for (let j = 0; j < N; j++)
+    for (let i = 0; i < N; i++) {
+      const x = tx + i / N,
+        y = ty + j / N,
+        e = hem(i, j),
+        q = (i + (tx % 2) * 2) % 5,
+        man = j > 1 && j < 8 && q < 4 && FOLK[j - 2]![q] === '#',
+        p: Paint =
+          e === 0
+            ? { ramp: 'gold', tone: -0.8, id }
+            : e < 3
+              ? { ramp: 'crimson', tone: -0.2, id }
+              : man
+                ? { ramp: 'slate', tone: -0.3 + hash2(tx * 2 + Math.floor((i + (tx % 2) * 2) / 5), ty, 5) * 0.9, id }
+                : { ramp: 'linen', tone: (j % 2 ? -0.75 : -0.5) + hash2(tx, ty, 9) * 0.2, id },
+        P = (a: number, b: number): V3 => [a, up(a, b) + lift + Math.sin(a * 2.1 + b * 1.3) * 0.012, b * D];
+      m.face([P(x, y + 1 / N), P(x + 1 / N, y + 1 / N), P(x + 1 / N, y), P(x, y)], p, undefined, [0, 1, 0]);
+    }
+}
+/** a broad river boat of war, moored across the stream: a deck one can walk on, a painted side, lanterns at its corners and masts along its far edge */
+export function hulk(m: Mesh, x0: number, y0: number, w: number, h: number, y: number, flag: boolean) {
+  const id = newId(),
+    dk = y + 0.44,
+    x = x0 + w / 2,
+    z0 = y0 * D + 0.04,
+    z1 = (y0 + h) * D - 0.04,
+    cz = (z0 + z1) / 2,
+    d = z1 - z0;
+  m.box(x, y - 0.2, cz, w - 0.16, 0.44, d - 0.06, { ramp: 'timber', pat: 'planks', tone: -0.8, id });
+  m.box(x, y + 0.2, cz, w - 0.06, 0.1, d, { ramp: 'navy', id });
+  m.box(x, y + 0.3, cz, w - 0.04, 0.06, d + 0.02, { ramp: flag ? 'gold' : 'white', tone: -0.4, id });
+  m.box(x, y + 0.36, cz, w - 0.02, 0.07, d + 0.04, { ramp: 'crimson', id }, { top: { ramp: 'wood', pat: 'planks', tone: 0.4, id } });
+  // a low edge that anybody can step over
+  for (const s of [-1, 1]) m.box(x, dk - 0.01, cz + s * (d / 2 - 0.02), w - 0.02, 0.05, 0.06, { ramp: 'timber', tone: 0.3, id });
+  for (const s of [-1, 1]) m.box(x + s * (w / 2 - 0.04), dk - 0.01, cz, 0.06, 0.05, d, { ramp: 'timber', tone: 0.3, id });
+  for (const [i, j] of [
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1],
+  ] as const) {
+    const px = x + i * (w / 2 - 0.08),
+      pz = cz + j * (d / 2 - 0.06);
+    m.box(px, dk, pz, 0.09, 0.3, 0.09, { ramp: 'timber', tone: 0.2, id });
+    m.box(px, dk + 0.3, pz, 0.12, 0.11, 0.11, { ramp: 'glow', tone: 0.4, id: id + 1 });
+  }
+  // the masts stand behind the deck, so that they hide nobody; their sails are furled
+  const masts = w > 6 ? [-0.25, 0.25] : [0];
+  for (const k of masts) {
+    const px = x + k * w,
+      q = newId(),
+      pz = z0 + 0.03,
+      H = flag ? 2.3 : 1.9;
+    m.tube(
+      [
+        [px, dk - 0.1, pz],
+        [px, dk + H, pz],
+      ],
+      [0.06, 0.035],
+      { ramp: 'timber', tone: 0.4, id: q },
+      { seg: 6 },
+    );
+    m.tube(
+      [
+        [px - 0.7, dk + H * 0.74, pz],
+        [px, dk + H * 0.76, pz + 0.02],
+        [px + 0.7, dk + H * 0.74, pz],
+      ],
+      [0.05, 0.11, 0.05],
+      { ramp: 'linen', tone: 0.2, id: q },
+      { seg: 7 },
+    );
+    m.box(px + 0.2, dk + H - 0.16, pz, 0.4, 0.13, 0.02, { ramp: flag ? 'crimson' : 'slate', id: q });
+  }
+  // coils of rope, a barrel
+  m.lathe(
+    x0 + 0.28,
+    dk,
+    z0 + 0.2,
+    [
+      [0.14, 0],
+      [0.15, 0.05],
+      [0.06, 0.09],
+    ],
+    { ramp: 'linen', tone: -0.6, id: id + 2 },
+    { seg: 9 },
+  );
+  m.lathe(
+    x0 + w - 0.3,
+    dk,
+    z0 + 0.2,
+    [
+      [0.12, 0],
+      [0.15, 0.13],
+      [0.12, 0.27],
+      [0.004, 0.27],
+    ],
+    { ramp: 'wood', tone: -0.2, id: id + 2 },
+    { seg: 9 },
+  );
 }

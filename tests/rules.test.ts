@@ -519,7 +519,7 @@ describe('from battle to battle', () => {
         waves++;
         const come = (b: Battle) => {
           if (w.past) byId(b, w.past.id)!.y = w.past.y;
-          else b.turn = w.turn;
+          else b.turn = w.turn + (w.read ? (b.read = 4) : 0);
           return arrivals(b, 'enemy')
             .flatMap((q) => q.units)
             .filter((u) => !u.march);
@@ -577,7 +577,8 @@ describe('from battle to battle', () => {
   it('nobody who has fallen for good takes up a place: as many as ever can come along, each on a tile of their own', () => {
     let short = 0;
     for (const d of Object.values(BATTLES)) {
-      const fixed = Object.values(d.start),
+      // (somebody of another story who comes along in this one only is always there)
+      const fixed = Object.values(d.start).filter((id) => !d.along?.[id]),
         who = Object.keys(CAST).filter((id) => id !== 'percival' && !joins(d).has(id) && !d.absent?.includes(id));
       for (const gone of fixed
         .filter((id) => id !== 'tamsin')
@@ -585,14 +586,17 @@ describe('from battle to battle', () => {
         .concat([fixed.filter((id) => id !== 'tamsin')])) {
         if (!gone.length) continue;
         const co: Company = { ...fresh(1, false).co, units: who.filter((id) => !gone.includes(id)).map(hero) },
-          n = (lost: string[], units = co.units) => start(d.id, { ...co, units }, null, 1, undefined, lost).units.filter((u) => u.side === 'player').length;
+          // (who is only there to be called fills no place)
+          n = (lost: string[], units = co.units) =>
+            start(d.id, { ...co, units }, null, 1, undefined, lost).units.filter((u) => u.side === 'player' && !(u.guest && !d.along?.[u.id])).length;
         expect(n(gone), `${d.id} without ${gone.join()}`).toBe(Math.min(n([], who.map(hero)), co.units.length));
         // and whoever stands where one of them would have can be moved like anybody else
         const b = start(d.id, co, null, 1, undefined, gone),
           free = new Set(standing(b).map(String));
         if (d.split === undefined)
-          for (const u of b.units)
-            if (u.side === 'player' && !fixed.includes(u.id)) expect(free.has(`${u.x},${u.y}`), `${d.id} without ${gone.join()}: ${u.id}`).toBe(true);
+          for (const u of b.units.filter((q) => !d.along?.[q.id]))
+            if (u.side === 'player' && !u.guest && !fixed.includes(u.id))
+              expect(free.has(`${u.x},${u.y}`), `${d.id} without ${gone.join()}: ${u.id}`).toBe(true);
         short++;
       }
     }

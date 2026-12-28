@@ -91,7 +91,7 @@ type Home = {
 };
 
 /** snow that has slid a little way down both slopes and left the lowest rows of tiles bare */
-const snowed = (m: Mesh, x: number, y: number, z: number, w: number, d: number, rise: number, id: number) =>
+export const snowed = (m: Mesh, x: number, y: number, z: number, w: number, d: number, rise: number, id: number) =>
   gable(m, x, y + rise * 0.24 + 0.05, z, w - 0.02, d * 0.76, rise * 0.76, 'snow', id, { over: 0.07, thick: 0.05, pat: 'none' });
 
 /** a part of a house whose gable looks at the viewer: the ridge runs away from the eye, one slope lies in the light and one in the shade */

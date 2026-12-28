@@ -2,7 +2,7 @@
  * Films one fight, blow by blow, small: `npx tsx tools/bout.ts <dir> <name> <map>:<ground> <who> <foe> [weapon|-] [hit|crit|miss] [from] [count] [step]` (needs `npm run dev`).
  * Every picture is what the game shows, one screen pixel for each of its own, with the middle of the stage cut out.
  */
-import { launch } from '../e2e/browser.ts';
+import { HOME, launch } from '../e2e/browser.ts';
 const b = await launch();
 const [dir, ...rest] = process.argv.slice(2) as string[],
   jobs = rest
@@ -21,7 +21,7 @@ await Promise.all(
       await p.addInitScript(() => {
         (window as never as { __manual: boolean }).__manual = true;
       });
-      await p.goto(`http://localhost:5210/?map=${map}&mid&duel`);
+      await p.goto(`${HOME}/?map=${map}&mid&duel`);
       await p.waitForFunction('window.__bn?.ready');
       await p.evaluate(
         async (a) => {

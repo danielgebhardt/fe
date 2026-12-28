@@ -162,6 +162,8 @@ describe('the last foes to arrive', () => {
             expect(verdict(c)).toBeUndefined();
           }
         }
+        // (some only come once all the others are down)
+        if (d.waves!.some((w) => w.next)) for (const u of b.units) if (u.side === 'enemy') u.hp = 0;
         arrivals(b, 'enemy');
       }
       expect(b.flags.more).toBe(false);

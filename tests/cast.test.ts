@@ -5,9 +5,12 @@ import { threat } from '../src/rules/ai.ts';
 import { aboard, arrivals, hero, joined, joins, start, type Company } from '../src/rules/setup.ts';
 import { BATTLES, type Def } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
+import { BOSSES, lookOf } from '../src/story/looks.ts';
 import { byBattle, COMES as JOINS, promised, WHOLE } from '../src/story/route.ts';
-import { nameOf, voice } from '../src/story/people.ts';
+import { nameOf, PEOPLE, voice } from '../src/story/people.ts';
+import { villager } from '../src/story/villager.ts';
 import { SCENES } from '../src/story/scenes.ts';
+import { PART_E_SCENES } from '../src/story/scenes5.ts';
 import { fresh, homecoming, told } from '../src/game/save.ts';
 import { atHome, company, linesFor, onField } from '../src/story/script.ts';
 import { NOT_YET, theirs } from './present.ts';
@@ -34,6 +37,10 @@ for (const d of Object.values(BATTLES)) {
             ]),
   );
   put(d.reads);
+  // names that are called, on the bridges and in the snow, and the corners of the cloth: whoever isn't there has somebody else to speak for them
+  if (d.goal.kind === 'meet') for (const s of ['c22m', 'c22r']) put(s, 'rhosyn');
+  for (const [id, s] of [...(d.held?.or ?? []), ...(d.held ? [[d.held.last, 'c25e'] as const] : [])]) put(s, id);
+  for (const k of d.corners ?? []) put(k.scene, 'osric');
   for (const w of d.waves ?? []) put(w.scene, ...w.who.map(([k]) => d.foes[k]?.hero ?? k));
   for (const t of d.talks ?? []) put(t.scene, t.a, t.b);
   for (const o of d.boats?.list ?? []) put(o.scene);
@@ -255,6 +262,27 @@ describe('who speaks', () => {
     it(`${id}: nobody speaks who may have fallen before`, () =>
       expect(loose(SCENES[id]!, new Set([...safe, ...pair(id), ...(COMES[id] ?? []), ...theirs(id), ...(NOT_YET.get(id) ?? [])]))).toEqual([]));
   for (const [id, sure] of during) it(`${id}: every line has somebody to say it`, () => expect(loose(SCENES[id]!, sure)).toEqual([]));
+  it('from chapter 21 on nobody is mentioned by name who may be gone, unless the scene asks first', () => {
+    const mortal = Object.keys(CAST).filter((h) => !CAST[h]!.plot && h !== 'tamsin'),
+      called = (h: string) => new RegExp(`\\b${CAST[h]!.name.replace(/^(Sir|Dame|Lord|Lady) /, '').split(' ')[0]}\\b`),
+      wrong: string[] = [];
+    let asked = 0;
+    for (const [id, text] of Object.entries(PART_E_SCENES)) {
+      const ifs: string[] = [];
+      for (const l of text.split('\n')) {
+        if (l.startsWith('if ')) ifs.push(l);
+        else if (l === 'fi') ifs.pop();
+        const m = /^([\w:|]+)(?:\(\w+\))?: (.*)/.exec(l),
+          said = m ? m[2]! : l.startsWith('> ') ? l : '';
+        for (const h of mortal)
+          if (called(h).test(said) && !(m && m[1]!.split('|').includes(h)))
+            if (ifs.some((q) => q.includes(h))) asked++;
+            else if (!during.get(id)?.has(h)) wrong.push(`${id}: ${l}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(asked).toBeGreaterThan(5);
+  });
   it('the first who can says a line meant for several, and nobody says it if none can', () => {
     const t = 'if hob\nhob: Here.\nelse\nedda: He was here.\nfi\nhob|edda(sad): One of us.\nleft hob|edda\nhob: Alone.',
       who = (gone: string[]) => ({ here: new Set(all.filter((q) => !gone.includes(q))), gone: new Set(gone) });
@@ -352,5 +380,19 @@ describe('when the captain of the Sworn falls', () => {
     const { f } = fell('c2', 'rusk');
     expect(f.dead).toEqual(['rusk']);
     expect(f.woke).toBeUndefined();
+  });
+});
+describe('faces', () => {
+  it('somebody out of the crowd who helps looks the same on the field and beside their words, not like a foe', () => {
+    const lost = all.filter((h) => h !== 'tamsin' && h !== 'emeric'),
+      b = start('s15', co(['tamsin', 'emeric']), null, 1, undefined, lost),
+      helpers = b.units.filter((u) => u.guest);
+    expect(helpers.length).toBe(BATTLES.s15!.aid!.who.length);
+    for (const u of helpers) expect(lookOf(u)).toEqual(villager(u.face!).look);
+  });
+  it('a face that a battle asks for has been painted', () => {
+    const asked = Object.values(BATTLES).flatMap((d) => Object.values(d.foes).flatMap((f) => [f.face, f.look].filter(Boolean).map((x) => `${d.id} ${x}`)));
+    expect(asked.length).toBeGreaterThan(20);
+    expect(asked.filter((x) => !/ villager|:/.test(x) && ![CAST, BOSSES, PEOPLE].some((of) => x.split(' ')[1]! in of))).toEqual([]);
   });
 });

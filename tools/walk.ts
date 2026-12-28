@@ -3,7 +3,7 @@
  * `npx tsx tools/walk.ts <dir> "/?map=p0" "adv 3; tap 5,10; adv .5; shot a; click #end; film f 12 .05"` (needs `npm run dev`)
  */
 import { type Page } from 'playwright';
-import { launch } from '../e2e/browser.ts';
+import { HOME, launch } from '../e2e/browser.ts';
 const [dir, url, script] = process.argv.slice(2) as [string, string, string],
   arg = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const [w, h] = arg('size', '412x892').split('x').map(Number) as [number, number],
@@ -21,7 +21,7 @@ p.on('pageerror', (e) => console.log('PAGE', e.stack?.slice(0, 900)));
 await p.addInitScript(() => {
   (window as never as { __manual: boolean }).__manual = true;
 });
-await p.goto('http://localhost:5210' + url);
+await p.goto(HOME + url);
 await p.waitForFunction('window.__bn?.ready', null, { timeout: 15000 }).catch(async (e) => {
   console.log('not ready:', (e as Error).message.slice(0, 200));
   await b.close();
