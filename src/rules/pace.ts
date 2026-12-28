@@ -39,7 +39,7 @@ export const PACE: Record<string, [at: number, share?: number]> = {
   c17: [100],
   c18: [104],
   s13: [105.5],
-  c19: [105.5, 1.4],
+  c19: [105.5],
   c20: [107.5, 1.5],
   s14: [109, 1.5],
   c21: [109],
