@@ -4,6 +4,7 @@
  * Runs in the page: `e2e/closing.ts` says when.
  */
 import { decide, inTurn, type Plan } from './sim.ts';
+import { wise, type Pl } from '../tools/person.ts';
 import * as R from '../src/rules/battle.ts';
 import { expected } from '../src/rules/setup.ts';
 import { ROOM } from '../src/rules/supplies.ts';
@@ -310,6 +311,21 @@ function blind(f: Fight): number | undefined {
   return k.length && luck() < 0.5 ? one(k) : undefined;
 }
 const label = (e: HTMLElement) => e.textContent!.trim();
+const LEARNED = 4;
+/** the same move in the words of the simple player; what they have no word for is offered as a button and gets tapped by itself */
+const simple = ({ act: a, ...p }: Pl): Plan => ({
+  ...p,
+  act:
+    a.k === 'attack'
+      ? { k: 'attack', w: a.w!, v: a.v! }
+      : a.k === 'staff'
+        ? { k: 'staff', c: a.w!, v: a.v! }
+        : a.k === 'drink'
+          ? { k: 'drink', c: a.w! }
+          : a.k === 'feat'
+            ? { k: 'feat', f: a.f! }
+            : { k: 'wait' },
+});
 function battle(f: Fight): string {
   const b = f.b,
     acts = () => visible('.acts button').filter((e) => !e.classList.contains('off')),
@@ -342,6 +358,8 @@ function battle(f: Fight): string {
     if (luck() < 0.03) return click(visible('#end')[0]);
     // somebody who has lost a few times plays it safe
     const wild = Math.max(0, 0.5 - tries() * 0.1);
+    // the simple player loses some battles again and again; whoever has lost `LEARNED` times plays like the careful one of `tools/person.ts`
+    const think = tries() < LEARNED ? decide : (c: Battle, v: Unit, pass: number) => simple(wise(c, v, pass));
     let u = left[0]!;
     if (luck() < wild) {
       u = one(left);
@@ -354,7 +372,7 @@ function battle(f: Fight): string {
       plan = null;
       for (let pass = 0; pass < 3 && !plan; pass++)
         for (const v of left) {
-          const p = decide(b, v, pass);
+          const p = think(b, v, pass);
           if (pass < 2 && p.s < 0) continue;
           plan = p;
           u = v;

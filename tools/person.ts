@@ -127,7 +127,7 @@ export type Rec = {
   tail: number;
 };
 type Act = { k: string; v?: Unit; w?: Carried; at?: [number, number]; f?: Feat };
-type Pl = { s: number; x: number; y: number; act: Act };
+export type Pl = { s: number; x: number; y: number; act: Act };
 let TR = false;
 export const trace = (v: boolean) => {
   TR = v;
@@ -506,6 +506,8 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
   }
   return best.v;
 }
+/** what the careful one would do, for whoever plays by taps (`tests/whim.ts`) */
+export const wise = (b: Battle, u: Unit, pass: number): Pl => decide(new Mind(b, KIND.careful!), u, pass);
 /** a foe one means to strike: not somebody who can still be talked to, unless they are what the battle is about */
 const strikes = (v: Unit) => !CAST[v.id] || !!v.boss;
 const inTurn = (p: Unit, q: Unit) =>

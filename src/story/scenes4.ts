@@ -358,10 +358,17 @@ dorrit(sad): Billy Marrow owed me for eleven buns. I was going to shout at him a
 emeric(sad): There are others like them. In the next garrison, and in the one after that. Somebody only has to call them by their name.
 dorrit: Is that what you did with my Tolly? *He* woke up.
 else
+if saw:struck:5
+> At the bridge one man of the garrison of Larkmoor sits in the grass. The tin has gone out of his eyes, and he is looking around as if the light hurt him.
+left dorrit
+right emeric
+emeric: It only lasts for an hour or two. When the next captain comes near, he'll get up, and he'll go. He won't be able to help it.
+else
 > At the bridge the garrison of Larkmoor sits in the grass. The tin has gone out of their eyes, and they are looking around as if the light hurt them.
 left dorrit
 right emeric
 emeric: It only lasts for an hour or two. When the next captain comes near, they'll get up, and they'll go. They won't be able to help it.
+fi
 dorrit: And what did you do with my Tolly? *He* stayed.
 fi
 emeric: Somebody who knew him said his name, and gave him a ribbon off that pole. It has to be your own. It works for one person only.
@@ -382,7 +389,19 @@ song home
 if saw:struck:6
 > Then they put it in their pockets, and stay where they are, and look up the road to the north.
 else
+if saw:struck:5
+> Then they all go and get Billy Marrow. There are eleven people around him, and every one of them says his name.
+else
+if saw:struck:4
+> Then they go and get somebody. "Peter. It's Aunt Joan, dear."
+else
+if saw:struck:3
+> Then they go and get somebody. "Peter. It's Aunt Joan, dear." "Will Sedge, you big fool, come home."
+else
 > Then they go and get somebody. "Peter. It's Aunt Joan, dear." "Will Sedge, you big fool, come home." "Rob. Robin. It's me."
+fi
+fi
+fi
 fi
 left tamsin
 right edda
@@ -431,7 +450,11 @@ else
 crane: I was watching you today. You walked around the boys at the bridge as if they were asleep. Not one of them was hurt.
 fi
 else
+if saw:struck:3
+crane: I was watching you today. Half of the boys at the bridge didn't get up again. The other half did, and I saw what it cost you.
+else
 crane: I was watching you today. Not all of the boys at the bridge got up again. But most of them did, and I saw what it cost you.
+fi
 fi
 fi
 crane: I would like to come along, if you have room for me. You should know that I have opinions now. There may be a lot of them.

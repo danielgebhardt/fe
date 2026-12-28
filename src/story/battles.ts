@@ -82,7 +82,7 @@ export type Def = {
   waves?: Wave[];
   /** people of nobody's who step in beside a company that has lost most of its own: one of them for every second place it can't fill. The note says so when the battle begins. */ aid?: {
     who: [foe: string, x: number, y: number][];
-    note: string;
+    /** for one of them, and for several */ note: [string, string];
   };
   /** more foes, beside those in `marks`: they are there for a company that can fill its places. For whoever has lost too many people some of them stay away, and all the others are weaker (`few` in `rules/setup.ts`) */ crowd?: [
     foe: string,

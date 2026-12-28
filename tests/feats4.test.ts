@@ -4,7 +4,7 @@ import { convinced, fresh, homecoming, newcomers } from '../src/game/save.ts';
 import { think, threat } from '../src/rules/ai.ts';
 import { begin, byId, canRescue, dist, endTurn, key, perfect, unitAt, verdict, witnessed } from '../src/rules/battle.ts';
 import { bruise, again, burned, dive, featsAt, payday, perform, piles, release, rolls, struckOf } from '../src/rules/feats.ts';
-import { arrivals, hero, seats, start, type Company } from '../src/rules/setup.ts';
+import { aided, arrivals, hero, seats, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { PLACES } from '../src/story/route.ts';
@@ -85,6 +85,11 @@ describe('those who step in where hardly anybody is left', () => {
         all = [...FEW, 'finch', 'wystan', 'garrick', 'perpetua', 'emeric', 'nadira'];
       expect(there(all), d.id).toBe(0);
       expect(there(['tamsin'], all.slice(1)), d.id).toBe(d.aid!.who.length);
+      // it is said how many they are, for as long as the battle lasts, and nothing where nobody came
+      expect(
+        [0, 1, 2, 3, 6].map((few) => aided(d, { few })),
+        d.id,
+      ).toEqual([undefined, d.aid!.note[0], d.aid!.note[0], d.aid!.note[1], d.aid!.note[1]]);
       const short = 2 + all.length - d.slots!; // (so many that two places stay empty)
       expect(there(all.slice(0, -short), all.slice(-short)), d.id).toBe(1);
     }

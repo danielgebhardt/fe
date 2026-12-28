@@ -62,7 +62,10 @@ const c18: Def = {
       ['q', 7, 6],
       ['q', 6, 6],
     ],
-    note: "Some of the regent's eight have put down their spoons and stand beside his chair. They came to eat with you, and now they fight beside you.",
+    note: [
+      "One of the regent's eight has put down his spoon and stands beside the chair. He came to eat with you, and now he fights beside you.",
+      "Some of the regent's eight have put down their spoons and stand beside his chair. They came to eat with you, and now they fight beside you.",
+    ],
   },
   foes: {
     V: {
@@ -240,7 +243,10 @@ const c19: Def = {
       ['q', 3, 12],
       ['q', 11, 12],
     ],
-    note: "A few of Lord Maule's old knights have seen how few of you there are. They get off their horses and stand beside you, so that the others can run.",
+    note: [
+      "One of Lord Maule's old knights has seen how few of you there are. He gets off his horse and stands beside you, so that the others can run.",
+      "A few of Lord Maule's old knights have seen how few of you there are. They get off their horses and stand beside you, so that the others can run.",
+    ],
   },
   foes: {
     w: {

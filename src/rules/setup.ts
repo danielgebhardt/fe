@@ -202,6 +202,8 @@ export const howAhead = (d: Def, units: { id: string }[], lost: string[]): strin
 const crowd = (l: [string, number, number][] | undefined, short = 0) => (l ?? []).slice(0, Math.max(0, (l ?? []).length - 2 * short));
 /** so many of those who only step in where hardly anybody is left (`Def.aid`): one for every second person the company is short of */
 const helpers = (short: number) => Math.ceil(short / 2);
+/** what is said about them: when the battle begins, and in the menu for as long as it lasts */
+export const aided = (d: Def, b: Pick<Battle, 'few'>): string | undefined => (d.aid && b.few ? d.aid.note[helpers(b.few) > 1 ? 1 : 0] : undefined);
 /** and all the others are a level weaker for each */
 const eased = (f: Foe, short = 0): Foe => (short && !f.hero && (f.side ?? 'enemy') === 'enemy' ? { ...f, lv: Math.max(1, f.lv - short) } : f);
 export function start(
