@@ -179,7 +179,7 @@ export class Fight implements Scene {
   resize() {
     const wide = innerWidth > innerHeight * 1.05;
     this.view.pad = { top: this.covered(), bottom: wide ? 12 : this.under() };
-    this.view.padRight = wide ? 300 : 0;
+    this.view.padRight = wide ? 352 : 0; // (as wide as the panel ever gets)
     this.view.settle();
   }
   /** how much of the picture the goal covers: the map can be pulled out from under it, however many lines it has */

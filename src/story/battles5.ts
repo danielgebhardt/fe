@@ -378,7 +378,7 @@ c22.foes = {
   w: seeks('A Girl with a List', 'brother'),
   n: seeks('Tobias Mott', 'joanmott', { face: 'mott' }),
   v: seeks('The Miller of Thorley', 'millboy'),
-  y: seeks('A Schoolteacher', 'pupil'),
+  y: seeks('A Teacher', 'pupil'),
   g: f22('general', ['silverlance', 'javelin'], { ai: 'wait', sight: 5 }),
   k: f22('champion', ['silversword'], { ai: 'wait', sight: 7 }),
   m: f22('marksman', ['steelbow'], { ai: 'wait', sight: 7 }),

@@ -558,6 +558,8 @@ b.max {
   display: grid;
   grid-template-columns: 50px 1fr;
   grid-template-areas: 'm n' 'h h' 'b b';
+  /* (a name of two lines makes both sides taller, so that health stands beside health) */
+  grid-template-rows: 1fr auto auto;
   gap: 5px 9px;
   min-width: 0;
 }
@@ -582,9 +584,17 @@ b.max {
   line-height: 1.05;
   text-wrap: balance;
 }
+.wide .fc .names > b {
+  font-size: 16px;
+}
 @media (max-width: 380px) {
   .fc .names > b {
     font-size: 16px;
+  }
+}
+@media (max-width: 340px) {
+  .fc .names > b {
+    font-size: 13px;
   }
 }
 .wp {
@@ -2094,7 +2104,9 @@ b.max {
   left: auto;
   width: 284px;
 }
-.wide .dock:has(.nexty.unit) {
+.wide .dock:has(.nexty.unit),
+.wide .dock:has(.forecast),
+.wide .dock:has(.chips) {
   width: 336px;
 }
 .wide .acts {

@@ -197,6 +197,12 @@ must(
   ),
   "the forecast doesn't cover the two who fight",
 );
+must(
+  await js(
+    `[...document.querySelectorAll('.dock button')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })`,
+  ),
+  'every button under it is on the screen',
+);
 await shot();
 const fc = await p.locator('.fc').evaluateAll((e) => e.map((q) => q.className));
 must(/enemy/.test(fc[0]!) && /player right/.test(fc[1]!), 'the company stands on the right');
