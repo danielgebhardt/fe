@@ -35,7 +35,13 @@ const set = async (row: string, name: string) => {
   await p.locator('.set', { hasText: row }).locator('button', { hasText: name }).click();
 };
 await p.waitForFunction('!__bn.app.spare', undefined, { timeout: 20000 });
-must(true, 'the country is worked out while the first page is open');
+must(
+  await js(`Promise.all([import('/src/game/atlas.ts'), import('/src/game/save.ts')]).then(([A, S]) => {
+    A.expectCountry(__bn.app, S.newest().done);
+    return __bn.app.spare() === true;
+  })`),
+  "the country of the newest game, in that game's season, is worked out while the first page is open",
+);
 await p.locator('#continue').click();
 await p.waitForFunction('__bn.game.atlas');
 await p.waitForTimeout(2500);
