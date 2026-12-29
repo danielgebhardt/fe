@@ -88,17 +88,18 @@ export const missed = (id: string, gap: number, places: number): number =>
   (PACE[id]?.[0] ?? 0) >= PACE.c16![0] && places >= 10 && gap < 5 ? Math.max(0, gap - 1) : gap;
 /** what so many steps are worth to a foe */
 export const gains = (n: number) => ({ hp: 2 * n, skl: n, rest: Math.sign(n) * Math.ceil(Math.abs(n) / 2) });
+/** the same in words, what counts most first; nothing where they have no more than usual */
+const better = (g: { hp: number; skl: number; rest: number }): string[] => [
+  ...(g.hp > 0 ? [`${g.hp} more health`] : []),
+  ...(g.skl > 0 ? [`${g.skl} more skill`] : []),
+  ...(g.rest > 0 ? [`${g.rest} more strength, speed, defense and resistance`] : []),
+];
 export const harder = (
   /** what they have more than usual of each, all in all (`outlook`) */ g: { hp: number; skl: number; rest: number },
   /** and so many more of them in all, or fewer */ more = 0,
 ): string => {
   const count = COUNT[Math.abs(more)] ?? Math.abs(more),
-    parts = [
-      g.hp > 0 && `${g.hp} more health`,
-      g.skl > 0 && `${g.skl} more skill`,
-      g.rest > 0 && `${g.rest} more strength, speed, defense and resistance`,
-    ].filter((q) => q),
-    [first, ...others] = parts;
+    [first, ...others] = better(g);
   if (!first && more <= 0) return '';
   return `Your company is stronger than most who get this far, and word has gone around.${
     first ? ` The foes here have ${first} than usual${others.length > 1 ? `, ${others[0]}, and ${others[1]}` : others.length ? `, and ${others[0]}` : ''}.` : ''
@@ -110,8 +111,13 @@ export const harder = (
         : ''
   }`;
 };
-/** the same in a few words, for one line */
-export const briefly = (g: { hp: number }, more = 0): string => (g.hp > 0 ? `${g.hp} more health` : `${more} more of them`);
+/** the same in a few words, for one line: nothing where `harder` says nothing */
+export const briefly = (g: { hp: number; skl: number; rest: number }, more = 0): string => {
+  const first = better(g)[0]?.replace('strength, speed, defense and resistance', 'strength and speed');
+  return !first && more <= 0
+    ? ''
+    : [first, more > 0 && !first ? `${more} more of them` : '', more < 0 ? `${-more} fewer of them` : ''].filter((q) => q).join(', ');
+};
 /** what a foe gets for each step: about what somebody of the company learns with a level. People of nobody's side and guests get the same, or a strong company could protect them worse than a weak one. */
 export function harden(u: Unit, n = 0): Unit {
   if (!n || (u.side === 'player' && !u.guest) || u.iron) return u;

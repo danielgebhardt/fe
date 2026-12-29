@@ -124,7 +124,13 @@ export function friendsPage(app: App, g: Game, back: () => void) {
   paint();
 }
 /** everybody and what they carry, and the wagon; a tap on a face opens the page about that person */
-export function companyPage(app: App, g: Game, back: () => void) {
+export function companyPage(
+  app: App,
+  g: Game,
+  back: () => void,
+  /** who has a mark, and why: before a battle those who have been chosen for it, by its own rules; else whoever came along the last time */ needs = () =>
+    needy(g.co.units, lately(g)),
+) {
   const about = (u: Unit) => {
     const v = show(app.ui, el('div', 'veil')),
       end = () => hide(v),
@@ -140,7 +146,7 @@ export function companyPage(app: App, g: Game, back: () => void) {
     units: g.co.units,
     wagon: g.co.convoy,
     battle: asBattle(g),
-    needs: () => new Map(needy(g.co.units, lately(g)).map((q) => [q.u.id, q.t])),
+    needs: () => new Map(needs().map((q) => [q.u.id, q.t])),
     last: lately(g),
     about,
     changed: () => keep(g),
@@ -306,6 +312,12 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
       if (q.target === v) end();
     });
   };
+  /** what is wrong with those who are chosen; the page of the company marks the same ones when it is opened from here */
+  const wrong = () =>
+    all
+      .filter((u) => on.has(u.id))
+      .map((u) => ({ u, t: worry(u, rule) ?? '' }))
+      .filter((q) => q.t);
   const called = (id: string) => all.find((u) => u.id === id)!.name;
   const no = (text: string) => {
     sfx('warn');
@@ -337,14 +349,11 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
           };
           paint();
         },
-        () => companyPage(app, g, paint),
+        () => companyPage(app, g, paint, wrong),
       );
     },
     paint = () => {
-      const worries = all
-        .filter((u) => on.has(u.id))
-        .map((u) => ({ u, t: worry(u, rule) }))
-        .filter((q) => q.t);
+      const worries = wrong();
       // (asked every time: a promotion or a charm on the page of the company changes how strong they are)
       const { up, more, net } = outlook(d, reunited(g, d.id), g.lost),
         ahead = up ? harder(net(), more) : '';
@@ -503,7 +512,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
     };
   const look = () => {
     page.veil.style.display = 'none';
-    fieldView(app, d, g.co, { picked: few ? [...on] : null, lost: g.lost }, () => {
+    fieldView(app, g, d, few ? [...on] : null, () => {
       page.veil.style.display = '';
     });
   };
@@ -513,11 +522,16 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
       button(
         'Company',
         () =>
-          companyPage(app, g, () => {
-            said = '';
-            undo = null;
-            paint();
-          }),
+          companyPage(
+            app,
+            g,
+            () => {
+              said = '';
+              undo = null;
+              paint();
+            },
+            wrong,
+          ),
         { id: 'pcompany' },
       ),
       button('See the field', look, { id: 'field' }),

@@ -427,7 +427,8 @@ describe('catching up', () => {
       };
       settled(g, p.battle!);
       expect(g.news!.raised).toBe(u.id);
-      expect(g.news!.practiced).toEqual([['edda', 9]]);
+      // (everybody else with the level they have by then)
+      expect(g.news!.practiced).toEqual([['edda', g.co.units.find((q) => q.id === 'edda')!.level]]);
       raised++;
     }
     expect(raised).toBeGreaterThan(0);

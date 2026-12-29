@@ -483,36 +483,6 @@ for (const [sw, sh] of [
   await tap('.page.tall #close, .page:has(#tabsell) #close');
 }
 must(pressed, 'the button was there on one of these screens');
-// held sideways: the faces take nothing from the list, and Buy and Sell stay where they are
-for (const [sw, sh] of [
-  [568, 320],
-  [667, 375],
-  [740, 360],
-] as const) {
-  await reshape(p, sw, sh);
-  await go(0.3);
-  await tap('#shop');
-  const at = () => p.evaluate(`Math.round(document.querySelector('.tabs').getBoundingClientRect().top)`) as Promise<number>,
-    top = await at();
-  await tap('#tabsell');
-  must((await at()) === top, `${sw} x ${sh}: Buy and Sell stay where they are`);
-  const seen = () =>
-    p.evaluate(
-      `(() => { const t = document.querySelector('.team').getBoundingClientRect(); return [...document.querySelectorAll('.team .cart .slot')].filter((e) => { const r = e.getBoundingClientRect(); return r.top >= t.top - 1 && r.bottom <= t.bottom + 1; }).length; })()`,
-    ) as Promise<number>;
-  await p.evaluate(`document.querySelector('.team').scrollTop = 0`);
-  must((await seen()) >= 3, `selling: at least one whole row of goods is in sight (${await seen()} things)`);
-  await tap('.team .cart .slot:not(.cant)');
-  must((await seen()) >= 3 && (await p.locator('#sell').isVisible()), `and with one of them chosen (${await seen()})`);
-  must(
-    await p.evaluate(
-      `(() => { const r = document.querySelector('#sell').getBoundingClientRect(), f = document.querySelector('.foot').getBoundingClientRect(); return r.bottom <= f.bottom + 1; })()`,
-    ),
-    'and its button can be seen',
-  );
-  await shot(`sell-${sw}`);
-  await tap('.page.tall #close, .page:has(#tabsell) #close');
-}
 await reshape(p, w, h);
 // nobody has fought yet: that order isn't offered
 await p.evaluate(`(() => { const g = __bn.game.g; g.fought = []; g.last = []; })()`);

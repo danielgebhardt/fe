@@ -1,7 +1,7 @@
 /** A look at a battlefield before anybody is chosen: the ground, the goal and the foes who already stand there. Nothing can be done here. */
 import type { App, Scene } from './app.ts';
 import { below, MapView } from './mapview.ts';
-import { start, type Company } from '../rules/setup.ts';
+import { enter, type Game } from './save.ts';
 import { inside, unitAt } from '../rules/battle.ts';
 import { lights, unseen } from '../rules/dark.ts';
 import type { Battle } from '../rules/types.ts';
@@ -84,7 +84,7 @@ class Lookout implements Scene {
     });
   }
 }
-export function fieldView(app: App, d: Def, co: Company, who: { picked: string[] | null; lost: string[] }, back: () => void) {
+export function fieldView(app: App, g: Game, d: Def, picked: string[] | null, back: () => void) {
   const before = app.scene,
     s = app.stage;
   let here: Lookout | null = null,
@@ -94,7 +94,7 @@ export function fieldView(app: App, d: Def, co: Company, who: { picked: string[]
     await app.fade(1, 0.2);
     was = s.leave();
     app.ui.append(box);
-    here = new Lookout(app, start(d.id, co, who.picked, 1, undefined, who.lost), d, box, () => void end());
+    here = new Lookout(app, enter(g, d.id, picked, 1), d, box, () => void end());
     app.scene = here;
     await app.fade(0, 0.3);
   })();

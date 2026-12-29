@@ -1199,6 +1199,10 @@ b.max {
   font-size: 16px;
   padding: 0 8px;
 }
+/* two buttons that have no room beside each other stand one above the other */
+.held .keys {
+  flex-wrap: wrap;
+}
 .supplies:not(.counter) .held:not(.idle) {
   min-height: 137px;
 }
@@ -3032,6 +3036,28 @@ button.goal {
 }
 .wide .lean .man {
   grid-template-columns: 44px minmax(0, 70px) minmax(0, 1fr);
+}
+/* one of a pile or all of it: both buttons have to be in sight, so the faces step aside for as long */
+@media (max-height: 400px) and (orientation: landscape) {
+  .wide .supplies.counter:has(#sellall) > .rail {
+    display: none !important;
+  }
+}
+/* a small phone held sideways: only half of it is the list, so the things stand below the name here as well */
+@media (max-width: 720px) and (orientation: landscape) {
+  .wide .lean .man {
+    grid-template-columns: 44px minmax(0, 1fr);
+    row-gap: 4px;
+  }
+  .wide .lean .man .top {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .wide .lean .man .slots {
+    grid-column: 1 / -1;
+  }
 }
 /* the smallest screens: the name above the things, or these are too narrow for a finger */
 @media (max-width: 345px) {

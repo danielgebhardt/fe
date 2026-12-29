@@ -1,6 +1,6 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
-import { cls, emptied, gain, grow, pair, perfect, promote, rested, unstore, verdict, whyLost, witnessed } from '../rules/battle.ts';
+import { cls, emptied, gain, grow, pair, perfect, promote, putBy, rested, stores, unstore, verdict, whyLost, witnessed } from '../rules/battle.ts';
 import { carried, hero, joined, mark, MOST_SHORT, onTheWay, returning, start, type Company } from '../rules/setup.ts';
 import { best, MOST_AHEAD, rank } from '../rules/pace.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
@@ -346,6 +346,7 @@ function practice(u: Unit, behind: () => boolean, b: Pick<Battle, 'seed'>, /** n
     u.exp = 0;
     gain(b, u, 100);
     u.exp = u.level < 20 ? exp : 0;
+    if (u.level >= 20 && stores(u)) putBy(u, exp);
   }
   u.hp = u.stats.hp;
 }
@@ -369,7 +370,7 @@ const learned = (u: Unit) => (cls(u).tier === 2 ? (u.trained ?? 10) : 0) + u.lev
  * Whoever waited for level 20 before being promoted stands at 20 (`rank`) until the new class has caught up. For them every level they have ever gained counts, so that they go on from the first battle after it, step by step; by `rank` they would stand still for ten levels of the others, and then get ten at once.
  * Whoever isn't promoted yet gets the last two levels up to 20 in the same way, or they would stand just short of it for as long. (Only those two: by all levels ever gained everybody at home would be pulled up too far, `tools/levels.ts`.) Two levels a battle are the most for anybody.
  */
-export function catchUp(g: Game, fought: Set<string>, b: Battle): [id: string, level: number][] {
+export function catchUp(g: Game, fought: Set<string>, b: Battle, /** those `arrive` takes care of */ but: string[] = []): [id: string, level: number][] {
   const went = g.co.units.filter((u) => fought.has(u.id));
   if (!went.length) return [];
   // the one in the middle counts, so that a single veteran pulls nobody up
@@ -377,7 +378,7 @@ export function catchUp(g: Game, fought: Set<string>, b: Battle): [id: string, l
     far = goal(rank),
     long = goal(learned),
     out: [string, number][] = [];
-  for (const u of g.co.units) {
+  for (const u of g.co.units.filter((v) => !but.includes(v.id))) {
     const was = u.level,
       two = cls(u).tier === 2,
       behind = !two
@@ -523,12 +524,12 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     g.away = [];
   }
   together(b);
-  const practiced = catchUp(g, home, b);
-  for (const id of came)
-    arrive(
-      g,
-      co.units.find((u) => u.id === id)!,
-    );
+  // whoever joined in the middle of it gets as far as a newcomer does, and only that is told
+  const practiced = catchUp(g, home, b, co.units.length > 8 ? came : []);
+  for (const u of co.units.filter((q) => came.includes(q.id))) {
+    const was = u.level;
+    if (arrive(g, u).level > was) practiced.push([u.id, u.level]);
+  }
   if (!tale) {
     co.bonds = { ...b.bonds };
     co.ranks = { ...b.ranks };
@@ -584,6 +585,7 @@ export function settled(g: Game, id: string) {
     ring = p.raises && !raised && g.co.units.some((u) => u.id === p.raises) ? 'powerring' : undefined;
   if (ring) g.co.convoy.push(carried(ring)); // a crest did it before, and nothing may be lost by that
   if (!g.done.includes(id)) g.done.push(id);
-  const practiced = (learned ?? []).filter(([h]) => h !== raised && g.co.units.some((u) => u.id === h)); // (whoever was raised begins again, and that is told by itself)
+  // (the level they have now, whatever has happened since; whoever was raised begins again, and that is told by itself)
+  const practiced = (learned ?? []).flatMap(([h]): [string, number][] => g.co.units.filter((u) => u.id === h && h !== raised).map((u) => [h, u.level]));
   g.news = { id, came, ...(gone.length && { gone }), ...(raised && { raised }), ...(ring && { ring }), ...(practiced.length && { practiced }) };
 }

@@ -161,6 +161,7 @@ Whoever has built something doesn't see its gaps. A Claude that has not built it
 - `--ahead=6` in `tools/through.ts` gives the made-up company steel and six levels more, which the simple player needs from chapter 7 on.
 - `npx tsx tools/length.ts`: how long the game takes, live battles measured and the rest as planned.
 - `npx tsx e2e/between.ts [412x892] [dir]`: everything between two battles by touch, also what is missing before a battle and that no button is cut off.
+- `npx tsx e2e/bags.ts [dir]`: the pages about bags and the shop on six small screens, most of them held sideways: every button is whole and big enough, a whole row of the list is in sight, and nothing can be sold or given that isn't in sight.
 - `npx tsx e2e/supplies.ts [--size=360x640] [--shots=<dir>]`: giving, swapping, buying and selling by taps.
 - `npx tsx e2e/marks.ts [c1,…]`: every mark can be seen on every kind of ground (all maps, about a minute). Marks are also drawn over trees and houses, by the height of the tile behind them (lower half of the `marks` texture).
 - `npx tsx e2e/turns.ts [412x892] [dir]`: placing, danger, forecast, trade, riders, arrivals, a turned phone, a pinch while the camera moves.
