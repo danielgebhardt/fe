@@ -26,7 +26,7 @@ garrick: The court makes you a squire on Friday. I would like Calloway to see a 
 tamsin: It's a two-day ride. It will be crooked again by lunch.
 garrick: Your mother's was never straight, either.
 tamsin(sad): ...You never talk about her.
-garrick: It has been a year today. I thought I might start.
+garrick: She died a year ago today. I thought I might start.
 sfx door
 right edda shock
 edda(shock): Tamsin! There are men at the bridge, a whole gang, with axes! They've already taken the old fort!
@@ -37,16 +37,17 @@ tamsin: And who goes down the hill?
 garrick(shut): Our garrison left for the capital on Monday. All of it. There is nobody else, my lady.
 song none
 > Garrick opens the long chest by the door and takes out a pole wrapped in oilcloth.
-tamsin(shock): That's her banner.
+tamsin(shock): That's Mother's banner.
 garrick: It is the banner of House Hale. As of this morning, that means you.
 tamsin: I'm not even a squire yet!
 garrick: A banner isn't a prize. It tells frightened people where to stand. The rest you can learn.
 edda: Then somebody pick it up, please, because I'd like to stand somewhere.
 song home
-> By the oldest law of the Marches, nobody can be ordered to follow a banner.
-> Whoever wants to follow ties a ribbon to it, and may untie it at any hour.
-edda(glad): There. It's only my hair ribbon, but it's a good one.
-garrick: Mine has been on that pole for twenty years. Well, my lady?
+> It is the oldest law of the Marches: nobody can be ordered to follow a banner.
+> People who want to follow one tie a ribbon to it. If they ever want to leave, they untie it, and nobody may stop them.
+> Edda pulls the ribbon out of her hair and ties it to the pole.
+edda(glad): There. Now I'm following you. It's only my hair ribbon, but it's a good one.
+garrick: Mine has been on that pole for twenty years. I followed your mother, and now I follow you. Well, my lady?
 tamsin: ...Stay close to me, both of you. And nobody tells the court about my collar.
 `,
   p0b: `
@@ -92,7 +93,7 @@ hob: I'd like it to stay that way. So I thought I'd come along.
 right garrick
 garrick: Can you hold a line, son?
 hob: I can hold a door, sir. Nobody has ever gotten past me at a door.
-> Hob ties a piece of candle wick to the banner. It takes him three tries.
+> Hob has no ribbon with him. He ties a piece of candle wick to the banner instead, and it takes him three tries.
 tamsin(glad): Then you stand in front of me, Hob.
 out all
 bg H green smoke -5
@@ -135,15 +136,15 @@ right wystan|corbin
 wystan|corbin: To Calloway. Every garrison in the Marches has been called to the capital to swear a new oath to the regent.
 left garrick
 garrick: A soldier swears once. What was wrong with the old oath?
-wystan|corbin: I asked the captain. He looked over his shoulder first, and then he said: "It can be broken."
+wystan|corbin: I asked the captain. He looked over his shoulder first, and then he said: "The old one can be broken. The new one can't."
 else
 right garrick
 garrick: The gatekeeper saw them go, my lady. Eighty men, three days ago.
 garrick: Every garrison in the Marches has been called to Calloway to swear a new oath to the regent.
 tamsin: What was wrong with the old one?
-garrick: The gatekeeper asked their captain. He looked over his shoulder first, and then he said: "It can be broken."
+garrick: The gatekeeper asked their captain. He looked over his shoulder first, and then he said: "The old one can be broken. The new one can't."
 fi
-tamsin: How would you even make one that can't be?
+tamsin: How would you even make an oath that nobody can break?
 garrick(shut): ...
 tamsin: Sir Garrick?
 garrick: It is an old man's thought, my lady. Let me be sure of it first.
@@ -152,14 +153,14 @@ corbin: Well, Wystan and I are deserters now. That's a hanging, isn't it?
 wystan: In your case, two.
 tamsin: Unless you two were under my banner before that order came. I'm terrible with dates.
 corbin(glad): Oh, I like her.
-> Two strips of wool are tied to the banner. They come from the same horse blanket.
+> Each of them ties a strip of wool to the banner as his ribbon. Both strips come from the same horse blanket.
 wystan: That was our good blanket.
 corbin: I only cut my half.
 else
 if corbin|wystan
 corbin|wystan: I'm a deserter now. That's a hanging, isn't it?
 tamsin: Not if you were under my banner before that order came. I'm terrible with dates.
-> Two strips of wool are tied to the banner. They come from the same horse blanket. One of them is for a friend.
+> Two strips of wool are tied to the banner as ribbons. They come from the same horse blanket. One of them is for a friend.
 fi
 fi
 tamsin: They'll be watching the straight road to Calloway. We'll cross the river at Ashwater instead.
@@ -197,7 +198,7 @@ tamsin: Do they belong to the regent?
 corbin|wystan|garrick: They wear his badge. They might have bought it.
 tamsin: Sister, we're going to cross that bridge, and I don't plan to pay. If you two would like your donkey back, this is a good day for it.
 finch(glad): Can we keep her? The lady with the flag?
-> Finch ties a bootlace to the banner. Linnet ties a clean bandage next to it.
+> Anything will do for a ribbon. Finch ties a bootlace to the banner, and Linnet ties a clean bandage next to it.
 linnet: If anyone is hurt, stay near me. And if I tell you to sit down, please sit down.
 `,
   c2magnus: `
@@ -241,7 +242,8 @@ linnet(shock): ...I may have seen them. Two nights ago, on the north road. I tho
 linnet: It was a column of soldiers. They weren't talking. They didn't stop for the rain. And when the lightning came, their eyes shone. Like tin.
 finch(sad): You didn't tell me that.
 linnet: You would have wanted to go and look.
-tamsin: Then we won't stay on the big road. Who lives around here? Somebody must have seen more.
+tamsin: Every garrison was called away to swear a new oath. If that's what the oath does to people...
+tamsin: We won't stay on the big road. Who lives around here? Somebody must have seen more.
 garrick: There is Baron Pomfret. He would sell his own grandmother, but he always knows the price of things.
 `,
   // ================================================================ Chapter 3
@@ -288,8 +290,8 @@ tamsin: I've read the contract he gives his guards. On the last page he keeps th
 nadira(shock): There is a last page?
 nadira(shut): ...
 nadira: Nadira Sool. I came two thousand miles to work for an honest man, and I have been guarding onions.
-nadira: I'll walk with you. But I'm not tying anything to that flag. I have had enough of promises for one year.
-tamsin: You don't have to. That's sort of the point of it.
+nadira: I'll walk with you. But I'm not tying anything to that flag, no ribbon and no string. I have had enough of promises for one year.
+tamsin: You don't have to. Nobody has to. That's the whole point of the ribbons.
 `,
   c3c: `
 bg S keep hall
@@ -300,10 +302,10 @@ right garrick
 tamsin: "The girl may go where she likes. What I need is the banner of House Hale, whole and unharmed. Bring it to me, and your debts are forgotten."
 tamsin(shock): He wants the banner? It's a piece of old cloth on a stick!
 garrick(shut): Yes. It is very old cloth.
-tamsin(angry): Sir Garrick. That's the second time you've made that face. What do you know?
-garrick(sad): I know your mother was afraid of it.
+tamsin(angry): Sir Garrick. You went quiet like that in Dunmere, too, when we talked about the oath. What do you know?
+garrick(sad): I know that your mother was afraid of that banner.
 tamsin(shock): Mother? She wasn't afraid of anything.
-garrick: She used it once in a way it wasn't meant to be used. She never told me all of it.
+garrick: She did something with it once, in the war twelve years ago, and she never forgave herself. She never told me all of it.
 garrick: She only told me to keep it in the chest, and never to give it to anyone who came asking.
 tamsin: But you gave it to me.
 garrick: There were axes in the street, my lady, and I am a sentimental old man. I have been sorry since.
@@ -383,7 +385,8 @@ edda(shock): I can't see the end of them.
 left linnet
 linnet(shock): Those are the ones I saw. Look at their eyes.
 right lucan
-lucan(sad): The Sworn. They don't tire, and they don't stop. They took my father's house in one night. We have to go, now.
+lucan(sad): The Sworn. Since they took the regent's oath they don't tire, and they don't stop.
+lucan(sad): They took my father's house in one night. We have to go, now.
 left tamsin
 tamsin: The path behind the fort is wide enough for one person. How long do we need?
 right garrick
@@ -396,10 +399,10 @@ if hurt:garrick
 garrick: And this leg won't climb a mountain. But a man can lean on a good gate and hold it shut for a long time.
 fi
 tamsin(angry): I'm not ordering you to do this!
-garrick(glad): No. That is the beauty of the old law. You can't.
-> He unties a faded blue ribbon from the pole, looks at it, and ties it back on again, a little higher.
-garrick: There. So that you know I still could.
-garrick: Straighten your collar. And don't let them take the banner to Calloway. Whatever they promise you for it.
+garrick(glad): No. That is the beauty of the old law. You can't. I could untie my ribbon and leave, and nobody would stop me.
+> He unties his faded blue ribbon from the pole, looks at it, and ties it back on again, a little higher.
+garrick: There. So that you know I still could. I am staying because I want to.
+garrick: Straighten your collar. And don't let the regent have this banner. Whatever he promises you for it.
 out garrick
 tamsin(sad): ...
 edda(sad): Tamsin. Come on. Please. Or it was for nothing.
@@ -484,29 +487,33 @@ song grief
 > When their captain falls, the tin goes out of the soldiers' eyes. One of them sits down in the snow and looks at his hands.
 left emeric
 right tamsin
-emeric: It loosens, you see, when nobody is left to give the orders. For an hour or two. Then somebody else comes and it starts again.
-tamsin: What does?
-emeric(shut): Nine hundred years ago, the first king had a banner. Nobody could say no to it. That's why there was no war. There was no anything.
-emeric: When he died, his whole army sat down where it stood and never got up again. After that there was a law. About ribbons.
-tamsin(shock): Our law.
+emeric: They're awake. Their captain is gone, so nobody is giving them orders. It lasts an hour or two. Then another captain comes, and it starts again.
+tamsin: What did the regent do to them?
+emeric(shut): He had them swear their oath on a banner. It belonged to the first king, nine hundred years ago. We call it the First Banner.
+emeric: Whoever swears on it has to obey. They know what they're doing, and they can't stop. That's how the first king ruled the whole country.
+emeric: When he died, his army sat down where it stood and never got up again. So a law was made, to keep that from ever happening again.
+emeric: Nobody can be ordered to follow a banner. You tie a ribbon to it yourself, and you can untie it again.
+tamsin(shock): That's *our* law. That's why we have the ribbons.
 left lucan
-lucan: And the regent has found that banner.
+lucan: And now the regent has the First Banner.
 emeric(sad): The regent has... been shown where it was. By a scholar who wanted to know if the story was true.
 > Nobody says anything for a while.
-emeric(sad): I thought he would put it in a museum.
-tamsin: Why does he want mine?
-emeric: The old banner is torn. There's a strip missing from the middle, and without it the hold is weak.
-emeric: The king's daughter cut it out. Her name was Hale.
-tamsin(shock): ...
+emeric(sad): It was me. I thought he would put it in a museum.
+tamsin: But he already has a banner. Why does he want mine?
+emeric: The First Banner is torn. A strip is missing from the middle, and without it the oath is weak. That's why he needs all those captains.
+emeric: The king's own daughter cut that strip out, and tied it to a pole of her own. Her name was Hale.
+tamsin(shock): Hale. Like my family.
+emeric: Your family is named after her. That strip is in *your* banner, my lady. If he gets it, I don't think the Sworn will ever wake up again.
+> Everybody looks at the old cloth on Tamsin's pole.
 emeric: May I see it? No. No, better not. I'm sorry. I'm so very sorry.
 right signe|edda
-signe|edda: So let's burn the thing!
-emeric: You can't. People have tried.
+signe|edda: So let's burn the strip, and he'll never get it!
+emeric: You can't. People have tried. It doesn't burn.
 left tamsin
-tamsin: Then it stays with me. Lucan, how far is your home?
+tamsin: Then it stays with me, and he doesn't get it. Lucan, how far is your home?
 lucan: Behind that ridge. Do you see the glow in the sky? That's the light on our tower.
 lucan(sad): Nobody ever used to light it in the summer.
-> Emeric stands around for a long time. Then he ties a torn bookmark to the banner, and apologizes to it.
+> Emeric stands around for a long time. Then he ties a torn bookmark to Tamsin's banner as his ribbon, and apologizes to it.
 `,
   // ================================================================ Chapter 6
   c6a: `
@@ -520,9 +527,9 @@ tamsin: Lucan, you don't have to be here for this.
 lucan: Six weeks ago he told me to run, and I did. He swore that oath so the town would be left alone, and I never even said goodbye.
 lucan: I would like to be here.
 left emeric
-emeric: If he falls, the hold on the others will break. For a little while. They'll wake up.
-tamsin: And your father?
-emeric(shut): He's the one it goes through. I don't know. I truly don't know.
+emeric: Lord Ferrers is their captain now. If he falls, all the others will wake up, for a little while.
+tamsin: And what happens to him?
+emeric(shut): The orders all go through him. I don't know what that does to a person. I truly don't know.
 right signe|finch
 signe|finch: Then we hit him softly.
 lucan: No. He'd never forgive us for that.
@@ -558,8 +565,8 @@ edda: There. On the far hill. They must have come while we were burying people.
 right crane
 crane: Lady Hale. I am General Crane. I command the Sworn.
 crane: I'm told that nobody on Crow Pass was left lying in the snow, neither yours nor mine. I thank you for that.
-crane: I am not sworn myself. Somebody has to be able to say no. So believe me when I say I have asked for this carefully.
-crane: Give me the banner. In return this town keeps its walls, its lord, and its sleep.
+crane: I have not taken the oath myself. Somebody has to be able to say no. So nobody is making me say this. It is an honest offer.
+crane: Give me your banner. In return this town keeps its walls and its lord, and we leave it in peace.
 tamsin: And if I don't?
 crane(sad): Then I'll send somebody down to ask you again. I would rather not. You know him.
 song grief
@@ -571,17 +578,17 @@ tamsin(shock): Garrick!
 > His eyes shine like tin.
 garricktin(sad): My lady. The general has told me to bring her the banner.
 garricktin(shut): She didn't... say when. I can give you... an hour. After that I will come, and I won't be able to... be slow about it.
-tamsin(shock): Garrick, come down from there! Untie it! You can untie it!
-garricktin(sad): There is no ribbon on this one, my lady.
+tamsin(shock): Garrick, you don't have to do this! You can always leave! Just untie your ribbon!
+garricktin(sad): This oath has no ribbon, my lady. There is nothing... to untie.
 garricktin: ...Your collar is... straight. Look at that.
 out garricktin
 out crane
 left lucan
 lucan: The Salt Road. It leaves from the harbor side. We have to go now.
-edda: Tamsin?
-> The banner moves, though there is no wind. For a moment every ribbon on it lifts and points at the man on the hill.
-tamsin(shut): ...
-tamsin(angry): I'm going to get him back. And then I'm going to take that oath apart, thread by thread.
+> Tamsin's banner moves, though there is no wind. For a moment every ribbon on it lifts and points at Garrick.
+edda(shock): Tamsin? Why is it doing that?
+tamsin(shut): I don't know. It has never done that before.
+tamsin(angry): But I'm going to get him back. And then I'm going to take the regent's oath apart, thread by thread.
 if hob
 right hob
 if all
@@ -628,7 +635,7 @@ tamsin: Then everybody gets to the other side, and everybody goes on to the end 
 song grief
 garricktin(sad): My lady. The hour is over.
 tamsin(shock): Garrick...
-garricktin(shut): She said "Go down the road and get it." She didn't say... "Gallop." So I'm walking. I can't... make it any slower than this.
+garricktin(shut): The general said "Go down the road and get it." She didn't say... "Gallop." So I'm walking. I can't... make it any slower than this.
 if hurt:garrick
 garricktin(sad): The leg is no better. It just... isn't asked.
 fi
@@ -661,12 +668,12 @@ fi
 left tamsin
 right rhosyn
 tamsin: Your eyes aren't tin.
-rhosyn: No. My wing's are. Eleven riders. We were supposed to swear in the morning, all of us together.
+rhosyn: No. But the eyes of all my riders are. Eleven of them. We were supposed to swear the oath in the morning, all together.
 rhosyn(shut): I left the night before. I told myself I would warn them. Then I was thirty miles away, and it was morning.
 tamsin(sad): ...
 rhosyn: So I came back and put the helmet on, and nobody asked. You'd be surprised how long you can hide in that army. Nobody looks at anybody.
 tamsin: A man I love is walking down this road behind us, and I don't know how to get him back yet. But I'm going to find out.
-rhosyn: And if you do, you'll tell me how it's done?
+rhosyn: And if you find out how to wake them up, you'll tell me?
 tamsin: I'll tell you first.
 rhosyn(glad): Hear that, Thimble? No, you don't get a say.
 > She tears the paper in half and ties one strip of it to the banner.
@@ -737,9 +744,9 @@ left rhosyn
 right lucan
 rhosyn: So this is all of you? I thought there would be more. The general talks about you as if you were an army.
 lucan: Why does the regent need every fisherman on the coast? He has thirty thousand soldiers.
-rhosyn: He doesn't need them. He's afraid for them. Have you ever seen him? He's a small man with ink on his sleeves.
-rhosyn: He rules because the king is ten years old and somebody has to. There was a war every five years, so he thought of something.
-rhosyn: Everybody who is fifteen or older swears. No oath, no peace.
+rhosyn: He doesn't need them to fight. He thinks he's protecting them. Have you ever seen him? He's a small man with ink on his sleeves.
+rhosyn: He rules because the king is ten years old and somebody has to. There used to be a war every five years, and he wants that to end.
+rhosyn: So everybody who is fifteen or older has to swear. If nobody can disobey him, nobody can start a war. That's what he thinks.
 left finch
 finch(angry): Fifteen.
 right tamsin
@@ -960,23 +967,26 @@ left perpetua
 right tamsin
 perpetua: Somebody sat there before you, with the same flag, and with the same look on her face. That was twelve years ago.
 tamsin(shock): My mother was *here*?
-perpetua: She came straight from Harrow Field. She didn't want any soup.
+perpetua: She came straight from Harrow Field, from the last battle of the war. She didn't want any soup.
 perpetua: She asked me how a person gets rid of a banner. I told her to burn it, and she said she had tried.
 tamsin(sad): She never told me she wanted to.
 perpetua: No. She told me why, too. But she told me that in there, on her knees, and what I hear in there isn't mine to give away. Not even to you.
 tamsin: Was it something bad?
 perpetua: It was something sad, dear. People often mix those up.
 tamsin: What did you say to her? About the banner?
-perpetua: That I didn't know. I've thought about it for twelve years, and I still don't. But I would ask the man who wore the first one.
-tamsin: He has been dead for nine hundred years.
+perpetua: That I didn't know. I've thought about it for twelve years, and I still don't. But I would ask the man who had the First Banner.
+tamsin: The first king? He has been dead for nine hundred years.
 perpetua: Most of the people I ask for advice are dead. It's very restful.
 left emeric
 emeric: I... couldn't help listening. I'm sorry.
-emeric: The first king has a tomb. It's under a lake, four days from here, and there's a wall in it that is covered with writing. Hale's own writing.
+emeric: The first king has a tomb. It's under a lake, four days from here, and there's a wall in it that is covered with writing.
+emeric: His daughter wrote it. Hale, who cut the strip out of the First Banner.
 tamsin: What does it say?
 emeric: Nobody knows. I asked the college for permission to read it, and they threw me out for it.
 right perpetua
 perpetua: Then it must be good.
+left tamsin
+tamsin: If anybody ever knew how to undo that oath, it was her. Then that's where we're going.
 black
 bg n green morning
 song home

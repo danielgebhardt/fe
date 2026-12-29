@@ -29,13 +29,13 @@ left emeric
 right lucan
 emeric: They built a dam around the old door, and pumps. In April I asked them for a lantern and two days.
 lucan: There's a lamp in the big tent, and nobody is in it.
-emeric: That's Provost Kerr's tent. She wouldn't leave a lamp burning. She charges students for the oil.
+emeric: That's Provost Kerr's tent. She runs the college. She wouldn't leave a lamp burning. She charges students for the oil.
 left tamsin
 > On the desk lies an account book, very tidy. Every line has a date.
-tamsin: "Thirtieth of May. The doctor has told his lordship: until about the first snow. Nobody is to know."
+tamsin: "Thirtieth of May. The doctor gives the regent until about the first snow. Nobody is to know that he is dying."
 right emeric
-emeric(shock): The regent is ill?
-tamsin: "Sixth of June. By order of his lordship, everybody of fifteen and over is to be called up and sworn." That's the next line.
+emeric(shock): The regent is *dying*?
+tamsin: "Sixth of June. By order of the regent, everybody of fifteen and over is to be called up and sworn." That's the next line.
 emeric: One week later.
 tamsin: Why would somebody who's dying need more soldiers?
 > Between the pages lies a letter. Emeric picks it up, and then he doesn't read it. He only looks at it.
@@ -58,14 +58,16 @@ edda: Somebody has lit a fire in there, and I don't think it was one of these. I
 `,
   c10w: `
 > Behind the chair the whole wall is covered with writing. It isn't neat. The letters get smaller toward the bottom, where somebody ran out of wall.
-tamsin: "I am Hale. I was his daughter, and I never swore."
+tamsin: "I am Hale. I was his daughter, and I never swore." That's the king's daughter. She wrote this herself.
 tamsin: "He was afraid, that was all. When he was dying, he held on to the cloth, and he said: Stay with me."
 tamsin(shock): "And they sat down. All of them, where they stood. I went from one to the next for nine days, and I called them, and nobody got up."
+> She reads the next line twice.
 tamsin: "The last word it heard, it keeps. And made whole, it will say it again."
-tamsin: ...Say *what* again?
-tamsin: "It will be the same for everybody who swears to somebody, on the day that one dies."
-tamsin(shock): ...On the day that one *dies*.
+tamsin: The banner will say it again? Say *what* again?
+tamsin: "It will be the same for everybody who swears on this cloth. On the day its bearer dies, they will sit down as well."
+tamsin(shock): But the regent is dying. If he dies, then all of the Sworn... all of them die, too.
 tamsin: "I got back only Wat the groom, because I called him by his name and gave him what was..." The stone is broken there.
+> She has to put her hand on the wall before she can read on.
 tamsin: "I have cut out the middle. That is the place where it can be undone."
 tamsin: "Put the loose end back, with nobody's ribbon on it. Four at the corners who are bound by nothing. Then pull. I have nobody left to..."
 tamsin: And then there's no more wall.
@@ -105,13 +107,13 @@ song grief
 left emeric
 right tamsin
 emeric: What did it say? All of it, please, from the beginning.
-tamsin: When the first king died, his army sat down. Everybody who had sworn to him. They never got up again.
-tamsin: And it says it'll always be like that.
-emeric(shock): But the regent is... the first snow...
+tamsin: When the first king died, everybody who had sworn on his banner sat down, and never got up again.
+tamsin: And it says it will be the same every time. Whoever holds the First Banner takes all of them along when he dies.
+emeric(shock): But the regent only has until the first snow...
 left lucan
 lucan(shock): There are forty thousand of them.
 tamsin(sad): When he dies, all of them die.
-lucan: And that's why he needs your strip. He thinks he can save them with it.
+lucan: So that's why he needs the strip from your banner. He must think that they'll live if the First Banner is whole again.
 > Emeric writes down every word. When she gets to the nine days, his pencil stops for a moment.
 tamsin: There was more. The strip is the place where it can be undone. And there was something about a groom, but it was broken off.
 tamsin: And then a part about corners, and a loose end. I didn't understand it, but I can say it to you word for word.
@@ -128,10 +130,12 @@ right tamsin
 tamsin(sad): I'm so sorry. I only wanted you to...
 edda: Don't tell me you're sorry. Tell me you won't.
 tamsin(sad): I don't know how I did it. I was afraid, and it just...
-edda: I heard you. I wanted to keep running, and my legs belonged to somebody else. I could feel my own hair ribbon. It was *warm*.
+edda: I heard you. I wanted to keep running, and my legs belonged to somebody else. I could feel my own hair ribbon, up there on your banner. It was *warm*.
+tamsin(sad): The strip. It's a piece of the First Banner. So it can do what the First Banner does.
+edda: And I've got a ribbon tied to it.
 edda: You saved my life. I know that. I'd be under that rock. It's still the worst thing that ever happened to me.
 tamsin(sad): ...
-edda: They all have a ribbon on that thing. Tell the others. Or I will.
+edda: Everybody in that camp has a ribbon on it. You could do it to any of them. Tell the others. Or I will.
 tamsin: Tomorrow.
 edda: Tomorrow.
 black
@@ -828,18 +832,18 @@ song road
 > Two days west of the lake. The hay is in, and the fields are empty. Tamsin has walked beside Edda since breakfast, and neither of them has said much.
 left edda
 right tamsin
-edda: It's tomorrow.
+edda: You said you'd tell them tomorrow. It's tomorrow.
 tamsin: I know.
-edda: It was tomorrow yesterday, too.
+edda: You said it yesterday, too. They all have a ribbon on your banner, Tamsin. They should know that it can hold them.
 tamsin(sad): I had the words all ready at lunch. Then Finch told the one about the bishop and the eel, and everybody was laughing.
-edda: He tells it every day. You'll have to do it on top of the eel.
+edda: He tells it every day. You'll just have to talk louder than the eel.
 sfx march
 > Then they hear it. It isn't loud. It is a great many boots, and all of them come down at the same time.
 left rhosyn
 rhosyn(shut): Down. Into the ditch, everybody. No fire.
 right lucan
 lucan: That's the West Road. It goes to Calloway.
-rhosyn: I flew over it at noon. It's full from one end to the other. They march all night, they don't stop, and they don't talk.
+rhosyn: I flew over it at noon. It's full of Sworn, from one end to the other. They march all night, they don't stop, and they don't talk.
 left emeric
 emeric: They're asleep! Look at the feet. Somebody has told them to walk, and then the captain went on ahead, and nobody has told them anything since.
 lucan: Can we go around?
@@ -885,13 +889,14 @@ hob: Tolly. It's Hob. From the shop.
 hob: I've got a candle for you. It must be Friday somewhere.
 > Hob puts it into the boy's hand. The fingers don't close. The candle falls on the road, and the next pair of boots walks over it.
 left emeric
-emeric: Wat the groom! "I called him by his name and gave him what was..." What was *his*, that's what I thought it said!
-hob(sad): But it was his. He always takes the short ones.
-emeric: Then it isn't that. It was something else. What was...
-> Hob looks at the banner. A piece of candle wick hangs there, near the top. He tied it himself on the evening before Dunmere.
-hob: What was mine?
-> It took him three tries to tie it. It takes him three tries to get it open.
-> Then he ties it around the boy's wrist, and walks beside him, and says it once more.
+emeric: The groom on the wall! Hale got one man back! "I called him by his name and gave him what was..." And then the stone was broken.
+emeric: What was *his*, I thought. Something that belonged to him.
+hob(sad): But the candle was his. He always takes the short ones.
+emeric: Then she didn't give him something of his. She gave him something of...
+> Hob looks at Tamsin's banner. His own ribbon hangs there, near the top: the piece of candle wick from the evening before Dunmere.
+hob: Something of *hers*. "What was mine."
+> It took him three tries to tie it. It takes him three tries to untie it.
+> Then he ties his ribbon around the boy's wrist, and walks beside him, and says it once more.
 left tollytin
 hob: Tolly Birch.
 > All the boots on the road come down at the same time, except for two.
@@ -917,13 +922,14 @@ edda: Tolly. It's Edda. You threw a bun at me once.
 edda: Come on. I've got one of Hob's candles here. I was going to keep it.
 > She puts it into the boy's hand. The fingers don't close. The candle falls on the road, and the next pair of boots walks over it.
 left emeric
-emeric: Wat the groom! "I called him by his name and gave him what was..." What was *his*, that's what I thought it said!
+emeric: The groom on the wall! Hale got one man back! "I called him by his name and gave him what was..." And then the stone was broken.
+emeric: What was *his*, I thought. Something that belonged to him.
 edda(sad): Nothing here is his. They took it all away from him.
-emeric: Then it was something else. What was...
-> Edda looks at the banner. A hair ribbon hangs there, right at the top. It was the first one.
-edda: What was mine?
+emeric: Then she didn't give him something of his. She gave him something of...
+> Edda looks at Tamsin's banner. Her own ribbon hangs there, right at the top. It was the first one.
+edda: Something of *hers*. "What was mine."
 > She unties it. She does it quickly, as if somebody could still say no.
-> Then she ties it around the boy's wrist, and walks beside him, and says it once more.
+> Then she ties her ribbon around the boy's wrist, and walks beside him, and says it once more.
 left tollytin
 edda: Tolly Birch.
 > All the boots on the road come down at the same time, except for two.
@@ -944,10 +950,11 @@ linnet: What's your name? Please. Just tell me what you're called!
 finch: He won't. None of them will! Tamsin, *you* say something!
 left emeric
 right tamsin
-emeric: It doesn't work for a stranger. You have to know them. And it has to be your own ribbon, one that hung on the banner.
-emeric: I think you give away your own place.
-tamsin(shock): One ribbon. For one person.
-emeric: Yes.
+emeric: It doesn't work for a stranger. You have to know them, and call them by their name.
+emeric: And you have to give them your own ribbon, one that hung on the banner.
+emeric: I think you give them your place. You're off the banner, and they're free.
+tamsin(shock): So one ribbon frees one person.
+emeric: Yes. Only one.
 tamsin(sad): There are nine hundred people on this road.
 > Nobody answers. The boots get quieter, and then there is only the road.
 black
@@ -957,8 +964,8 @@ left rhosyn
 right tamsin
 tamsin: I promised I'd tell you before anybody else. I couldn't. You weren't there, and it just happened. But I'm telling you before I go to bed.
 rhosyn(shut): Then tell me.
-> Tamsin tells her. It doesn't take long. It is a short thing, when somebody says it aloud.
-rhosyn: One ribbon.
+> Tamsin tells her about the name and the ribbon. It doesn't take long.
+rhosyn: So I can free one person with my ribbon.
 tamsin: Yes.
 rhosyn: I had eleven riders.
 tamsin(sad): I know.
@@ -970,16 +977,16 @@ left tolly
 right edda
 > In the morning the new boy eats six eggs. Then he sees the pole, and a gap in the row of ribbons.
 if hob
-tolly: That's where it hung. The thing on my wrist.
-edda: That's where it hung.
+tolly: There's a gap. Is that where this was? The thing on my wrist?
+edda: That was Hob's ribbon. He gave it to you.
 tolly(sad): He has to have it back, then. Or he isn't one of you anymore.
 edda: Ask him.
 left hob
 hob: I'm thinking about which one to take next. It shouldn't be the same one again. That one's yours.
 hob: Did anybody count the eggs?
 else
-tolly: That's where yours hung. The one on my wrist.
-edda: That's right.
+tolly: There's a gap. Is that where yours was? The one on my wrist?
+edda: That's right. It's your ribbon now.
 tolly(sad): You have to have it back, then. Or you aren't one of them anymore.
 edda(glad): I've got a drawer full of them at home, and one in my pocket. This one's been waiting for its turn since I was nine.
 > She ties it to the pole, at the very top, where the other one was. It is a little brighter than the rest.
