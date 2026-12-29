@@ -131,7 +131,9 @@ describe('the line above the button', () => {
     expect(short, t).not.toMatch(/-\d|\b0\b|undefined/);
     // the first number of the short one is the first one of the long one
     if (g.hp > 0 || g.skl > 0 || g.rest > 0) expect(long, t).toContain(/^\d+ more \w+/.exec(short)![0]);
-    if (long && more < 0) expect(short, t).toContain(`${-more} fewer`);
+    if (long && more) expect(short, t).toContain(more < 0 ? `${-more} fewer` : `${more} more of them`);
+    // (some of them come later, so nobody should look for all of them on the field)
+    if (long && more) expect(long, t).toMatch(/\bin all\b/i);
   };
   it('says the same as the page, whatever is more and whatever is less', () => {
     for (const hp of [-2, 0, 4])
