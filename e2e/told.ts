@@ -89,7 +89,8 @@ async function told(
     if (shut && (all.length < 5 || all.length % 7 === 0 || t === last)) {
       await open();
       let again = await next(free);
-      for (; anew && again !== t && all.includes(again); again = await next(free)) await on();
+      // (the news begin again from the first line, the last pages go on where they were)
+      for (; anew && again !== t && all.includes(again) && !(await p.locator('.page.after').count()); again = await next(free)) await on();
       if (again !== t) throw new Error(`NOT: closed at "${t}", the game goes on with "${again || 'nothing'}"`);
       t = again;
     }
