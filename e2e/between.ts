@@ -360,12 +360,17 @@ await tap('#march');
 must(await until(`!!document.querySelector('.crowd')`), 'the page before it');
 must((await text('.page')).includes('every place has to be filled'), 'it says that every place has to be filled');
 const places = (await on()).split(',').length;
+// (scrolled to the middle first, as a person would: the last row can lie under the buttons at the foot)
+const middle = (q: string) => p.evaluate(`[...document.querySelectorAll('${q}')].at(-1).scrollIntoView({ block: 'center' })`);
+await middle('.head.on:not(.must)');
 await tap('.head.on:not(.must)');
+must((await on()).split(',').length === places - 1, 'one place is empty');
 await tap('#battle');
 must(!(await kept()).next && (await p.locator('.crowd').count()), 'and with an empty place nobody sets out');
 await shot('places');
 if (await p.locator('.veil.clear:not(.out)').count()) await tap('.veil.clear');
 await go(1.5);
+await middle('.head:not(.on):not(.off)');
 await tap('.head:not(.on):not(.off)');
 must((await on()).split(',').length === places, 'filled again');
 await tap('#battle');
