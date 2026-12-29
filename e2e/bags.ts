@@ -178,7 +178,66 @@ for (const [w, h] of [
   must(await p.locator('#sell').count(), 'also when everything is shown again');
   await tap('.page.tall #close, .page:has(#tabsell) #close');
 }
+// the phone is turned while the page is open: the kinds of the wagon stay, and nothing may be pushed away by them
 await reshape(p, 412, 892);
+await go(0.3);
+await tap('#company');
+await tap('#all');
+const last = () =>
+  p.evaluate(`(() => {
+    const e = [...document.querySelectorAll('.cart .slot')].at(-1), f = document.querySelector('.foot').getBoundingClientRect();
+    e.scrollIntoView({ block: 'nearest' });
+    const r = e.getBoundingClientRect(), q = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    // (what is hidden and not scrolled can be moved by a page, but not by a finger)
+    const stuck = ['.foot', '.cart'].some((t) => { const n = document.querySelector(t); return n.scrollHeight > n.clientHeight + 1 && getComputedStyle(n).overflowY === 'hidden'; });
+    return !stuck && r.top >= f.top && r.bottom <= f.bottom + 1 && e.contains(q);
+  })()`);
+/** the words are there, whole, and no button lies over them */
+const read = (q: string) =>
+  p.evaluate(`(() => {
+    const e = document.querySelector('.held ${q}'), h = document.querySelector('.held').getBoundingClientRect(), r = e?.getBoundingClientRect(),
+      low = Math.min(h.bottom, innerHeight, ...[...document.querySelectorAll('.held .btn')].map((b) => b.getBoundingClientRect()).filter((b) => b.height).map((b) => b.top));
+    return !!r && r.top >= h.top - 1 && r.bottom <= low + 1;
+  })()`);
+for (const [w, h] of [
+  [484, 320],
+  [568, 320],
+  [667, 375],
+  [740, 360],
+  [844, 390],
+] as const) {
+  await reshape(p, w, h);
+  await go(0.3);
+  must(await last(), `${w} x ${h}, turned with the wagon open: its last thing can be got at`);
+  await every('in the wagon', '.cart .slot', '.cart .pick, .held .btn');
+  await p.evaluate(`document.querySelector('.cart .slot[data-item=slimsword]').click()`);
+  await go(0.2);
+  must(await last(), 'also with something in hand');
+  await p.evaluate(`document.querySelectorAll('.team .man .top')[1].click()`);
+  await go(0.2);
+  must(await read('.upp'), 'what to do when hands are full can be read');
+  await p.evaluate(`document.querySelector('.cart .slot.pick').click()`);
+  let refused = 0;
+  for (const id of new Set(Object.values(ITEMS).flatMap((q) => (q.kind === 'use' ? [q.id] : [])))) {
+    const said = await p.evaluate(`(() => {
+      const e = document.querySelector('.team .man .slot[data-item=${id}]');
+      if (!e) return false;
+      e.click();
+      const use = document.querySelector('#use[aria-disabled]');
+      use?.click();
+      return !!use;
+    })()`);
+    if (said) {
+      refused++;
+      if (!(await read('.why'))) must(false, `why the ${id} can't be used can be read`);
+    }
+    await p.evaluate(`document.querySelector('.team .slot.pick')?.click()`);
+  }
+  must(refused > 2, `and why something can't be used (${refused} things)`);
+}
+await reshape(p, 412, 892);
+await go(0.3);
+await tap('.page.tall #close');
 // the same with something in hand out of the wagon
 await tap('#company');
 await tap('#all');

@@ -1603,7 +1603,7 @@ b.max {
 .wide .held {
   margin-top: 0;
 }
-/* what is said about a thing in the wagon stays above it, however far down the wagon it lies: each of the two scrolls by itself */
+/* what is said about a thing in the wagon stays above it, however far down the wagon it lies: each of the two scrolls by itself (the wagon with its kinds, which may still be open from before the phone was turned) */
 .wide .supplies:not(.few):not(.counter) > .foot {
   display: flex;
   flex-direction: column;
@@ -1622,9 +1622,10 @@ b.max {
 .wide .supplies:not(.few):not(.counter) > .foot > .cart {
   flex: 1 1 0;
   min-height: 102px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  display: block;
+  overflow-y: auto;
+  touch-action: pan-y;
+  scrollbar-width: none;
 }
 /* (what somebody has in their hands can go into the wagon by a button as well) */
 .wide .supplies:not(.few):not(.counter) > .foot:has(#store) > .cart {
@@ -1634,12 +1635,15 @@ b.max {
   flex-shrink: 0;
   max-height: 100%;
 }
-.wide .supplies:not(.few):not(.counter) > .foot > .cart > * {
-  flex: none;
-}
 .wide .supplies:not(.few):not(.counter) > .foot > .cart > .slots {
-  flex: 0 1 auto;
-  min-height: 0;
+  overflow: visible;
+  mask-image: none;
+}
+/* (what somebody should do next is all that counts then) */
+@media (max-width: 720px) {
+  .wide .supplies:not(.few):not(.counter) > .foot > .held:has(.upp) > .keys {
+    display: none;
+  }
 }
 /* however much there is to say about a thing, what can be done with it stays in sight, and the words go on below */
 .wide .held .keys {
