@@ -5,7 +5,7 @@ import { think } from '../src/rules/ai.ts';
 import { byId, dist, foes, promote, reach, unkey } from '../src/rules/battle.ts';
 import { ahead, behind, best, harden, harder, HARD, might, MOST_AHEAD, PACE, rank, STEP } from '../src/rules/pace.ts';
 import { CLASSES } from '../src/rules/data.ts';
-import { arrivals, few, hero, joined, outlook, returning, start, stiffer, type Company } from '../src/rules/setup.ts';
+import { arrivals, few, foe, hero, joined, outlook, returning, start, stiffer, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { arrive, catchUp, fresh, homecoming, repair, reunited, welcome, type Game } from '../src/game/save.ts';
 import { advice } from '../src/ui/advice.ts';
@@ -89,6 +89,9 @@ describe('foes who keep up', () => {
         b.units,
         'at the start',
       );
+      // (whoever only comes later because of it has a test of their own below: one more in a wave gives all the others another number)
+      const waves = BATTLES[id]!.waves;
+      BATTLES[id]!.waves = waves?.map((w) => ({ ...w, keen: undefined }));
       for (const q of [a, b]) q.read = 1;
       for (let t = 1; t < 14; t++) {
         for (const q of [a, b]) q.turn = t;
@@ -97,6 +100,7 @@ describe('foes who keep up', () => {
         later += theirs(p).length;
         same(p, q, `on turn ${t}`);
       }
+      BATTLES[id]!.waves = waves;
     }
     expect(later).toBeGreaterThan(100);
     expect(friends).toBeGreaterThan(20);
@@ -155,7 +159,7 @@ describe('foes who keep up', () => {
           theirs(b.units).length +
           (d.waves ?? [])
             .filter((w) => (w.side ?? 'enemy') === 'enemy')
-            .reduce((s, w) => s + w.who.length + Math.max(0, (w.crowd?.length ?? 0) - 2 * (b.few ?? 0)), 0),
+            .reduce((s, w) => s + w.who.length + Math.max(0, (w.crowd?.length ?? 0) - 2 * (b.few ?? 0)) + Math.min(b.ahead ?? 0, w.keen?.length ?? 0), 0),
         usual = count(begun(99, true).b);
       for (let n = 99; n > 5; n = n > 20 ? 20 : n - 1) {
         const { co, gone, b } = begun(n),
@@ -203,7 +207,7 @@ describe('foes who keep up', () => {
     const d = Object.values(BATTLES).find((q) => q.returns && PACE[q.id])!,
       ids = [...new Set([...Object.values(d.start), ...Object.keys(CAST)])].filter((h) => !d.absent?.includes(h)).slice(0, d.slots!),
       gone = Object.keys(CAST).filter((h) => !ids.includes(h)),
-      co = strong(d.id, 20, ids),
+      co = strong(d.id, 14, ids),
       there = outlook(d, co, gone),
       later = outlook(d, { ...co, back: ids.slice(-2) }, gone);
     expect(there.up).toBeGreaterThan(3);
@@ -231,6 +235,34 @@ describe('foes who keep up', () => {
       if (stiffer(d, both, g.lost) !== stiffer(d, { ...both, back: undefined }, g.lost)) apart++;
     }
     expect(apart).toBeGreaterThan(0);
+  });
+  it('those who only come for a strong company stand where the plan puts them, each on a tile of their own', () => {
+    let n = 0;
+    for (const id of Object.keys(PACE)) {
+      const d = BATTLES[id]!,
+        waves = (d.waves ?? []).filter((w) => w.keen);
+      if (!d.keen && !waves.length) continue;
+      const b = start(id, strong(id, 30), null, 1);
+      expect(b.ahead, id).toBe(MOST_AHEAD);
+      const there = (l: [string, number, number][]) => {
+        for (const [k, x, y] of l) {
+          const u = b.units.filter((q) => q.x === x && q.y === y && q.cls === d.foes[k]!.cls && q.side === 'enemy');
+          expect(u.length, `${id} ${k} at ${x},${y}`).toBe(1);
+          expect(u[0]!.stats.hp, `${id} ${k}`).toBeGreaterThan(foe(d.foes[k]!, x, y, k).stats.hp + 2 * MOST_AHEAD - 5);
+          n++;
+        }
+      };
+      there(d.keen ?? []);
+      for (const w of waves) {
+        b.units = b.units.filter((u) => u.lead); // (as if everybody else had moved on)
+        Object.assign(b.units[0]!, { x: 0, y: 0 });
+        b.read = w.read ? 4 : undefined;
+        b.turn = w.turn + (b.read ?? 0);
+        arrivals(b, 'enemy');
+        there([...w.who, ...(w.crowd ?? []), ...w.keen!]);
+      }
+    }
+    expect(n).toBeGreaterThan(30);
   });
   it('a kept battle goes on with the foes it began with', () => {
     const g = party('c17', 'plain');

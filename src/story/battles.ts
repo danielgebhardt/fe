@@ -62,6 +62,11 @@ export type Wave = {
   /** comes as soon as nobody of theirs is left, one of these waves after the other, whatever turn it is */ next?: boolean;
   who: [foe: string, x: number, y: number][];
   /** and these too, as long as the company isn't short of people (`few`) */ crowd?: [foe: string, x: number, y: number][];
+  /** and of these as many as the foes are steps better, for a company that is ahead of the story (like `Def.keen`) */ keen?: [
+    foe: string,
+    x: number,
+    y: number,
+  ][];
   note?: string;
   scene?: string;
   side?: 'enemy' | 'player';

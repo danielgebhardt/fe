@@ -18,7 +18,7 @@ function sights(id: string): Set<string> {
     b = start(id, co, null, 1),
     out = new Set(['kept']);
   for (const w of d.waves ?? [])
-    for (const [c, x, y] of [...w.who, ...(w.crowd ?? [])])
+    for (const [c, x, y] of [...w.who, ...(w.crowd ?? []), ...(w.keen ?? [])])
       if (d.foes[c] && !b.units.some((u) => u.id === d.foes[c]!.id)) b.units.push(foe(d.foes[c]!, x, y, `${c}w`));
   // (whoever joins in the middle of it)
   for (const h of joins(d)) if (!b.units.some((u) => u.id === h)) b.units.push(hero(h));

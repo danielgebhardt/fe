@@ -25,12 +25,12 @@ export const might = ({ stats: s }: Pick<Unit, 'stats'>) => s.pow + s.skl + s.sp
  * The second number is how much the foes make of it: less in the first chapters that have it, more where a strong company had it too easy (`tools/measure.ts`).
  */
 export const PACE: Record<string, [at: number, share?: number]> = {
-  c10: [68, 0.4],
+  c10: [68, 0.6],
   s6: [72, 0.4],
-  c11: [72, 0.4],
+  c11: [72, 0.6],
   s7: [74.5, 0.4],
-  c12: [74.5, 0.4],
-  c13: [74.5, 0.4],
+  c12: [74.5, 0.5],
+  c13: [74.5, 0.6],
   s8: [87.5],
   c14: [87.5],
   s9: [93.5],
@@ -105,7 +105,7 @@ export const harder = (
     first ? ` The foes here have ${first} than usual${others.length > 1 ? `, ${others[0]}, and ${others[1]}` : others.length ? `, and ${others[0]}` : ''}.` : ''
   }${
     more > 0
-      ? ` There ${more > 1 ? `are ${count}` : 'is one'} more of them${first ? ', too' : ' than usual'}.`
+      ? ` ${first ? 'And in' : 'In'} all there ${more > 1 ? `are ${count}` : 'is one'} more of them${first ? '' : ' than usual'}.`
       : more < 0
         ? ` But since there are few of you, ${count} fewer of them ${more < -1 ? 'come' : 'comes'} in all.`
         : ''
@@ -114,9 +114,7 @@ export const harder = (
 /** the same in a few words, for one line: nothing where `harder` says nothing */
 export const briefly = (g: { hp: number; skl: number; rest: number }, more = 0): string => {
   const first = better(g)[0]?.replace('strength, speed, defense and resistance', 'strength and speed');
-  return !first && more <= 0
-    ? ''
-    : [first, more > 0 && !first ? `${more} more of them` : '', more < 0 ? `${-more} fewer of them` : ''].filter((q) => q).join(', ');
+  return !first && more <= 0 ? '' : [first, more > 0 ? `${more} more of them` : '', more < 0 ? `${-more} fewer of them` : ''].filter((q) => q).join(', ');
 };
 /** what a foe gets for each step: about what somebody of the company learns with a level. People of nobody's side and guests get the same, or a strong company could protect them worse than a weak one. */
 export function harden(u: Unit, n = 0): Unit {
