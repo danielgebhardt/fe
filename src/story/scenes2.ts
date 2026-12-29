@@ -1373,7 +1373,8 @@ idris: I've heard about the thirty-six purses. You never put your name on a sing
 wren: They'd only have asked where they came from.
 idris: Each of them was wrapped in a clean cloth. Nobody does that with money that is for themselves.
 wren: People here talk too much.
-idris(sad): My sister sent money home as well. I was the one who opened the packets. For six years. Do you know what I asked? I asked whether she was warm.
+idris(sad): My sister sent money home as well. I was the one who opened the packets. For six years.
+idris: Do you know what I asked? I asked whether she was warm.
 wren: ...
 wren(sad): I stole the cloths, too, if you must know.
 `,
