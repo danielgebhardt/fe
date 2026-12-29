@@ -3,7 +3,7 @@
  * a rider who may only ride on, a page that explains itself, foes who are announced, and a phone that is turned.
  * `npx tsx e2e/turns.ts [412x892] [folder for pictures]` (needs `npm run dev`)
  */
-import { HOME, launch } from './browser.ts';
+import { HOME, launch, reshape } from './browser.ts';
 import { trial } from '../src/game/trial.ts';
 import { start } from '../src/rules/setup.ts';
 import type { Game } from '../src/game/save.ts';
@@ -242,7 +242,7 @@ await go(0.2);
 await tile(sx + 1, sy);
 must(await js(`${F}.state === 'menu' && ${unit('garrick')}.past === 'busy'`), 'also after closing the game');
 // turned
-await p.setViewportSize({ width: h, height: w });
+await reshape(p, h, w);
 await p.waitForTimeout(350);
 await go(0.6);
 await shot();

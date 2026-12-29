@@ -2,7 +2,7 @@
  * What is done between two battles, by touch: who comes along and is remembered, a look at the field, warnings, refusals, Help, what was said, the wagon's parts, selling in one go, the news after closing the game.
  * `npx tsx e2e/between.ts [412x892] [folder for pictures]` (needs `npm run dev`)
  */
-import { HOME, launch } from './browser.ts';
+import { HOME, launch, reshape } from './browser.ts';
 import { trial } from '../src/game/trial.ts';
 import type { Game } from '../src/game/save.ts';
 import { KEY } from '../src/name.ts';
@@ -329,7 +329,7 @@ for (const [sw, sh] of [
   [w, h],
   [740, 340],
 ] as const) {
-  await p.setViewportSize({ width: sw, height: sh });
+  await reshape(p, sw, sh);
   await go(0.3);
   await tap('#company');
   must((await p.locator('.man').count()) > 20, `${sw} x ${sh}, more than twenty people`);
@@ -352,7 +352,7 @@ for (const [sw, sh] of [
   await shot('sell-late');
   await tap('.page.tall #close, .page:has(#tabsell) #close');
 }
-await p.setViewportSize({ width: w, height: h });
+await reshape(p, w, h);
 await begin2(upTo('c25'));
 // a battle that counts the company itself: nobody can make it shorter by leaving places empty
 await p.evaluate(`(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.battle === 'c25'); a.paint(); })()`);
