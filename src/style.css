@@ -1603,6 +1603,57 @@ b.max {
 .wide .held {
   margin-top: 0;
 }
+/* what is said about a thing in the wagon stays above it, however far down the wagon it lies: each of the two scrolls by itself (the wagon with its kinds, which may still be open from before the phone was turned) */
+.wide .supplies:not(.few):not(.counter) > .foot {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.wide .supplies:not(.few):not(.counter) > .foot > .held {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+.wide .supplies:not(.few):not(.counter) > .foot > .held.idle {
+  flex: none;
+}
+.wide .supplies:not(.few):not(.counter) > .foot > .cart {
+  flex: 1 1 0;
+  min-height: 102px;
+  display: block;
+  overflow-y: auto;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+/* (what somebody has in their hands can go into the wagon by a button as well) */
+.wide .supplies:not(.few):not(.counter) > .foot:has(#store) > .cart {
+  min-height: 0;
+}
+.wide .supplies:not(.few):not(.counter) > .foot:has(#store) > .held {
+  flex-shrink: 0;
+  max-height: 100%;
+}
+.wide .supplies:not(.few):not(.counter) > .foot > .cart > .slots {
+  overflow: visible;
+  mask-image: none;
+}
+/* (what somebody should do next is all that counts then) */
+@media (max-width: 720px) {
+  .wide .supplies:not(.few):not(.counter) > .foot > .held:has(.upp) > .keys {
+    display: none;
+  }
+}
+/* however much there is to say about a thing, what can be done with it stays in sight, and the words go on below */
+.wide .held .keys {
+  position: sticky;
+  bottom: 0;
+  background: #15132d;
+  box-shadow:
+    0 -5px 6px #15132d,
+    0 7px 0 #15132d;
+}
 .slot .tight {
   font-size: 12.5px;
   letter-spacing: -0.03em;
@@ -3043,8 +3094,53 @@ button.goal {
     display: none !important;
   }
 }
+/* a low screen: what is said about a thing scrolls by itself, so that a row of those who can get it stays in sight */
+@media (max-height: 430px) and (orientation: landscape) {
+  .wide .supplies.counter > .foot > .held:has(+ h3, + .news) {
+    display: flex;
+    flex-direction: column;
+    max-height: max(51px, calc(100dvh - 275px));
+    padding: 4px 9px;
+  }
+  .wide .supplies.counter > .foot > .held:has(+ h3, + .news) > .line {
+    flex: none;
+  }
+  .wide .supplies.counter > .foot > .held:has(+ h3, + .news) > p {
+    min-height: 0;
+    overflow-y: auto;
+    touch-action: pan-y;
+    scrollbar-width: none;
+    line-height: 1.2;
+  }
+  .wide .counter .foot > h3 {
+    min-height: 0;
+    margin: 4px 0;
+    font-size: 14px;
+    line-height: 1.15;
+  }
+  .wide .many .buyer .mug {
+    width: 28px;
+    height: 28px;
+    margin-bottom: 2px;
+  }
+}
 /* a small phone held sideways: only half of it is the list, so the things stand below the name here as well */
 @media (max-width: 720px) and (orientation: landscape) {
+  .wide .held .line {
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+  .wide .held .line b {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .wide .held .line small {
+    font-size: 13px;
+  }
+  .wide .supplies:not(.counter) .held .btn {
+    font-size: 14px;
+    padding: 0 4px;
+  }
   .wide .lean .man {
     grid-template-columns: 44px minmax(0, 1fr);
     row-gap: 4px;

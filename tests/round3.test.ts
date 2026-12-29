@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { putBy, stores } from '../src/rules/battle.ts';
 import { briefly, harder } from '../src/rules/pace.ts';
 import { hero, outlook, start } from '../src/rules/setup.ts';
-import { arrive, catchUp, home, settled, type Game } from '../src/game/save.ts';
+import { arrive, catchUp, home, repair, settled, type Game } from '../src/game/save.ts';
+import type { Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
 import { WHOLE } from '../src/story/route.ts';
@@ -53,6 +54,38 @@ describe('the news of who has practiced', () => {
     expect(g.co.units.find((u) => u.id === late)!.level).toBe(arrive(other, other.co.units.at(-1)!).level);
   });
 });
+describe('news that an older version has written down', () => {
+  it('says the levels of now once the game is opened again, on the way to the map and on it', () => {
+    const g = party('c13', 'high'),
+      [a, c] = g.co.units.filter((u) => !u.lead) as [Unit, Unit],
+      told = (list: unknown, more: object = {}) => {
+        const open = (part: object) => repair(JSON.parse(JSON.stringify({ ...g, next: undefined, news: undefined, ...part })), 1)!;
+        return [
+          open({ news: { id: g.done.at(-1), practiced: list, ...more } }).news!.practiced,
+          ...('raised' in more ? [] : [open({ next: { id: 'c13', part: 'after', picked: null, practiced: list } }).next!.practiced]),
+        ];
+      };
+    const now = [
+      [a.id, a.level],
+      [c.id, c.level],
+    ];
+    for (const q of told([
+      [a.id, a.level - 2],
+      [c.id, c.level],
+    ]))
+      expect(q).toEqual(now);
+    // whoever isn't one of the company any more is left out
+    const away = Object.keys(CAST).find((h) => !g.co.units.some((u) => u.id === h))!;
+    for (const q of told([
+      [away, 3],
+      [a.id, 1],
+    ]))
+      expect(q).toEqual([now[0]]);
+    expect(told([[away, 3]])).toEqual([undefined, undefined]);
+    // whoever was raised begins again, and that is told by itself
+    expect(told([[a.id, 20]], { raised: a.id })).toEqual([undefined]);
+  });
+});
 describe('somebody who joins in the middle of a battle', () => {
   it('is raised in a small company as well as in a large one', () => {
     for (const size of [3, 5, 7, 8, 9, 10]) {
@@ -98,7 +131,9 @@ describe('the line above the button', () => {
     expect(short, t).not.toMatch(/-\d|\b0\b|undefined/);
     // the first number of the short one is the first one of the long one
     if (g.hp > 0 || g.skl > 0 || g.rest > 0) expect(long, t).toContain(/^\d+ more \w+/.exec(short)![0]);
-    if (long && more < 0) expect(short, t).toContain(`${-more} fewer`);
+    if (long && more) expect(short, t).toContain(more < 0 ? `${-more} fewer` : `${more} more of them`);
+    // (some of them come later, so nobody should look for all of them on the field)
+    if (long && more) expect(long, t).toMatch(/\bin all\b/i);
   };
   it('says the same as the page, whatever is more and whatever is less', () => {
     for (const hp of [-2, 0, 4])

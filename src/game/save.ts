@@ -116,7 +116,12 @@ export function repair(q: unknown, slot: number): Game | null {
   if (out.news && !BATTLES[out.news.id]) out.news = undefined;
   for (const n of [out.next, out.news]) {
     const l: unknown = n?.practiced;
-    if (n && l !== undefined && !(Array.isArray(l) && l.length && l.every((q) => Array.isArray(q) && CAST[q[0]] && Number.isInteger(q[1])))) delete n.practiced;
+    if (!n || l === undefined) continue;
+    const told = (Array.isArray(l) && l.every((q) => Array.isArray(q) && CAST[q[0]] && Number.isInteger(q[1])) ? l : []) as [string, number][],
+      // (an older version may have written down a level that came before the last step)
+      now = levelsNow(out.co.units, told, out.news?.raised);
+    if (now.length) n.practiced = now;
+    else delete n.practiced;
   }
   if (out.page !== undefined && !(Number.isInteger(out.page) && out.page > 0)) delete out.page;
   if (out.next && (!BATTLES[out.next.id] || out.done.includes(out.next.id))) out.next = undefined;
@@ -566,6 +571,9 @@ export function home(g: Game, b: Battle) {
     if (practiced.length) g.news = { id: b.id, again: true, practiced };
   } else g.next = { id: b.id, part: 'after', picked: null, saw: witnessed(b), ...(practiced.length && { practiced }) };
 }
+/** the news of who has practiced: the level they have now, whatever has happened since. Whoever was raised begins again, and that is told by itself. */
+const levelsNow = (units: Unit[], told: [id: string, level: number][], raised?: string) =>
+  told.flatMap(([h]): [string, number][] => units.filter((u) => u.id === h && h !== raised).map((u) => [h, u.level]));
 /** the scene after a battle has been told: who joins and who leaves, and what the news on the map will be */
 export function settled(g: Game, id: string) {
   const p = byBattle(id),
@@ -585,7 +593,6 @@ export function settled(g: Game, id: string) {
     ring = p.raises && !raised && g.co.units.some((u) => u.id === p.raises) ? 'powerring' : undefined;
   if (ring) g.co.convoy.push(carried(ring)); // a crest did it before, and nothing may be lost by that
   if (!g.done.includes(id)) g.done.push(id);
-  // (the level they have now, whatever has happened since; whoever was raised begins again, and that is told by itself)
-  const practiced = (learned ?? []).flatMap(([h]): [string, number][] => g.co.units.filter((u) => u.id === h && h !== raised).map((u) => [h, u.level]));
+  const practiced = levelsNow(g.co.units, learned ?? [], raised);
   g.news = { id, came, ...(gone.length && { gone }), ...(raised && { raised }), ...(ring && { ring }), ...(practiced.length && { practiced }) };
 }

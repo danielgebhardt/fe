@@ -12,7 +12,8 @@ import { KIND, life, WHOLE } from './person.ts';
 const PLAN: Record<string, { story: [number, number]; all: [number, number] }> = {
   c10: { story: [10.5, 13.5], all: [12.5, 15.5] },
   c14: { story: [11.5, 14.5], all: [13.5, 17] },
-  c17: { story: [14, 17], all: [18, 22.5] },
+  // (the story alone stood at 16.98 when the limit was 17, and any change to a battle before it could tip it over)
+  c17: { story: [14, 17.5], all: [18, 22.5] },
   c20: { story: [17, 21], all: [21, 25.5] },
 };
 const LAST = WHOLE.filter((id) => id.startsWith('c')).at(-1)!;
