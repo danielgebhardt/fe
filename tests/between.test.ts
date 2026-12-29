@@ -2,7 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { mayClimb, mayFight, rarities, shops, talksOpen, wares } from '../src/game/between.ts';
 import { fresh } from '../src/game/save.ts';
+import { needy, worry } from '../src/rules/ready.ts';
 import { carried } from '../src/rules/setup.ts';
+import { trial } from '../src/game/trial.ts';
 import { BONDS } from '../src/story/cast.ts';
 import { place, pressing, WHOLE } from '../src/story/route.ts';
 import { FLOORS } from '../src/story/tower.ts';
@@ -64,5 +66,22 @@ describe('a player on paper between two battles', () => {
     expect(open().at(-1)).toBe('t8');
     g.lost = ['percival'];
     expect(open().at(-1)).toBe('t7');
+  });
+});
+describe('who should be looked after (the number on the button of the company)', () => {
+  const g = trial(['p0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6']),
+    worn = (id: string) => g.co.units.find((u) => u.id === id)!.items.forEach((c) => (c.uses = 1));
+  it('counts those who came along the last time, and nobody who waits at home', () => {
+    const [, a, b] = g.co.units.map((u) => u.id) as [string, string, string];
+    expect(needy(g.co.units, [a, b])).toEqual([]);
+    worn(a);
+    worn(b);
+    expect(needy(g.co.units, [a]).map((q) => q.u.id)).toEqual([a]);
+    expect(needy(g.co.units, []).map((q) => q.u.id)).toEqual([a, b]);
+    // (whoever came along the last time and has fallen since doesn't make it stop counting)
+    expect(needy(g.co.units, ['nobody']).map((q) => q.u.id)).toEqual([a, b]);
+  });
+  it('says the same as the page before a battle', () => {
+    for (const q of needy(g.co.units, [])) expect(q.t).toBe(worry(q.u));
   });
 });

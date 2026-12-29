@@ -226,7 +226,7 @@ const open = async (url: string) => {
     }),
   );
   ok('and shows what everything of theirs is called', names.length === had && names.every((q) => q.name && q.whole && q.height >= 44));
-  await tap('.rail .face1:first-child');
+  await tap('.rail .face1:nth-child(2)');
   await tap('.man:first-child .slot:nth-child(2)');
   await tap('.rail .face1:last-child');
   ok('two taps reach the last of twenty', (await last()) === had + 1 && (await seen('.man:last-child')));

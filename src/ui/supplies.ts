@@ -1,12 +1,14 @@
 /** Who has what, all on one page: everybody's things and the wagon's. Tap a thing, then whoever should have it. The shop works the same way. */
 import type { App } from '../game/app.ts';
-import { add, button, edge, el, fades, type Kid } from './dom.ts';
+import { add, button, edge, el, fades, quotes, type Kid } from './dom.ts';
 import { faceOf, usesOf, weaponFacts } from './cards.ts';
 import { itemIcon, kindIcon, sign } from '../art/icons.ts';
 import { sfx } from '../audio/sfx.ts';
 import { armed, canDrink, canUse, cls, drink, isWeapon, item, promote, stat } from '../rules/battle.ts';
+import { rank } from '../rules/pace.ts';
 import { buy, change, full, move, piles, ROOM, sell, snapshot, takeUp, worth, type Purse } from '../rules/supplies.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
+import { keepSettings, settings, type Order } from '../game/settings.ts';
 import { ask } from './ask.ts';
 import { an, BOOST, choosePath, precious, sheet, why } from './pages.ts';
 
@@ -62,6 +64,38 @@ const SORTS: [string, string[]][] = [
 ];
 /** more people than fit on the screen: their faces stand above the list, to get to anybody at once */
 const CROWD = 7;
+/** the ways a large company can be listed, and what is said about it */
+const ORDERS: Record<Order, [string, string]> = {
+  joined: ['joined', 'Everybody stands in the order in which they joined.'],
+  level: ['level', 'The most experienced come first.'],
+  last: ['last', 'Whoever fought in the last battle comes first.'],
+};
+const listed = (units: Unit[], how: Order, last: string[]) =>
+  [...units].sort((p, q) => (how === 'level' ? rank(q) - rank(p) : how === 'last' ? Number(last.includes(q.id)) - Number(last.includes(p.id)) : 0));
+/** the buttons for the parts of a wagon; nothing if there is only one kind of thing in it */
+const sortKeys = (kinds: string[], now: string, set: (n: string) => void) => {
+  const sorts = SORTS.filter(([, k]) => kinds.some((q) => k.includes(q)));
+  return sorts.length < 2
+    ? []
+    : [['all', []] as const, ...sorts].map(([n, k]) =>
+        el(
+          'button',
+          {
+            type: 'button',
+            class: n === now ? 'on' : '',
+            'aria-label': n,
+            'data-sort': n,
+            on: (e) => {
+              e.stopPropagation();
+              sfx('tap');
+              set(n);
+            },
+          },
+          n === 'all' ? 'All' : n === 'other' ? 'Other' : kindIcon(k[0]!),
+        ),
+      );
+};
+const sorted = (now: string, c: Carried) => now === 'all' || SORTS.find(([n]) => n === now)![1].includes(item(c).kind);
 /** what was just tapped stays in sight when the foot of the page grows */
 const inSight = (e: HTMLElement) => e.querySelector('.pick')?.scrollIntoView({ block: 'nearest' });
 
@@ -72,6 +106,8 @@ export type Supplies = {
   /** none during a battle */ wagon?: Carried[];
   /** during a battle only this one can give and take */ only?: Unit;
   /** using things and throwing them away, with what the rules need for it */ battle?: Battle;
+  /** what is wrong with whose weapons, in a sentence */ needs?: () => Map<string, string>;
+  /** who came along the last time: a large company can then be listed in another order */ last?: string[];
   /** the page about one person */ about?: (u: Unit, back: () => void) => void;
   /** after every step, to keep it */ changed?: (did: boolean) => void;
   back: () => void;
@@ -88,7 +124,29 @@ export function suppliesPage(app: App, o: Supplies) {
     sort = 'all';
   /** many people, or a very small screen: a line for each, without the names of the things */
   const lean = o.units.length > CROWD || innerWidth < 380;
-  let wide = false;
+  let wide = false,
+    needs = new Map<string, string>();
+  const turned = !!o.last && o.units.length > CROWD,
+    order = el('button', {
+      type: 'button',
+      class: 'order',
+      id: 'order',
+      'aria-label': 'Another order',
+      on: () => {
+        const all = Object.keys(ORDERS) as Order[];
+        settings.order = all[(all.indexOf(settings.order) + 1) % all.length]!;
+        keepSettings();
+        sfx('tap');
+        told = ORDERS[settings.order][1];
+        paint();
+        told = '';
+        team.scrollTop = rail.scrollLeft = 0;
+        edge(team);
+      },
+    });
+  /** said once, and nothing else is changed by it */
+  let told = '';
+  const mark = (u: Unit) => (needs.has(u.id) ? el('i', 'bang', '!') : null);
   const rail = el('div', 'rail'),
     team = fades(el('div', 'team')),
     info = el('div', 'held'),
@@ -194,9 +252,14 @@ export function suppliesPage(app: App, o: Supplies) {
           if (can) give(u);
         },
       },
-      el('button', { type: 'button', class: 'mug', 'aria-label': u.name, on: about }, faceOf(u)),
+      el('button', { type: 'button', class: 'mug', 'aria-label': u.name, on: about }, faceOf(u), mark(u)),
       lean
-        ? el('div', { class: 'top', on: about }, el('b', {}, u.name), can ? tag : el('small', {}, `Lv ${u.level}`))
+        ? el(
+            'div',
+            { class: 'top', on: about },
+            el('b', needs.has(u.id) ? 'low' : '', u.name),
+            can ? tag : el('small', {}, `Lv ${u.level}`, needs.has(u.id) ? el('b', 'low', ' !') : null),
+          )
         : el('div', 'top', el('b', {}, u.name), el('small', {}, `${cls(u).name} · Lv ${u.level}`), tag),
       things,
     );
@@ -228,6 +291,7 @@ export function suppliesPage(app: App, o: Supplies) {
         },
       },
       el('div', 'mug', faceOf(u)),
+      mark(u),
       up ? el('i', `tri ${up > 0 ? 'good' : 'bad'}`, up > 0 ? '▲' : '▼') : can && full(u) ? el('i', 'tri', '⇄') : null,
     );
   };
@@ -239,20 +303,21 @@ export function suppliesPage(app: App, o: Supplies) {
     edge(team);
   };
   const paint = () => {
-    refill(team, ...o.units.map(row));
+    needs = o.needs?.() ?? new Map();
+    const people = turned ? listed(o.units, settings.order, o.last!) : o.units;
+    refill(team, ...people.map(row));
     const crowd = o.units.length > CROWD || wide,
       x = rail.scrollLeft;
     rail.style.display = crowd ? '' : 'none';
-    rail.replaceChildren(...(crowd ? o.units.map(small) : []));
+    rail.replaceChildren(...(turned ? [order] : []), ...(crowd ? people.map(small) : []));
+    order.replaceChildren(el('small', {}, 'By'), el('b', {}, ORDERS[settings.order][0]));
     rail.scrollLeft = x;
     if (o.wagon) {
       const full1 = piles(o.wagon),
-        sorts = SORTS.filter(([, k]) => full1.some((q) => k.includes(item(q[0]!).kind)));
-      if (!wide || !sorts.some(([n]) => n === sort)) sort = 'all';
+        kinds = full1.map((q) => item(q[0]!).kind);
+      if (!wide || !full1.some((q) => sorted(sort, q[0]!))) sort = 'all';
       const fits = (c: Carried) => !eye || !!held || canUse(eye, item(c)),
-        p = full1
-          .filter((q) => sort === 'all' || SORTS.find(([n]) => n === sort)![1].includes(item(q[0]!).kind))
-          .sort((x, y) => Number(fits(y[0]!)) - Number(fits(x[0]!))),
+        p = full1.filter((q) => sorted(sort, q[0]!)).sort((x, y) => Number(fits(y[0]!)) - Number(fits(x[0]!))),
         can = allowed('wagon');
       let list = cart.querySelector<HTMLElement>('.slots');
       if (!list) {
@@ -291,26 +356,12 @@ export function suppliesPage(app: App, o: Supplies) {
         can ? el('span', 'offer', el('b', 'give', 'Put here')) : '',
       );
       cart.children[1]!.replaceChildren(
-        ...(wide && sorts.length > 1
-          ? [['all', []] as const, ...sorts].map(([n, k]) =>
-              el(
-                'button',
-                {
-                  type: 'button',
-                  class: n === sort ? 'on' : '',
-                  'aria-label': n,
-                  'data-sort': n,
-                  on: (e) => {
-                    e.stopPropagation();
-                    sfx('tap');
-                    sort = n;
-                    list.scrollTop = 0;
-                    paint();
-                  },
-                },
-                n === 'all' ? 'All' : n === 'other' ? 'Other' : kindIcon(k[0]!),
-              ),
-            )
+        ...(wide
+          ? sortKeys(kinds, sort, (n) => {
+              sort = n;
+              list.scrollTop = 0;
+              paint();
+            })
           : []),
       );
       refill(
@@ -326,18 +377,23 @@ export function suppliesPage(app: App, o: Supplies) {
       );
     }
     if (!held) {
+      const [first] = needs.values(),
+        wrong = eye ? needs.get(eye.id) : did ? undefined : first,
+        others = eye ? 0 : needs.size - 1;
       info.className = 'held idle';
       info.replaceChildren(
-        said
-          ? el('p', {}, said)
-          : el(
-              'p',
-              'dim',
-              o.note && !did ? el('b', {}, `${o.note} `) : null,
-              crowd
-                ? 'Tap an item, then whoever should have it. A face in the top row shows what everything is called.'
-                : 'Tap an item, then whoever should have it.',
-            ),
+        said || told
+          ? el('p', {}, said || told)
+          : wrong
+            ? el('p', {}, el('b', 'low', quotes(wrong)), others ? ` ${others === 1 ? 'One other person has' : `${others} others have`} a red !, too.` : '')
+            : el(
+                'p',
+                'dim',
+                o.note && !did ? el('b', {}, `${o.note} `) : null,
+                crowd
+                  ? 'Tap an item, then whoever should have it. A face in the top row shows what everything is called.'
+                  : 'Tap an item, then whoever should have it.',
+              ),
         undo
           ? el(
               'div',
@@ -480,12 +536,15 @@ export function shopPage(
     undo: (() => void) | null = null,
     did = 0,
     last: Bag | null = null,
-    seen: string | null = null;
+    seen: string | null = null,
+    sort = 'all';
+  const many = people.length > CROWD,
+    rail = el('div', 'rail');
   const tabs = el('div', 'tabs'),
     list = fades(el('div', 'team')),
     foot = el('div', 'foot'),
     purseText = el('span', 'gold'),
-    body = el('div', 'supplies counter', tabs, list, foot);
+    body = el('div', 'supplies counter', tabs, rail, list, foot);
   const step = (f: () => string) => {
     const b = snapshot([...people.map((u) => u.items), purse.convoy], purse);
     said = f();
@@ -662,6 +721,13 @@ export function shopPage(
           paint();
         },
       });
+    const all = piles(purse.convoy),
+      kinds = all.map((q) => item(q[0]!).kind),
+      turn = (n: string) => {
+        sort = n;
+        paint();
+      };
+    if (all.length <= 10 || !all.some((q) => sorted(sort, q[0]!))) sort = 'all';
     refill(
       list,
       // (most of what is sold lies in the wagon, so it comes first, however many people there are)
@@ -671,7 +737,8 @@ export function shopPage(
               'div',
               'cart',
               el('div', 'top', el('b', {}, 'Wagon'), el('small', {}, purse.convoy.length ? '' : 'Nothing in it')),
-              el('div', 'slots', ...piles(purse.convoy).map((q) => price(q[0]!, purse.convoy, q.length))),
+              el('div', 'sorts', ...(all.length > 10 ? sortKeys(kinds, sort, turn) : [])),
+              el('div', 'slots', ...all.filter((q) => sorted(sort, q[0]!)).map((q) => price(q[0]!, purse.convoy, q.length))),
             ),
           ]
         : []),
@@ -732,7 +799,36 @@ export function shopPage(
       ...(said ? [news()!] : []),
     );
   };
+  /** with many people their faces stand above the list, and the wagon before them */
+  const jump = (to: string) => {
+    sfx('tap');
+    const e = list.querySelector<HTMLElement>(to);
+    if (!e) return;
+    list.scrollTop = e.offsetTop - list.offsetTop;
+    e.classList.add('found');
+    edge(list);
+  };
   const paint = () => {
+    const x = rail.scrollLeft,
+      sells = many && tab === 'sell';
+    rail.style.display = sells ? '' : 'none';
+    rail.replaceChildren(
+      ...(sells
+        ? [
+            ...(town
+              ? [el('button', { type: 'button', class: 'order', 'aria-label': 'Wagon', 'data-face': 'wagon', on: () => jump('.cart') }, sign('convoy'))]
+              : []),
+            ...people.map((u) =>
+              el(
+                'button',
+                { type: 'button', class: 'face1', 'data-face': u.id, 'aria-label': u.name, on: () => jump(`[data-who="${u.id}"]`) },
+                el('div', 'mug', faceOf(u)),
+              ),
+            ),
+          ]
+        : []),
+    );
+    rail.scrollLeft = x;
     purseText.textContent = `${gold(purse.gold)} gold`;
     tabs.replaceChildren(
       ...(['buy', 'sell'] as const).map((t) =>

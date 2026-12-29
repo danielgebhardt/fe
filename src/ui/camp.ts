@@ -9,8 +9,8 @@ import { BATTLES } from '../story/battles.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { everyPlace, howAhead, hurt, joins, missing, outlook, seats } from '../rules/setup.ts';
 import { advice } from './advice.ts';
-import { equip, makesRoom, remedies, worry } from '../rules/ready.ts';
-import { harder } from '../rules/pace.ts';
+import { equip, makesRoom, needy, remedies, worry } from '../rules/ready.ts';
+import { briefly, harder } from '../rules/pace.ts';
 import { suggest } from '../rules/suggest.ts';
 import { snapshot } from '../rules/supplies.ts';
 import { brings, RULES, type Rule } from '../rules/tower.ts';
@@ -140,6 +140,8 @@ export function companyPage(app: App, g: Game, back: () => void) {
     units: g.co.units,
     wagon: g.co.convoy,
     battle: asBattle(g),
+    needs: () => new Map(needy(g.co.units, g.last).map((q) => [q.u.id, q.t])),
+    last: g.last,
     about,
     changed: () => keep(g),
     back: () => {
@@ -310,7 +312,11 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
   };
   let said = '',
     undo: (() => void) | null = null,
+    /** who should come although every place is taken: the next tap says who stays at home instead */
+    comes: Unit | null = null,
     whole = false; // more than three warnings: all of them are shown
+  /** the page in one line, right above the button: who comes, what is wrong, how strong the foes are */
+  const sum = el('button', { type: 'button', class: 'sum', on: () => page.veil.querySelector('.page')!.scrollTo({ top: 0, behavior: 'smooth' }) });
   const body = el('div', 'prep'),
     help = (u: Unit) => {
       sfx('open');
@@ -341,6 +347,17 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
       // (asked every time: a promotion or a charm on the page of the company changes how strong they are)
       const { up, more, net } = outlook(d, reunited(g, d.id), g.lost),
         ahead = up ? harder(net(), more) : '';
+      // (on a small screen the button can be pressed before anybody has seen the top of the page)
+      sum.replaceChildren(
+        ...(comes
+          ? [el('b', {}, `Who stays at home for ${comes.name}?`)]
+          : [
+              el('span', {}, few ? `${on.size} of ${slots} come along` : d.guests ? 'Your company stays at home' : 'Everybody comes along'),
+              worries.length ? el('span', 'low', `${worries.length} ${worries.length === 1 ? 'needs' : 'need'} something`) : null,
+              ahead ? el('span', 'ahead', `Foes: ${briefly(net(), more)}`) : null,
+            ].filter((q) => q !== null)),
+      );
+      sum.className = `sum${comes ? ' asks' : ''}`;
       body.replaceChildren(
         el(
           'div',
@@ -414,7 +431,11 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
               low = w && w.uses <= Math.max(1, item(w).uses * 0.15);
             const e = el(
               'button',
-              { type: 'button', 'data-who': u.id, class: `head${on.has(u.id) ? ' on' : ''}${must.has(u.id) ? ' must' : ''}` },
+              {
+                type: 'button',
+                'data-who': u.id,
+                class: `head${on.has(u.id) ? ' on' : ''}${must.has(u.id) ? ' must' : ''}${comes === u ? ' comes' : comes && on.has(u.id) && !must.has(u.id) ? ' may' : ''}`,
+              },
               worries.some((q) => q.u === u) ? el('i', 'bang', '!') : null,
               el('div', 'mug', face(u.id)),
               el('b', {}, u.name),
@@ -448,10 +469,15 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
                   no(`${u.name} has to come along.`);
                   return;
                 }
-                if (on.has(u.id)) on.delete(u.id);
-                else if (on.size < slots) on.add(u.id);
+                if (on.has(u.id)) {
+                  on.delete(u.id);
+                  if (comes) on.add(comes.id);
+                  comes = null;
+                } else if (on.size < slots) on.add(u.id);
                 else {
-                  no(`${slots} are coming already. Tap somebody who should stay here first.`);
+                  sfx('tap');
+                  comes = comes === u ? null : u;
+                  paint();
                   return;
                 }
                 sfx('tap');
@@ -482,6 +508,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
   };
   const page = sheet(app, d.name, body, back, {
     foot: [
+      sum,
       button(
         'Company',
         () =>

@@ -1,4 +1,5 @@
 /** The country between battles: a small landscape the company walks through, with a flag at every place that is open. */
+import { needy } from '../rules/ready.ts';
 import type { App, Scene } from './app.ts';
 import { MapView, picture } from './mapview.ts';
 import { finish } from '../world/land.ts';
@@ -404,13 +405,18 @@ export class Atlas implements Scene {
         d ? el('div', 'line facts', el('span', {}, el('b', {}, d.goalText)), d.friendly ? el('span', {}, 'Nobody gets hurt for good') : null) : null,
       ),
     );
+    const needs = needy(g.co.units, g.last).length;
     this.dock.replaceChildren(
       card,
       ...(keys.length ? [el('div', 'keys', ...keys)] : []),
       el(
         'div',
         'keys',
-        button('Company', () => companyPage(this.app, g, () => this.paint()), { id: 'company' }),
+        button(
+          ['Company', needs ? el('em', { class: 'count', 'aria-label': `${needs} should be looked after` }, needs) : null],
+          () => companyPage(this.app, g, () => this.paint()),
+          { id: 'company' },
+        ),
         button(['Friends', talks ? el('em', 'count', talks) : null], () => friendsPage(this.app, g, () => this.paint()), {
           id: 'friends',
           class: talks ? 'pulse' : '',
