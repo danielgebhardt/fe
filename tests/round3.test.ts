@@ -53,6 +53,25 @@ describe('the news of who has practiced', () => {
     expect(g.co.units.find((u) => u.id === late)!.level).toBe(arrive(other, other.co.units.at(-1)!).level);
   });
 });
+describe('somebody who joins in the middle of a battle', () => {
+  it('is raised in a small company as well as in a large one', () => {
+    for (const size of [3, 5, 7, 8, 9, 10]) {
+      const g = party('c16', 'high');
+      // the lead and the first of the others, so that this many are there once somebody has joined
+      g.co.units = [...g.co.units.filter((u) => u.lead), ...g.co.units.filter((u) => !u.lead)].slice(0, size - 1);
+      const late = Object.keys(CAST).find((h) => !g.co.units.some((u) => u.id === h) && !CAST[h]!.lead && hero(h).level < 8)!,
+        b = start('c16', g.co, null, 1);
+      b.units = b.units.filter((u) => u.id !== late);
+      b.units.push(hero(late));
+      const was = hero(late).level;
+      home(g, b);
+      expect(g.co.units.length, `${size}`).toBe(size);
+      const now = g.co.units.find((u) => u.id === late)!.level;
+      expect(now, `${late}, one of ${size}`).toBeGreaterThan(was);
+      expect(g.next!.practiced, `${size}`).toContainEqual([late, now]);
+    }
+  });
+});
 describe('what the lead has learned', () => {
   it('is put aside at the last level, also when practice has brought it', () => {
     for (const exp of [0, 1, 40, 90, 99]) {
