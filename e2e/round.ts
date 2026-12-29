@@ -9,6 +9,7 @@ import { hurry } from '../src/rules/feats.ts';
 import { shift } from '../src/rules/ground.ts';
 import { start } from '../src/rules/setup.ts';
 import { KEY } from '../src/name.ts';
+import { LESSONS } from '../src/ui/teach.ts';
 import { before } from '../tests/parties.ts';
 const b = await launch();
 const [w, h] = (process.argv[2] ?? '412x892').split('x').map(Number) as [number, number],
@@ -29,7 +30,8 @@ const must = (ok: unknown, t: string) => {
     }
   };
 await p.addInitScript(
-  `window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move","danger","odds","wheel","spots","ground","rescue"]')`,
+  // (every rule has been told: whoever opens a kept battle hears what is new in it first, and that is looked at in e2e/told.ts)
+  `window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '${JSON.stringify(Object.keys(LESSONS))}')`,
 );
 const g: Game = { ...trial(['p0', 'c1']), slot: 1 };
 g.battle = start('c2', g.co, null, 5);
@@ -267,6 +269,54 @@ for (const past of ['ride', undefined] as const) {
     await p.evaluate(past ? `${F}.b.units.find((q) => q.id === '${id}').done` : `${F}.b.units.find((q) => q.id === '${id}').past === 'busy'`),
     'also after opening the game again',
   );
+}
+// in the dark: a wait that has only lit up the ground is taken back with its light, and one that has found somebody isn't taken back at all
+for (const found of [false, true]) {
+  await p.evaluate(
+    ([k, t]) => {
+      (window as never as { __bn: { game: { g: unknown } } }).__bn.game.g = null;
+      for (const q of Object.keys(localStorage)) if (/save|stamp/.test(q)) localStorage.removeItem(q);
+      localStorage.setItem(k!, t!);
+    },
+    [`${KEY}.save1.v1`, JSON.stringify(m)],
+  );
+  await p.reload();
+  await cont();
+  const lit = () => p.evaluate(`JSON.stringify([[...${F}.seen].sort((a, b) => a - b), [...${F}.lost].sort()])`),
+    before = await lit();
+  // somebody walks to a place from which more can be seen, with a foe there or without one, and waits
+  const walked = await p.evaluate(
+    `(async () => { const f = ${F}, b = f.b, w = b.rows[0].length;
+      for (const u of b.units.filter((q) => q.side === 'player' && q.hp > 0 && !q.carriedBy)) {
+        f.pick(u, true);
+        for (const k of f.plan.reach.keys()) {
+          const x = k % w, y = Math.floor(k / w);
+          if (b.units.some((q) => q.x === x && q.y === y)) continue;
+          const at = [u.x, u.y], was = new Set(f.seen), dark = new Set(f.lost);
+          u.x = x; u.y = y; f.cover();
+          const more = [...f.seen].filter((q) => !was.has(q)), who = [...dark].filter((q) => !f.lost.has(q));
+          u.x = at[0]; u.y = at[1]; f.cover();
+          if (!more.length || who.length) continue;
+          if (${found}) { const d = b.units.find((q) => f.hides(q) && !q.boss), t = more.find((q) => !b.units.some((r) => r.x === q % w && r.y === Math.floor(q / w)));
+            if (!d || t === undefined) continue;
+            d.x = t % w; d.y = Math.floor(t / w); f.view.pieces.get(d.id).place(d.x, d.y); f.cover(); }
+          f.pick(u); void f.walk(x, y); return true;
+        }
+      }
+      return false; })()`,
+  );
+  must(walked && (await until(`!!document.querySelector('#here, .act')`)), 'somebody walks into the dark');
+  await go(1);
+  if (await p.locator('#here').count()) await click('#here');
+  await p.locator('.act', { hasText: 'Wait' }).first().tap();
+  await go(0.8);
+  must((await lit()) !== before, 'and sees more there');
+  const back = await p.locator('#unwait').count();
+  must(found ? !back : back, found ? 'a wait that has found a foe stays' : 'the wait can be taken back');
+  if (!found) {
+    await click('#unwait');
+    must((await lit()) === before, 'and then it is as dark as it was');
+  }
 }
 // what the river takes at the start of a turn decides the battle there and then: nobody is given that turn, and the way back is the turn before
 const river: Game = { ...trial(before('c15'), 'c15'), slot: 1 },

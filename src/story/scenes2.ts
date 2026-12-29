@@ -293,7 +293,7 @@ black
   c13a: `
 bg , green morning
 song home
-> Two days later. A hill with sheep on it, and a hut on top. For the first time in a week somebody has made a proper breakfast.
+> Two days later. A hill with sheep on it, and a hut on top. For the first time in a week somebody has made a real breakfast.
 left finch
 right linnet
 finch: Nine. There are still nine ribbons on there. I've counted them twice.
@@ -1190,7 +1190,7 @@ tolly(sad): ...What sort of words?
 finch: "Here lies number four hundred and six. He was never very good at it. He is survived by Tolly."
 tolly(glad): That's terrible.
 finch: I can do it in Latin.
-tolly: No. Say that one again. And then let's go and steal a proper spoon.
+tolly: No. Say that one again. And then let's go and steal a good spoon.
 `,
 
   'jory+magnus:1': `

@@ -1,9 +1,10 @@
 /** Who can speak in a scene, and what is left of its text for them. Pure, so that every scene can be read without anybody who may be missing (`tests/cast.test.ts`). */
 import { byId, gone as left } from '../rules/battle.ts';
+import { cornersOf, holder } from '../rules/corners.ts';
 import type { Battle } from '../rules/types.ts';
 import { CAST } from './cast.ts';
 
-/** who is with the company and who can't speak: lines of the gone are left out, `if hob` looks at who is here, `if won:s2` whether a battle was won, `if saw:awake` whether that happened in the battle that has just ended (`witnessed`), `if saw:c8:boss` the same of an earlier one, and `if hurt:garrick` whether somebody of the story can't fight any more */
+/** who is with the company and who can't speak: lines of the gone are left out, `if hob` looks at who is here, `if won:s2` whether a battle was won, `if saw:awake` whether that happened in the battle that has just ended (`witnessed`), `if saw:c8:boss` the same of an earlier one, `if at:stop:edda` whether somebody holds that corner, and `if hurt:garrick` whether somebody of the story can't fight any more */
 export type Company = { here: Set<string>; gone: Set<string> };
 export const company: Company = { here: new Set(), gone: new Set() };
 /** as the campaign knows it, between battles */
@@ -22,7 +23,12 @@ export function onField(b: Battle, members: string[]) {
     // those too badly hurt to fight still speak between battles, but they aren't on the field
     ours = new Set([...members, ...[...home.here].filter((id) => CAST[id]), ...b.units.filter((u) => u.side === 'player').map((u) => u.id)]);
   company.gone = new Set([...home.gone, ...[...ours].filter((id) => !stands(id))]);
-  company.here = new Set([...[...home.here].filter((id) => !company.gone.has(id)), ...b.units.filter((u) => CAST[u.id] && stands(u.id)).map((u) => u.id)]);
+  company.here = new Set([
+    ...[...home.here].filter((id) => !company.gone.has(id)),
+    ...b.units.filter((u) => CAST[u.id] && stands(u.id)).map((u) => u.id),
+    // who holds which corner (`if at:stop:edda`): a scene that is about a place asks before it says that somebody stands there
+    ...cornersOf(b).flatMap((c) => (holder(b, c) ? [`at:${c.word}:${holder(b, c)!.id}`] : [])),
+  ]);
 }
 /**
  * The lines that are left for these people. `if hob` ... `else` ... `fi` holds what only makes sense when somebody is along (`if hob|edda`: one of them is enough, `if hob&edda`: both, `if all`: nobody has been lost),
@@ -65,3 +71,5 @@ export function linesFor(text: string, who: Company = company): string[] {
   }
   return out;
 }
+/** a few words that have more than one version, as they are for these people (the same `if … else … fi`, on lines of their own) */
+export const version = (text: string, who: Company = company): string => (/^(if|fi|else)\b/m.test(text) ? linesFor(text, who).join(' ') : text);

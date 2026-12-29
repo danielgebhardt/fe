@@ -11,7 +11,7 @@ for (const [id, t] of Object.entries(SCENES))
   }
 for (const d of Object.values(BATTLES)) {
   for (const [k, g] of [...Object.entries(d.houses ?? {}), ...Object.entries(d.villages ?? {})]) for (const t of g.text) texts.push([`${d.id} ${k}`, t, false]);
-  for (const [k, q] of Object.entries(d.quotes ?? {})) for (const t of [q.fight, q.dies]) if (t) texts.push([`${d.id} ${k}`, t, false]);
+  for (const [k, q] of Object.entries(d.quotes ?? {})) for (const t of [q.fight, q.dies, q.hurts]) if (t) texts.push([`${d.id} ${k}`, t, false]);
 }
 for (const h of Object.values(CAST)) for (const t of [h.hurts, h.dies]) if (t) texts.push([h.id, t, false]);
 const b = await launch();

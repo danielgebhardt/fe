@@ -10,7 +10,8 @@ import { byBattle, COMES as JOINS, promised, WHOLE } from '../src/story/route.ts
 import { nameOf, PEOPLE, voice } from '../src/story/people.ts';
 import { villager } from '../src/story/villager.ts';
 import { SCENES } from '../src/story/scenes.ts';
-import { PART_E_SCENES } from '../src/story/scenes5.ts';
+import { FOUND, PART_E_SCENES, WOKEN } from '../src/story/scenes5.ts';
+import { after } from '../src/story/after.ts';
 import { fresh, homecoming, told } from '../src/game/save.ts';
 import { atHome, company, linesFor, onField } from '../src/story/script.ts';
 import { NOT_YET, theirs } from './present.ts';
@@ -38,7 +39,7 @@ for (const d of Object.values(BATTLES)) {
   );
   put(d.reads);
   // names that are called, on the bridges and in the snow, and the corners of the cloth: whoever isn't there has somebody else to speak for them
-  if (d.goal.kind === 'meet') for (const s of ['c22m', 'c22r']) put(s, 'rhosyn');
+  if (d.goal.kind === 'meet') for (const s of ['c22m', 'c22r']) put(s);
   for (const [id, s] of [...(d.held?.or ?? []), ...(d.held ? [[d.held.last, 'c25e'] as const] : [])]) put(s, id);
   for (const k of d.corners ?? []) put(k.scene, 'osric');
   for (const w of d.waves ?? []) put(w.scene, ...w.who.map(([k]) => d.foes[k]?.hero ?? k));
@@ -58,7 +59,7 @@ export function loose(text: string, sure: Set<string>): string[] {
     const [k, a] = l.split(' ') as [string, string?];
     if (k === 'if') {
       open.push({
-        ids: a === 'all' ? all : /^(won|saw|hurt):/.test(a!) ? [] : [...new Set(a!.split(/[|&]/).map((q) => q.replace(/^(new|saw:fell):/, '')))],
+        ids: a === 'all' ? all : /^(won|saw|hurt):/.test(a!) ? [] : [...new Set(a!.split(/[|&]/).map((q) => q.replace(/^(new|saw:fell|at:\w+):/, '')))],
         any: a!.includes('|'),
         not: false,
       });
@@ -226,7 +227,7 @@ describe('who speaks', () => {
     for (const d of Object.values(BATTLES))
       for (const f of Object.values(d.foes)) {
         const id = f.hero ?? f.id;
-        if (id && !f.iron) expect(d.quotes?.[id]?.dies ?? CAST[id]?.hurts, `${d.id}: ${id}`).toBeTruthy();
+        if (id && !f.iron) expect(d.quotes?.[id]?.dies ?? d.quotes?.[id]?.hurts ?? CAST[id]?.hurts, `${d.id}: ${id}`).toBeTruthy();
       }
   });
   it('what is written about a battle, its goal and its prize names nobody who may have fallen', () => {
@@ -265,11 +266,12 @@ describe('who speaks', () => {
   it('nobody is mentioned by name who may be gone, unless the scene asks first: from chapter 21 on, and in what friends tell each other at any time', () => {
     const mortal = Object.keys(CAST).filter((h) => !CAST[h]!.plot && h !== 'tamsin'),
       // (words that mean one person without naming them)
-      meant: Record<string, string> = { hob: 'count(s|ed) everything twice' },
+      meant: Record<string, string> = { hob: 'count(s|ed) everything twice', nadira: 'get my sister' },
+      short = [FOUND, WOKEN].flatMap((l) => Object.entries(l).map(([k, t]) => [k, t.replace(/^(?!if |else|fi)/gm, '> ')] as const)),
       called = (h: string) => new RegExp(`\\b(${CAST[h]!.name.replace(/^(Sir|Dame|Lord|Lady) /, '').split(' ')[0]}${meant[h] ? `|${meant[h]}` : ''})\\b`),
       wrong: string[] = [];
     let asked = 0;
-    for (const [id, text] of [...Object.entries(PART_E_SCENES), ...Object.entries(SCENES).filter(([q]) => q.includes('+'))]) {
+    for (const [id, text] of [...Object.entries(PART_E_SCENES), ...Object.entries(SCENES).filter(([q]) => q.includes('+')), ...short]) {
       const ifs: string[] = [];
       for (const l of text.split('\n')) {
         if (l.startsWith('if ')) ifs.push(l);
@@ -435,5 +437,75 @@ describe('faces', () => {
     const asked = Object.values(BATTLES).flatMap((d) => Object.values(d.foes).flatMap((f) => [f.face, f.look].filter(Boolean).map((x) => `${d.id} ${x}`)));
     expect(asked.length).toBeGreaterThan(20);
     expect(asked.filter((x) => !/ villager|:/.test(x) && ![CAST, BOSSES, PEOPLE].some((of) => x.split(' ')[1]! in of))).toEqual([]);
+  });
+});
+
+describe('whoever has been struck down', () => {
+  /** (what became of a leader is told in the scene after the battle, and who has to get somewhere is only turned back)
+   *  everybody on the field with a name or a face of their own who can be struck down for good without losing the battle */
+  const down = (d: Def): { id: string; face: string }[] =>
+    d.friendly
+      ? []
+      : start(d.id, co([]), null, 1)
+          .units.filter(
+            (u) =>
+              u.side !== 'player' &&
+              !u.iron &&
+              !u.to &&
+              !u.boss &&
+              !CAST[u.id] &&
+              [u.face ?? '', u.id].some((k) => PEOPLE[k] || BOSSES[k]) &&
+              !d.quotes?.[u.id]?.hurts,
+          )
+          .filter((u) => {
+            const b = start(d.id, co([]), null, 1);
+            byId(b, u.id)!.hp = 0;
+            return verdict(b) !== 'lost';
+          })
+          .map((u) => ({ id: u.id, face: u.face ?? u.id }));
+  const before = (id: string, out = new Set<string>()): Set<string> => {
+    const p = byBattle(id)!;
+    for (const n of [...p.needs, ...(p.floors ? p.floors.slice(0, p.floors.indexOf(id)) : [])])
+      if (!out.has(n)) {
+        out.add(n);
+        before(n, out);
+      }
+    return out;
+  };
+  it('is not met again later, on any field, in any scene or after the end, unless somebody has asked how it went', () => {
+    const wrong: string[] = [];
+    let looked = 0;
+    for (const d of Object.values(BATTLES)) {
+      const past = before(d.id);
+      for (const { id, face } of down(d)) {
+        looked++;
+        // (a side battle and a floor of the tower can be put off, so everything counts as later that needn't have been won before)
+        for (const later of Object.keys(BATTLES).filter((q) => q !== d.id && !past.has(q))) {
+          const e = BATTLES[later]!;
+          if (Object.values(e.foes).some((f) => f.face === face)) wrong.push(`${d.id} ${id}: on the field of ${later}`);
+          for (const s of [e.before, e.opening, e.after, ...(e.waves ?? []).map((w) => w.scene)]) {
+            const ifs: string[] = [];
+            for (const l of (SCENES[s ?? ''] ?? '').split('\n')) {
+              if (l.startsWith('if ')) ifs.push(l);
+              else if (l === 'fi') ifs.pop();
+              else if (new RegExp(`^(${face}|${id})(\\(\\w+\\))?: `).test(l) && !ifs.some((q) => /saw:/.test(q))) wrong.push(`${d.id} ${id}: ${s}`);
+            }
+          }
+        }
+        const g = fresh(1, false);
+        g.co.units = all.map(hero);
+        if (after(g).some((p) => p.faces.includes(face))) wrong.push(`${d.id} ${id}: after the end`);
+      }
+    }
+    expect([...new Set(wrong)]).toEqual([]);
+    expect(looked).toBeGreaterThan(2);
+  });
+});
+describe('talks between friends', () => {
+  it('can be opened at any time, also in another season and after the end', () => {
+    for (const [id, t] of Object.entries(SCENES).filter(([q]) => q.includes('+')))
+      expect(t, id).not.toMatch(
+        /\b(when|once|until|after) (this|it|all this|the war)('s| is)? ?(all )?over\b|after the war|behind the camp|this (spring|summer|fall|winter)\b/i,
+      );
   });
 });

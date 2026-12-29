@@ -228,7 +228,7 @@ function odds(b: Battle, u: Unit, w: Carried | undefined, v: Unit, vw: Carried |
     full = Math.max(0, atk - def);
   return {
     dmg: v.iron || (i.kind === 'bow' && v.items.some((c) => item(c).id === 'thedoor')) ? 0 : half ? Math.ceil(full / 2) : full,
-    hit: asleep || (b.rule === 'sure' && hit - avo > 0) ? 100 : Math.min(100, Math.max(0, hit - avo)),
+    hit: asleep || b.rule === 'sure' ? 100 : Math.min(100, Math.max(0, hit - avo)),
     crit: Math.min(100, Math.max(0, crit)),
     times: (as - vas >= 4 ? 2 : 1) * (i.brave ? 2 : 1),
     can,
@@ -666,6 +666,7 @@ export function promote(u: Unit, to: string): Partial<Stats> {
     }
   }
   u.hp += out.hp ?? 0;
+  if (cls(u).tier === 1) u.trained = u.level;
   u.cls = to;
   u.level = 1;
   u.exp = 0;
@@ -969,6 +970,20 @@ const fallenLife = (b: Battle) => {
   const id = BATTLES[b.id]?.life;
   return !!id && (byId(b, id)?.hp ?? 0) <= 0;
 };
+/**
+ * How many of those who have to get away (`bring`) are out, and how many still have to. As soon as no foe is left, whoever walks by themselves is as
+ * good as there; a thing that has to be carried out of a fire isn't, unless nobody is left who could lift it: then it stays where it is.
+ */
+export function escaped(b: Battle): { out: number; on: number; left: number } {
+  const all = b.units.filter((u) => u.to && u.side === 'ally' && u.hp > 0),
+    left = all.filter((u) => u.carriedBy !== OUT),
+    out = all.length - left.length,
+    calm = !b.flags.more && !b.units.some((u) => u.side === 'enemy' && u.hp > 0 && !u.carriedBy);
+  if (!calm) return { out, on: left.length, left: 0 };
+  if (!BATTLES[b.id]?.burns) return { out: all.length, on: 0, left: 0 };
+  const stay = left.filter((c) => !c.carriedBy && !b.units.some((u) => u.side === 'player' && u.hp > 0 && strength(u) >= c.stats.con)).length;
+  return { out, on: left.length - stay, left: stay };
+}
 export function verdict(b: Battle): 'won' | 'lost' | undefined {
   if (b.units.some((u) => u.lead && u.hp <= 0) || b.flags.lost || fallenLife(b)) return 'lost';
   if (struckHome(b) > (BATTLES[b.id]?.house?.most ?? 99) || spent(b)) return 'lost';
@@ -979,10 +994,9 @@ export function verdict(b: Battle): 'won' | 'lost' | undefined {
   if (g.kind === 'hold' && (b.turn > g.turns || (!foesLeft.length && !b.flags.more))) return 'won';
   if (g.kind === 'leave' && !behind(b).length) return 'won';
   if (g.kind === 'bring') {
-    const safe = b.units.filter((u) => u.to && u.side === 'ally' && u.carriedBy === OUT).length,
-      there = b.units.filter((u) => u.to && u.side === 'ally' && u.hp > 0).length;
-    if (there < g.need) return 'lost';
-    if (safe === there || (!foesLeft.length && !b.flags.more)) return 'won';
+    const { out, on } = escaped(b);
+    if (out + on < g.need) return 'lost';
+    if (!on) return 'won';
   }
   if (g.kind === 'free') {
     const { open, left } = pens(b);
@@ -1007,7 +1021,7 @@ export function verdict(b: Battle): 'won' | 'lost' | undefined {
     if (b.turn > m.turns) return m.enough ? 'won' : 'lost';
   }
   if (g.kind === 'wake') {
-    if (!still(b).length && b.turn > 1) return 'won';
+    if (!still(b).length) return 'won';
     if (b.turn > g.turns) return 'lost';
   }
   if (g.kind === 'bells' && !ringing(b).length) return 'won';
@@ -1057,7 +1071,7 @@ export function perfect(b: Battle): boolean {
   return g.kind === 'paper'
     ? !b.units.some((u) => u.side === 'enemy' && u.hp <= 0 && !b.paper?.got.includes(u.id))
     : g.kind === 'bring'
-      ? !b.units.some((u) => u.to && u.side === 'ally' && u.hp <= 0)
+      ? !escaped(b).left && !b.units.some((u) => u.to && u.side === 'ally' && u.hp <= 0)
       : g.kind === 'free'
         ? !pens(b).lost
         : g.kind === 'catch' || g.kind === 'leave'
@@ -1080,6 +1094,7 @@ export const witnessed = (b: Battle): string[] => [
     .filter(
       (u) =>
         u.hp <= 0 &&
+        !BATTLES[b.id]?.quotes?.[u.id]?.hurts && // (only hurt)
         (u.lord || (u.side === 'ally' && u.face && !u.to) || (u.side === 'enemy' && (CAST[u.id] || (u.face && (u.home || (u.sworn && BATTLES[b.id]?.spare)))))),
     )
     .map((u) => `fell:${u.id}`),
@@ -1108,10 +1123,9 @@ export function tally(b: Battle): string {
     return n ? `${n} still north of the wall` : 'Everybody is past the wall';
   }
   if (g.kind === 'bring') {
-    const all = b.units.filter((u) => u.to && u.side === 'ally'),
-      over = all.filter((u) => u.carriedBy === OUT).length,
-      on = all.filter((u) => u.hp > 0).length - over;
-    return `${over} across, ${on} on the way`;
+    const { out, on } = escaped(b),
+      lost = b.units.filter((u) => u.to && u.side === 'ally' && u.hp <= 0).length;
+    return BATTLES[b.id]?.burns ? `${out} outside, ${on} still inside${lost ? `, ${lost} burned` : ''}` : `${out} across, ${on} on the way`;
   }
   if (g.kind === 'free') {
     const p = pens(b);

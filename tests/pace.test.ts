@@ -2,13 +2,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { think } from '../src/rules/ai.ts';
-import { byId, dist, foes, reach, unkey } from '../src/rules/battle.ts';
-import { ahead, behind, best, harden, HARD, might, MOST_AHEAD, PACE, rank, STEP } from '../src/rules/pace.ts';
+import { byId, dist, foes, promote, reach, unkey } from '../src/rules/battle.ts';
+import { ahead, behind, best, harden, harder, HARD, might, MOST_AHEAD, PACE, rank, STEP } from '../src/rules/pace.ts';
 import { CLASSES } from '../src/rules/data.ts';
-import { arrivals, few, hero, joined, returning, start, type Company } from '../src/rules/setup.ts';
+import { arrivals, few, hero, joined, outlook, returning, start, stiffer, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
-import { arrive, fresh, homecoming, repair, reunited, welcome, type Game } from '../src/game/save.ts';
+import { arrive, catchUp, fresh, homecoming, repair, reunited, welcome, type Game } from '../src/game/save.ts';
 import { advice } from '../src/ui/advice.ts';
+import { COUNT } from '../src/rules/words.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
 import { WHOLE } from '../src/story/route.ts';
@@ -40,28 +41,20 @@ describe('foes who keep up', () => {
       expect(start(id, reunited(g, id), null, 1, undefined, g.lost).ahead, id).toBeGreaterThan(1);
     }
   });
-  it('nothing changes for a company that is where the story expects it, one that is behind, one that has lost many, or a made-up one', () => {
+  it('nothing changes for a company that is where the story expects it, one that is behind, or a made-up one, and less for one that has lost many', () => {
     for (const id of Object.keys(PACE)) {
       expect(start(id, strong(id, 0), null, 1).ahead, id).toBeUndefined();
       expect(start(id, strong(id, -5), null, 1).ahead, id).toBeUndefined();
       expect(ahead(id, strong(id, 4).units), id).toBeGreaterThan(0);
       expect(start(id, { ...strong(id, 4), even: true }, null, 1).ahead, id).toBeUndefined();
-      const few = ['tamsin', 'edda', 'hob', 'emeric', 'rhosyn'];
-      expect(
-        start(
-          id,
-          strong(id, 4, few),
-          null,
-          1,
-          undefined,
-          Object.keys(CAST).filter((h) => !few.includes(h)),
-        ).ahead,
-        id,
-      ).toBeUndefined();
+      const few = ['tamsin', 'edda', 'hob', 'emeric', 'rhosyn'],
+        lost = Object.keys(CAST).filter((h) => !few.includes(h));
+      expect(start(id, strong(id, 4, few), null, 1, undefined, lost).ahead ?? 0, id).toBeLessThan(ahead(id, strong(id, 4).units));
     }
   });
   it("all of them are better by the same steps, whenever and however they come, and so are people of nobody's side who may have to be protected, and guests, but nobody of the company", () => {
     let later = 0,
+      keen = 0,
       friends = 0;
     for (const id of Object.keys(PACE)) {
       const co = strong(id, 4),
@@ -76,7 +69,8 @@ describe('foes who keep up', () => {
         );
       expect(n, id).toBe(Math.min(MOST_AHEAD, Math.round(4 * (PACE[id]![1] ?? 1))));
       const same = (p: Unit[], q: Unit[], when: string) => {
-        expect(p.map((u) => u.id)).toEqual(q.map((u) => u.id));
+        const kind = (u: Unit) => u.id.replace(/\d+$/, ''); // (they are numbered as they come)
+        expect(p.map(kind)).toEqual(q.map(kind));
         for (const [i, u] of p.entries()) {
           const v = structuredClone(q[i]!),
             own = (v.side === 'player' && !v.guest) || v.iron || people.has(v.id) || v.march;
@@ -86,7 +80,15 @@ describe('foes who keep up', () => {
           if (!own && u.side === 'ally') friends++;
         }
       };
-      same(a.units, b.units, 'at the start');
+      // those who only come because the company is ahead (`Def.keen`), one for each step
+      const extra = a.units.filter((u) => !byId(b, u.id));
+      expect(extra.length, id).toBe(Math.min(n, BATTLES[id]!.keen?.length ?? 0));
+      keen += extra.length;
+      same(
+        a.units.filter((u) => !extra.includes(u)),
+        b.units,
+        'at the start',
+      );
       for (const q of [a, b]) q.read = 1;
       for (let t = 1; t < 14; t++) {
         for (const q of [a, b]) q.turn = t;
@@ -98,6 +100,99 @@ describe('foes who keep up', () => {
     }
     expect(later).toBeGreaterThan(100);
     expect(friends).toBeGreaterThan(20);
+    expect(keen).toBeGreaterThan(1);
+  });
+  it('are exactly as much better, and as many more, as the page before the battle says', () => {
+    let seen = 0,
+      more = 0;
+    for (const id of late.filter((q) => PACE[q])) {
+      const d = BATTLES[id]!,
+        g = party(id, 'plain');
+      g.co.even = undefined;
+      for (const lift of [0, 6, 14, 40]) {
+        const co = structuredClone(g.co);
+        for (const u of co.units) u.stats.skl += lift;
+        const n = stiffer(d, co, g.lost),
+          b = start(id, co, null, 1, undefined, g.lost),
+          plain = start(id, { ...co, even: true }, null, 1, undefined, g.lost),
+          extra = b.units.filter((u) => u.side === 'enemy').length - plain.units.filter((u) => u.side === 'enemy').length,
+          text = harder(n, Math.min(n, d.keen?.length ?? 0));
+        if (!n) continue;
+        expect(text.includes('more of them'), id).toBe(extra > 0);
+        if (extra > 0) {
+          expect(text, id).toContain(extra > 1 ? `are ${COUNT[extra]} more of them` : 'is one more of them');
+          more++;
+        }
+        const [hp, skl, rest] = text.match(/\d+/g)!.map(Number);
+        for (const u of plain.units.filter((q) => q.side === 'enemy' && !q.iron)) {
+          const v = b.units.find((q) => q.id === u.id);
+          if (!v || u.id.startsWith('double:') || u.march || Object.values(d.foes).some((f) => f.hero && f.hero === u.id)) continue; // (somebody who can be won over is who they are)
+          expect([v.stats.hp - u.stats.hp, v.stats.skl - u.stats.skl, v.stats.pow - u.stats.pow, v.stats.def - u.stats.def], `${id}: ${u.id}`).toEqual([
+            hp,
+            skl,
+            rest,
+            rest,
+          ]);
+          seen++;
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(300);
+    expect(more).toBeGreaterThan(0);
+  });
+  it('a company that is ahead and short of people as well reads both halves of it: how many fewer come in all, and that no foe is better by more than the page says', () => {
+    const how = { more: 0, fewer: 0, both: 0 };
+    for (const id of late.filter((q) => PACE[q] && !BATTLES[q]!.rule)) {
+      const d = BATTLES[id]!,
+        begun = (n: number, even = false) => {
+          const ids = [...new Set([...Object.values(d.start), ...Object.keys(CAST)])].filter((h) => CAST[h]).slice(0, n),
+            gone = Object.keys(CAST).filter((h) => !ids.includes(h)),
+            co = { ...strong(id, 7, ids), even };
+          return { co, gone, b: start(id, co, null, 1, undefined, gone) };
+        },
+        /** everybody of theirs who stands there at first and comes with a turn, whatever the field looks like by then */
+        count = (b: Battle) =>
+          theirs(b.units).length +
+          (d.waves ?? [])
+            .filter((w) => (w.side ?? 'enemy') === 'enemy')
+            .reduce((s, w) => s + w.who.length + Math.max(0, (w.crowd?.length ?? 0) - 2 * (b.few ?? 0)), 0),
+        usual = count(begun(99, true).b);
+      for (let n = 99; n > 5; n = n > 20 ? 20 : n - 1) {
+        const { co, gone, b } = begun(n),
+          { up, short, more } = outlook(d, co, gone),
+          text = harder(up, more, short);
+        expect([b.ahead ?? 0, b.few ?? 0], `${id} ${n}`).toEqual([up, short]);
+        // (`Def.post`, boats and people who step in go by other rules, but none of them is one of the crowd)
+        expect(more, `${id} ${n}`).toBe(count(b) - usual);
+        if (!up) continue;
+        if (more > 0) how.more++;
+        else expect(text, id).not.toContain('more of them');
+        if (more < 0) {
+          expect(text, `${id} ${n}`).toContain(`${COUNT[-more] ?? -more} fewer of them`);
+          how.fewer++;
+        }
+        expect(text.includes('up to'), id).toBe(short > 0);
+        if (!short) continue;
+        const most = Number(text.match(/\d+/)![0]);
+        for (const u of begun(99, true).b.units.filter((q) => q.side === 'enemy' && !q.iron)) {
+          const v = b.units.find((q) => q.id === u.id && q.name === u.name && q.cls === u.cls);
+          if (v && !v.boss) expect(v.stats.hp - u.stats.hp, `${id}: ${u.id}`).toBeLessThanOrEqual(most);
+        }
+        how.both++;
+      }
+    }
+    expect(Math.min(...Object.values(how)), JSON.stringify(how)).toBeGreaterThan(2);
+  });
+  it('whoever comes back in the middle of a battle fills no place at the beginning of it', () => {
+    const d = Object.values(BATTLES).find((q) => q.returns && PACE[q.id])!,
+      ids = [...new Set([...Object.values(d.start), ...Object.keys(CAST)])].filter((h) => !d.absent?.includes(h)).slice(0, d.slots!),
+      gone = Object.keys(CAST).filter((h) => !ids.includes(h)),
+      co = strong(d.id, 20, ids),
+      there = outlook(d, co, gone),
+      later = outlook(d, { ...co, back: ids.slice(-2) }, gone);
+    expect(there.up).toBeGreaterThan(3);
+    expect(later.up).toBe(there.up - 2);
+    if (d.crowd) expect(later.short).toBe(there.short + 2);
   });
   it('a kept battle goes on with the foes it began with', () => {
     const g = party('c17', 'plain');
@@ -138,21 +233,33 @@ describe('a company that is short of people', () => {
       expect([0, 1, 2, 3, 4, 5, 6].map(short), id).toEqual(['c10', 's8', 'c15', 'c18', 'c23'].includes(id) ? [0, 1, 2, 3, 4, 5, 6] : [0, 0, 1, 2, 3, 5, 6]);
     }
   });
-  it('still meets foes who keep up with the rest of it as long as nothing is made easier for it', () => {
-    const d = BATTLES.c20!,
-      ids = [...new Set([...Object.values(d.start), ...Object.keys(CAST)])].slice(0, d.slots! + 1),
-      ahead = (n: number) =>
-        start(
-          'c20',
-          strong('c20', 4, ids.slice(0, d.slots! - n)),
-          null,
-          1,
-          undefined,
-          Object.keys(CAST).filter((h) => !ids.slice(0, d.slots! - n).includes(h)),
-        ).ahead;
-    expect(ahead(1)).toBe(ahead(0));
-    expect(ahead(0)).toBeGreaterThan(3);
-    expect(ahead(2)).toBeUndefined();
+  it('never meets another army because one more has survived: at most one step more, and nothing at all once hardly anybody is left', () => {
+    // the best eight stay the same down to the last eight; whoever is lost after that was one of them
+    let moved = 0;
+    for (const id of Object.keys(PACE)) {
+      const d = BATTLES[id]!,
+        ids = [...new Set([...Object.values(d.start), ...Object.keys(CAST)])].filter((h) => CAST[h]).slice(0, Math.max(d.slots! + 2, 10)),
+        up = (n: number) =>
+          start(
+            id,
+            strong(id, 6, ids.slice(0, n)),
+            null,
+            1,
+            undefined,
+            Object.keys(CAST).filter((h) => !ids.slice(0, n).includes(h)),
+          ).ahead ?? 0,
+        steps = Array.from({ length: ids.length }, (_, i) => up(ids.length - i));
+      expect(steps[0], id).toBe(up(ids.length - 1)); // (more people than places are no help and no hindrance)
+      expect(steps[0], id).toBeGreaterThan(1);
+      for (let i = 1; i < steps.length; i++) {
+        const less = steps[i - 1]! - steps[i]!;
+        expect(less, `${id}: ${steps.join(' ')}`).toBeGreaterThanOrEqual(0);
+        expect(less, `${id}: ${steps.join(' ')}`).toBeLessThanOrEqual(ids.length - i >= 8 ? 1 : 3);
+        if (less) moved++;
+      }
+      expect(steps.at(-1), id).toBe(0);
+    }
+    expect(moved).toBeGreaterThan(80);
   });
 });
 
@@ -212,6 +319,41 @@ describe('people who join late', () => {
     const k = game(9, 17);
     k.co.units = k.co.units.filter((u) => u.id !== 'wren');
     expect(arrive(k, Object.assign(returning('wren'), { exp: 60 })).exp).toBe(60);
+  });
+  it('have practiced just as much when the best eight have been promoted since, at whatever level that was', () => {
+    // (Daniel promotes nobody before level 20: a new class begins at level 1, but what they have learned is still there)
+    const eight = Object.keys(CAST).filter((id) => id !== 'ambrose' && !CAST[id]!.lead && CLASSES[hero(id).cls]!.to?.length);
+    let seen = 0;
+    for (const lv of [10, 14, 20]) {
+      const g = game(0, 1);
+      g.co.units = eight.slice(0, 8).map((id) => ({ ...hero(id), level: lv }));
+      const come = (q: Game) => rank(arrive(structuredClone(q), returning('ambrose'))),
+        home = (q: Game) => {
+          const h = structuredClone(q),
+            stay = { ...hero(eight[8]!), level: 3 };
+          h.co.units.push(stay);
+          catchUp(h, new Set(eight.slice(0, 8)), start('c1', h.co, null));
+          return rank(stay);
+        },
+        was = [come(g), home(g)];
+      for (const u of g.co.units) {
+        const r = rank(u);
+        promote(u, CLASSES[u.cls]!.to![0]!);
+        expect(rank(u), `${u.id} at ${lv}`).toBe(Math.max(r, 11));
+        // (and nobody gets ahead of the others by it: a new class counts as ten levels and what was learned in it)
+        expect(rank({ ...u, level: 12 })).toBe(22);
+        const now = [come(g), home(g)];
+        for (const i of [0, 1]) expect(now[i], `${lv}: ${u.id} promoted`).toBeGreaterThanOrEqual(was[i]!);
+        seen++;
+      }
+      // what is kept says it too, and a game from before it was written down counts ten
+      g.co.units.unshift({ ...hero('tamsin'), level: 20 });
+      expect(repair(JSON.parse(JSON.stringify(g)), 1)!.co.units.map(rank)).toEqual(g.co.units.map(rank));
+      g.co.units.shift();
+      for (const u of g.co.units) delete u.trained;
+      expect(new Set(g.co.units.map(rank))).toEqual(new Set([11]));
+    }
+    expect(seen).toBe(24);
   });
   it('nobody is lifted by a handful of veterans', () => {
     const g = game(5, 20);

@@ -625,8 +625,8 @@ b.max {
   gap: 4px;
   font-size: 15px;
   color: #d8d1e6;
-  white-space: nowrap;
-  overflow: hidden;
+  line-height: 1.1;
+  min-width: 0;
 }
 .right .wp {
   flex-direction: row-reverse;
@@ -1239,6 +1239,26 @@ b.max {
   background: linear-gradient(#5a4552, #443243);
   box-shadow: inset 0 0 0 1px #86695c;
 }
+/* (names in the wagon, and of everything that has a price on it, take two lines: a thing can't be read about there without taking it in hand) */
+.man.priced .slots,
+.cart .slots {
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+}
+.man.priced .slot,
+.cart .slot {
+  height: 53px;
+  grid-template-rows: 25px 25px;
+}
+.man.priced .slot span,
+.cart .slot span,
+.lean .cart .slot span {
+  font-size: 12px;
+  line-height: 12px;
+  letter-spacing: -0.02em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .cart .slot.none {
   background: none;
   box-shadow: none;
@@ -1333,8 +1353,8 @@ b.max {
   }
 }
 .all {
-  min-height: 32px;
-  margin: -6px 0;
+  min-height: 44px;
+  margin: 0;
   padding: 0 10px;
   font-weight: 700;
   font-size: 15px;
@@ -1346,6 +1366,9 @@ b.max {
   display: flex;
   flex-direction: column;
   max-height: 74%;
+}
+.supplies.open .foot > .held {
+  flex: none;
 }
 .supplies.open .cart {
   min-height: 0;
@@ -1430,7 +1453,7 @@ b.max {
 }
 .buyers {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
   gap: 5px;
 }
 .buyer {
@@ -1499,7 +1522,7 @@ b.max {
   filter: saturate(0.3) brightness(0.85);
 }
 .buyers.many {
-  max-height: 33dvh;
+  max-height: 37dvh;
   overflow-y: auto;
   touch-action: pan-y;
   scrollbar-width: none;
@@ -2363,6 +2386,20 @@ b.max {
 .dock > .card.spot {
   background: linear-gradient(#2c2a55f2, #1c1a3bf5 70%);
 }
+/* a long text never lies over the menu in the corner: it can be pulled instead */
+.dock:has(> .card.spot) {
+  max-height: calc(100dvh - 76px - var(--st) - var(--sb));
+}
+.dock > .card.spot {
+  flex: 0 1 auto;
+  min-height: 74px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+.dock:has(> .card.spot) > .keys {
+  flex: none;
+}
 .card.spot .line {
   display: flex;
   justify-content: space-between;
@@ -2826,9 +2863,11 @@ button.goal {
   font-size: 14px;
 }
 .wp span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   min-width: 0;
+}
+.right .wp span {
+  text-align: right;
 }
 .asks {
   cursor: pointer;
@@ -2938,10 +2977,6 @@ button.goal {
 .lean .man .slot span {
   display: none;
 }
-.lean .cart .slot .longer,
-.lean .cart .slot .long {
-  font-size: 11px;
-}
 /* one of many, looked for by their face: a row for each thing, with its name */
 .lean .man.names .slots {
   grid-column: 1 / -1;
@@ -2981,17 +3016,33 @@ button.goal {
     display: none;
   }
 }
+.wide .lean .man {
+  grid-template-columns: 44px minmax(0, 70px) minmax(0, 1fr);
+}
+/* the smallest screens: the name above the things, or these are too narrow for a finger */
+@media (max-width: 345px) {
+  .lean .man {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lean .man .top {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    min-height: 30px;
+  }
+}
 .sorts:empty {
   display: none;
 }
 .sorts {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   margin-bottom: 6px;
 }
 .sorts button {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 44px;
   min-height: 44px;
   border-radius: 4px;
   background: #2a1f2c;

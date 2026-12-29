@@ -37,7 +37,7 @@ import { carried, hero, start } from '../rules/setup.ts';
 import { BATTLES } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
 import type { Battle } from '../rules/types.ts';
-import { byBattle, nextOf, place, season } from '../story/route.ts';
+import { byBattle, nextOf, place, season, LAST } from '../story/route.ts';
 import { nameOf } from '../story/people.ts';
 import { button, el, hide, quotes, show } from '../ui/dom.ts';
 import { sheet } from '../ui/pages.ts';
@@ -362,15 +362,14 @@ export class Campaign {
       }
       this.tell(g);
       const a = (this.atlas = new Atlas(this.app, g)),
-        way = await (async () => {
-          const r = a.choose();
+        // (the map waits until everything has been told: a tap meant for a notice must not send anybody away)
+        way = await a.choose(async () => {
           if (this.away) {
             this.away = false;
             await new Promise<void>((done) => recapPage(this.app, g, done));
           }
           await this.news(g);
-          return r;
-        })();
+        });
       if (way !== 'title') {
         g.next = { id: way.go, part: 'before', picked: way.picked };
         keep(g);
@@ -407,9 +406,20 @@ export class Campaign {
   /** the scene before this battle has been seen a moment ago, and the player only went back to bring other people */
   private heard: string | null = null;
   private async news(g: Game) {
-    const { id, came, gone: off, raised, ring } = g.news ?? {};
-    if (!id) return;
+    if (!g.news) return;
     await this.app.wait(0.8);
+    if (!g.news.told) await this.earned(g);
+    if (g.news.id === LAST) {
+      g.news = { id: LAST, told: true };
+      keep(g);
+      await new Promise<void>((done) => afterPages(this.app, g, done));
+    }
+    g.news = undefined;
+    keep(g); // told to the end; whoever closes the game before that hears it again
+  }
+  /** what a battle has brought, one notice after the other */
+  private async earned(g: Game) {
+    const { id, came, gone: off, raised, ring } = g.news!;
     const d = BATTLES[id]!,
       p = byBattle(id);
     if (d.gold) await notice(this.app, `The company earned ${d.gold.toLocaleString('en-US')} gold.`);
@@ -441,9 +451,6 @@ export class Campaign {
     const gone = (p.leaves ?? []).filter((h) => CAST[h]);
     for (const h of gone) await notice(this.app, `${nameOf(h)} is no longer with the company. The things they carried are in the wagon.`);
     if (p.goods && p.battle) await notice(this.app, `The shops of ${place(p.id).name} are open to you now.`);
-    if (id === 'c26') await new Promise<void>((done) => afterPages(this.app, g, done));
-    g.news = undefined;
-    keep(g); // told to the end; whoever closes the game before that hears it again
   }
   private battle(g: Game, resume: boolean, picked: string[] | null = null): Promise<'on' | 'title'> {
     this.tell(g, true);
@@ -486,7 +493,7 @@ export class Campaign {
           if (dawn) {
             g.before = g.round?.id === q.id && g.round.turn === q.turn - 1 ? g.round : undefined;
             g.round = structuredClone(q);
-          }
+          } else if (g.round?.turn === q.turn && !q.untold) delete g.round.untold; // (told once is enough, also for whoever starts the turn over)
           keep(g);
         },
       ));

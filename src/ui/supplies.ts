@@ -1,6 +1,6 @@
 /** Who has what, all on one page: everybody's things and the wagon's. Tap a thing, then whoever should have it. The shop works the same way. */
 import type { App } from '../game/app.ts';
-import { add, button, el, type Kid } from './dom.ts';
+import { add, button, edge, el, fades, type Kid } from './dom.ts';
 import { faceOf, usesOf, weaponFacts } from './cards.ts';
 import { itemIcon, kindIcon, sign } from '../art/icons.ts';
 import { sfx } from '../audio/sfx.ts';
@@ -49,17 +49,6 @@ const refill = (e: HTMLElement, ...kids: Node[]) => {
   const y = e.scrollTop;
   e.replaceChildren(...kids);
   e.scrollTop = y;
-};
-/** a list that goes on fades out at that end */
-const edge = (e: HTMLElement) => {
-  const left = e.scrollHeight - e.clientHeight - e.scrollTop;
-  e.classList.toggle('above', e.scrollTop > 4);
-  e.classList.toggle('below', left > 4);
-};
-const fades = <T extends HTMLElement>(e: T): T => {
-  e.classList.add('fades');
-  e.addEventListener('scroll', () => edge(e), { passive: true });
-  return e;
 };
 /** the parts of a full wagon */
 const SORTS: [string, string[]][] = [
@@ -669,20 +658,7 @@ export function shopPage(
       });
     refill(
       list,
-      ...people.map((u) =>
-        el(
-          'div',
-          { class: 'man', 'data-who': u.id },
-          el('div', 'mug', faceOf(u)),
-          el('div', 'top', el('b', {}, u.name), el('small', {}, `${cls(u).name} · Lv ${u.level}`)),
-          el(
-            'div',
-            'slots',
-            ...u.items.map((c) => price(c, u.items, 1, c === armed(u) ? 'hand' : '')),
-            ...Array.from({ length: Math.max(0, ROOM - u.items.length) }, () => empty(false)),
-          ),
-        ),
-      ),
+      // (most of what is sold lies in the wagon, so it comes first, however many people there are)
       ...(town
         ? [
             el(
@@ -693,6 +669,15 @@ export function shopPage(
             ),
           ]
         : []),
+      ...people.map((u) =>
+        el(
+          'div',
+          { class: 'man priced', 'data-who': u.id },
+          el('div', 'mug', faceOf(u)),
+          el('div', 'top', el('b', {}, u.name), el('small', {}, `${cls(u).name} · Lv ${u.level}`)),
+          el('div', 'slots', ...u.items.map((c) => price(c, u.items, 1, c === armed(u) ? 'hand' : ''))),
+        ),
+      ),
     );
     if (!sold) {
       foot.replaceChildren(el('div', 'held idle', news() ?? el('p', 'dim', 'Tap what you want to sell. The numbers are what the shop pays.')));

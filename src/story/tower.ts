@@ -672,7 +672,7 @@ export const FLOORS: Def[] = [
         plus: { hp: 12, def: 5, res: 6 },
       }),
     },
-    quotes: { tansy: { fight: 'Now, what beats an axe, dear? Think.', dies: 'Very good! You may have a biscuit.' } },
+    quotes: { tansy: { fight: 'Now, what beats an axe, dear? Think.', dies: 'Very good! You may have a cookie.' } },
   }),
   floor(12, {
     name: 'Two by Two',

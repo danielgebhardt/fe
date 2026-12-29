@@ -2,10 +2,12 @@
  * What is done between two battles, by touch: who comes along and is remembered, a look at the field, warnings, refusals, Help, what was said, the wagon's parts, selling in one go, the news after closing the game.
  * `npx tsx e2e/between.ts [412x892] [folder for pictures]` (needs `npm run dev`)
  */
-import { HOME, launch } from './browser.ts';
+import { HOME, launch, reshape } from './browser.ts';
 import { trial } from '../src/game/trial.ts';
 import type { Game } from '../src/game/save.ts';
 import { KEY } from '../src/name.ts';
+import { ITEMS } from '../src/rules/data.ts';
+import { WHOLE } from '../src/story/route.ts';
 const [w, h] = (process.argv[2] ?? '412x892').split('x').map(Number) as [number, number],
   dir = process.argv[3];
 let n = 0;
@@ -285,4 +287,93 @@ await p.reload();
 await open();
 must(await until(`!!document.querySelector('#march')`), 'the map once more');
 must(!(await until(`!!document.querySelector('.lesson')`)), 'and it was told only once');
+// a large company: every name can be read, and everything is big enough for a finger
+const upTo = (id: string): Game => ({ ...trial(WHOLE.slice(0, WHOLE.indexOf(id))), slot: 1, next: undefined, saved: Date.now() }),
+  many2 = upTo('c23');
+many2.co.gold = 90000;
+many2.co.convoy = Object.values(ITEMS).map((i) => ({ id: i.id, uses: i.uses }));
+many2.co.units.forEach((u, i) => (u.items = many2.co.convoy.slice(i * 5, i * 5 + 5).map((c) => ({ ...c })))); // (and between them they carry one of everything as well)
+const begin2 = async (g: Game) => {
+  await p.goto(`${HOME}/src/name.ts`);
+  await p.evaluate(
+    ([k, t]) => {
+      for (const q of Object.keys(localStorage)) if (/save|stamp/.test(q)) localStorage.removeItem(q);
+      localStorage.setItem(k!, t!);
+    },
+    [`${KEY}.save1.v1`, JSON.stringify(g)],
+  );
+  await p.goto(`${HOME}/`);
+  await open();
+  for (let i = 0; i < 40 && !(await p.locator('#company').count()); i++) {
+    if (await p.locator('#got').count()) await tap('#got');
+    await go(0.2);
+  }
+};
+await begin2(many2);
+must(await p.locator('#company').count(), 'late in the story');
+const cut = (s: string) =>
+    p.evaluate(
+      `[...document.querySelectorAll('${s}')].filter((e) => e.offsetWidth && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2)).map((e) => e.textContent).join()`,
+    ) as Promise<string>,
+  small = (s: string, min = 44) =>
+    p.evaluate(
+      `[...document.querySelectorAll('${s}')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && (r.width < ${min} || r.height < ${min})).map((r) => Math.round(r.width) + 'x' + Math.round(r.height)).slice(0, 3).join()`,
+    ) as Promise<string>;
+const clean = async (what: string, names: string, taps: string) => {
+  const c = await cut(names),
+    s = await small(taps);
+  must(!c && !s, `${what}: no name is cut off and nothing is too small${c || s ? ` (${c} | ${s})` : ''}`);
+};
+for (const [sw, sh] of [
+  [320, 568],
+  [w, h],
+  [740, 340],
+] as const) {
+  await reshape(p, sw, sh);
+  await go(0.3);
+  await tap('#company');
+  must((await p.locator('.man').count()) > 20, `${sw} x ${sh}, more than twenty people`);
+  await clean('the company', '.man .top b, .cart .slot span', '.man .slot, .cart .slot, .face1, .all');
+  if (await p.locator('#all').isVisible()) {
+    await tap('#all');
+    await clean('the whole wagon', '.cart .slot span', '.cart .slot, .all, .sorts button');
+    await shot('wagon-late');
+  }
+  await tap('.page.tall #close');
+  await p.evaluate(`(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.goods); a.paint(); })()`);
+  await go(0.3);
+  await tap('#shop');
+  await p.locator('.ware').first().tap();
+  await go(0.3);
+  await clean('the shop', '.buyer b, .buyer', '.buyer');
+  await tap('#tabsell');
+  must(await p.evaluate(`document.querySelector('.team').firstElementChild.classList.contains('cart')`), 'the wagon comes first where things are sold');
+  await clean('selling', '.cart .slot span, .cart .slot b, .man .slot span, .man .slot b', '.cart .slot, .man .slot');
+  await shot('sell-late');
+  await tap('.page.tall #close, .page:has(#tabsell) #close');
+}
+await reshape(p, w, h);
+await begin2(upTo('c25'));
+// a battle that counts the company itself: nobody can make it shorter by leaving places empty
+await p.evaluate(`(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.battle === 'c25'); a.paint(); })()`);
+await go(0.3);
+await tap('#march');
+must(await until(`!!document.querySelector('.crowd')`), 'the page before it');
+must((await text('.page')).includes('every place has to be filled'), 'it says that every place has to be filled');
+const places = (await on()).split(',').length;
+// (scrolled to the middle first, as a person would: the last row can lie under the buttons at the foot)
+const middle = (q: string) => p.evaluate(`[...document.querySelectorAll('${q}')].at(-1).scrollIntoView({ block: 'center' })`);
+await middle('.head.on:not(.must)');
+await tap('.head.on:not(.must)');
+must((await on()).split(',').length === places - 1, 'one place is empty');
+await tap('#battle');
+must(!(await kept()).next && (await p.locator('.crowd').count()), 'and with an empty place nobody sets out');
+await shot('places');
+if (await p.locator('.veil.clear:not(.out)').count()) await tap('.veil.clear');
+await go(1.5);
+await middle('.head:not(.on):not(.off)');
+await tap('.head:not(.on):not(.off)');
+must((await on()).split(',').length === places, 'filled again');
+await tap('#battle');
+must(await until(`JSON.parse(localStorage.getItem('${KEY}.save1.v1')).next?.id === 'c25'`), 'and then they go');
 await b.close();

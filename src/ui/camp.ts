@@ -1,15 +1,16 @@
 /** The pages between battles: who comes along, what they carry, who has become friends. */
 import type { App } from '../game/app.ts';
 import type { Game } from '../game/save.ts';
+import { deserted, mayClimb, talked, talksOpen, wantedFor } from '../game/between.ts';
 import { keep, reunited } from '../game/save.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import type { Def } from '../story/battles.ts';
 import { BATTLES } from '../story/battles.ts';
 import { BONDS, CAST } from '../story/cast.ts';
-import { SCENES } from '../story/scenes.ts';
-import { howAhead, hurt, joins, missing, seats, stiffer } from '../rules/setup.ts';
+import { everyPlace, howAhead, hurt, joins, missing, outlook, seats } from '../rules/setup.ts';
 import { advice } from './advice.ts';
 import { equip, makesRoom, remedies, worry } from '../rules/ready.ts';
+import { harder } from '../rules/pace.ts';
 import { suggest } from '../rules/suggest.ts';
 import { snapshot } from '../rules/supplies.ts';
 import { brings, RULES, type Rule } from '../rules/tower.ts';
@@ -49,19 +50,6 @@ const asBattle = (g: Game): Battle => ({
   casual: g.co.casual,
   found: [],
 });
-export type Talk = { key: string; rank: number; a: string; b: string };
-/** pairs who have something to say to each other now */
-export function talksOpen(g: Game): Talk[] {
-  if (pressing(g.done)) return [];
-  const here = new Set(g.co.units.map((u) => u.id)),
-    out: Talk[] = [];
-  for (const [key, at] of Object.entries(BONDS)) {
-    const [a, b] = key.split('+') as [string, string],
-      r = g.co.ranks[key] ?? 0;
-    if (r < 3 && here.has(a) && here.has(b) && (g.co.bonds[key] ?? 0) >= at[r]! && SCENES[`${key}:${r + 1}`]) out.push({ key, rank: r + 1, a, b });
-  }
-  return out;
-}
 export function friendsPage(app: App, g: Game, back: () => void) {
   const body = el('div', 'friends'),
     here = new Map(g.co.units.map((u) => [u.id, u]));
@@ -117,7 +105,7 @@ export function friendsPage(app: App, g: Game, back: () => void) {
             void (async () => {
               await app.fade(1, 0.25);
               await talk(app, `${k}:${t.rank}`, undefined, season(g.done));
-              g.co.ranks[k] = t.rank;
+              talked(g, t);
               keep(g);
               void app.fade(0, 0.3);
               page.veil.style.display = '';
@@ -163,15 +151,13 @@ export function companyPage(app: App, g: Game, back: () => void) {
 /** the floors of the tower, one above the other: what the sign says, what can be won, and which one to climb to next */
 export function towerPage(app: App, g: Game, p: Place, go: (id: string, picked: string[] | null) => void, back: () => void) {
   const won = (id: string) => g.done.includes(id),
-    next = p.floors!.find((id) => !won(id)),
-    /** what has to be won before the doors of this floor open */
-    wanted = (n: number) => (p.higher ?? []).filter((h) => n > p.floors!.indexOf(h.floor)).flatMap((h) => h.needs.filter((id) => !won(id)));
+    next = p.floors!.find((id) => !won(id));
   const row = (id: string, n: number) => {
     const d = BATTLES[id]!,
-      left = !!d.absent?.some((h) => g.lost.includes(h)), // whoever waits up there has come along, and has fallen since
-      wants = wanted(n),
+      left = deserted(g, id),
+      wants = wantedFor(g, p, id),
       shut = wants.length > 0 || left,
-      open = !shut && (won(id) || id === next),
+      open = mayClimb(g, p, id),
       why = left
         ? 'Nobody is waiting up here any more.'
         : shut
@@ -297,7 +283,9 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
     mine = new Set(all.map((u) => u.id)),
     must = new Set(fixed.filter((id) => mine.has(id))),
     slots = seats(d, missing(d, g.co.units, g.lost)) + must.size,
-    few = all.length > slots;
+    few = all.length > slots,
+    full = everyPlace(d),
+    { up, short, more } = outlook(d, reunited(g, d.id), g.lost);
   const rule = d.rule,
     on = suggest(g, all, must, slots, rule);
   /** the choice is kept for the next time this page opens, and for the next battle */
@@ -371,13 +359,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
               )
             : null,
           el('span', 'losing', quotes(losing(d))),
-          stiffer(d, reunited(g, d.id), g.lost)
-            ? el(
-                'span',
-                { class: 'ahead' },
-                'Your company is stronger than most who get this far, and word has gone around. The foes here are better soldiers, too.',
-              )
-            : null,
+          up ? el('span', { class: 'ahead' }, harder(up, more, short)) : null,
         ),
         ...advice(g, d).map((t) => el('div', 'news advice', el('span', {}, quotes(t)))),
         ...(said
@@ -413,7 +395,15 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
               ),
             ]
           : []),
-        el('h3', {}, d.guests ? 'Nobody has to come along' : few ? `Who comes along? ${on.size} of ${slots}` : 'Everybody comes along'),
+        el(
+          'h3',
+          {},
+          d.guests
+            ? 'Nobody has to come along'
+            : few
+              ? `Who comes along? ${on.size} of ${slots}${full ? ', and every place has to be filled' : ''}`
+              : 'Everybody comes along',
+        ),
         el(
           'div',
           'crowd',
@@ -504,6 +494,12 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
       button(
         [sign('attack'), 'To battle'],
         () => {
+          if (few && full && on.size < slots) {
+            no(
+              `This time every place has to be filled. ${slots - on.size === 1 ? 'One more person has' : `${slots - on.size} more people have`} to come along.`,
+            );
+            return;
+          }
           page.close();
           note();
           go(few ? [...on] : null);

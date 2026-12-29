@@ -4,13 +4,13 @@
  */
 import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
-import { rank } from '../src/rules/pace.ts';
+import { cls } from '../src/rules/battle.ts';
 import { KIND, life, WHOLE } from './person.ts';
 
 /** the best eight before this battle: with the story alone, and with everything */
 const PLAN: Record<string, { story: [number, number]; all: [number, number] }> = {
   c10: { story: [10.5, 13.5], all: [12.5, 15.5] },
-  c14: { story: [11.5, 14], all: [13.5, 16.5] },
+  c14: { story: [11.5, 14], all: [13.5, 17] },
   c17: { story: [14, 17], all: [18, 22.5] },
   c20: { story: [17, 21], all: [21, 25.5] },
 };
@@ -34,7 +34,7 @@ if (process.send) {
           until: LAST,
           each: (g, id) => {
             if (!id.startsWith('c')) return;
-            const r = g.co.units.map(rank).sort((p, q) => q - p);
+            const r = g.co.units.map((u) => u.level + (cls(u).tier === 2 ? 10 : 0)).sort((p, q) => q - p);
             out.push({ id, all, kind, best: r.slice(0, 8).reduce((s, q) => s + q, 0) / Math.min(8, r.length), top: r[0]!, new: r.at(-1)! });
           },
         });

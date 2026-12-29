@@ -198,8 +198,8 @@ W('halberd', 'Halberd', 'axe', 'D', 10, 60, 0, 15, R1, 18, 810, 'Strong against 
 W('keenaxe', 'Keen Axe', 'axe', 'C', 11, 65, 30, 11, R1, 20, 1000, 'Lands critical hits often.');
 W('ironbow', 'Iron Bow', 'bow', 'E', 6, 85, 0, 5, R2, 45, 540, 'Hits from two tiles away. Strong against fliers.', { eff: ['fly'] });
 W('steelbow', 'Steel Bow', 'bow', 'D', 9, 75, 0, 6, R2, 30, 720, 'A stiffer bow. Strong against fliers.', { eff: ['fly'] });
-W('shortbow', 'Short Bow', 'bow', 'D', 5, 85, 10, 3, R2, 22, 660, 'Quick to draw. Strong against fliers.', { eff: ['fly'] });
-W('longbow', 'Longbow', 'bow', 'D', 5, 65, 0, 10, [2, 3], 20, 2000, 'Hits from up to three tiles away. Strong against fliers.', { eff: ['fly'] });
+W('shortbow', 'Short Bow', 'bow', 'D', 5, 85, 10, 3, R2, 22, 440, 'Quick to draw, light, and good for a lucky shot. Strong against fliers.', { eff: ['fly'] });
+W('longbow', 'Longbow', 'bow', 'D', 5, 75, 0, 10, [2, 3], 20, 2000, 'Hits from up to three tiles away. Strong against fliers.', { eff: ['fly'] });
 W('silverbow', 'Silver Bow', 'bow', 'A', 13, 75, 0, 6, R2, 20, 1600, 'A fine bow for an expert. Strong against fliers.', { eff: ['fly'] });
 W('ember', 'Ember', 'anima', 'E', 5, 90, 0, 4, R12, 40, 560, 'A tongue of flame.', { magic: true, look: 'fire' });
 W('bolt', 'Skybolt', 'anima', 'D', 8, 80, 5, 6, R12, 35, 700, 'Calls lightning down on one foe.', { magic: true, look: 'bolt' });
@@ -292,7 +292,7 @@ S('heal', 'Heal', 'E', 30, 600, R1, 'heal', 'Restores health to an ally next to 
 S('mend', 'Mend', 'D', 20, 1000, R1, 'mend', 'Restores a lot of health to an ally next to you.', 20, 3);
 S('physic', 'Physic', 'B', 15, 3750, [1, 9], 'physic', 'Restores health to an ally far away.', 10, 5);
 S('bell', 'Morning Bell', 'D', 30, 6000, [1, 4], 'physic', 'Restores health to an ally up to four tiles away.', 10, 3);
-S('restore', 'Restore', 'C', 10, 2000, R1, 'cure', 'Cures poison, sleep and silence.', 0, 4);
+S('restore', 'Restore', 'C', 10, 1200, R1, 'cure', 'Cures poison.', 0, 4);
 S('barrier', 'Ward', 'C', 15, 2250, R1, 'barrier', "Raises an ally's resistance for a while.", 0, 4);
 const U = (id: string, name: string, uses: number, price: number, use: Item['use'], text: string, o: Partial<Item> = {}) =>
   (ITEMS[id] = { id, name, kind: 'use', uses, price, use, text, ...o });

@@ -5,6 +5,8 @@ import { settings } from './settings.ts';
 export interface Scene {
   /** something moves that has to be smooth */
   busy: boolean;
+  /** what of it is seen moving, for a scene that is also busy while it waits for a page to be closed */
+  moving?: boolean;
   step(dt: number): void;
   tap?(x: number, y: number): void;
   hold?(x: number, y: number): void;
@@ -80,8 +82,9 @@ export class App {
       return;
     }
     // sixty pictures a second while something moves, also on screens that could show more; far fewer while everybody only breathes, behind an open page, and once the phone has been lying there for a while
-    const busy = !!this.scene?.busy || this.tweens.length > 0 || this.stir > 0,
-      page = !busy && !!this.ui.querySelector('.veil:not(.clear):not(.out)'),
+    const read = !!this.ui.querySelector('.veil:not(.clear):not(.out)'),
+      busy = !!((read ? this.scene?.moving : undefined) ?? this.scene?.busy) || this.tweens.length > 0 || this.stir > 0,
+      page = !busy && read,
       calm = t - this.touched > 30000,
       saver = settings.saver;
     const gap = 1000 / (busy ? (saver ? 30 : 60) : page ? 6 : calm || saver ? 10 : 22);

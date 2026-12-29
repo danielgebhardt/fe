@@ -6,13 +6,14 @@ import { Groundwork, type MapPicture } from '../world/field.ts';
 import { LAND, latest, nextOf, ones, place, season, shopOf, type Place } from '../story/route.ts';
 import { BATTLES, type Def } from '../story/battles.ts';
 import type { Game } from './save.ts';
-import { button, el } from '../ui/dom.ts';
+import { button, edge, el, fades } from '../ui/dom.ts';
 import { picture as portrait } from '../art/faces.ts';
 import { sign } from '../art/icons.ts';
 import { sfx } from '../audio/sfx.ts';
 import { play } from '../audio/music.ts';
 import { shopPage } from '../ui/supplies.ts';
-import { campMenu, companyPage, friendsPage, prepare, talksOpen, towerPage } from '../ui/camp.ts';
+import { shopAt, talksOpen, toFight } from './between.ts';
+import { campMenu, companyPage, friendsPage, prepare, towerPage } from '../ui/camp.ts';
 import { quotes } from '../ui/dom.ts';
 import { keep, ways } from './save.ts';
 import { teach, untold } from '../ui/teach.ts';
@@ -267,27 +268,28 @@ export class Atlas implements Scene {
     this.walking = false;
     keep(this.g);
   }
-  choose(): Promise<Pick> {
+  /** where to go next; `first` is told before anything on the map can be tapped */
+  choose(first: () => Promise<void> = async () => {}): Promise<Pick> {
     const n = nextOf(this.g.done);
     void this.app.fade(0, 0.5);
-    if (n) {
+    this.telling = true; // (nobody sets out, and no page opens, before everything has been read)
+    void (async () => {
       const g = this.g,
-        news = ['wear', ...(g.done.length > 1 ? ['friends'] : []), ...(g.done.includes('c4') && !g.done.includes('c5') ? ['steep'] : [])].filter(untold);
-      this.telling = news.length > 0; // (nobody sets out, and no page opens, before these have been read)
-      void this.app
-        .wait(0.5)
-        .then(() => {
-          this.sel = n;
-          this.view.look(...n.at);
-          this.paint();
-          return this.app.wait(0.8);
-        })
-        .then(async () => {
-          for (const id of news) await teach(this.app, id);
-          this.telling = false;
-          if (news.length) this.paint();
-        });
-    } else this.paint();
+        news = !n
+          ? []
+          : ['wear', ...(g.done.length > 1 ? ['friends'] : []), ...(g.done.includes('c4') && !g.done.includes('c5') ? ['steep'] : [])].filter(untold);
+      if (n) {
+        await this.app.wait(0.5);
+        this.sel = n;
+        this.view.look(...n.at);
+      }
+      this.paint();
+      await first();
+      if (news.length) await this.app.wait(0.8);
+      for (const id of news) await teach(this.app, id, null);
+      this.telling = false;
+      this.paint();
+    })();
     return new Promise((r) => {
       this.done = r;
     });
@@ -298,7 +300,8 @@ export class Atlas implements Scene {
   private paint() {
     const g = this.g,
       p = this.sel,
-      d = p.battle && !g.done.includes(p.battle) ? BATTLES[p.battle]! : null,
+      fight = toFight(g, p),
+      d = fight ? BATTLES[fight]! : null,
       shut = this.walking || this.telling,
       talks = talksOpen(g).length;
     this.bar.replaceChildren(
@@ -355,7 +358,7 @@ export class Atlas implements Scene {
           { class: 'red go', id: 'tower' },
         ),
       );
-    const shop = d && !p.over ? undefined : shopOf(p);
+    const shop = shopAt(g, p);
     if (shop)
       keys.push(
         button(
@@ -387,7 +390,7 @@ export class Atlas implements Scene {
         ),
       );
     if (!keys.length && !here) keys.push(button('Go there', () => void this.travel(p).then(() => this.paint()), { class: 'go', id: 'walk' }));
-    this.dock.replaceChildren(
+    const card = fades(
       el(
         'div',
         'card spot',
@@ -400,6 +403,9 @@ export class Atlas implements Scene {
         el('span', {}, quotes(!d && p.after ? p.after : p.text)),
         d ? el('div', 'line facts', el('span', {}, el('b', {}, d.goalText)), d.friendly ? el('span', {}, 'Nobody gets hurt for good') : null) : null,
       ),
+    );
+    this.dock.replaceChildren(
+      card,
       ...(keys.length ? [el('div', 'keys', ...keys)] : []),
       el(
         'div',
@@ -411,6 +417,7 @@ export class Atlas implements Scene {
         }),
       ),
     );
+    edge(card);
   }
   close() {
     this.app.ui.replaceChildren();

@@ -219,8 +219,7 @@ left tamsin
 right mabyn
 tamsin: Mabyn Gower? Somebody is waiting for you, at the end of the bridge. She can't come to you herself today. She has sent the cart.
 > The cart comes rattling over the stones, much too fast. A hand reaches out of it, with a ribbon.
-left rhosyn
-rhosyn(sad): Mabyn! It's me. I stood at your door that night, and I didn't knock.
+> "Mabyn!" It is Rhosyn's voice. "It's me. I stood at your door that night, and I didn't knock."
 mabyn: ...I know. I heard your boots. I thought, she'll say it when she's ready. And then I went back to sleep.
 > It is quiet in the cart for a while. Then somebody in there begins to laugh, and it doesn't sound like laughing.
 fi
@@ -585,7 +584,7 @@ edda(sad): It was a good one.
 bg sitting snowcity snow
 song none
 > They stand in a circle around the pole, all of them, and stamp their feet. Nobody is bound to anything.
-if hurt:garrick|hurt:linnet|hurt:finch|hurt:emeric|hurt:perpetua|hurt:ambrose
+if hurt:garrick|hurt:linnet|hurt:finch|hurt:lucan|hurt:emeric|hurt:rhosyn|hurt:perpetua|hurt:ambrose
 > They have been to those as well who were hurt and lay in the houses around the square, and have called them, too.
 fi
 > All over the square the others sit in the snow, and wait.
@@ -650,24 +649,29 @@ edda: We *know* what you mean!
   c26k1: `
 if garrick|perpetua
 left garrick|perpetua
-> On the first corner it is a woman's voice. It is hoarse, and very frightened. "Stand!" it says. "Stand! *Stand!*"
+> On this corner it is a woman's voice. It is hoarse, and very frightened. "Stand!" it says. "Stand! *Stand!*" The whole square can hear it.
 if garrick
 garrick: I am standing, my lady. I've stood here for twelve years.
-garrick: I only came to tell you that two thousand people ran across your field this fall. It was the best thing that I ever saw.
+garrick: I only want to tell you that two thousand people ran across your field this fall. It was the best thing that I ever saw.
 garrick(sad): You needn't call any more. Ned has turned around. He was on his way to you.
 else
 perpetua: I know, Rosamund. You told me. I've never said a word about it, and I won't now. ...It's all right, girl. You may sit down.
 fi
 else
-> On the first corner it is a woman's voice. "Stand!" it says. "Stand! *Stand!*" And somebody stands there, because they want to.
+> On this corner it is a woman's voice. "Stand!" it says. "Stand! *Stand!*" And somebody stands there, because they want to.
 fi
 `,
   c26k2: `
-> On the second corner it is Tamsin's own voice, and water is rushing behind it. "*Stop!*"
+> On this corner it is Tamsin's own voice, and water is rushing behind it. "*Stop!*"
 if edda
 left edda
 edda: Yes, I heard you. My foot was in the air. I've never been so angry with anybody in all my life.
-edda: And I'd be dead. I've thought about it a lot. ...You can stop shouting, Tam. I'm right here. I walked here by myself.
+edda: And I'd be dead. I've thought about it a lot. ...You can stop shouting, Tam.
+if at:stop:edda
+edda: I'm right here. I walked here by myself.
+else
+edda: I can hear you from over here. I'm not going anywhere, unless I want to.
+fi
 else
 if linnet
 left linnet
@@ -678,23 +682,32 @@ fi
 fi
 `,
   c26k3: `
-> On the third corner somebody is speaking very politely. He sounds tired. "Swear," he says. "Please. It's the smaller number."
+> On this corner somebody is speaking very politely. He sounds tired. "Swear," he says. "Please. It's the smaller number."
 if tolly
 left tolly
 tolly: I did. I put my hand on it, and you said thank you. You looked me in the face. You were the only one who did.
-tolly(sad): I'm not a number, sir. I'm from Larkmoor. My mom's got a bakery. ...I'm not going to swear. But I'll hold this for a while.
+tolly(sad): I'm not a number, sir. I'm from Larkmoor. My mom's got a bakery. ...I'm not going to swear.
+if at:swear:tolly
+tolly: But I'll hold this for a while.
+else
+tolly: Somebody else is holding this now, and nobody made them do it. Look.
+fi
 else
 left maud
 maud: I did. And then I was number eleven thousand and something. I've got a daughter. She counts, too, but she knows what they're called.
-maud: No, thank you. I'll hold this for a while, though.
+maud: No, thank you. Not this time.
 fi
 `,
   c26k4: `
-> On the last corner nobody is shouting. An old man is lying there, somewhere under all that gray, and he is talking very quietly. "Stay with me."
+> On this corner nobody is shouting. An old man is lying there, somewhere under all that gray, and he is talking very quietly. "Stay with me."
 left osric
 osric: I know. It's bad at night.
 osric: I always thought they'd go away if I went to sleep. And then in the morning they were still there. Mostly.
+if at:stay:osric
 > He sits down beside the corner and takes hold of it, as if it were somebody's sleeve.
+else
+> He says it from where he is, not any louder than that. The voice has stopped, as if it were listening.
+fi
 osric: I'll stay a little. But then I have to go. You have to let people go, or they can't come back.
 `,
   c26c: `
@@ -769,7 +782,7 @@ right tamsin
 edda: That's everybody. I counted twice, the way he did it. And then I counted those who aren't here any more. Hob first.
 fi
 black
-bg : autumn gold
+bg : snow gold
 song home
 > They ride south in a thaw. The banneret of Larkmoor carries a bare pole across her saddle, and her collar is crooked.
 > On the first evening, when she wants to lean it against a tree, there is something tied to it. It is green, and it has a small stain on it.
@@ -992,7 +1005,8 @@ export const WOKEN: Record<string, string> = {
   rhosyn: '“If anybody tells Thimble that I *sat still*,” says Rhosyn, and rips the ribbon off.',
   wren: 'Wren already has the knot open before the tin has gone from her eyes. “What?” she says. “I practiced.”',
   ysmay: '“That was a real curse,” says Ysmay Thrupp, quite impressed, and unties a bootlace. “I take my hat off. Where *is* my hat?”',
-  idris: "Idris undoes it. “Two thousand miles,” he says, “and I still can't get my sister to put on a coat. Where is she?”",
+  idris:
+    "if nadira\nIdris undoes it. “Two thousand miles,” he says, “and I still can't get my sister to put on a coat. Where is she?”\nelse\nIdris undoes it. “Two thousand miles,” he says, “and nobody told me about the snow.”\nfi",
   percival: "“Do you know,” says Sir Percival, “that was the first time that I was *really* ill.” He unties a napkin. “I didn't like it at all.”",
   isaura: 'Isaura Crane looks at the ribbon in her hand. “No,” she tells it, quite calmly. She has gotten good at it.',
 };

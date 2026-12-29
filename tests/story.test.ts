@@ -4,7 +4,7 @@ import { BATTLES } from '../src/story/battles.ts';
 import { BONDS, CAST } from '../src/story/cast.ts';
 import { PEOPLE, nameOf } from '../src/story/people.ts';
 import { LAND, nextOf, PLACES, pressing, season, WHOLE } from '../src/story/route.ts';
-import { talksOpen } from '../src/ui/camp.ts';
+import { talksOpen } from '../src/game/between.ts';
 import { trial } from '../src/game/trial.ts';
 import { fresh, ways } from '../src/game/save.ts';
 import { VIEWS } from '../src/world/arena.ts';
@@ -96,6 +96,7 @@ describe('scenes', () => {
             /^saw:(\w+:)?(awake|boss|kept|back|fell:\w+|went:\w+|lord:\w+|broken|struck:\d+|found:\w+)$/.test(q) ||
             PLACES.some((p) => q === `comes:${p.trusts?.who}` && id === BATTLES[p.battle!]?.after) || // known only right after that battle
             Object.values(BATTLES).some((d) => d.talks?.some((t) => q === `saw:heard:${t.scene}`)) ||
+            Object.values(BATTLES).some((d) => d.corners?.some((c) => c.scene === id && q.startsWith(`at:${c.word}:`) && known(q.split(':')[2]!))) ||
             (q.startsWith('hurt:') && !!CAST[q.slice(5)]?.plot) ||
             (q.startsWith('won:') && !!BATTLES[q.slice(4)]) ||
             known(q.replace(/^(new|saw:fell):/, ''));

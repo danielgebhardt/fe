@@ -73,3 +73,14 @@ export function spoken(text: string): { text: string; nodes: HTMLElement[]; upto
     },
   };
 }
+/** a list that goes on fades out at that end */
+export const edge = (e: HTMLElement) => {
+  const left = e.scrollHeight - e.clientHeight - e.scrollTop;
+  e.classList.toggle('above', e.scrollTop > 4);
+  e.classList.toggle('below', left > 4);
+};
+export const fades = <T extends HTMLElement>(e: T): T => {
+  e.classList.add('fades');
+  e.addEventListener('scroll', () => edge(e), { passive: true });
+  return e;
+};

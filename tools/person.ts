@@ -53,9 +53,10 @@ import { FLOORS } from '../src/story/tower.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { found, pairs } from '../src/rules/names.ts';
 import { arrivals, carried, hero, hurt, joined, joins, missing, reads, seats, start, type Company } from '../src/rules/setup.ts';
+import { mayFight, rarities, talked, talksOpen, wares } from '../src/game/between.ts';
 import { homecoming, fresh, newcomers, part, raise, reunited, welcome, type Game } from '../src/game/save.ts';
-import { ones, PLACES, byBattle, WHOLE } from '../src/story/route.ts';
-import { BONDS, CAST } from '../src/story/cast.ts';
+import { byBattle, WHOLE } from '../src/story/route.ts';
+import { CAST } from '../src/story/cast.ts';
 import { ITEMS, CLASSES } from '../src/rules/data.ts';
 import { suggest } from '../src/rules/suggest.ts';
 import { unseen } from '../src/rules/dark.ts';
@@ -933,16 +934,10 @@ const wscore = (u: Unit, id: string) => {
 export let PATHS: Record<string, string> = {};
 export function camp(g: Life, w: W, next: string) {
   const co = g.co,
-    done = g.done,
     U = co.units;
   // friends talk
-  for (let i = 0; i < 3; i++)
-    for (const [k, at] of Object.entries(BONDS)) {
-      const [a, c] = k.split('+'),
-        r = co.ranks[k] ?? 0;
-      if (r < 3 && U.some((u) => u.id === a) && U.some((u) => u.id === c) && (co.bonds[k] ?? 0) >= at[r]!) co.ranks[k] = r + 1;
-    }
-  const goods = new Set(PLACES.filter((p) => p.goods && p.battle && done.includes(p.battle)).flatMap((p) => p.goods!));
+  for (let t = talksOpen(g); t.length; t = talksOpen(g)) for (const q of t) talked(g, q);
+  const goods = wares(g);
   const all = () => [...U.flatMap((u) => u.items.map((c) => ({ c, from: u.items as Carried[] }))), ...co.convoy.map((c) => ({ c, from: co.convoy }))];
   const sell = (c: Carried, from: Carried[]) => {
     const v = item(c).price ? Math.floor((item(c).price * (c.uses / item(c).uses)) / 2) : 0;
@@ -966,7 +961,7 @@ export function camp(g: Life, w: W, next: string) {
     }
   const crest = () => all().find(({ c }) => item(c).use === 'promote');
   for (;;) {
-    const q = [...U].filter((u) => !u.lead && u.level >= (w.crest ?? 10) && cls(u).tier === 1 && cls(u).to?.length).sort((p, r) => r.level - p.level)[0];
+    const q = [...U].filter((u) => u.level >= (w.crest ?? 10) && canDrink(u, ITEMS.crest!)).sort((p, r) => r.level - p.level)[0];
     if (!q) break;
     let cr = crest();
     if (!cr && goods.has('crest') && co.gold >= 10000 && w.shop === 'good') {
@@ -994,14 +989,8 @@ export function camp(g: Life, w: W, next: string) {
   };
   // the one good thing of every town, once there is gold to spare
   if (w.shop !== 'none')
-    for (const [p, id, mark] of PLACES.flatMap((p) => ones(p).map(([i, m]) => [p, i, m] as const)))
-      if (
-        p.battle &&
-        done.includes(p.battle) &&
-        !g.seen.includes(mark) &&
-        co.gold >= item(id).price * (w.shop === 'good' ? 1.4 : 2) &&
-        U.some((u) => canUse(u, item(id)))
-      ) {
+    for (const [id, mark] of rarities(g))
+      if (co.gold >= item(id).price * (w.shop === 'good' ? 1.4 : 2) && U.some((u) => canUse(u, item(id)))) {
         const q = item(id).price;
         co.gold -= q;
         g.spent += q;
@@ -1086,7 +1075,7 @@ export function camp(g: Life, w: W, next: string) {
     }
   }
   // what nobody needs is sold, except good things for later
-  if (w.shop === 'good')
+  if (w.shop === 'good' && goods.size)
     for (const c of [...co.convoy])
       if (isWeapon(item(c)) && !U.some((u) => cls(u).kinds[item(c).kind as 'sword'] !== undefined && !canUse(u, item(c))) && c.uses < 12) sell(c, co.convoy);
 }
@@ -1162,9 +1151,11 @@ export function life(
   const g = newLife(o.casual),
     route = way(o);
   for (const id of route) {
-    const pl = byBattle(id);
-    // (shut for good, as `open` in route.ts has it)
-    if (pl.who ? g.lost.includes(pl.who) : pl.any?.every((q) => g.lost.includes(q))) continue;
+    // (a place that stays shut, or a floor nobody waits on any more)
+    if (!mayFight(g, id)) {
+      if (!id.startsWith('c') && id !== 'p0') continue;
+      throw new Error(`${id} can't be gone to, with ${g.done.join(' ')} won`);
+    }
     if (id !== 'p0') camp(g, w, id);
     before(g, id);
     o.each?.(g, id);

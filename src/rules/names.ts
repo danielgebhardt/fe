@@ -92,11 +92,14 @@ export function meetingTally(m: Meeting): string {
 }
 /** what was missing when it was lost */
 export function tooLate(m: Meeting): string {
+  // somebody who had to be among them is out of reach: that alone is the end of it, whatever the others do
+  const gone = m.must.filter((p) => p.state === 'lost').map((p) => p.of.name);
+  if (gone.length) return `${list(gone)} had to be among those who are found, and now that can't happen any more.`;
   const who = m.must.filter((p) => p.state !== 'met').map((p) => p.of.name);
   // (two reasons may come together: too few, and somebody who had to be among them)
   return [
     ...(m.met < m.need ? [`Only ${COUNT[m.met]} of the ${COUNT[m.need]} found each other.`.replace('Only no of', 'None of')] : []),
-    ...(who.length && !(m.hopeless && !m.must.some((p) => p.state === 'lost')) ? [`${list(who)} had to be among them.`] : []),
+    ...(m.hopeless ? ['Too many of the others can no longer be found.'] : who.length ? [`${list(who)} had to be among them.`] : []),
   ].join(' ');
 }
 /** the same rule as a sentence, for the page before the battle and the menu: who has to be among them, and who says the name of somebody nobody has come for */
