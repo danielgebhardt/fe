@@ -19,7 +19,8 @@ export const best = (units: Unit[], by: (u: Unit) => number = rank, n = 8): numb
 /** what somebody is worth in a fight. Not by level: somebody at level 20 who has never been promoted is far stronger than one at level 1 of the second class, or far weaker, depending on when that one was promoted. */
 export const might = ({ stats: s }: Pick<Unit, 'stats'>) => s.pow + s.skl + s.spd + s.def + s.res + s.hp / 4;
 /**
- * The might of the best eight of a company that plays nothing but the story when it gets to this battle (`tools/levels.ts` measures it); a side battle or a floor of the tower counts as the chapter that comes next. A battle that isn't here is the same for everybody:
+ * The might of the best eight from which on the foes of this battle keep up. Up to chapter 13 it is what a company has that plays nothing but the story; from chapter 14 on it is 3 to 8 points more than that,
+ * so a company with everything on the side meets foes who are two or three steps milder than they could be. (That is how these battles were tuned; whether it should be less is for Daniel to say. `tools/levels.ts` compares the table with whole games.) A side battle or a floor of the tower counts as the chapter that comes next. A battle that isn't here is the same for everybody:
  * everything before chapter 10, tales with people of their own, and the floor where the company meets itself.
  * The second number is how much the foes make of it: less in the first chapters that have it, more where a strong company had it too easy (`tools/measure.ts`).
  */
@@ -85,18 +86,25 @@ export const behind = (id: string, units: Unit[]): boolean => best(units, might)
  */
 export const missed = (id: string, gap: number, places: number): number =>
   (PACE[id]?.[0] ?? 0) >= PACE.c16![0] && places >= 10 && gap < 5 ? Math.max(0, gap - 1) : gap;
-/** what so many steps are worth: to a foe, and in the words on the page before a battle (`harder`) */
+/** what so many steps are worth to a foe */
 export const gains = (n: number) => ({ hp: 2 * n, skl: n, rest: Math.sign(n) * Math.ceil(Math.abs(n) / 2) });
 export const harder = (
-  n: number,
+  /** what they have more than usual of each, all in all (`outlook`) */ g: { hp: number; skl: number; rest: number },
   /** and so many more of them in all, or fewer */ more = 0,
-  /** a company that is short of people meets weaker ones among them */ short = 0,
 ): string => {
-  const g = gains(n),
-    count = COUNT[Math.abs(more)] ?? Math.abs(more);
-  return `Your company is stronger than most who get this far, and word has gone around. The foes here have ${short ? 'up to ' : ''}${g.hp} more health than usual, ${g.skl} more skill, and ${g.rest} more strength, speed, defense and resistance.${
+  const count = COUNT[Math.abs(more)] ?? Math.abs(more),
+    parts = [
+      g.hp > 0 && `${g.hp} more health`,
+      g.skl > 0 && `${g.skl} more skill`,
+      g.rest > 0 && `${g.rest} more strength, speed, defense and resistance`,
+    ].filter((q) => q),
+    [first, ...others] = parts;
+  if (!first && more <= 0) return '';
+  return `Your company is stronger than most who get this far, and word has gone around.${
+    first ? ` The foes here have ${first} than usual${others.length > 1 ? `, ${others[0]}, and ${others[1]}` : others.length ? `, and ${others[0]}` : ''}.` : ''
+  }${
     more > 0
-      ? ` There ${more > 1 ? `are ${count}` : 'is one'} more of them, too.`
+      ? ` There ${more > 1 ? `are ${count}` : 'is one'} more of them${first ? ', too' : ' than usual'}.`
       : more < 0
         ? ` But since there are few of you, ${count} fewer of them ${more < -1 ? 'come' : 'comes'} in all.`
         : ''

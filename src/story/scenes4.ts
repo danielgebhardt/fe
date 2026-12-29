@@ -27,7 +27,7 @@ song keep
 > Somebody has scrubbed the floor and lit all the candles. At the end of the long table sits a thin man in a gray coat. He has a blanket over his knees.
 left veyne
 right tamsin
-veyne: Miss Hale. Please forgive me if I don't get up. It takes me rather a long time, and then I have to do it all the other way round.
+veyne: Miss Hale. Please forgive me if I don't get up. It takes me a long time, and then I have to do it all the other way round.
 veyne: You look like your mother. She never sat down in my presence, either.
 tamsin: Did you give the raiders their axes?
 > There is a soup plate in front of him, and he puts down his spoon beside it, very straight.
@@ -308,7 +308,7 @@ tamsin: General?
 crane: Not any more. I am standing in front of a village. I believe that it is yours.
 tamsin: By *yourself?*
 crane: I had not made any other plans.
-crane: He is coming here because of what I refused to do. That makes it my business. You needn't thank me, and you needn't trust me.
+crane: He is coming here because of what I refused to do. That makes it my business. You don't have to thank me, and you don't have to trust me.
 left edda
 right crane
 edda: They've got you down as a scarecrow, you know. The children. There's a bet on whether you'll sneeze.

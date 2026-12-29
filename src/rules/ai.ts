@@ -396,3 +396,22 @@ export function threat(b: Battle, u: Unit): Set<number> {
   }
   return out;
 }
+/** What somebody could lose at most before they have moved at all, if they stood on this tile: everybody who can get there strikes with the worst they have, and every blow lands. Says how many could, too. */
+export function peril(b: Battle, foes: { u: Unit; t: Set<number> }[], u: Unit, x = u.x, y = u.y): { n: number; by: number } {
+  const at = { ...u, x, y };
+  let n = 0,
+    by = 0;
+  for (const f of foes) {
+    if (!f.t.has(key(b, x, y)) || (f.u.ai === 'wait' && dist(f.u, at) > (f.u.sight ?? 0))) continue;
+    const ws = weapons(f.u);
+    if (!ws.length) continue;
+    by++;
+    n += Math.max(
+      ...ws.map((w) => {
+        const o = forecast(b, f.u, w, at, x, y + item(w).range![1]).a;
+        return o.hit > 0 ? o.dmg * o.times : 0;
+      }),
+    );
+  }
+  return { n, by };
+}

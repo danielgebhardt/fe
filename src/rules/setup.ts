@@ -2,7 +2,7 @@
 import { BATTLES, howOf, type Def, type Foe, type Wave } from '../story/battles.ts';
 import { CAST, type Hero } from '../story/cast.ts';
 import { CLASSES, ITEMS, STATS, type Kind } from './data.ts';
-import { threat } from './ai.ts';
+import { peril, threat } from './ai.ts';
 import { byId, key, take, unitAt } from './battle.ts';
 import { owed, rising } from './corners.ts';
 import { CALLS } from './names.ts';
@@ -268,7 +268,8 @@ export const stiffer = (d: Def, co: Company, lost: string[]): number =>
     ? 0
     : ahead(
         d.id,
-        co.units,
+        // (those who only come back in the middle of it don't count yet, or the page and the battle would each have an answer of their own)
+        co.units.filter((u) => !co.back?.includes(u.id)),
         d.slots,
         unfilled(
           d,
@@ -277,7 +278,20 @@ export const stiffer = (d: Def, co: Company, lost: string[]): number =>
         ),
       );
 /** What the foes of this battle are like for this company, both halves of it: so many steps better, a level weaker for each of so many missing people, and how many more or fewer of them come from the first turn to the last. The battle and the page before it go by this. */
-export const outlook = (d: Def, co: Company, lost: string[]): { up: number; short: number; more: number } => {
+export const outlook = (
+  d: Def,
+  co: Company,
+  lost: string[],
+): {
+  up: number;
+  short: number;
+  more: number;
+  /** what a foe has more than usual, both halves together, on average: less than nothing where missing people count for more than the steps */ net: () => {
+    hp: number;
+    skl: number;
+    rest: number;
+  };
+} => {
   const up = stiffer(d, co, lost),
     short = few(
       d,
@@ -286,7 +300,14 @@ export const outlook = (d: Def, co: Company, lost: string[]): { up: number; shor
     ),
     away = (l: [string, number, number][] | undefined) => (l ?? []).length - crowd(l, short).length,
     stay = [d.crowd, ...(d.waves ?? []).filter((w) => (w.side ?? 'enemy') === 'enemy').map((w) => w.crowd)].reduce((s, l) => s + away(l), 0);
-  return { up, short, more: Math.min(up, d.keen?.length ?? 0) - stay };
+  const net = () => {
+    const all = Object.values(d.foes)
+        .filter((f) => !f.hero && !f.iron && (f.side ?? 'enemy') === 'enemy')
+        .map((f) => [foe(f, 0, 0, 'q').stats, harden(foe(eased(f, short), 0, 0, 'q'), up).stats] as const),
+      mean = (of: (s: Unit['stats']) => number) => Math.round(all.reduce((n, [was, is]) => n + of(is) - of(was), 0) / Math.max(1, all.length));
+    return { hp: mean((s) => s.hp), skl: mean((s) => s.skl), rest: mean((s) => (s.pow + s.spd + s.def + s.res) / 4) };
+  };
+  return { up, short, more: Math.min(up, d.keen?.length ?? 0) - stay, net };
 };
 /** a foe as this battle has them: weaker where the company is short of people, better where it is ahead of the story. Every place that brings foes goes through here. */
 const enlist = (b: Pick<Battle, 'few' | 'ahead'>, f: Foe, x: number, y: number, key: string): Unit =>
@@ -404,7 +425,7 @@ export function start(
     for (const u of units) if (u.side === 'player' && !d.held.but.includes(u.id) && u.id !== first) u.held = CALLS;
   }
   shift(b); // the ground as it is on the first turn: nobody plans a way over what is gone when the battle begins
-  const own = units.filter((u) => placed.has(u.id));
+  const own = units.filter((u) => u.side === 'player' && placed.has(u.id));
   if (d.split === undefined) shelter(b, own);
   else
     for (const north of [true, false])
@@ -412,6 +433,7 @@ export function start(
         b,
         own.filter((u) => u.y < d.split! === north),
       );
+  spareThem(b, own);
   return b;
 }
 /** the lead is where the company wanted to get to: it has been read, or somebody is met there and comes along */
@@ -484,11 +506,11 @@ function deal(row: number, who: Unit[], free: [number, number][], fixed: [number
 function shelter(b: Battle, who: Unit[]) {
   const foes = b.units.filter((u) => u.side === 'enemy' && u.ai !== 'none').map((u) => ({ u, t: threat(b, u) }));
   if (!foes.length || who.length < 2) return;
-  const peril = ([x, y]: [number, number]) =>
+  const danger = ([x, y]: [number, number]) =>
     foes.reduce((n, f) => n + (f.t.has(key(b, x, y)) ? 100 : 0), 0) - Math.min(...foes.map((f) => Math.abs(f.u.x - x) + Math.abs(f.u.y - y)));
   const tiles = who
       .map((u): [number, number] => [u.x, u.y])
-      .map((p) => ({ p, n: peril(p) }))
+      .map((p) => ({ p, n: danger(p) }))
       .sort((p, q) => q.n - p.n),
     tough = (u: Unit) => u.stats.hp + u.stats.def * 2;
   [...who]
@@ -496,6 +518,44 @@ function shelter(b: Battle, who: Unit[]) {
     .forEach((u, i) => {
       [u.x, u.y] = tiles[i]!.p;
     });
+}
+/**
+ * The toughest is not always the one who stands it best (an arrow at a rider of the air, a spell at a knight): nobody stays where they could fall before they have moved, as long as somebody else could stand there.
+ * Whoever is safe keeps their tile, unless it is needed and there is another one for them.
+ */
+function spareThem(b: Battle, who: Unit[]) {
+  const foes = b.units.filter((u) => u.side === 'enemy' && u.ai !== 'none').map((u) => ({ u, t: threat(b, u) })),
+    spots = who.map((u): [number, number] => [u.x, u.y]),
+    /** what is wrong with everybody on every tile: nothing as long as they can't fall there, else by how much, and a trifle for leaving their own */
+    cost = who.map((u, i) =>
+      spots.map((p, t) => {
+        const over = peril(b, foes, u, ...p).n - u.hp;
+        return (over < 0 ? 0 : 20 + over) + (t === i ? 0 : 0.01);
+      }),
+    ),
+    n = who.length;
+  if (cost.every((l, i) => !l[i])) return;
+  // the best there is, worked out person by person for every set of tiles that can be taken by then
+  const sum = new Array<number>(1 << n).fill(Infinity),
+    last = new Array<number>(1 << n).fill(0);
+  sum[0] = 0;
+  for (let m = 0; m < 1 << n; m++) {
+    const i = spots.filter((_, t) => m & (1 << t)).length;
+    if (i < n)
+      for (let t = 0; t < n; t++) {
+        const to = m | (1 << t),
+          s = sum[m]! + cost[i]![t]!;
+        if (to !== m && s < sum[to]!) {
+          sum[to] = s;
+          last[to] = t;
+        }
+      }
+  }
+  for (let m = (1 << n) - 1, i = n - 1; i >= 0; i--) {
+    const t = last[m]!;
+    [who[i]!.x, who[i]!.y] = spots[t]!;
+    m &= ~(1 << t);
+  }
 }
 const follows = (b: Battle, w: Wave) => `sprung:next${BATTLES[b.id]!.waves!.indexOf(w)}`;
 /** the turn on which a wave arrives; never, as long as what it waits for hasn't happened */

@@ -1,6 +1,6 @@
 /** What a game remembers, and where it is kept: three books, each written in all the time. */
 import { KEY } from '../name.ts';
-import { gain, grow, pair, perfect, promote, rested, unstore, verdict, whyLost, witnessed } from '../rules/battle.ts';
+import { cls, emptied, gain, grow, pair, perfect, promote, rested, unstore, verdict, whyLost, witnessed } from '../rules/battle.ts';
 import { carried, hero, joined, mark, MOST_SHORT, onTheWay, returning, start, type Company } from '../rules/setup.ts';
 import { best, MOST_AHEAD, rank } from '../rules/pace.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
@@ -23,6 +23,7 @@ export type Game = {
     part: 'before' | 'after';
     picked: string[] | null;
     /** what happened in the battle that the scene afterwards asks about (`if saw:awake`) */ saw?: string[];
+    /** who has practiced in the meantime, and what level they are at now */ practiced?: [id: string, level: number][];
   };
   battle?: Battle;
   /** the same battle as it stood when the player's turn began, to go back to */ round?: Battle;
@@ -38,6 +39,8 @@ export type Game = {
     gone?: string[];
     raised?: string;
     ring?: string;
+    practiced?: [id: string, level: number][];
+    /** a floor of the tower that was won before: nothing else was earned */ again?: boolean;
     /** the notices have been read, and what comes after them (the last pages) hasn't */ told?: boolean;
   };
   /** the last pages, as far as they have been read */ page?: number;
@@ -84,7 +87,7 @@ export function repair(q: unknown, slot: number): Game | null {
   out.done = out.done.filter((d) => BATTLES[d]);
   if (!PLACES.some((p) => p.id === out.at)) out.at = 'larkmoor';
   if (!out.co.units.some((u) => u.lead)) return null;
-  heirloom(out.co.units, out.co.convoy);
+  heirloom([...out.co.units, ...out.away], out.co.convoy);
   for (const k of ['battle', 'round', 'before'] as const) out[k] = whole(out[k], out);
   // a battle that is won never comes again: games kept on the map were once sent back into the prologue (only the floors of the tower can be fought again)
   if (out.battle && out.done.includes(out.battle.id) && !out.battle.rule) {
@@ -109,6 +112,10 @@ export function repair(q: unknown, slot: number): Game | null {
   if (out.round && (out.round.id !== (out.battle?.id ?? out.defeat?.id) || out.round.turn !== (now?.turn ?? 0) - (now?.dawn ? 1 : 0))) out.round = undefined;
   if (out.before && (out.before.id !== out.round?.id || out.before.turn !== out.round.turn - 1)) out.before = undefined;
   if (out.news && !BATTLES[out.news.id]) out.news = undefined;
+  for (const n of [out.next, out.news]) {
+    const l: unknown = n?.practiced;
+    if (n && l !== undefined && !(Array.isArray(l) && l.length && l.every((q) => Array.isArray(q) && CAST[q[0]] && Number.isInteger(q[1])))) delete n.practiced;
+  }
   if (out.page !== undefined && !(Number.isInteger(out.page) && out.page > 0)) delete out.page;
   if (out.next && (!BATTLES[out.next.id] || out.done.includes(out.next.id))) out.next = undefined;
   return out;
@@ -154,10 +161,21 @@ function wonBy(g: Game): string[] {
   return [...out];
 }
 /** what never wears out is as good as new, also in a game in which it was once worn down or used up */
-function heirloom(units: Unit[], wagon: Carried[], aside: Carried[] = []) {
+function heirloom(
+  /** everybody there is, also those who stay at home or are away */ units: Unit[],
+  wagon: Carried[],
+  /** in the tower: what everybody had when they came */ aside?: Carried[],
+) {
   for (const i of Object.values(ITEMS))
     if (i.lasting && units.some((u) => u.id === i.only)) {
-      const all = [...units.flatMap((u) => u.items), ...wagon, ...aside].filter((c) => c.id === i.id);
+      // versions before 2026-12-29 didn't look in the bags of those who had stayed at home, and put a second one into the wagon
+      while (!aside && i.only && [...units.flatMap((u) => u.items), ...wagon].filter((c) => c.id === i.id).length > 1) {
+        const l = wagon.some((c) => c.id === i.id)
+          ? wagon
+          : (units.find((u) => u.id !== i.only && u.items.some((c) => c.id === i.id)) ?? units.find((u) => u.id === i.only)!).items;
+        l.splice(l.map((c) => c.id).lastIndexOf(i.id), 1);
+      }
+      const all = [...units.flatMap((u) => u.items), ...wagon, ...(aside ?? [])].filter((c) => c.id === i.id);
       if (all.length) for (const c of all) c.uses = i.uses;
       // (what they set out with; something they have been given is only there if they have been given it)
       else if (CAST[i.only!]?.items.some((c) => c.id === i.id)) wagon.push({ id: i.id, uses: i.uses });
@@ -176,7 +194,7 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
   if (!out.goal.kind || out.goal.kind === base.goal.kind) out.goal = base.goal; // (a battle goes by its rules as they are now)
   if (out.rows.length !== base.rows.length || out.rows.some((r) => typeof r !== 'string' || r.length !== base.rows[0]!.length)) out.rows = base.rows;
   out.report = Array.isArray(out.report) ? out.report.filter((n) => n && out.units.some((u) => u.id === n.who) && (!n.item || ITEMS[n.item])) : undefined;
-  out.untold = Array.isArray(out.untold) ? out.untold.filter((k) => /^(aid|gave):\d$/.test(String(k))) : undefined;
+  out.untold = Array.isArray(out.untold) ? out.untold.filter((k) => /^(aid|gave):\d+$/.test(String(k))) : undefined;
   if (!out.untold?.length) delete out.untold;
   // the stair of the tomb was two tiles farther east until 2026-12-26
   if (out.id === 'c10' && out.rows[7]![18] === 'u') out.rows = out.rows.map((r, y) => (y === 7 ? r.slice(0, 16) + 'uii' + r.slice(19) : r));
@@ -199,7 +217,11 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
   out.convoy = things(out.convoy);
   if (out.aside) for (const k of Object.keys(out.aside)) out.aside[k] = things(out.aside[k]);
   if (out.phase === 'player' && onTheWay(out)) out.flags.more = true;
-  heirloom(out.units, out.convoy, Object.values(out.aside ?? {}).flat());
+  heirloom(
+    [...out.units, ...[...g.co.units, ...g.away].filter((u) => !out.units.some((v) => v.id === u.id))],
+    out.convoy,
+    out.aside && Object.values(out.aside).flat(),
+  );
   return out;
 }
 const read = (k: string) => {
@@ -315,9 +337,9 @@ export const newest = () =>
   SLOTS.map(load)
     .filter((g): g is Game => !!g)
     .sort((a, b) => b.saved - a.saved)[0] ?? null;
-/** levels as somebody would have gained them anyway, until they are as far as `goal`; what they have learned toward the next one stays */
-function practice(u: Unit, goal: number, b: Pick<Battle, 'seed'>) {
-  while (rank(u) < goal && u.level < 20) {
+/** levels as somebody would have gained them anyway, as long as they are `behind`; what they have learned toward the next one stays */
+function practice(u: Unit, behind: () => boolean, b: Pick<Battle, 'seed'>, /** no more levels than this at once */ most = Infinity) {
+  for (let n = 0; n < most && behind() && u.level < 20; n++) {
     const exp = u.exp;
     u.exp = 0;
     gain(b, u, 100);
@@ -328,7 +350,8 @@ function practice(u: Unit, goal: number, b: Pick<Battle, 'seed'>) {
 /** Whoever joins is at most two levels behind the best eight, as far as their level goes, or they would only ever stay at home. Never less than they are by themselves. Says who it was. */
 export function arrive(g: Game, u: Unit): Unit {
   const others = g.co.units.filter((v) => v.id !== u.id);
-  if (others.length >= 8) practice(u, Math.floor(best(others)) - 2, { seed: (g.done.length * 7919 + u.id.length * 104729 + u.id.charCodeAt(0)) >>> 0 });
+  const goal = Math.floor(best(others)) - 2;
+  if (others.length >= 8) practice(u, () => rank(u) < goal, { seed: (g.done.length * 7919 + u.id.length * 104729 + u.id.charCodeAt(0)) >>> 0 });
   return u;
 }
 /** they come along from now on, unless they are there already or have fallen; says who is new (`returning`: whoever left before has emptied their bags then) */
@@ -337,14 +360,33 @@ export function welcome(g: Game, ids: string[], as: (id: string) => Unit = retur
   for (const h of news) g.co.units.push(arrive(g, as(h)));
   return news;
 }
-/** whoever stays at home practices: never more than two levels behind the others, as far as their level goes */
-export function catchUp(g: Game, fought: Set<string>, b: Battle) {
+/** every level somebody has ever gained, those before the promotion as well */
+const learned = (u: Unit) => (cls(u).tier === 2 ? (u.trained ?? 10) : 0) + u.level;
+/**
+ * Nobody stays more than two levels behind the others, as far as their level goes: neither whoever stays at home, nor whoever is taken along to learn (or taking somebody along would be the worst way to train them). Says who has gained levels by it.
+ * Whoever waited for level 20 before being promoted stands at 20 (`rank`) until the new class has caught up. For them every level they have ever gained counts, so that they go on from the first battle after it, step by step; by `rank` they would stand still for ten levels of the others, and then get ten at once.
+ * Whoever isn't promoted yet gets the last two levels up to 20 in the same way, or they would stand just short of it for as long. (Only those two: by all levels ever gained everybody at home would be pulled up too far, `tools/levels.ts`.) Two levels a battle are the most for anybody.
+ */
+export function catchUp(g: Game, fought: Set<string>, b: Battle): [id: string, level: number][] {
   const went = g.co.units.filter((u) => fought.has(u.id));
-  if (!went.length) return;
+  if (!went.length) return [];
   // the one in the middle counts, so that a single veteran pulls nobody up
-  const all = went.map(rank).sort((p, q) => p - q),
-    goal = all[(all.length - 1) >> 1]! - 2;
-  for (const u of g.co.units) if (!fought.has(u.id)) practice(u, goal, b);
+  const goal = (by: (u: Unit) => number) => went.map(by).sort((p, q) => p - q)[(went.length - 1) >> 1]! - 2,
+    far = goal(rank),
+    long = goal(learned),
+    out: [string, number][] = [];
+  for (const u of g.co.units) {
+    const was = u.level,
+      two = cls(u).tier === 2,
+      behind = !two
+        ? () => u.level < (far >= 18 ? long : far)
+        : (u.trained ?? 10) > 10
+          ? () => learned(u) < long && (rank(u) < far || u.trained! > 10 + u.level)
+          : () => rank(u) < far;
+    practice(u, behind, b, 2);
+    if (u.level > was) out.push([u.id, u.level]);
+  }
+  return out;
 }
 /** some of the company go their own way after a battle, and take along what they carry. Says who. */
 export function part(g: Game, p: Place): string[] {
@@ -413,8 +455,18 @@ export const ways = (g: Game): Place[] => {
   if (now?.now) return [now];
   return PLACES.filter((p) => open(p, g.done, missing) && latest(p, g.done, missing) === p);
 };
+/** a battle begins as this game has it: with those who are there, and in the tower without what has been taken from a floor before */
+export function enter(g: Game, id: string, picked: string[] | null, seed: number): Battle {
+  const b = start(id, g.co, picked, seed, undefined, g.lost);
+  if (b.rule)
+    emptied(
+      b,
+      Object.keys(BATTLES[id]!.chests ?? {}).filter((at) => g.seen.includes(`took:${id}:${at}`)),
+    );
+  return b;
+}
 /** a battle is over: who comes home, and with what */
-export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[] } {
+export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]; practiced: [id: string, level: number][] } {
   const co = g.co,
     left: Company['convoy'] = [],
     before = new Set(co.units.map((u) => u.id)),
@@ -462,7 +514,7 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     g.away = [];
   }
   together(b);
-  catchUp(g, home, b);
+  const practiced = catchUp(g, home, b);
   for (const id of came)
     arrive(
       g,
@@ -480,11 +532,49 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     ...left,
     ...(again ? [] : [extra?.item, BATTLES[b.id]!.prize?.item, BATTLES[b.id]!.prize?.also]).flatMap((i) => (i ? [carried(i)] : [])),
   ];
+  // a guest takes along what they came with, whoever has it in their bag by now
+  const guests = new Set(b.units.filter((u) => u.guest).map((u) => u.id)),
+    ours = (c: Carried) => !c.of || !guests.has(c.of);
+  for (const l of [co.convoy, ...co.units.map((u) => u.items)]) l.splice(0, l.length, ...l.filter(ours));
   // (whose a thing was, or that it could be won, belongs to the battle)
   for (const l of [co.convoy, ...co.units.map((u) => u.items)]) l.splice(0, l.length, ...l.map(({ id, uses }) => ({ id, uses })));
   if (extra) g.seen.push(`all:${b.id}`);
+  // (a chest in the tower that nobody has opened is still full the next time)
+  if (b.rule) g.seen.push(...Object.keys(BATTLES[b.id]!.chests ?? {}).flatMap((at) => (b.flags[`took:${at}`] ? [`took:${b.id}:${at}`] : [])));
   // `kept` = this version wrote down how it went; without it a later scene can't know (`if saw:c8:kept`)
   if (!again) g.seen.push(...['kept', ...witnessed(b)].map((q) => `saw:${b.id}:${q}`));
   g.turns += b.turn;
-  return { fell, came };
+  return { fell, came, practiced };
+}
+
+/** A battle is won: everybody comes home, and what has to be told next is written down with it. A floor of the tower that was won before has no scene, only the news of who has practiced. */
+export function home(g: Game, b: Battle) {
+  const { practiced } = homecoming(g, b);
+  if (g.done.includes(b.id)) {
+    g.next = undefined;
+    g.at = byBattle(b.id).id;
+    if (practiced.length) g.news = { id: b.id, again: true, practiced };
+  } else g.next = { id: b.id, part: 'after', picked: null, saw: witnessed(b), ...(practiced.length && { practiced }) };
+}
+/** the scene after a battle has been told: who joins and who leaves, and what the news on the map will be */
+export function settled(g: Game, id: string) {
+  const p = byBattle(id),
+    learned = g.next?.practiced;
+  let came = welcome(g, newcomers(g, id)).at(-1);
+  for (const h of p.leaves ?? []) {
+    const i = g.co.units.findIndex((u) => u.id === h);
+    if (i >= 0) {
+      g.co.convoy.push(...g.co.units[i]!.items);
+      g.co.units.splice(i, 1);
+    }
+  }
+  const gone = part(g, p);
+  g.next = undefined;
+  if (p.at) g.at = p.id;
+  const raised = raise(g, p),
+    ring = p.raises && !raised && g.co.units.some((u) => u.id === p.raises) ? 'powerring' : undefined;
+  if (ring) g.co.convoy.push(carried(ring)); // a crest did it before, and nothing may be lost by that
+  if (!g.done.includes(id)) g.done.push(id);
+  const practiced = (learned ?? []).filter(([h]) => h !== raised && g.co.units.some((u) => u.id === h)); // (whoever was raised begins again, and that is told by itself)
+  g.news = { id, came, ...(gone.length && { gone }), ...(raised && { raised }), ...(ring && { ring }), ...(practiced.length && { practiced }) };
 }

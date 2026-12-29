@@ -352,7 +352,96 @@ for (const [sw, sh] of [
   await shot('sell-late');
   await tap('.page.tall #close, .page:has(#tabsell) #close');
 }
+// on a low screen, also with the browser's own bars above and below, the list keeps room for a whole row, whatever is in hand
+const room = () =>
+  p.evaluate(`(() => {
+    const t = [...document.querySelectorAll('.team')].at(-1), q = t.getBoundingClientRect(), page = t.closest('.page').getBoundingClientRect(),
+      row = t.querySelector('.man, .ware').getBoundingClientRect().height,
+      low = [...t.closest('.supplies').querySelectorAll('.foot > *, .foot .btn')].filter((e) => e.offsetWidth && e.getBoundingClientRect().bottom > page.bottom + 1).length,
+      tile = document.querySelector('.buyer')?.getBoundingClientRect().height ?? 44;
+    return { list: Math.round(q.height), row: Math.round(row), low, tile: Math.round(tile) };
+  })()`) as Promise<{ list: number; row: number; low: number; tile: number }>;
+const roomy = async (what: string) => {
+  const r = await room();
+  must(r.list >= r.row && !r.low && r.tile >= 44, `${what}: room for a whole row (${r.list} of ${r.row}), nothing under the edge`);
+};
+/** the wagon's button does what it says as long as it is there, also with something in hand */
+let pressed = 0;
+const honest = async () => {
+  if (!(await p.locator('#all').isVisible())) return;
+  const shown = () =>
+    p.evaluate(
+      `[...document.querySelectorAll('.cart .slot')].filter((e) => e.offsetHeight).length + '/' + document.querySelector('.cart .slots').clientHeight`,
+    );
+  const was = await shown();
+  await tap('#all');
+  must((await shown()) !== was, `"Show all" shows more (${was} to ${await shown()})`);
+  await tap('#all');
+  pressed++;
+};
+for (const [sw, sh] of [
+  [320, 484],
+  [320, 568],
+  [360, 560],
+  [390, 664],
+] as const) {
+  await reshape(p, sw, sh);
+  await go(0.3);
+  await tap('#company');
+  await roomy(`${sw} x ${sh}, the company`);
+  await tap('.man .slot:not(.none)');
+  await roomy('with something in hand');
+  await honest();
+  await tap('#store');
+  await roomy('with something to undo');
+  await tap('.cart .slot:not(.none)');
+  await roomy('with something out of the wagon');
+  must(await p.locator('.cart .slot.pick').isVisible(), 'which can be put back');
+  await honest();
+  await tap('.page.tall #close');
+  await p.evaluate(`(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.goods); a.paint(); })()`);
+  await go(0.3);
+  await tap('#shop');
+  for (const n of [0, 3]) {
+    await p.locator('.ware').nth(n).tap();
+    await go(0.3);
+    await roomy(`the shop, ware ${n + 1}`);
+  }
+  await tap('#tabsell');
+  await p.evaluate(`document.querySelector('.team').scrollTop = 0`);
+  await tap('.cart .slot:not(.none)');
+  await roomy('selling');
+  await tap('.page.tall #close, .page:has(#tabsell) #close');
+}
+must(pressed, 'the button was there on one of these screens');
 await reshape(p, w, h);
+// what is sold in a pile still says what one of them brings
+const piled = upTo('c23');
+piled.co.convoy = ['steelsword', 'steelsword', 'steelsword', 'steellance'].map((id) => ({ id, uses: ITEMS[id]!.uses }));
+await begin2(piled);
+await p.evaluate(`(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.goods); a.paint(); })()`);
+await go(0.3);
+await tap('#shop');
+await tap('#tabsell');
+must(/^[\d,]+ ×3$/.test((await text('.team .cart [data-item=steelsword] b')).trim()), 'a pile says what one of them brings, and how many there are');
+await tap('.page.tall #close, .page:has(#tabsell) #close');
+// how much stronger the foes are goes by the company as it is now, also after a visit to its page (somebody can be promoted there)
+await p.evaluate(
+  `(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.battle === 'c23'); a.paint(); __bn.game.g.co.even = undefined; })()`,
+);
+await go(0.3);
+const grow = (n: number) => p.evaluate(`(() => { for (const u of __bn.game.g.co.units) u.stats.skl += ${n}; })()`),
+  stronger = async () => Number(/(\d+) more health/.exec((await p.locator('.ahead').count()) ? await text('.ahead') : '')?.[1] ?? 0);
+await tap('#march');
+must(await until(`!!document.querySelector('.crowd')`), 'the page before a battle');
+const before = await stronger();
+await tap('#pcompany');
+await grow(60);
+await tap('.page:last-of-type #close');
+await go(0.4);
+must((await stronger()) > before, `the foes on the page grow with the company (${before} to ${await stronger()} more health)`);
+await grow(-60);
+await tap('#close');
 await begin2(upTo('c25'));
 // a battle that counts the company itself: nobody can make it shorter by leaving places empty
 await p.evaluate(`(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.battle === 'c25'); a.paint(); })()`);

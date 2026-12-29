@@ -32,10 +32,11 @@ export function onField(b: Battle, members: string[]) {
 }
 /**
  * The lines that are left for these people. `if hob` ... `else` ... `fi` holds what only makes sense when somebody is along (`if hob|edda`: one of them is enough, `if hob&edda`: both, `if all`: nobody has been lost),
- * and `hob|edda|tamsin(sad): text` is said by the first of them who can.
+ * and `hob|edda|tamsin(sad): text` is said by the first of them who is there; `isaura!|garrick` also by her if she never came along, because she is there on her own account.
  */
 const holds = (what: string, who: Company) =>
   what === 'all' ? !who.gone.size : what.includes('&') ? what.split('&').every((q) => who.here.has(q)) : what.split('|').some((q) => who.here.has(q));
+const bare = (q: string) => q.replace('!', '');
 export function linesFor(text: string, who: Company = company): string[] {
   const out: string[] = [];
   let blind = 0;
@@ -55,8 +56,14 @@ export function linesFor(text: string, who: Company = company): string[] {
       continue;
     }
     if (blind) continue;
-    const said = /^([\w|]+)((?:\(\w+\))?: .*)$/.exec(l),
-      first = (ids: string) => ids.split('|').find((q) => !who.gone.has(q));
+    const said = /^([\w|!]+)((?:\(\w+\))?: .*)$/.exec(l),
+      // whoever never came along isn't `gone`, and somebody who comes along in this very scene isn't here yet: so whoever is certainly there goes first, and people of the towns always are
+      first = (ids: string) => {
+        const can = ids.split('|').filter((q) => !who.gone.has(bare(q))),
+          sure = (q: string) => who.here.has(bare(q)) || !CAST[bare(q)] || (q.endsWith('!') && who.here.has(`new:${bare(q)}`)),
+          id = can.find(sure) ?? can[0];
+        return id && bare(id);
+      };
     if (said) {
       const id = first(said[1]!);
       if (id) out.push(id + said[2]!);

@@ -264,6 +264,7 @@ export function suppliesPage(app: App, o: Supplies) {
       }
       if (full1.length <= 10) wide = false;
       body.classList.toggle('open', wide);
+      body.classList.toggle('inhand', !!held);
       const all =
         full1.length > 10
           ? el(
@@ -400,6 +401,10 @@ export function suppliesPage(app: App, o: Supplies) {
             ? [el('b', {}, weaponFacts(u, c)), el('br'), i.text]
             : i.text,
       ),
+      // (a guest's own things are only lent, whoever carries them)
+      c.of && o.battle
+        ? el('p', 'lent', `It belongs to ${o.battle.units.find((q) => q.id === c.of)?.name ?? 'a guest'}, who takes it home after the battle.`)
+        : '',
       keys.length ? el('div', 'keys', ...keys) : '',
     );
     inSight(at === 'wagon' ? cart : team);
@@ -647,7 +652,8 @@ export function shopPage(
     const price = (c: Carried, from: Carried[], n = 1, k = '') =>
       slot(c, {
         class: `${k} ${sold?.c === c ? 'pick ' : ''}${worth(c) ? '' : 'cant'}`,
-        n: n > 1 ? `×${n}` : worth(c) ? gold(worth(c)) : '–',
+        // (what one of them brings, and how many there are)
+        n: `${worth(c) ? gold(worth(c)) : '–'}${n > 1 ? ` ×${n}` : ''}`,
         on: () => {
           sfx('tap');
           said = '';
@@ -691,7 +697,7 @@ export function shopPage(
         'div',
         'held',
         el('div', 'line', itemIcon(c.id), el('b', {}, i.name), el('small', {}, i.uses > 1 ? `${c.uses} of ${i.uses} uses` : '')),
-        el('p', {}, w ? i.text : "The shop doesn't buy this."),
+        el('p', {}, w ? i.text : c.of ? 'This is only lent. It goes home with its owner after the battle.' : "The shop doesn't buy this."),
         w
           ? el(
               'div',

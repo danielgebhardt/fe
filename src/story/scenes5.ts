@@ -47,7 +47,7 @@ right tamsin
 emeric: This is Provost Kerr's copy of the wall in the tomb. And this is what you told me, that evening on the shore. I've finally put them side by side.
 emeric: "The last word it heard, it keeps." That's where hers stops. In the middle of the line. She signed it there.
 tamsin: And how does mine go on?
-emeric(sad): "And made whole, it will say it again." Straight away. To everybody who's bound, wherever they are.
+emeric(sad): "And made whole, it will say it again." Right away. To everybody who's bound, wherever they are.
 tamsin: ...Stay with me.
 emeric: The regent thinks that a whole banner needs nobody and leaves people as they are. It wouldn't, Tamsin. They'd all sit down.
 tamsin: So we never let him have the strip.
@@ -136,7 +136,7 @@ nia: I know somebody's name, too.
 bg bridge city mist
 song keep
 > Calloway, at sunrise. Three white bridges go across to the island, and at the far end of them stand the Sworn. They stand all the way up the hill.
-left isaura|garrick
+left isaura!|garrick
 right tamsin
 if isaura
 isaura: I have guarded these bridges for six years. The order says that nobody who carries a weapon is to be let across.
@@ -154,8 +154,8 @@ isaura: Nobody has ever asked. It says nothing about that. ...I left it out, I t
 else
 garrick: It says nothing about that. ...I think that she left it out. She must have been in a good mood.
 fi
-isaura|garrick: Those who were taken in towns and villages will only stand there.
-isaura|garrick: But the guards behind them come from Calloway, and their captains have orders of their own.
+isaura!|garrick: Those who were taken in towns and villages will only stand there.
+isaura!|garrick: But the guards behind them come from Calloway, and their captains have orders of their own.
 left edda
 right tamsin
 edda: So we get everybody across, and keep the guards busy.
@@ -283,8 +283,8 @@ song night
 left lucan
 right tamsin
 lucan: The city's ours, I think. I've been given the keys of a bank. I don't know what I'm supposed to do with them.
-left isaura|garrick
-isaura|garrick: That window belongs to the king. He is supposed to be asleep at eight.
+left isaura!|garrick
+isaura!|garrick: That window belongs to the king. He is supposed to be asleep at eight.
 tamsin: He's awake.
 if isaura|new:isaura
 isaura: Yes. He always is. I never wrote that in a report.
@@ -297,11 +297,11 @@ fi
 bg : city night
 song keep
 > At midnight they stand behind the palace kitchens. The door is open. The cook has put a stone in it, and has gone home.
-left isaura|garrick
+left isaura!|garrick
 right tamsin
-isaura|garrick: Osric is ten. His parents died when he was four. Aldous Veyne has read to him every evening since then. He does all of the voices.
+isaura!|garrick: Osric is ten. His parents died when he was four. Aldous Veyne has read to him every evening since then. He does all of the voices.
 tamsin: What did they tell him?
-isaura|garrick: That everybody is very busy. His friends came to play on Sundays, and then their parents swore, and they swore, and nobody came any more.
+isaura!|garrick: That everybody is very busy. His friends came to play on Sundays, and then their parents swore, and they swore, and nobody came any more.
 if isaura|new:isaura
 isaura(sad): He asked me about it once. I said that I would look into it.
 left edda
@@ -407,13 +407,13 @@ thrale: He has had himself carried into the hall. He said that he had an appoint
 osric: Mr. Thrale? Is he afraid?
 thrale(sad): ...I couldn't say, Your Majesty. He asked me what day it was, and I told him. He said, "Ah."
 > The chamberlain gives the lamp to the boy. He has never let anybody carry one before.
-left isaura|garrick
+left isaura!|garrick
 right tamsin
-isaura|garrick: Sir Anselm Roake is in there. He was the first to swear, of all of them. Nobody made him do it. He had asked if he might.
+isaura!|garrick: Sir Anselm Roake is in there. He was the first to swear, of all of them. Nobody made him do it. He had asked if he might.
 tamsin(shock): He *asked?*
-isaura|garrick: He had not slept since the war. He sleeps very well now. He would do anything so that it stays like that.
-isaura|garrick: There is an order in the regent's desk, in case he can't speak any more.
-isaura|garrick: "The two pieces have to come together before I die." Roake knows it by heart.
+isaura!|garrick: He had not slept since the war. He sleeps very well now. He would do anything so that it stays like that.
+isaura!|garrick: There is an order in the regent's desk, in case he can't speak any more.
+isaura!|garrick: "The two pieces have to come together before I die." Roake knows it by heart.
 left emeric
 right tamsin
 emeric: If he dies before we're with him, Tamsin, they all sit down. If Roake gets the strip to the banner, they all sit down.
@@ -468,7 +468,7 @@ tamsin: We only need time. You don't have to do anything. Just breathe.
 tamsin: I'll sit with you. Now I will.
 > She pulls up a stool. It is much too low, and it wobbles. He looks at her for a while, as if she had told him a number that he didn't know.
 veyne: ...Until the morning, perhaps. If somebody reads to me. I've always done all the reading.
-veyne: Please tell Sir Anselm... that he needn't...
+veyne: Please tell Sir Anselm... that he doesn't have to...
 > He has no more breath for the rest of it.
 black
 bg i palace hall
@@ -477,7 +477,7 @@ left roake
 right tamsin
 > Roake has seen that the regent wants to say something. He has come closer to hear it. And then he has stopped, two steps away.
 roake: He's trying to give me an order.
-tamsin: He's telling you that you needn't do it any more!
+tamsin: He's telling you that you don't have to do it any more!
 roake: I can't hear it. I'm sorry. I'd rather not hear it.
 > There is something over his arm. It looks like an old blanket. It is very large, and very gray.
 roake(sad): You're all so tired. Look at you. It will be so quiet.
@@ -653,7 +653,7 @@ left garrick|perpetua
 if garrick
 garrick: I am standing, my lady. I've stood here for twelve years.
 garrick: I only want to tell you that two thousand people ran across your field this fall. It was the best thing that I ever saw.
-garrick(sad): You needn't call any more. Ned has turned around. He was on his way to you.
+garrick(sad): You don't have to call any more. Ned has turned around. He was on his way to you.
 else
 perpetua: I know, Rosamund. You told me. I've never said a word about it, and I won't now. ...It's all right, girl. You may sit down.
 fi

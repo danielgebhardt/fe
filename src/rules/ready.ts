@@ -7,10 +7,11 @@ import type { Carried, Unit } from './types.ts';
 const tool = (c: Carried) => isWeapon(item(c)) || item(c).kind === 'staff';
 const FEW = { weapon: 6, staff: 3 };
 const uses = (l: Carried[]) => l.reduce((n, c) => n + (item(c).lasting ? 999 : c.uses), 0);
-const left = (u: Unit, l: Carried[]) => {
+const left = (u: Unit, l: Carried[], rule?: Rule) => {
   const n = uses(l),
     what = l.length > 1 ? (item(l[0]!).kind === 'staff' ? 'staves have' : 'weapons have') : `${item(l[0]!).name} has`;
-  return `${u.name}'s ${what} ${n} ${n === 1 ? 'use' : 'uses'} left.`;
+  // (in the tower everything comes back as it was, but until then it can break like anywhere else)
+  return `${u.name}'s ${what} ${n} ${n === 1 ? 'use' : 'uses'} left.${rule ? ` ${l.length > 1 ? 'They' : 'It'} can break up there.` : ''}`;
 };
 /** what is wrong, in a sentence; nothing if they are ready */
 export const worry = (u: Unit, rule?: Rule): string | null => worries(u, rule)[0] ?? null;
@@ -29,10 +30,9 @@ export function worries(u: Unit, rule?: Rule): string[] {
     ];
   const w = l.filter((c) => isWeapon(item(c))),
     s = l.filter((c) => item(c).kind === 'staff');
-  if (rule) return []; // nothing is used up in the tower
   const out: string[] = [];
-  if (w.length && uses(w) <= FEW.weapon) out.push(left(u, w));
-  if (s.length && uses(s) <= FEW.staff) out.push(left(u, s));
+  if (w.length && uses(w) <= FEW.weapon) out.push(left(u, w, rule));
+  if (s.length && uses(s) <= FEW.staff) out.push(left(u, s, rule));
   return out;
 }
 /** somebody can do without this in the middle of a battle: nothing they can use, or there is enough of the same sort (weapon or staff) besides that nobody would have to worry */

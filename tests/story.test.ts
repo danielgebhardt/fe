@@ -62,7 +62,7 @@ describe('scenes', () => {
         ...(BATTLES[q]!.events ?? []).map((e) => e.scene),
       ]);
     expect(later.length).toBeGreaterThan(20);
-    expect(later.filter((q) => q && /^(left |right )?([\w|]+\|)?crane\b/m.test(SCENES[q]!))).toEqual([]);
+    expect(later.filter((q) => q && /^(left |right )?([\w|!]+\|)?crane\b/m.test(SCENES[q]!))).toEqual([]);
   });
   for (const [id, text] of Object.entries(SCENES))
     it(`${id} reads well`, () => {
@@ -81,7 +81,7 @@ describe('scenes', () => {
           continue;
         }
         if (k === 'left' || k === 'right') {
-          expect(r[0]!.split('|').every(known), l).toBe(true);
+          expect(r[0]!.replaceAll('!', '').split('|').every(known), l).toBe(true);
           expect(r.length < 2 || MOODS.includes(r[1]!), l).toBe(true);
           continue;
         }
@@ -113,13 +113,13 @@ describe('scenes', () => {
           expect(STARS(l), l).toBe(true);
           continue;
         }
-        const m = /^([\w:|]+)(?:\((\w+)\))?: (.*)$/.exec(l);
+        const m = /^([\w:|!]+)(?:\((\w+)\))?: (.*)$/.exec(l);
         expect(m, l).toBeTruthy();
-        expect(m![1]!.split('|').every(known), l).toBe(true);
+        expect(m![1]!.replaceAll('!', '').split('|').every(known), l).toBe(true);
         if (m![2]) expect(MOODS.includes(m![2]), l).toBe(true);
         expect(m![3]!.length, `${l} (${m![3]!.length})`).toBeLessThan(SAID);
         expect(STARS(m![3]!), l).toBe(true);
-        for (const q of m![1]!.split('|')) expect(nameOf(q)).not.toBe(q);
+        for (const q of m![1]!.replaceAll('!', '').split('|')) expect(nameOf(q)).not.toBe(q);
       }
       expect(open).toBe(0);
     });

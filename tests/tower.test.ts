@@ -6,10 +6,11 @@ import { coming, shift } from '../src/rules/ground.ts';
 import { lookOf } from '../src/story/looks.ts';
 import { hero, start } from '../src/rules/setup.ts';
 import { brings, useful } from '../src/rules/tower.ts';
-import type { Unit } from '../src/rules/types.ts';
+import type { Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { FLOORS } from '../src/story/tower.ts';
 import { PLACES, byBattle } from '../src/story/route.ts';
+import { battle, KIND } from '../tools/person.ts';
 import { play } from './sim.ts';
 const WAY = ['p0', 'c1', 'c2', 'c3', 's2', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'],
   HIGH = [...WAY, 'c10', 'c11', 'c12', 'c13', 'c14', 'c15'],
@@ -72,8 +73,10 @@ describe('the tower', () => {
         before = new Map(g.co.units.map((u) => [u.id, JSON.stringify(u.items)])),
         wagon = JSON.stringify(g.co.convoy),
         gold = g.co.gold;
-      let r = play(d.id, structuredClone(g.co), 7);
-      for (let seed = 8; !r.won && seed < 27; seed++) r = play(d.id, structuredClone(g.co), seed);
+      // (the simple player hardly ever wins the ninth floor: one that thinks a little tries as well)
+      let r: { won: boolean; b: Battle } = play(d.id, structuredClone(g.co), 7);
+      for (let seed = 8; !r.won && seed < 27; seed++)
+        r = seed % 2 ? play(d.id, structuredClone(g.co), seed) : battle(d.id, structuredClone(g.co), KIND.careful!, seed);
       expect(r.won).toBe(true);
       expect(repair({ ...g, battle: structuredClone(r.b) }, 1)!.battle?.id).toBe(d.id);
       for (const u of r.b.units) if (u.side === 'player' && !u.lead && u.id === 'edda') u.hp = 0;

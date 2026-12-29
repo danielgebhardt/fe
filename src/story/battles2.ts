@@ -288,7 +288,7 @@ const s6: Def = {
     '16,15': {
       text: ["You want the hut up north from here, behind the reeds. Everybody knows that. It's just that nobody asked *nicely*."],
       as: 'f0',
-      item: 'antitoxin',
+      item: 'vulnerary',
     },
   },
   talks: [

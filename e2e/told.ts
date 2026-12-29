@@ -78,6 +78,7 @@ async function told(
   /** the news on the map begin again from the first line, nothing else does */ anew: boolean,
   free: string,
   look?: () => Promise<void>,
+  /** the last one, which nothing may leave out */ last = '',
 ): Promise<string[]> {
   const all: string[] = [];
   await open();
@@ -85,10 +86,11 @@ async function told(
     let t = await next(free);
     if (!t) return all;
     // (among the many last pages it is enough to close some)
-    if (shut && (all.length < 5 || all.length % 7 === 0)) {
+    if (shut && (all.length < 5 || all.length % 7 === 0 || t === last)) {
       await open();
       let again = await next(free);
-      for (; anew && again !== t && all.includes(again); again = await next(free)) await on();
+      // (the news begin again from the first line, the last pages go on where they were)
+      for (; anew && again !== t && all.includes(again) && !(await p.locator('.page.after').count()); again = await next(free)) await on();
       if (again !== t) throw new Error(`NOT: closed at "${t}", the game goes on with "${again || 'nothing'}"`);
       t = again;
     }
@@ -102,7 +104,7 @@ const twice = async (g: Game, free: string, what: string, taught: string[] = [],
   await put(g, taught);
   const one = await told(false, anew, free, look);
   await put(g, taught);
-  const two = await told(true, anew, free);
+  const two = await told(true, anew, free, undefined, one.at(-1));
   must(one.length > 0 && JSON.stringify(one) === JSON.stringify(two), `${what}: ${one.length} told, the same when the game is closed at each of them`);
   return one;
 };
@@ -134,10 +136,45 @@ for (const [id, kind] of [
 must(aid && gave, 'both kinds of notices came up');
 
 // 2. the map: the news of a battle, and nothing to tap before they are over
-const map: Game = { ...trial(WHOLE.slice(0, WHOLE.indexOf('c14'))), next: undefined, news: { id: 'c13' } };
+const map: Game = { ...trial(WHOLE.slice(0, WHOLE.indexOf('c14'))), next: undefined, news: { id: 'c13', practiced: [['edda', 9]] } };
 await twice(map, '#company', 'the news after a battle', ['wear', 'friends', 'steep'], async () =>
   must(!(await p.locator('#march, #company, #shop').count()), 'nothing on the map can be tapped yet'),
 );
+
+// a floor of the tower that is fought again: only who has practiced is told, in one text as wide as the notice, also with many names on a small phone
+for (const [sw, sh] of [
+  [w, h],
+  [320, 484],
+] as const) {
+  await p.setViewportSize({ width: sw, height: sh });
+  const all = trial(WHOLE.slice(0, WHOLE.indexOf('c22'))),
+    many = all.co.units.slice(-17).map((u) => [u.id, 12] as [string, number]);
+  must(many.length === 17, 'seventeen people have practiced');
+  const l = await twice(
+    { ...all, next: undefined, news: { id: 't1', again: true, practiced: many } },
+    '#company',
+    `${sw}x${sh}, a floor again`,
+    ['wear', 'friends', 'steep'],
+    async () => {
+      const r = await p.evaluate(() => {
+        const box = document.querySelector('.notice')!.getBoundingClientRect(),
+          t = document.querySelector('.notice span')!,
+          range = document.createRange();
+        range.selectNodeContents(t);
+        const q = range.getBoundingClientRect();
+        return {
+          in: box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth,
+          share: q.width / box.width,
+          kids: t.children.length,
+          high: Math.round(box.height),
+        };
+      });
+      must(r.in && r.share > 0.75 && !r.kids, `all of them stand in one text (${r.high} pixels high)`);
+    },
+  );
+  must(l.length === 1 && l[0]!.includes('practiced'), 'and nothing else is told, since nothing else was earned');
+}
+await p.setViewportSize({ width: w, height: h });
 
 // 3. the last pages go on where they were left
 const end: Game = { ...trial(WHOLE), next: undefined, news: { id: LAST } };

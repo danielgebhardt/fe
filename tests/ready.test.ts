@@ -70,7 +70,12 @@ describe('who comes along', () => {
     hob.level = 3;
     hob.exp = 40;
     const was = { ...hob.stats };
-    catchUp(h, new Set(['tamsin', 'garrick']), start('c1', h.co, null));
+    const b = start('c1', h.co, null),
+      went = new Set(['tamsin', 'garrick']);
+    catchUp(h, went, b);
+    expect(rank(hob)).toBe(5); // (two levels a battle at the most)
+    catchUp(h, went, b);
+    catchUp(h, went, b);
     expect(rank(hob)).toBe(7);
     expect(hob.exp).toBe(40);
     expect(hob.stats.hp).toBeGreaterThan(was.hp);

@@ -146,6 +146,36 @@ for (const [width, height] of [
   const fine = names > 100 && !cut.length && high > 0 && high < 30;
   if (!fine) bad++;
   console.log(fine ? 'ok' : 'NO', `${width}: ${names} names of foes in the forecast`, cut.join(', '), `the turn is ${high} high`);
+  // the small card of everybody who can stand on a field: the level is there, whatever the class is called; and a bowl says what it is good for where it stands
+  const [many, short, bowls] = (await p.evaluate(`(async () => {
+    const [{ unitCard, groundCard }, S, { BATTLES }] = await Promise.all(['/src/ui/cards.ts', '/src/rules/setup.ts', '/src/story/battles.ts'].map((q) => import(q)));
+    const dock = document.querySelector('.dock'), short = [], bowls = {};
+    let n = 0;
+    for (const id of Object.keys(BATTLES)) {
+      const b = S.start(id, { units: [S.hero('tamsin')], convoy: [], gold: 0, bonds: {}, ranks: {}, casual: true }, null, 1);
+      for (const f of Object.values(BATTLES[id].foes)) {
+        const u = S.foe(f, 0, 0, 'q');
+        dock.replaceChildren(unitCard(u, { b }));
+        const l = dock.querySelector('.lv');
+        if (dock.querySelector('.thing')) continue;
+        n++;
+        const r = l?.getBoundingClientRect(), card = dock.querySelector('.card').getBoundingClientRect(), name = dock.querySelector('.name');
+        if (!l || l.textContent !== 'Lv ' + u.level || l.scrollWidth > l.clientWidth || r.right > card.right || r.right > innerWidth || name.scrollWidth > name.clientWidth + 1) short.push(id + ' ' + u.name);
+      }
+      b.rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === 'U') bowls[id] = groundCard(b, x, y).textContent; }));
+    }
+    return [n, short, bowls];
+  })()`)) as [number, string[], Record<string, string>];
+  const wrong = Object.entries(bowls).filter(([id, t]) => /lights/.test(t) !== !!BATTLES[id]!.dark || /warm/.test(t) !== !!BATTLES[id]!.cold);
+  const good = many > 200 && !short.length && Object.keys(bowls).length > 2 && !wrong.length;
+  if (!good) bad++;
+  console.log(
+    good ? 'ok' : 'NO',
+    `${width}: ${many} small cards with their level`,
+    short.join(', '),
+    `${Object.keys(bowls).length} battles with bowls`,
+    wrong.join(' | '),
+  );
 }
 await b.close();
 if (bad) process.exit(1);
