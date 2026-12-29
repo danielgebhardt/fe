@@ -272,8 +272,8 @@ right tamsin
 finch: So. That lock took me nine breaths. I'm a bit ashamed. It should have been five.
 tamsin(glad): Finch, I take back everything I said about the pie you stole.
 finch: What did you say about the pie?
-finch: Never mind. Look, this was hanging next to the keys. It's what he pays his guards, with all their contracts in the back.
-tamsin: ...Not on the last page, it isn't.
+finch: Never mind. Look, this book was hanging next to the keys. It's what the baron pays his guards, with all their contracts.
+tamsin: ...And on the last page it says that he doesn't have to pay them at all.
 left garrick
 garrick: There are forty people down here, my lady. Farmers, a priest, half a garrison. None of them wanted to swear.
 tamsin: Then we take them out through the front door. And I want to read that letter.
@@ -538,7 +538,7 @@ left edda
 edda: There are archers in front of the bridge, and riders on the fields to both sides. I heard wings behind the hills, too. This is the biggest one yet.
 right tamsin
 tamsin: Then we stay together, and we go one step at a time. Slowly. Let them come to us.
-edda: That sounded just like him.
+edda: That sounded just like Garrick.
 tamsin(sad): ...I know.
 `,
   c6c: `
@@ -611,13 +611,14 @@ tamsin: Who holds the gate?
 lucan: Captain Strand. She taught me to sail when I was six. She'll have sworn by now. They all have.
 left edda
 edda: There's nobody behind us yet.
-tamsin: He said an hour.
+tamsin: Garrick said he would give us an hour.
 edda: He also said he couldn't be slow about it. And he was talking slowly, Tamsin. Garrick never talks slowly.
-tamsin(shock): ...He was giving us time. Even that one sentence.
+tamsin(shock): ...He was giving us time. He even talked slowly to give us time.
 left emeric
-emeric: He can choose the words, as long as they do what the order says. He can choose the pace, if nobody named one. It must cost him a great deal.
+emeric: He has to obey the order. But he can choose his words, and he can choose how fast he goes if nobody told him.
+emeric: It must cost him a great deal.
 right finch
-finch: What happens if we fight him?
+finch: What happens if we fight Garrick?
 emeric(shut): He'll be told to win. And he'll do it. I have seen them walk on with... No. Please don't fight him.
 left tamsin
 tamsin: Nobody fights him. We walk. If he gets close, somebody stands in his way, and the rest of us keep walking.
@@ -716,10 +717,10 @@ else
 fi
 left edda
 right tamsin
-edda: He stopped. Look. He's standing at the last milestone, and he isn't coming any farther.
+edda: Garrick has stopped. Look. He's standing at the last milestone, and he isn't coming any farther.
 tamsin(shock): Why not?
 left emeric
-emeric: What did she order, exactly? "Go down the road and get it." I believe this is... the end of the road.
+emeric: What did General Crane order, exactly? "Go down the road and get it." I believe this is... the end of the road.
 > Far away, a man in a navy cape stands beside a white stone. After a while he raises one hand to his collar, and straightens it.
 tamsin(sad): ...
 edda: That clever old man.
@@ -863,7 +864,7 @@ nia: Again.
 fi
 left rhosyn
 right tamsin
-rhosyn(shut): The ships are leaving. All three of them, with every sail they have. They aren't even looking at us.
+rhosyn(shut): The regent's ships are leaving. All three of them, with every sail they have. They aren't even looking at us.
 if saw:boss
 rhosyn: They had to carry the commodore below. He was still telling somebody what to write down.
 fi
@@ -1110,7 +1111,7 @@ song road
 > A cliff above the coast road, white with old feathers. High up on the rocks somebody is screaming, and doesn't seem to mean it.
 left signe
 right tamsin
-signe(glad): That's them! They learn to fly here, every summer. Third ledge from the left. That's where he hatched, in my hat.
+signe(glad): Those are the young gryphons! They learn to fly here, every summer. Third ledge from the left. That's where Butter hatched, in my hat.
 tamsin: In your hat?
 signe: It was a bet. I was supposed to climb up and come back with an egg. I came back with Butter, so I lost.
 left edda
@@ -1152,7 +1153,7 @@ fi
 if signe
 left signe
 right tamsin
-signe(glad): He learned it like that, too. He fell off the stable roof for a week.
+signe(glad): Butter learned to fly like that, too. He fell off the stable roof for a week.
 > A very big, very old gryphon lands next to Butter. She looks at the saddle, and at the braids in his feathers, and for a long time at his belly.
 signe(shock): Oh. That's her. That's his mother. Butter, sit up straight!
 tamsin: What is she doing?
@@ -1162,7 +1163,7 @@ signe(sad): ...I always thought she would want him back.
 tamsin: What would you have done?
 signe: I don't know. Asked him, I guess. He isn't tied to anything. I never could get him to wear a rope.
 tamsin: And he stays?
-signe(glad): It's the butter. I've never told him other people have it, too.
+signe(glad): It's the butter. I've never told him that other people have butter, too.
 else
 left edda
 right tamsin
@@ -1235,8 +1236,8 @@ linnet: Wren.
 wren(shock): No. No, no. Not you. I had it all worked out, and you weren't in it.
 linnet: You sent thirty-six purses.
 wren: I don't know what you're talking about.
-linnet: She never spent any of them. Not one coin. She says it's yours, for when you come home.
-wren(sad): ...It was for shoes. It was for the *little ones*. Do you know what I had to climb for that?
+linnet: Mother Perpetua never spent any of it. Not one coin. She says the money is yours, for when you come home.
+wren(sad): ...That money was for shoes. It was for the *little ones*. Do you know what I had to climb for it?
 linnet: I do. I'm still angry with you. I'm going to be angry with you for at least a week. But you'll have to be there for it.
 wren(sad): ...All right. A week.
 `,
@@ -1246,9 +1247,9 @@ song home
 > Two hours later, on the beach. Far away the guards of Lantern Quay are arresting a barrel.
 left wren
 right perpetua
-wren(sad): Mother Perpetua. I, um. I took the window.
+wren(sad): Mother Perpetua. I, um. I left by the window.
 perpetua: I noticed the draft.
-wren: You should have spent it. All of it was for you.
+wren: You should have spent the money. All of it was for you.
 perpetua: I raised a hundred and nine children on turnips, dear. I didn't need money. I needed to know you weren't dead.
 perpetua: So once a month I looked at the knot, and put it in the flour, and had a good evening.
 wren(sad): ...
