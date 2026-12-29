@@ -52,18 +52,21 @@ async function open(seed: number): Promise<{ p: Page; errors: string[] }> {
   return { p, errors };
 }
 /** opens this kept game as somebody does who comes back to it, and plays on */
-async function goOn(p: Page, { text, tries, rounds }: Kept, until: string): Promise<Run> {
+async function goOn(p: Page, { text, set, tries, rounds }: Kept, until: string): Promise<Run> {
   await p.evaluate(
-    ([k, key, t, n, m]) => {
+    ([k, key, t, n, m, set]) => {
       // the page that is left keeps its own game once more, and that must not be written over this one
       (window as never as { __bn: { game: { g: unknown } } }).__bn.game.g = null;
       for (const q of Object.keys(localStorage)) if (!q.includes('.settings.')) localStorage.removeItem(q);
       localStorage.setItem(k!, t!);
+      // what the player has set stands beside the game, as it was at that moment (in which order the company is listed)
+      if (set) localStorage.setItem(`${key}.settings.v1`, set);
+      else localStorage.removeItem(`${key}.settings.v1`);
       localStorage.setItem(`${key}.stamp.1.v1`, String((JSON.parse(t!) as { saved: number }).saved));
       localStorage.setItem('whim.tries', n!);
       localStorage.setItem('whim.rounds', m!);
     },
-    [SAVE, KEY, text, String(tries), String(rounds)],
+    [SAVE, KEY, text, String(tries), String(rounds), set ?? ''],
   );
   await p.reload();
   await p.waitForFunction('window.__bn?.ready');
