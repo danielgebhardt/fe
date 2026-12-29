@@ -361,6 +361,7 @@ export function suppliesPage(app: App, o: Supplies) {
         ...(wide
           ? sortKeys(kinds, sort, (n) => {
               sort = n;
+              if (held && held.at === 'wagon' && !sorted(n, held.c)) held = null; // (nothing stays in hand that can't be seen any more)
               list.scrollTop = 0;
               paint();
             })
@@ -727,6 +728,7 @@ export function shopPage(
       kinds = all.map((q) => item(q[0]!).kind),
       turn = (n: string) => {
         sort = n;
+        if (sold?.from === purse.convoy && !sorted(n, sold.c)) sold = null; // (nothing can be sold that isn't in sight)
         paint();
       };
     if (all.length <= 10 || !all.some((q) => sorted(sort, q[0]!))) sort = 'all';

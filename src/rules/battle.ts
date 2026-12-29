@@ -696,9 +696,13 @@ export function earn(b: Battle, u: Unit, full: number): Earned {
     exp = u.level >= 20 ? Math.min(n, 100 - from) : n;
   }
   if (!stores(u) || n <= exp) return { exp, from, up };
-  const stored = Math.ceil((n - exp) * SETTLED); // (as much as she would learn in the second class; also what is left over from the blow that brought the last level)
-  u.stored = (u.stored ?? 0) + stored;
-  return { exp, from, up, stored };
+  return { exp, from, up, stored: putBy(u, n - exp) }; // (also what is left over from the blow that brought the last level)
+}
+/** what the lead has learned and can't use yet, as much as she would learn from it in the second class */
+export function putBy(u: Unit, n: number): number {
+  const stored = Math.ceil(n * SETTLED);
+  if (stored > 0) u.stored = (u.stored ?? 0) + stored;
+  return stored;
 }
 /** what was put aside comes back at once, a level at a time */
 export function unstore(u: Unit) {

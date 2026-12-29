@@ -642,11 +642,19 @@ rhosyn(angry): Thimble, no. Left. The other left.
 > A wyvern comes in low over the water, and stops right above the surf. Its rider looks down at the banner for a long time.
 rhosyn: I have orders to keep you on this side of the gate. That's what the paper says. It's a very clear paper.
 rhosyn(shut): ...I haven't slept in four days. So I'm going to sit here and read it again.
-edda|finch|hob|corbin|linnet|tamsin: Is she going to attack us?
+if edda|finch|hob|corbin|linnet
+edda|finch|hob|corbin|linnet: Is she going to attack us?
 if signe
 signe: With her reins hanging like that? She doesn't want to be here. Somebody should go over and talk to her.
 else
 lucan|emeric|wystan|magnus|nadira|tamsin: Not with her reins hanging like that. Somebody should go over and talk to her.
+fi
+else
+if signe|lucan|emeric|wystan|magnus|nadira
+signe|lucan|emeric|wystan|magnus|nadira: She won't attack us, not with her reins hanging like that. Somebody should go over and talk to her.
+else
+tamsin: She won't attack me, not with her reins hanging like that. I should go over and talk to her.
+fi
 fi
 `,
   c7t: `
