@@ -551,11 +551,12 @@ export function unlock(b: Battle, u: Unit, x: number, y: number): { got?: string
   const c = { id: got, uses: ITEMS[got]!.uses };
   if (!b.aside) return { got, sent: take(b, u, c) };
   b.convoy.push(c);
+  b.flags[`took:${x},${y}`] = true;
   return { got, sent: got };
 }
-/** a floor of the tower that has been won before: whatever was in its chests has been taken */
-export function emptied(b: Battle) {
-  for (const at of Object.keys(BATTLES[b.id]!.chests ?? {})) {
+/** a floor of the tower that has been won before: these chests have been opened then */
+export function emptied(b: Battle, chests: string[]) {
+  for (const at of chests) {
     const [x, y] = at.split(',').map(Number) as [number, number];
     setLetter(b, x, y, 'x');
     b.flags[`seen:${at}`] = true;

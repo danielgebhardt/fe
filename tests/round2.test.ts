@@ -8,7 +8,7 @@ import { rank } from '../src/rules/pace.ts';
 import { remedies, worry } from '../src/rules/ready.ts';
 import { carried, hero, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
-import { catchUp, enter, homecoming, repair, type Game } from '../src/game/save.ts';
+import { catchUp, enter, home, homecoming, repair, settled, type Game } from '../src/game/save.ts';
 import { FATES } from '../src/story/after.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
@@ -344,6 +344,94 @@ describe('catching up', () => {
       expect(most).toBeLessThanOrEqual(2);
     }
   });
+  it('takes whoever has not been promoted yet to level 20, wherever the others have been promoted', () => {
+    for (const along of [false, true])
+      for (const at of [10, 14, 20]) {
+        const { g, late, others } = with8(1, at);
+        Object.assign(late, { cls: hero(late.id).cls, level: at - 2, trained: undefined });
+        expect(CLASSES[late.cls]!.tier).toBe(1);
+        for (const u of g.co.units.slice(0, 8)) u.trained = at;
+        let still = 0;
+        for (let l = 1; l <= 20; l++) {
+          for (const u of g.co.units.slice(0, 8)) u.level = l;
+          const was = late.level;
+          catchUp(g, new Set([...others, ...(along ? [late.id] : [])]), { seed: l } as Battle);
+          still = late.level === was && was < 20 ? still + 1 : 0;
+          // (promoted at 14, the others themselves stand for less until their new class has caught up)
+          expect(still, `the others promoted at ${at}, now at ${l}`).toBeLessThanOrEqual(at === 14 ? 4 : 1);
+          // never more than the rule asks for, and the last two levels as soon as the others have learned enough for them
+          const far = Math.max(at, 10 + l) - 2;
+          const due = Math.min(20, far < 18 ? far : at + l - 2);
+          expect([due, Math.min(due, was + 2)]).toContain(late.level);
+        }
+      }
+  });
+  it('gives nobody more than two levels after one battle, however far behind they are', () => {
+    for (const tier of [1, 2])
+      for (const at of [10, 20])
+        for (const l of [1, 6, 12, 18]) {
+          const { g, late, others } = with8(l, at);
+          for (const u of g.co.units.slice(0, 8)) u.trained = at;
+          if (tier === 1) Object.assign(late, { cls: hero(late.id).cls, level: 1, trained: undefined });
+          for (let n = 0; n < 12; n++) {
+            const was = late.level;
+            catchUp(g, others, { seed: n } as Battle);
+            expect(late.level - was, `class ${tier}, the others at ${l} after ${at}`).toBeLessThanOrEqual(2);
+          }
+        }
+  });
+  it('is told after every battle, also on a floor of the tower that is fought again', () => {
+    /** one far behind the others, who are all in the battle */
+    const setup = (id: string) => {
+      const g = party(id, 'plain'),
+        b = start(id, g.co, null, 1, undefined, g.lost),
+        home = g.co.units.find((u) => !b.units.some((v) => v.id === u.id)) ?? g.co.units.find((u) => !u.lead)!;
+      for (const l of [g.co.units, b.units.filter((u) => u.side === 'player' && !u.guest)]) for (const u of l) if (u.id !== home.id) u.level = 20;
+      for (const l of [g.co.units, b.units]) for (const u of l) if (u.id === home.id) Object.assign(u, { cls: hero(u.id).cls, level: 3, trained: undefined });
+      return { g, b, id: home.id };
+    };
+    for (const id of ['c15', 's6', 't3']) {
+      const { g, b, id: who } = setup(id);
+      home(g, b);
+      expect(again(g).next!.practiced, id).toContainEqual([who, 5]);
+      settled(g, id);
+      expect(again(g).news!.practiced, id).toContainEqual([who, 5]);
+      expect(g.news!.again, id).toBeUndefined();
+    }
+    const { g, b, id: who } = setup('t3');
+    g.done.push('t3');
+    home(g, b);
+    expect(g.next).toBeUndefined();
+    expect(again(g).news).toEqual({ id: 't3', again: true, practiced: expect.arrayContaining([[who, 5]]) });
+    // and nothing is said if nobody has
+    const n = setup('t3');
+    n.g.done.push('t3');
+    for (const l of [n.g.co.units, n.b.units]) for (const u of l) if (u.id === n.id) u.level = 20;
+    home(n.g, n.b);
+    expect(n.g.news).toBeUndefined();
+  });
+  it('says nothing of a level that a promotion has just ended', () => {
+    let raised = 0;
+    for (const p of PLACES.filter((q) => q.raises)) {
+      const g = party(p.battle!, 'plain'),
+        u = g.co.units.find((q) => q.id === p.raises)!;
+      Object.assign(u, { cls: hero(u.id).cls, level: 12, trained: undefined });
+      g.next = {
+        id: p.battle!,
+        part: 'after',
+        picked: null,
+        practiced: [
+          [u.id, 12],
+          ['edda', 9],
+        ],
+      };
+      settled(g, p.battle!);
+      expect(g.news!.raised).toBe(u.id);
+      expect(g.news!.practiced).toEqual([['edda', 9]]);
+      raised++;
+    }
+    expect(raised).toBeGreaterThan(0);
+  });
   it('never takes anybody past those who fight', () => {
     for (const at of [10, 14, 20])
       for (const l of [1, 5, 9, 12, 16]) {
@@ -384,8 +472,24 @@ describe('a chest in the tower', () => {
         const g = party(d.id, 'plain'),
           first = enter(g, d.id, null, 1);
         expect(letter(first, x, y)).toBe('X');
-        g.done.push(d.id);
-        const b = enter(g, d.id, null, 1);
+        // won without a look into it: it is still there, however often that happens
+        for (let n = 0; n < 2; n++) {
+          home(g, enter(g, d.id, null, 1));
+          if (g.next) settled(g, d.id);
+          expect(g.done).toContain(d.id);
+          expect(letter(enter(again(g), d.id, null, 1), x, y)).toBe('X');
+        }
+        const next = enter(g, d.id, null, 1),
+          had = elixirs(g, id);
+        unlock(
+          next,
+          next.units.find((q) => q.side === 'player')!,
+          x,
+          y,
+        );
+        home(g, next);
+        expect(elixirs(g, id)).toBe(had + 1);
+        const b = enter(again(g), d.id, null, 1);
         expect(letter(b, x, y)).toBe('x');
         expect([...seen(b)]).toContain(at);
       });

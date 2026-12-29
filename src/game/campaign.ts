@@ -11,18 +11,16 @@ import {
   erase,
   fresh,
   enter,
-  homecoming,
+  home,
   keep,
   load,
   mended,
-  newcomers,
   welcome,
   newest,
-  part,
-  raise,
   raw,
   reunited,
   settle,
+  settled,
   SLOTS,
   told,
   type Game,
@@ -32,10 +30,9 @@ import { recall } from './said.ts';
 import { afterPages } from '../ui/after.ts';
 import { recapPage } from '../ui/help.ts';
 import { atHome } from '../story/script.ts';
-import { whyLost, witnessed } from '../rules/battle.ts';
-import { list } from '../rules/words.ts';
+import { whyLost } from '../rules/battle.ts';
 import { ITEMS } from '../rules/data.ts';
-import { carried, hero } from '../rules/setup.ts';
+import { hero } from '../rules/setup.ts';
 import { BATTLES } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
 import type { Battle } from '../rules/types.ts';
@@ -350,16 +347,11 @@ export class Campaign {
           if ((await this.battle(g, false, picked)) === 'title') return;
           continue;
         }
-        if (g.done.includes(id)) {
-          g.next = undefined;
-          g.at = p.id;
-          keep(g);
-          continue;
-        } // a floor of the tower, fought again
         // (the country changes with the season: it is worked out while the scene is told)
         if (season([...g.done, id]) !== season(g.done)) expectCountry(this.app, [...g.done, id]);
         if (d.after) await talk(this.app, d.after);
-        await this.settle(g, id);
+        settled(g, id);
+        keep(g);
         continue;
       }
       this.tell(g);
@@ -382,28 +374,6 @@ export class Campaign {
       if (way === 'title') return;
     }
   }
-  /** the end of a chapter: who leaves, what was earned */
-  private async settle(g: Game, id: string) {
-    const p = byBattle(id),
-      practiced = g.next?.practiced;
-    let came = welcome(g, newcomers(g, id)).at(-1);
-    for (const h of p.leaves ?? []) {
-      const i = g.co.units.findIndex((u) => u.id === h);
-      if (i >= 0) {
-        g.co.convoy.push(...g.co.units[i]!.items);
-        g.co.units.splice(i, 1);
-      }
-    }
-    const gone = part(g, p);
-    g.next = undefined;
-    if (p.at) g.at = p.id;
-    const raised = raise(g, p),
-      ring = p.raises && !raised && g.co.units.some((u) => u.id === p.raises) ? 'powerring' : undefined;
-    if (ring) g.co.convoy.push(carried(ring)); // a crest did it before, and nothing may be lost by that
-    if (!g.done.includes(id)) g.done.push(id);
-    g.news = { id, came, ...(gone.length && { gone }), ...(raised && { raised }), ...(ring && { ring }), ...(practiced && { practiced }) };
-    keep(g);
-  }
   /** the game was closed for hours: the story so far comes first */
   private away = false;
   /** the scene before this battle has been seen a moment ago, and the player only went back to bring other people */
@@ -422,12 +392,12 @@ export class Campaign {
   }
   /** what a battle has brought, one notice after the other */
   private async earned(g: Game) {
-    const { id, came, gone: off, raised, ring, practiced } = g.news!;
+    const { id, came, gone: off, raised, ring, practiced, again } = g.news!;
     const d = BATTLES[id]!,
       p = byBattle(id);
-    if (d.gold) await notice(this.app, `The company earned ${d.gold.toLocaleString('en-US')} gold.`);
-    if (d.prize) await notice(this.app, [itemIcon(d.prize.item), d.prize.text]);
-    if (d.extra && g.seen.includes(`all:${id}`)) await notice(this.app, d.extra.text);
+    if (d.gold && !again) await notice(this.app, `The company earned ${d.gold.toLocaleString('en-US')} gold.`);
+    if (d.prize && !again) await notice(this.app, [itemIcon(d.prize.item), d.prize.text]);
+    if (d.extra && !again && g.seen.includes(`all:${id}`)) await notice(this.app, d.extra.text);
     if (came) await notice(this.app, `${nameOf(came)} is with the company now.`);
     if (off?.length) {
       const names = off.map(nameOf);
@@ -451,15 +421,14 @@ export class Campaign {
         itemIcon(ring),
         `${nameOf(p.raises!)} has been riding for a while already, so the company gives her a ${ITEMS[ring]!.name} instead. It's in the wagon now.`,
       ]);
-    const gone = (p.leaves ?? []).filter((h) => CAST[h]);
+    const gone = again ? [] : (p.leaves ?? []).filter((h) => CAST[h]);
     for (const h of gone) await notice(this.app, `${nameOf(h)} is no longer with the company. The things they carried are in the wagon.`);
-    const now = (practiced ?? []).filter(([h]) => h !== raised && g.co.units.some((u) => u.id === h));
-    if (now.length)
-      await notice(this.app, [
-        el('p', {}, 'Whoever is far behind the others has practiced:'),
-        el('p', {}, `${list(now.map(([h, l]) => `${nameOf(h)} is at level ${l}`))} now.`),
-      ]);
-    if (p.goods && p.battle) await notice(this.app, `The shops of ${place(p.id).name} are open to you now.`);
+    if (practiced)
+      await notice(
+        this.app,
+        `Whoever is far behind the others has practiced. ${practiced.length > 1 ? 'New levels' : 'New level'}: ${practiced.map(([h, l]) => `${nameOf(h)} ${l}`).join(', ')}.`,
+      );
+    if (p.goods && p.battle && !again) await notice(this.app, `The shops of ${place(p.id).name} are open to you now.`);
   }
   private battle(g: Game, resume: boolean, picked: string[] | null = null): Promise<'on' | 'title'> {
     this.tell(g, true);
@@ -485,8 +454,7 @@ export class Campaign {
           return;
         }
         g.round = g.before = g.defeat = undefined;
-        const { practiced } = homecoming(g, o.b);
-        g.next = { id, part: 'after', picked: null, saw: witnessed(o.b), ...(practiced.length && { practiced }) };
+        home(g, o.b);
         keep(g);
         done('on');
       };

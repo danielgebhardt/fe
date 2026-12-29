@@ -141,6 +141,41 @@ await twice(map, '#company', 'the news after a battle', ['wear', 'friends', 'ste
   must(!(await p.locator('#march, #company, #shop').count()), 'nothing on the map can be tapped yet'),
 );
 
+// a floor of the tower that is fought again: only who has practiced is told, in one text as wide as the notice, also with many names on a small phone
+for (const [sw, sh] of [
+  [w, h],
+  [320, 484],
+] as const) {
+  await p.setViewportSize({ width: sw, height: sh });
+  const all = trial(WHOLE.slice(0, WHOLE.indexOf('c22'))),
+    many = all.co.units.slice(-17).map((u) => [u.id, 12] as [string, number]);
+  must(many.length === 17, 'seventeen people have practiced');
+  const l = await twice(
+    { ...all, next: undefined, news: { id: 't1', again: true, practiced: many } },
+    '#company',
+    `${sw}x${sh}, a floor again`,
+    ['wear', 'friends', 'steep'],
+    async () => {
+      const r = await p.evaluate(() => {
+        const box = document.querySelector('.notice')!.getBoundingClientRect(),
+          t = document.querySelector('.notice span')!,
+          range = document.createRange();
+        range.selectNodeContents(t);
+        const q = range.getBoundingClientRect();
+        return {
+          in: box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth,
+          share: q.width / box.width,
+          kids: t.children.length,
+          high: Math.round(box.height),
+        };
+      });
+      must(r.in && r.share > 0.75 && !r.kids, `all of them stand in one text (${r.high} pixels high)`);
+    },
+  );
+  must(l.length === 1 && l[0]!.includes('practiced'), 'and nothing else is told, since nothing else was earned');
+}
+await p.setViewportSize({ width: w, height: h });
+
 // 3. the last pages go on where they were left
 const end: Game = { ...trial(WHOLE), next: undefined, news: { id: LAST } };
 const pages = await twice(end, '#company', 'the last pages', ['wear', 'friends', 'steep']);

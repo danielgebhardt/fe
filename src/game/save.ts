@@ -40,6 +40,7 @@ export type Game = {
     raised?: string;
     ring?: string;
     practiced?: [id: string, level: number][];
+    /** a floor of the tower that was won before: nothing else was earned */ again?: boolean;
     /** the notices have been read, and what comes after them (the last pages) hasn't */ told?: boolean;
   };
   /** the last pages, as far as they have been read */ page?: number;
@@ -364,6 +365,7 @@ const learned = (u: Unit) => (cls(u).tier === 2 ? (u.trained ?? 10) : 0) + u.lev
 /**
  * Nobody stays more than two levels behind the others, as far as their level goes: neither whoever stays at home, nor whoever is taken along to learn (or taking somebody along would be the worst way to train them). Says who has gained levels by it.
  * Whoever waited for level 20 before being promoted stands at 20 (`rank`) until the new class has caught up. For them every level they have ever gained counts, so that they go on from the first battle after it, step by step; by `rank` they would stand still for ten levels of the others, and then get ten at once.
+ * Whoever isn't promoted yet gets the last two levels up to 20 in the same way, or they would stand just short of it for as long. (Only those two: by all levels ever gained everybody at home would be pulled up too far, `tools/levels.ts`.) Two levels a battle are the most for anybody.
  */
 export function catchUp(g: Game, fought: Set<string>, b: Battle): [id: string, level: number][] {
   const went = g.co.units.filter((u) => fought.has(u.id));
@@ -375,8 +377,13 @@ export function catchUp(g: Game, fought: Set<string>, b: Battle): [id: string, l
     out: [string, number][] = [];
   for (const u of g.co.units) {
     const was = u.level,
-      late = cls(u).tier === 2 && (u.trained ?? 10) > 10;
-    practice(u, late ? () => learned(u) < long && (rank(u) < far || (u.trained ?? 10) > 10 + u.level) : () => rank(u) < far, b, late ? 2 : Infinity);
+      two = cls(u).tier === 2,
+      behind = !two
+        ? () => u.level < (far >= 18 ? long : far)
+        : (u.trained ?? 10) > 10
+          ? () => learned(u) < long && (rank(u) < far || u.trained! > 10 + u.level)
+          : () => rank(u) < far;
+    practice(u, behind, b, 2);
     if (u.level > was) out.push([u.id, u.level]);
   }
   return out;
@@ -451,7 +458,11 @@ export const ways = (g: Game): Place[] => {
 /** a battle begins as this game has it: with those who are there, and in the tower without what has been taken from a floor before */
 export function enter(g: Game, id: string, picked: string[] | null, seed: number): Battle {
   const b = start(id, g.co, picked, seed, undefined, g.lost);
-  if (b.rule && g.done.includes(id)) emptied(b);
+  if (b.rule)
+    emptied(
+      b,
+      Object.keys(BATTLES[id]!.chests ?? {}).filter((at) => g.seen.includes(`took:${id}:${at}`)),
+    );
   return b;
 }
 /** a battle is over: who comes home, and with what */
@@ -528,8 +539,42 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
   // (whose a thing was, or that it could be won, belongs to the battle)
   for (const l of [co.convoy, ...co.units.map((u) => u.items)]) l.splice(0, l.length, ...l.map(({ id, uses }) => ({ id, uses })));
   if (extra) g.seen.push(`all:${b.id}`);
+  // (a chest in the tower that nobody has opened is still full the next time)
+  if (b.rule) g.seen.push(...Object.keys(BATTLES[b.id]!.chests ?? {}).flatMap((at) => (b.flags[`took:${at}`] ? [`took:${b.id}:${at}`] : [])));
   // `kept` = this version wrote down how it went; without it a later scene can't know (`if saw:c8:kept`)
   if (!again) g.seen.push(...['kept', ...witnessed(b)].map((q) => `saw:${b.id}:${q}`));
   g.turns += b.turn;
   return { fell, came, practiced };
+}
+
+/** A battle is won: everybody comes home, and what has to be told next is written down with it. A floor of the tower that was won before has no scene, only the news of who has practiced. */
+export function home(g: Game, b: Battle) {
+  const { practiced } = homecoming(g, b);
+  if (g.done.includes(b.id)) {
+    g.next = undefined;
+    g.at = byBattle(b.id).id;
+    if (practiced.length) g.news = { id: b.id, again: true, practiced };
+  } else g.next = { id: b.id, part: 'after', picked: null, saw: witnessed(b), ...(practiced.length && { practiced }) };
+}
+/** the scene after a battle has been told: who joins and who leaves, and what the news on the map will be */
+export function settled(g: Game, id: string) {
+  const p = byBattle(id),
+    learned = g.next?.practiced;
+  let came = welcome(g, newcomers(g, id)).at(-1);
+  for (const h of p.leaves ?? []) {
+    const i = g.co.units.findIndex((u) => u.id === h);
+    if (i >= 0) {
+      g.co.convoy.push(...g.co.units[i]!.items);
+      g.co.units.splice(i, 1);
+    }
+  }
+  const gone = part(g, p);
+  g.next = undefined;
+  if (p.at) g.at = p.id;
+  const raised = raise(g, p),
+    ring = p.raises && !raised && g.co.units.some((u) => u.id === p.raises) ? 'powerring' : undefined;
+  if (ring) g.co.convoy.push(carried(ring)); // a crest did it before, and nothing may be lost by that
+  if (!g.done.includes(id)) g.done.push(id);
+  const practiced = (learned ?? []).filter(([h]) => h !== raised && g.co.units.some((u) => u.id === h)); // (whoever was raised begins again, and that is told by itself)
+  g.news = { id, came, ...(gone.length && { gone }), ...(raised && { raised }), ...(ring && { ring }), ...(practiced.length && { practiced }) };
 }

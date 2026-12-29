@@ -3083,6 +3083,7 @@ button.goal {
     margin-top: 4px;
   }
   /* while something is in hand the wagon only shows where it can be put */
+  .supplies.inhand .cart .all,
   .supplies.inhand .cart .sorts,
   .supplies.inhand .cart .slots:not(:has(.pick)),
   .supplies.inhand .cart .slot:not(.pick) {

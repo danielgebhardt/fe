@@ -365,6 +365,20 @@ const roomy = async (what: string) => {
   const r = await room();
   must(r.list >= r.row && !r.low && r.tile >= 44, `${what}: room for a whole row (${r.list} of ${r.row}), nothing under the edge`);
 };
+/** the wagon's button does what it says as long as it is there, also with something in hand */
+let pressed = 0;
+const honest = async () => {
+  if (!(await p.locator('#all').isVisible())) return;
+  const shown = () =>
+    p.evaluate(
+      `[...document.querySelectorAll('.cart .slot')].filter((e) => e.offsetHeight).length + '/' + document.querySelector('.cart .slots').clientHeight`,
+    );
+  const was = await shown();
+  await tap('#all');
+  must((await shown()) !== was, `"Show all" shows more (${was} to ${await shown()})`);
+  await tap('#all');
+  pressed++;
+};
 for (const [sw, sh] of [
   [320, 484],
   [320, 568],
@@ -377,11 +391,13 @@ for (const [sw, sh] of [
   await roomy(`${sw} x ${sh}, the company`);
   await tap('.man .slot:not(.none)');
   await roomy('with something in hand');
+  await honest();
   await tap('#store');
   await roomy('with something to undo');
   await tap('.cart .slot:not(.none)');
   await roomy('with something out of the wagon');
   must(await p.locator('.cart .slot.pick').isVisible(), 'which can be put back');
+  await honest();
   await tap('.page.tall #close');
   await p.evaluate(`(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.goods); a.paint(); })()`);
   await go(0.3);
@@ -397,6 +413,7 @@ for (const [sw, sh] of [
   await roomy('selling');
   await tap('.page.tall #close, .page:has(#tabsell) #close');
 }
+must(pressed, 'the button was there on one of these screens');
 await reshape(p, w, h);
 // what is sold in a pile still says what one of them brings
 const piled = upTo('c23');

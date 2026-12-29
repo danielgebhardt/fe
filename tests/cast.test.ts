@@ -385,6 +385,13 @@ describe('who speaks', () => {
     expect(linesFor(t, who([]))).toEqual(['hob: Here.', 'hob(sad): One of us.', 'left hob', 'hob: Alone.']);
     expect(linesFor(t, who(['hob']))).toEqual(['edda: He was here.', 'edda(sad): One of us.', 'left edda']);
     expect(linesFor('hob|edda: Hello.', who(['hob', 'edda']))).toEqual([]);
+    // `!`: she never came along and is there on her own account; without that nobody knows, and somebody who is certainly there speaks
+    const met = (here: string[], gone: string[] = []) =>
+      linesFor('left isaura!|garrick\nisaura!|garrick: Hello.', { here: new Set(here), gone: new Set(gone) });
+    expect(met(['garrick', 'new:isaura'])).toEqual(['left isaura', 'isaura: Hello.']);
+    expect(met(['garrick', 'isaura'])).toEqual(['left isaura', 'isaura: Hello.']);
+    expect(met(['garrick'])).toEqual(['left garrick', 'garrick: Hello.']);
+    expect(met(['garrick', 'new:isaura'], ['isaura'])).toEqual(['left garrick', 'garrick: Hello.']);
   });
   it('the fallen and those who stayed in camp are silent during a battle, and back afterwards', () => {
     atHome(all, []);
