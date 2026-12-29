@@ -35,6 +35,11 @@ export function worries(u: Unit, rule?: Rule): string[] {
   if (s.length && uses(s) <= FEW.staff) out.push(left(u, s, rule));
   return out;
 }
+/** Who should be looked after before the next battle, and why: of those who came along the last time, or of everybody as long as nobody has been chosen yet. Whoever waits at home without a weapon isn't in here, or the number would never go away. */
+export function needy(units: Unit[], last: string[]): { u: Unit; t: string }[] {
+  const some = units.filter((u) => last.includes(u.id));
+  return (some.length ? some : units).map((u) => ({ u, t: worry(u) ?? '' })).filter((q) => q.t);
+}
 /** somebody can do without this in the middle of a battle: nothing they can use, or there is enough of the same sort (weapon or staff) besides that nobody would have to worry */
 export function spares(u: Unit, c: Carried): boolean {
   const mine = (q: Carried) => tool(q) && canUse({ ...u, status: undefined }, item(q)),

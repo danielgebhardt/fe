@@ -37,6 +37,7 @@ type Hook = {
 /** one thing that was kept: the text, how often this player had lost by then, and what was on the screen */
 export type Kept = {
   text: string;
+  /** what the player had set by then, which is kept for the device and not in the game */ set?: string;
   tries: number;
   /** how often they had come back to where they had been before */ rounds: number;
   when: string;
@@ -45,6 +46,7 @@ export type Kept = {
 };
 const hook = () => (window as unknown as { __bn: Hook }).__bn;
 const SAVE = `${KEY}.save1.v1`,
+  SET = `${KEY}.settings.v1`,
   TRIES = 'whim.tries',
   ROUNDS = 'whim.rounds';
 const tries = () => Number(localStorage.getItem(TRIES) ?? 0),
@@ -91,7 +93,7 @@ Storage.prototype.setItem = function (k: string, v: string) {
   // to and fro between two places: something else has to come up the second time
   if (been.has(hash(p))) write.call(localStorage, ROUNDS, String(rounds() + 1));
   been.add(hash(p));
-  all.push({ text: v, tries: tries(), rounds: rounds(), when: `${moment()} | ${deed}`, wrong, way });
+  all.push({ text: v, set: localStorage.getItem(SET) ?? undefined, tries: tries(), rounds: rounds(), when: `${moment()} | ${deed}`, wrong, way });
   way = [];
 };
 

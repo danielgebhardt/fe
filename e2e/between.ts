@@ -44,6 +44,8 @@ const tap = async (s: string) => {
     for (let i = 0; i < 50 && !(await p.evaluate(q)); i++) await go(0.4);
     return p.evaluate(q);
   };
+// (scrolled to the middle first, as a person would: the last row can lie under the buttons at the foot)
+const middle = (q: string) => p.evaluate(`[...document.querySelectorAll('${q}')].at(-1).scrollIntoView({ block: 'center' })`);
 const kept = () => p.evaluate((k) => JSON.parse(localStorage.getItem(k)!), `${KEY}.save1.v1`) as Promise<Game>;
 const text = (s: string) => p.locator(s).last().innerText(),
   game = <T>(q: string) => p.evaluate(`(() => { const g = __bn.game.g; return ${q}; })()`) as Promise<T>;
@@ -91,6 +93,19 @@ must(await until(`!!document.querySelector('.notice')`), 'and told again if it w
 await until(`(() => { const v = document.querySelector('.veil.clear:not(.out)'); v?.click(); return !__bn.game.g.news && !v; })()`);
 await go(0.5);
 await shot('map');
+// (Edda's bow is nearly worn out, and the map says that somebody should be looked after)
+const needs = (await p.evaluate(
+  `(async () => { const { needy } = await import('/src/rules/ready.ts'), g = __bn.game.g; return needy(g.co.units, g.last).map((q) => q.u.id); })()`,
+)) as string[];
+must(
+  needs.includes('edda') && Number(await text('#company .count')) === needs.length,
+  `the button of the company says how many need something (${needs.length})`,
+);
+await tap('#company');
+must((await p.locator('.man .bang').count()) === needs.length && (await p.locator('.man[data-who=edda] .bang').count()), 'and there they have a mark');
+must(/uses? left|nothing to fight/.test(await text('.held')), 'and it says what is wrong');
+await shot('needs');
+await tap('.page.tall #close');
 // who comes along
 await tap('#march');
 must(await until(`!!document.querySelector('.crowd')`), 'the page before a battle');
@@ -118,6 +133,7 @@ await shot('labels');
 await tap('.page:last-of-type #close');
 const worn = await p.locator('.head .bang').count();
 must(worn > 4 && (await p.locator('.worry').count()) === 3, 'three warnings at first');
+must((await text('.sum')).includes(`${worn} need something`), `the line above the button counts all of them (${worn})`);
 await tap('#moreworries');
 must((await p.locator('.worry').count()) === worn, 'and all of them with one tap');
 await shot('worries');
@@ -137,14 +153,31 @@ const on = () => p.evaluate(`[...document.querySelectorAll('.head.on')].map((e) 
   first = await on(),
   out = await p.locator('.head:not(.on)').first().getAttribute('data-who');
 if (out) {
+  // every place is taken: a tap on who should come, and one on who stays at home
+  await middle(`.head[data-who=${out}]`);
   await tap(`.head[data-who=${out}]`);
-  must(/coming already/.test(await text('.notice')), 'it says when there is no room');
+  must((await on()) === first && /Who stays at home for/.test(await text('.sum')), 'every place is taken: it asks who stays at home');
+  await shot('swap');
+  await middle(`.head[data-who=${out}]`);
+  await tap(`.head[data-who=${out}]`);
+  must((await on()) === first && /come along/.test(await text('.sum')), 'a second tap on the same one, and it stays as it was');
+  await middle(`.head[data-who=${out}]`);
+  await tap(`.head[data-who=${out}]`);
+  await middle('.head.must');
+  await tap('.head.must');
   await tap('.veil.clear');
   await go(0.5);
+  must((await on()) === first && /Who stays/.test(await text('.sum')), "whoever has to come can't be the one who stays");
+  await tap('#battle');
+  must(!(await kept()).next && /has no place yet/.test(await text('.notice')), 'and nobody sets out before that is answered');
+  await tap('.veil.clear');
+  await go(0.5);
+  const stays = await p.locator('.head.on:not(.must)').last().getAttribute('data-who');
+  await middle('.head.on:not(.must)');
   await tap('.head.on:not(.must)');
-  await tap(`.head[data-who=${out}]`);
   const now = await on();
-  must(now !== first && now.includes(out), 'somebody else comes');
+  must(now.includes(out) && !now.includes(stays!) && now.split(',').length === first.split(',').length, 'two taps, and one has taken the place of the other');
+  must(/come along/.test(await text('.sum')), 'and the question is gone');
   // (an orderly way out keeps the game once more, a phone that runs out of memory doesn't: so this looks at what is kept right after the tap)
   must((await kept()).last.includes(out), 'and that is kept with the tap');
   await tap('#close');
@@ -291,6 +324,7 @@ must(!(await until(`!!document.querySelector('.lesson')`)), 'and it was told onl
 const upTo = (id: string): Game => ({ ...trial(WHOLE.slice(0, WHOLE.indexOf(id))), slot: 1, next: undefined, saved: Date.now() }),
   many2 = upTo('c23');
 many2.co.gold = 90000;
+many2.fought = many2.co.units.slice(-3).map((u) => u.id); // (those who joined last, so that the order has something to do)
 many2.co.convoy = Object.values(ITEMS).map((i) => ({ id: i.id, uses: i.uses }));
 many2.co.units.forEach((u, i) => (u.items = many2.co.convoy.slice(i * 5, i * 5 + 5).map((c) => ({ ...c })))); // (and between them they carry one of everything as well)
 const begin2 = async (g: Game) => {
@@ -333,7 +367,24 @@ for (const [sw, sh] of [
   await go(0.3);
   await tap('#company');
   must((await p.locator('.man').count()) > 20, `${sw} x ${sh}, more than twenty people`);
-  await clean('the company', '.man .top b, .cart .slot span', '.man .slot, .cart .slot, .face1, .all');
+  await clean('the company', '.man .top b, .cart .slot span, .order b', '.man .slot, .cart .slot, .face1, .all, .order');
+  const men = () => p.evaluate(`[...document.querySelectorAll('.man')].map((e) => e.dataset.who).join()`) as Promise<string>,
+    asJoined = await men();
+  await tap('#order');
+  const byLevel = await men();
+  must(
+    byLevel !== asJoined &&
+      (await p.evaluate(
+        `(async () => { const { rank } = await import('/src/rules/pace.ts'), l = '${byLevel}'.split(',').map((id) => rank(__bn.game.g.co.units.find((u) => u.id === id))); return l.every((n, i) => !i || n <= l[i - 1]); })()`,
+      )),
+    'the company by level',
+  );
+  must(/most experienced/.test(await text('.held')), 'and it says so');
+  must((await p.evaluate(`[...document.querySelectorAll('.face1')].map((e) => e.dataset.face).join()`)) === byLevel, 'the faces stand in the same order');
+  await tap('#order');
+  must((await men()) === [...many2.fought, ...asJoined.split(',').filter((id) => !many2.fought.includes(id))].join(), 'those who fought last come first');
+  await tap('#order');
+  must((await men()) === asJoined, 'and as they joined');
   if (await p.locator('#all').isVisible()) {
     await tap('#all');
     await clean('the whole wagon', '.cart .slot span', '.cart .slot, .all, .sorts button');
@@ -348,7 +399,25 @@ for (const [sw, sh] of [
   await clean('the shop', '.buyer b, .buyer', '.buyer');
   await tap('#tabsell');
   must(await p.evaluate(`document.querySelector('.team').firstElementChild.classList.contains('cart')`), 'the wagon comes first where things are sold');
-  await clean('selling', '.cart .slot span, .cart .slot b, .man .slot span, .man .slot b', '.cart .slot, .man .slot');
+  await clean('selling', '.cart .slot span, .cart .slot b, .man .slot span, .man .slot b', '.cart .slot, .man .slot, .face1, .order, .sorts button');
+  const wares = () => p.locator('.team .cart .slot').count(),
+    whole = await wares();
+  await tap('.team [data-sort=swords]');
+  must(
+    (await wares()) < whole && (await p.locator('.team .cart [data-item=ironsword]').count()) && !(await p.locator('.team .cart [data-item=ironaxe]').count()),
+    'only the swords in the wagon',
+  );
+  await tap('.team [data-sort=all]');
+  const far = (await p.locator('.man').last().getAttribute('data-who'))!,
+    inView = (q: string) =>
+      p.evaluate(
+        `(() => { const e = document.querySelector('${q}').getBoundingClientRect(), t = document.querySelector('.team').getBoundingClientRect(); return e.bottom > t.top + 20 && e.top < t.bottom - 20; })()`,
+      );
+  must(!(await inView(`.man[data-who=${far}]`)), 'the last one is far down');
+  await p.evaluate(`document.querySelector('.rail [data-face=${far}]').click()`);
+  must(await inView(`.man[data-who=${far}]`), 'a tap on the face goes there');
+  await p.evaluate(`document.querySelector('.rail [data-face=wagon]').click()`);
+  must(await inView('.team .cart .top'), 'and one on the wagon goes back');
   await shot('sell-late');
   await tap('.page.tall #close, .page:has(#tabsell) #close');
 }
@@ -414,7 +483,45 @@ for (const [sw, sh] of [
   await tap('.page.tall #close, .page:has(#tabsell) #close');
 }
 must(pressed, 'the button was there on one of these screens');
+// held sideways: the faces take nothing from the list, and Buy and Sell stay where they are
+for (const [sw, sh] of [
+  [568, 320],
+  [667, 375],
+  [740, 360],
+] as const) {
+  await reshape(p, sw, sh);
+  await go(0.3);
+  await tap('#shop');
+  const at = () => p.evaluate(`Math.round(document.querySelector('.tabs').getBoundingClientRect().top)`) as Promise<number>,
+    top = await at();
+  await tap('#tabsell');
+  must((await at()) === top, `${sw} x ${sh}: Buy and Sell stay where they are`);
+  const seen = () =>
+    p.evaluate(
+      `(() => { const t = document.querySelector('.team').getBoundingClientRect(); return [...document.querySelectorAll('.team .cart .slot')].filter((e) => { const r = e.getBoundingClientRect(); return r.top >= t.top - 1 && r.bottom <= t.bottom + 1; }).length; })()`,
+    ) as Promise<number>;
+  await p.evaluate(`document.querySelector('.team').scrollTop = 0`);
+  must((await seen()) >= 3, `selling: at least one whole row of goods is in sight (${await seen()} things)`);
+  await tap('.team .cart .slot:not(.cant)');
+  must((await seen()) >= 3 && (await p.locator('#sell').isVisible()), `and with one of them chosen (${await seen()})`);
+  must(
+    await p.evaluate(
+      `(() => { const r = document.querySelector('#sell').getBoundingClientRect(), f = document.querySelector('.foot').getBoundingClientRect(); return r.bottom <= f.bottom + 1; })()`,
+    ),
+    'and its button can be seen',
+  );
+  await shot(`sell-${sw}`);
+  await tap('.page.tall #close, .page:has(#tabsell) #close');
+}
 await reshape(p, w, h);
+// nobody has fought yet: that order isn't offered
+await p.evaluate(`(() => { const g = __bn.game.g; g.fought = []; g.last = []; })()`);
+await tap('#company');
+await tap('#order');
+must(/level/.test(await text('#order')), 'by level');
+await tap('#order');
+must(/joined/.test(await text('#order')), 'and then as they joined: nobody has fought yet');
+await tap('.page.tall #close');
 // what is sold in a pile still says what one of them brings
 const piled = upTo('c23');
 piled.co.convoy = ['steelsword', 'steelsword', 'steelsword', 'steellance'].map((id) => ({ id, uses: ITEMS[id]!.uses }));
@@ -424,6 +531,27 @@ await go(0.3);
 await tap('#shop');
 await tap('#tabsell');
 must(/^[\d,]+ ×3$/.test((await text('.team .cart [data-item=steelsword] b')).trim()), 'a pile says what one of them brings, and how many there are');
+await tap('.page.tall #close, .page:has(#tabsell) #close');
+// the last one of its kind is sold: the whole wagon is shown again
+await p.evaluate(
+  ([l]) => ((window as unknown as { __bn: { game: { g: Game } } }).__bn.game.g.co.convoy = l as Game['co']['convoy']),
+  [
+    ['ironsword', 'ironlance', 'steellance', 'ironaxe', 'steelaxe', 'ironbow', 'steelbow', 'ember', 'heal', 'mend', 'vulnerary', 'elixir'].map((id) => ({
+      id,
+      uses: ITEMS[id]!.uses,
+    })),
+  ],
+);
+await tap('#shop');
+await tap('#tabsell');
+await tap('.team [data-sort=swords]');
+must((await p.locator('.team .cart .slot').count()) === 1, 'one sword in the wagon');
+await tap('.team .cart .slot');
+await tap('#sell');
+must(
+  (await p.locator('.team .cart .slot').count()) === 11 && (await p.locator('.team [data-sort=all].on').count()) === 1,
+  'and once it is sold, everything else is shown',
+);
 await tap('.page.tall #close, .page:has(#tabsell) #close');
 // how much stronger the foes are goes by the company as it is now, also after a visit to its page (somebody can be promoted there)
 await p.evaluate(
@@ -439,6 +567,10 @@ await tap('#pcompany');
 await grow(60);
 await tap('.page:last-of-type #close');
 await go(0.4);
+must(
+  (await p.evaluate(`new Set([...document.querySelectorAll('.ahead')].map((e) => /\\d+ more health/.exec(e.textContent)?.[0])).size`)) === 1,
+  'the line above the button says the same as the page',
+);
 must((await stronger()) > before, `the foes on the page grow with the company (${before} to ${await stronger()} more health)`);
 await grow(-60);
 await tap('#close');
@@ -450,8 +582,6 @@ await tap('#march');
 must(await until(`!!document.querySelector('.crowd')`), 'the page before it');
 must((await text('.page')).includes('every place has to be filled'), 'it says that every place has to be filled');
 const places = (await on()).split(',').length;
-// (scrolled to the middle first, as a person would: the last row can lie under the buttons at the foot)
-const middle = (q: string) => p.evaluate(`[...document.querySelectorAll('${q}')].at(-1).scrollIntoView({ block: 'center' })`);
 await middle('.head.on:not(.must)');
 await tap('.head.on:not(.must)');
 must((await on()).split(',').length === places - 1, 'one place is empty');

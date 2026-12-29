@@ -32,6 +32,7 @@ export type Game = {
   picked?: string[] | null;
   /** what has been said or shown once */ seen: string[];
   /** who came along the last time there was a choice, and who had been asked by then: a new face is always suggested once */ last: string[];
+  /** who was on the field in the last battle, whether there was a choice or not */ fought: string[];
   known: string[];
   /** what a battle earned and nobody has been told yet */ news?: {
     id: string;
@@ -63,6 +64,7 @@ export const fresh = (slot: number, casual: boolean): Game => ({
   lost: [],
   away: [],
   last: [],
+  fought: [],
   known: [],
   next: { id: 'p0', part: 'before', picked: null },
 });
@@ -465,6 +467,12 @@ export function enter(g: Game, id: string, picked: string[] | null, seed: number
     );
   return b;
 }
+/** Who came along the last time, as far as they are still here: for the marks and the order of the company. (Games of older versions only know whom the player had chosen.) */
+export const lately = (g: Game): string[] => {
+  const here = (l: string[]) => l.filter((id) => g.co.units.some((u) => u.id === id)),
+    l = here(g.fought);
+  return l.length ? l : here(g.last);
+};
 /** a battle is over: who comes home, and with what */
 export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]; practiced: [id: string, level: number][] } {
   const co = g.co,
@@ -505,6 +513,7 @@ export function homecoming(g: Game, b: Battle): { fell: string[]; came: string[]
     else co.units.push(v);
     if (!before.has(u.id)) came.push(u.id);
   }
+  if (!tale) g.fought = b.units.filter((u) => u.side === 'player' && !u.guest).map((u) => u.id);
   const home = new Set(b.units.filter((u) => u.side === 'player').map((u) => u.id));
   if (BATTLES[b.id]!.returns) g.seen.push(...g.away.map((u) => `saw:${b.id}:went:${u.id}`)); // a scene afterwards asks who has been where
   // whoever was away is home again, also if the battle was over before they got there

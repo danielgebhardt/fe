@@ -110,6 +110,8 @@ export const harder = (
         : ''
   }`;
 };
+/** the same in a few words, for one line */
+export const briefly = (g: { hp: number }, more = 0): string => (g.hp > 0 ? `${g.hp} more health` : `${more} more of them`);
 /** what a foe gets for each step: about what somebody of the company learns with a level. People of nobody's side and guests get the same, or a strong company could protect them worse than a weak one. */
 export function harden(u: Unit, n = 0): Unit {
   if (!n || (u.side === 'player' && !u.guest) || u.iron) return u;

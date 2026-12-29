@@ -1,5 +1,6 @@
 /** What the player has set, for all games together. */
 import { KEY } from '../name.ts';
+export type Order = 'joined' | 'level' | 'last';
 export const settings = {
   /** fights from the side: all of them, only those the company starts, or none */ scenes: 'mine' as boolean | 'mine',
   speed: 1,
@@ -9,6 +10,7 @@ export const settings = {
   sound: 0.8,
   text: 1,
   /** fewer pictures a second, and no wind */ saver: false,
+  /** how a large company is listed: as they joined, by level, or whoever fought last first */ order: 'joined' as Order,
   /** the tiles the foes reach are marked */ danger: false,
 };
 const k = `${KEY}.settings.v1`;

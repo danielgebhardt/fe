@@ -76,7 +76,7 @@ export const TOPICS: Topic[] = [
       p('Nobody gets past level 20 in the same class. Tamsin has no use for a crest, so what she learns at level 20 is saved up for her and counts later.'),
       p('After a promotion people learn less than half as fast, so those who joined late can still catch up.'),
       p(
-        'From chapter 10 on, foes are somewhat better when your company is far ahead of the story, for example after many side battles. The page before a battle says so.',
+        'From chapter 10 on, foes are somewhat better when your company is far ahead of the story, for example after many side battles. How far is told by your eight strongest people, also by those who stay at home. The page before a battle says how much better the foes are.',
       ),
     ],
   },
