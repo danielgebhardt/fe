@@ -64,6 +64,10 @@ const c10: Def = {
     ['a', 14, 15],
     ['k', 11, 10],
   ],
+  keen: [
+    ['s', 10, 14],
+    ['m', 11, 8],
+  ],
   gives: [
     ['tamsin', 'torch'],
     ['edda', 'torch'],
@@ -102,13 +106,34 @@ const c10: Def = {
         ['r', 17, 7],
         ['x', 15, 7],
       ],
+      keen: [
+        ['b', 16, 6],
+        ['r', 18, 6],
+        ['x', 15, 8],
+      ],
       note: "Somebody is coming down the mourners' stair!",
+    },
+    {
+      turn: 2,
+      read: true,
+      who: [],
+      keen: [
+        ['m', 17, 6],
+        ['x', 15, 7],
+        ['b', 18, 6],
+      ],
+      note: 'And still more of them. They mean to hold the stair until the water does the rest.',
     },
     {
       turn: 3,
       read: true,
       who: [['b', 16, 6]],
       crowd: [['r', 17, 7]],
+      keen: [
+        ['x', 15, 7],
+        ['m', 18, 6],
+        ['r', 17, 6],
+      ],
       note: "There are more of them on the mourners' stair.",
     },
   ],
@@ -397,6 +422,11 @@ const c11: Def = {
         ['c', 7, 23],
         ['q', 15, 23],
       ],
+      keen: [
+        ['q', 5, 23],
+        ['c', 13, 23],
+        ['c', 4, 23],
+      ],
       note: 'Riders of the escort are coming back up the lanes from the south!',
     },
   ],
@@ -681,6 +711,10 @@ const c12: Def = {
     ['r', 15, 2],
     ['a', 9, 17],
   ],
+  keen: [
+    ['a', 17, 15],
+    ['r', 17, 4],
+  ],
   split: 10,
   absent: ['wystan', 'hob', 'lucan'],
   twins: ['dace', 'burbot'],
@@ -864,6 +898,10 @@ const c13: Def = {
         ['a', 13, 4],
       ],
       crowd: [['a', 0, 5]],
+      keen: [
+        ['w', 13, 12],
+        ['s', 5, 0],
+      ],
     },
     {
       turn: 5,
@@ -888,6 +926,7 @@ const c13: Def = {
         ['d', 0, 11],
       ],
       crowd: [['m', 0, 8]],
+      keen: [['h', 0, 6]],
     },
     {
       turn: 6,
@@ -896,6 +935,7 @@ const c13: Def = {
         ['r', 13, 13],
       ],
       crowd: [['r', 0, 13]],
+      keen: [['r', 13, 12]],
       note: 'Riders on the road, from both ends!',
     },
   ],

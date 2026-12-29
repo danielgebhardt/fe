@@ -510,7 +510,7 @@ describe('from battle to battle', () => {
       expect(foes(small).length, d.id).toBeLessThan(foes(all).length);
       expect(might(foes(small)), d.id).toBeLessThan(might(foes(all)) - 3);
       // whoever has something for the winner is always there, and the page before the battle tells how it works as it then is
-      const extra = [d.crowd!, ...(d.waves ?? []).map((w) => w.crowd ?? [])].flat();
+      const extra = [d.crowd!, d.keen ?? [], ...(d.waves ?? []).flatMap((w) => [w.crowd ?? [], w.keen ?? []])].flat();
       expect(
         extra.filter(([c]) => d.foes[c]!.items.some((i) => i.startsWith('!'))),
         d.id,

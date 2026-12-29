@@ -25,12 +25,12 @@ export const might = ({ stats: s }: Pick<Unit, 'stats'>) => s.pow + s.skl + s.sp
  * The second number is how much the foes make of it: less in the first chapters that have it, more where a strong company had it too easy (`tools/measure.ts`).
  */
 export const PACE: Record<string, [at: number, share?: number]> = {
-  c10: [68, 0.4],
+  c10: [68, 0.6],
   s6: [72, 0.4],
-  c11: [72, 0.4],
+  c11: [72, 0.6],
   s7: [74.5, 0.4],
-  c12: [74.5, 0.4],
-  c13: [74.5, 0.4],
+  c12: [74.5, 0.5],
+  c13: [74.5, 0.6],
   s8: [87.5],
   c14: [87.5],
   s9: [93.5],

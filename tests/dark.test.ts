@@ -129,13 +129,22 @@ describe('reading the wall', () => {
     expect(verdict(b)).toBe('won');
   });
   it('calls others down the stair, two one turn later and two more after three, whenever it is', () => {
-    const b = tomb();
-    for (b.turn = 1; b.turn < 20; b.turn++) expect(arrivals(b, 'enemy').length).toBe(0);
-    b.read = b.turn;
-    for (const n of [2, 0, 2, 0]) {
-      b.turn++;
-      expect(expected(b).length).toBe(n);
-      expect(arrivals(b, 'enemy').flatMap((a) => a.units).length).toBe(n);
+    // (and for a company that is two steps ahead of the story two more each time, and two more in between, so that the way out isn't empty)
+    for (const [ahead, come] of [
+      [undefined, [2, 0, 2, 0]],
+      [2, [4, 2, 4, 0]],
+    ] as const) {
+      const b = Object.assign(tomb(), { ahead });
+      for (b.turn = 1; b.turn < 20; b.turn++) expect(arrivals(b, 'enemy').length).toBe(0);
+      b.read = b.turn;
+      for (const n of come) {
+        b.turn++;
+        expect(expected(b).length).toBe(n);
+        const all = arrivals(b, 'enemy');
+        expect(all.flatMap((a) => a.units).length).toBe(n);
+        // nothing is told about people who don't come
+        expect(all.every((a) => a.units.length > 0)).toBe(true);
+      }
     }
   });
   it('nobody has more than five things in their hands, whatever the battle gives out', () => {

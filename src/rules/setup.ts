@@ -307,7 +307,8 @@ export const outlook = (
       mean = (of: (s: Unit['stats']) => number) => Math.round(all.reduce((n, [was, is]) => n + of(is) - of(was), 0) / Math.max(1, all.length));
     return { hp: mean((s) => s.hp), skl: mean((s) => s.skl), rest: mean((s) => (s.pow + s.spd + s.def + s.res) / 4) };
   };
-  return { up, short, more: Math.min(up, d.keen?.length ?? 0) - stay, net };
+  const come = [d.keen, ...(d.waves ?? []).map((w) => w.keen)].reduce((s, l) => s + Math.min(up, l?.length ?? 0), 0);
+  return { up, short, more: come - stay, net };
 };
 /** a foe as this battle has them: weaker where the company is short of people, better where it is ahead of the story. Every place that brings foes goes through here. */
 const enlist = (b: Pick<Battle, 'few' | 'ahead'>, f: Foe, x: number, y: number, key: string): Unit =>
@@ -560,23 +561,25 @@ function spareThem(b: Battle, who: Unit[]) {
 const follows = (b: Battle, w: Wave) => `sprung:next${BATTLES[b.id]!.waves!.indexOf(w)}`;
 /** the turn on which a wave arrives; never, as long as what it waits for hasn't happened */
 const comes = (b: Battle, w: Wave): number =>
-  w.next
-    ? b.flags[follows(b, w)]
-      ? 0
-      : BATTLES[b.id]!.waves!.find((q) => q.next && !b.flags[follows(b, q)]) === w && !b.units.some((u) => u.side === 'enemy' && u.hp > 0 && !u.carriedBy)
-        ? b.turn
-        : Infinity
-    : w.past
-      ? b.flags[`sprung:${w.past.y}`]
+  !w.who.length && !(w.keen && b.ahead)
+    ? Infinity // (only for a company that is ahead)
+    : w.next
+      ? b.flags[follows(b, w)]
         ? 0
-        : b.units.some((u) => u.id === w.past!.id && u.hp > 0 && u.y <= w.past!.y)
+        : BATTLES[b.id]!.waves!.find((q) => q.next && !b.flags[follows(b, q)]) === w && !b.units.some((u) => u.side === 'enemy' && u.hp > 0 && !u.carriedBy)
           ? b.turn
           : Infinity
-      : w.read
-        ? b.read === undefined
-          ? Infinity
-          : b.read + w.turn
-        : w.turn;
+      : w.past
+        ? b.flags[`sprung:${w.past.y}`]
+          ? 0
+          : b.units.some((u) => u.id === w.past!.id && u.hp > 0 && u.y <= w.past!.y)
+            ? b.turn
+            : Infinity
+        : w.read
+          ? b.read === undefined
+            ? Infinity
+            : b.read + w.turn
+          : w.turn;
 /** where foes will arrive as soon as the player's turn is over: really played on a copy, so that somebody who stands on their place now sees them beside it */
 export function expected(b: Battle): [number, number][] {
   const soon = (BATTLES[b.id]!.waves ?? []).some((w) => (w.side ?? 'enemy') === 'enemy' && comes(b, w) === b.turn);
@@ -683,7 +686,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
   for (const w of d.waves ?? []) {
     if (comes(b, w) !== b.turn || (w.side ?? 'enemy') !== side) continue;
     const units: Unit[] = [];
-    for (const [k, x0, y0] of [...w.who, ...crowd(w.crowd, b.few)]) {
+    for (const [k, x0, y0] of [...w.who, ...crowd(w.crowd, b.few), ...(w.keen ?? []).slice(0, b.ahead ?? 0)]) {
       if (side === 'player' && d.returns && !co?.back?.includes(k)) continue; // stayed, fallen, or never met
       if (b.flags.awake && d.foes[k]?.sworn && !d.foes[k]!.iron) continue; // nobody is left to hold these
       const at = beside(b, x0, y0);
