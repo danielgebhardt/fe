@@ -1239,14 +1239,17 @@ b.max {
   background: linear-gradient(#5a4552, #443243);
   box-shadow: inset 0 0 0 1px #86695c;
 }
-/* (names in the wagon take two lines: a thing can't be read about there without taking it in hand) */
+/* (names in the wagon, and of everything that has a price on it, take two lines: a thing can't be read about there without taking it in hand) */
+.man.priced .slots,
 .cart .slots {
   grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
 }
+.man.priced .slot,
 .cart .slot {
   height: 53px;
   grid-template-rows: 25px 25px;
 }
+.man.priced .slot span,
 .cart .slot span,
 .lean .cart .slot span {
   font-size: 12px;

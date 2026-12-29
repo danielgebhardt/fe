@@ -292,6 +292,7 @@ const upTo = (id: string): Game => ({ ...trial(WHOLE.slice(0, WHOLE.indexOf(id))
   many2 = upTo('c23');
 many2.co.gold = 90000;
 many2.co.convoy = Object.values(ITEMS).map((i) => ({ id: i.id, uses: i.uses }));
+many2.co.units.forEach((u, i) => (u.items = many2.co.convoy.slice(i * 5, i * 5 + 5).map((c) => ({ ...c })))); // (and between them they carry one of everything as well)
 const begin2 = async (g: Game) => {
   await p.goto(`${HOME}/src/name.ts`);
   await p.evaluate(
@@ -347,7 +348,7 @@ for (const [sw, sh] of [
   await clean('the shop', '.buyer b, .buyer', '.buyer');
   await tap('#tabsell');
   must(await p.evaluate(`document.querySelector('.team').firstElementChild.classList.contains('cart')`), 'the wagon comes first where things are sold');
-  await clean('selling', '.cart .slot span', '.cart .slot');
+  await clean('selling', '.cart .slot span, .cart .slot b, .man .slot span, .man .slot b', '.cart .slot, .man .slot');
   await shot('sell-late');
   await tap('.page.tall #close, .page:has(#tabsell) #close');
 }

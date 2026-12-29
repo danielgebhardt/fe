@@ -5,7 +5,7 @@ import { think } from '../src/rules/ai.ts';
 import { byId, dist, foes, promote, reach, unkey } from '../src/rules/battle.ts';
 import { ahead, behind, best, harden, harder, HARD, might, MOST_AHEAD, PACE, rank, STEP } from '../src/rules/pace.ts';
 import { CLASSES } from '../src/rules/data.ts';
-import { arrivals, few, hero, joined, returning, start, stiffer, type Company } from '../src/rules/setup.ts';
+import { arrivals, few, hero, joined, outlook, returning, start, stiffer, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { arrive, catchUp, fresh, homecoming, repair, reunited, welcome, type Game } from '../src/game/save.ts';
 import { advice } from '../src/ui/advice.ts';
@@ -139,6 +139,60 @@ describe('foes who keep up', () => {
     }
     expect(seen).toBeGreaterThan(300);
     expect(more).toBeGreaterThan(0);
+  });
+  it('a company that is ahead and short of people as well reads both halves of it: how many fewer come in all, and that no foe is better by more than the page says', () => {
+    const how = { more: 0, fewer: 0, both: 0 };
+    for (const id of late.filter((q) => PACE[q] && !BATTLES[q]!.rule)) {
+      const d = BATTLES[id]!,
+        begun = (n: number, even = false) => {
+          const ids = [...new Set([...Object.values(d.start), ...Object.keys(CAST)])].filter((h) => CAST[h]).slice(0, n),
+            gone = Object.keys(CAST).filter((h) => !ids.includes(h)),
+            co = { ...strong(id, 7, ids), even };
+          return { co, gone, b: start(id, co, null, 1, undefined, gone) };
+        },
+        /** everybody of theirs who stands there at first and comes with a turn, whatever the field looks like by then */
+        count = (b: Battle) =>
+          theirs(b.units).length +
+          (d.waves ?? [])
+            .filter((w) => (w.side ?? 'enemy') === 'enemy')
+            .reduce((s, w) => s + w.who.length + Math.max(0, (w.crowd?.length ?? 0) - 2 * (b.few ?? 0)), 0),
+        usual = count(begun(99, true).b);
+      for (let n = 99; n > 5; n = n > 20 ? 20 : n - 1) {
+        const { co, gone, b } = begun(n),
+          { up, short, more } = outlook(d, co, gone),
+          text = harder(up, more, short);
+        expect([b.ahead ?? 0, b.few ?? 0], `${id} ${n}`).toEqual([up, short]);
+        // (`Def.post`, boats and people who step in go by other rules, but none of them is one of the crowd)
+        expect(more, `${id} ${n}`).toBe(count(b) - usual);
+        if (!up) continue;
+        if (more > 0) how.more++;
+        else expect(text, id).not.toContain('more of them');
+        if (more < 0) {
+          expect(text, `${id} ${n}`).toContain(`${COUNT[-more] ?? -more} fewer of them`);
+          how.fewer++;
+        }
+        expect(text.includes('up to'), id).toBe(short > 0);
+        if (!short) continue;
+        const most = Number(text.match(/\d+/)![0]);
+        for (const u of begun(99, true).b.units.filter((q) => q.side === 'enemy' && !q.iron)) {
+          const v = b.units.find((q) => q.id === u.id && q.name === u.name && q.cls === u.cls);
+          if (v && !v.boss) expect(v.stats.hp - u.stats.hp, `${id}: ${u.id}`).toBeLessThanOrEqual(most);
+        }
+        how.both++;
+      }
+    }
+    expect(Math.min(...Object.values(how)), JSON.stringify(how)).toBeGreaterThan(2);
+  });
+  it('whoever comes back in the middle of a battle fills no place at the beginning of it', () => {
+    const d = Object.values(BATTLES).find((q) => q.returns && PACE[q.id])!,
+      ids = [...new Set([...Object.values(d.start), ...Object.keys(CAST)])].filter((h) => !d.absent?.includes(h)).slice(0, d.slots!),
+      gone = Object.keys(CAST).filter((h) => !ids.includes(h)),
+      co = strong(d.id, 20, ids),
+      there = outlook(d, co, gone),
+      later = outlook(d, { ...co, back: ids.slice(-2) }, gone);
+    expect(there.up).toBeGreaterThan(3);
+    expect(later.up).toBe(there.up - 2);
+    if (d.crowd) expect(later.short).toBe(there.short + 2);
   });
   it('a kept battle goes on with the foes it began with', () => {
     const g = party('c17', 'plain');

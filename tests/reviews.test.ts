@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { due, NOTICES, notices } from '../src/game/due.ts';
 import { after as targets } from '../src/rules/ai.ts';
-import { begin, byId, cls, forecast, item, OUT, perfect, tally, turnLine, unitAt, verdict, whyLost } from '../src/rules/battle.ts';
+import { begin, byId, cls, forecast, item, OUT, perfect, tally, turnLine, unitAt, verdict, whyLost, witnessed } from '../src/rules/battle.ts';
 import { rises } from '../src/rules/feats.ts';
 import { sightOf } from '../src/rules/dark.ts';
 import { meeting, pairs, tooLate } from '../src/rules/names.ts';
@@ -197,13 +197,46 @@ describe('a goal of the kind meet that is lost before its time', () => {
       expect(why).toContain(`${v.name} had to be among those who are found`);
       for (const o of others) expect(why).not.toContain(o);
       expect(why).not.toContain('Only');
-      // the page before the battle warns of it, by name, also about the one who has come for them
+      // the page before the battle warns of it, by name. If the one who has come for them fell it would be lost as well, so nothing can hurt that one, or the page would have to say so
       expect(BATTLES.c22!.lose).toContain(`${v.name}`);
+      const from = b.units.find((u) => u.seeks === id);
+      if (from) expect(from.iron || BATTLES.c22!.lose!.includes(from.name), from.name).toBe(true);
     }
     expect(BATTLES.c22!.lose).toMatch(/at once when/);
     const b = field('c22');
     for (const p of pairs(b).filter((q) => !must.includes(q.of.id))) p.of.hp = 0;
     expect(whyLost(b)).toContain('can no longer be found');
+  });
+});
+
+describe('a kept game', () => {
+  it('forgets a level of promotion that nobody can have had, and a list of notices with nothing in it', () => {
+    const g = party('c12', 'plain'),
+      kept = (n: unknown) => {
+        const q = structuredClone(g);
+        q.next = undefined;
+        q.battle = start('c12', q.co, null, 1);
+        Object.assign(q.co.units[1]!, { trained: n });
+        q.battle.untold = [];
+        return repair(JSON.parse(JSON.stringify(q)), 1)!;
+      };
+    for (const n of [9, 21, 12.5, 'x', -1]) expect(kept(n).co.units[1]!.trained, String(n)).toBeUndefined();
+    for (const n of [10, 14, 20]) expect(kept(n).co.units[1]!.trained).toBe(n);
+    expect('untold' in kept(10).battle!).toBe(false);
+  });
+  it('knows of nobody as fallen who was only hurt', () => {
+    let only = 0;
+    for (const d of Object.values(BATTLES))
+      for (const [id, q] of Object.entries(d.quotes ?? {})) {
+        if (!q.hurts) continue;
+        const b = field(d.id),
+          u = byId(b, id);
+        if (!u) continue;
+        u.hp = 0;
+        expect(witnessed(b), id).not.toContain(`fell:${id}`);
+        only++;
+      }
+    expect(only).toBeGreaterThan(3);
   });
 });
 

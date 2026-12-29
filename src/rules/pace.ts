@@ -64,6 +64,7 @@ export const STEP = 3,
 /**
  * How many steps better the foes of a battle are for this company; nothing for whoever is where the story expects them, and one step less for each place that nobody is left to fill (`gap`).
  * One by one and never all at once, or losing somebody would be a reward: a company with one more survivor must not meet another army (`tests/pace.test.ts`).
+ * An empty place itself is never more than one step. Whoever loses one of the best eight is also a weaker company, and that can be a step or two on top of it.
  */
 export const ahead = (id: string, units: Unit[], /** people the battle has places for */ slots = 8, gap = 0): number => {
   const pace = PACE[id];
@@ -86,9 +87,20 @@ export const missed = (id: string, gap: number, places: number): number =>
   (PACE[id]?.[0] ?? 0) >= PACE.c16![0] && places >= 10 && gap < 5 ? Math.max(0, gap - 1) : gap;
 /** what so many steps are worth: to a foe, and in the words on the page before a battle (`harder`) */
 export const gains = (n: number) => ({ hp: 2 * n, skl: n, rest: Math.sign(n) * Math.ceil(Math.abs(n) / 2) });
-export const harder = (n: number, /** and so many more of them */ more = 0): string => {
-  const g = gains(n);
-  return `Your company is stronger than most who get this far, and word has gone around. The foes here have ${g.hp} more health than usual, ${g.skl} more skill, and ${g.rest} more strength, speed, defense and resistance.${more ? ` There ${more > 1 ? `are ${COUNT[more]}` : 'is one'} more of them, too.` : ''}`;
+export const harder = (
+  n: number,
+  /** and so many more of them in all, or fewer */ more = 0,
+  /** a company that is short of people meets weaker ones among them */ short = 0,
+): string => {
+  const g = gains(n),
+    count = COUNT[Math.abs(more)] ?? Math.abs(more);
+  return `Your company is stronger than most who get this far, and word has gone around. The foes here have ${short ? 'up to ' : ''}${g.hp} more health than usual, ${g.skl} more skill, and ${g.rest} more strength, speed, defense and resistance.${
+    more > 0
+      ? ` There ${more > 1 ? `are ${count}` : 'is one'} more of them, too.`
+      : more < 0
+        ? ` But since there are few of you, ${count} fewer of them ${more < -1 ? 'come' : 'comes'} in all.`
+        : ''
+  }`;
 };
 /** what a foe gets for each step: about what somebody of the company learns with a level. People of nobody's side and guests get the same, or a strong company could protect them worse than a weak one. */
 export function harden(u: Unit, n = 0): Unit {

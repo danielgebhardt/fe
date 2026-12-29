@@ -276,6 +276,18 @@ export const stiffer = (d: Def, co: Company, lost: string[]): number =>
           lost,
         ),
       );
+/** What the foes of this battle are like for this company, both halves of it: so many steps better, a level weaker for each of so many missing people, and how many more or fewer of them come from the first turn to the last. The battle and the page before it go by this. */
+export const outlook = (d: Def, co: Company, lost: string[]): { up: number; short: number; more: number } => {
+  const up = stiffer(d, co, lost),
+    short = few(
+      d,
+      co.units.filter((u) => !co.back?.includes(u.id)),
+      lost,
+    ),
+    away = (l: [string, number, number][] | undefined) => (l ?? []).length - crowd(l, short).length,
+    stay = [d.crowd, ...(d.waves ?? []).filter((w) => (w.side ?? 'enemy') === 'enemy').map((w) => w.crowd)].reduce((s, l) => s + away(l), 0);
+  return { up, short, more: Math.min(up, d.keen?.length ?? 0) - stay };
+};
 /** a foe as this battle has them: weaker where the company is short of people, better where it is ahead of the story. Every place that brings foes goes through here. */
 const enlist = (b: Pick<Battle, 'few' | 'ahead'>, f: Foe, x: number, y: number, key: string): Unit =>
   !f.hero ? harden(foe(eased(f, b.few), x, y, key), b.ahead) : f.side === 'ally' ? lend(foe(f, x, y, key), b.ahead) : foe(f, x, y, key);
@@ -293,12 +305,7 @@ export function start(
   n = 0;
   const { fixed } = places(d),
     units: Unit[] = [],
-    short = few(
-      d,
-      co.units.filter((u) => !co.back?.includes(u.id)),
-      lost,
-    ),
-    up = stiffer(d, co, lost),
+    { up, short } = outlook(d, co, lost),
     band = { few: short, ahead: up };
   const put = (u: Unit, x: number, y: number) => {
     u.x = x;

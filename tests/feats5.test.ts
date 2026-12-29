@@ -362,8 +362,12 @@ describe('a company that stands still', () => {
       counted++;
       expect(none.units.filter((u) => u.side === 'player').length, d.id).toBe(d.slots!);
       expect(still(none).length).toBe(still(all).length);
-      // and who comes is still the player's choice, as far as there are places
+      // and who comes is still the player's choice, as far as there are places: also those who would come last by themselves
       for (const id of ['magnus', 'signe']) expect(byId(some, id), id).toBeDefined();
+      const last = ALL.filter((h) => !byId(all, h) && d.absent?.[0] !== h).slice(-3),
+        late = begun(last);
+      expect(last.length).toBe(3);
+      for (const id of last) expect(byId(late, id), id).toBeDefined();
     }
     expect(counted).toBe(1);
   });

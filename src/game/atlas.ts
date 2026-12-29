@@ -286,7 +286,7 @@ export class Atlas implements Scene {
       this.paint();
       await first();
       if (news.length) await this.app.wait(0.8);
-      for (const id of news) await teach(this.app, id);
+      for (const id of news) await teach(this.app, id, null);
       this.telling = false;
       this.paint();
     })();

@@ -574,7 +574,7 @@ export const again = () => {
 /** has come up already */
 export const known = (id: string) => told.has(id);
 export const untold = (id: string) => settings.lessons && !told.has(id);
-export function teach(app: App, id: string, b?: Battle): Promise<void> {
+export function teach(app: App, id: string, /** the battle its numbers come from; `null` = told outside of one */ b: Battle | null): Promise<void> {
   if (!untold(id)) return Promise.resolve();
   told.add(id);
   const L = LESSONS[id]!;
@@ -594,7 +594,13 @@ export function teach(app: App, id: string, b?: Battle): Promise<void> {
         r();
       };
     veil.append(
-      el('div', 'ask lesson', el('h3', {}, sign(L.sign), L.title), ...L.text(b), el('div', 'keys', button('Got it', end, { class: 'main', id: 'got' }))),
+      el(
+        'div',
+        'ask lesson',
+        el('h3', {}, sign(L.sign), L.title),
+        ...L.text(b ?? undefined),
+        el('div', 'keys', button('Got it', end, { class: 'main', id: 'got' })),
+      ),
     );
     for (const p of veil.querySelectorAll('p')) for (const n of p.childNodes) if (n.nodeType === 3) n.textContent = quotes(n.textContent ?? '');
   });

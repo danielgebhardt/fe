@@ -672,15 +672,10 @@ export function shopPage(
       ...people.map((u) =>
         el(
           'div',
-          { class: 'man', 'data-who': u.id },
+          { class: 'man priced', 'data-who': u.id },
           el('div', 'mug', faceOf(u)),
           el('div', 'top', el('b', {}, u.name), el('small', {}, `${cls(u).name} · Lv ${u.level}`)),
-          el(
-            'div',
-            'slots',
-            ...u.items.map((c) => price(c, u.items, 1, c === armed(u) ? 'hand' : '')),
-            ...Array.from({ length: Math.max(0, ROOM - u.items.length) }, () => empty(false)),
-          ),
+          el('div', 'slots', ...u.items.map((c) => price(c, u.items, 1, c === armed(u) ? 'hand' : ''))),
         ),
       ),
     );

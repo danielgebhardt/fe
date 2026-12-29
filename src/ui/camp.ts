@@ -7,7 +7,7 @@ import type { Battle, Carried, Unit } from '../rules/types.ts';
 import type { Def } from '../story/battles.ts';
 import { BATTLES } from '../story/battles.ts';
 import { BONDS, CAST } from '../story/cast.ts';
-import { everyPlace, howAhead, hurt, joins, missing, seats, stiffer } from '../rules/setup.ts';
+import { everyPlace, howAhead, hurt, joins, missing, outlook, seats } from '../rules/setup.ts';
 import { advice } from './advice.ts';
 import { equip, makesRoom, remedies, worry } from '../rules/ready.ts';
 import { harder } from '../rules/pace.ts';
@@ -285,7 +285,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
     slots = seats(d, missing(d, g.co.units, g.lost)) + must.size,
     few = all.length > slots,
     full = everyPlace(d),
-    up = stiffer(d, reunited(g, d.id), g.lost);
+    { up, short, more } = outlook(d, reunited(g, d.id), g.lost);
   const rule = d.rule,
     on = suggest(g, all, must, slots, rule);
   /** the choice is kept for the next time this page opens, and for the next battle */
@@ -359,7 +359,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
               )
             : null,
           el('span', 'losing', quotes(losing(d))),
-          up ? el('span', { class: 'ahead' }, harder(up, Math.min(up, d.keen?.length ?? 0))) : null,
+          up ? el('span', { class: 'ahead' }, harder(up, more, short)) : null,
         ),
         ...advice(g, d).map((t) => el('div', 'news advice', el('span', {}, quotes(t)))),
         ...(said
