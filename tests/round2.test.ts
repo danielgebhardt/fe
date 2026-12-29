@@ -443,8 +443,9 @@ describe('catching up', () => {
   });
   it('is kept until it has been told', () => {
     const g = party('c20', 'plain');
-    g.next = { id: 'c20', part: 'after', picked: null, practiced: [['edda', 3]] };
-    expect(again(g).next!.practiced).toEqual([['edda', 3]]);
+    const { level } = g.co.units.find((u) => u.id === 'edda')!;
+    g.next = { id: 'c20', part: 'after', picked: null, practiced: [['edda', level]] };
+    expect(again(g).next!.practiced).toEqual([['edda', level]]);
     for (const bad of [7, {}, [3], [['nobody', 3]], [['edda', 'x']]]) {
       Object.assign(g.next, { practiced: bad });
       expect(again(g).next!.practiced, JSON.stringify(bad)).toBeUndefined();

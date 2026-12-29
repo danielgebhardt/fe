@@ -32,12 +32,12 @@ const text = (s: string) => p.locator(s).last().innerText(),
     if (dir) await p.waitForTimeout(250).then(() => p.screenshot({ path: `${dir}/${t}.png` }));
   };
 await p.addInitScript(`window.__manual = true; localStorage.setItem('${KEY}.taught.v1', '["wear","friends","move"]')`);
-/** a late company of more than twenty, with one of everything in the wagon and between them, and a pile of three */
+/** a late company of more than twenty, with one of everything in the wagon and between them, and three of everything in the wagon */
 const late = (): Game => {
   const g: Game = { ...trial(WHOLE.slice(0, WHOLE.indexOf('c23'))), slot: 1, next: undefined, saved: Date.now() },
     all = Object.values(ITEMS).map((i) => ({ id: i.id, uses: i.uses }));
   g.co.gold = 90000;
-  g.co.convoy = [...all, ...all.filter((c) => c.id === 'elixir'), ...all.filter((c) => c.id === 'elixir')].map((c) => ({ ...c }));
+  g.co.convoy = all.flatMap((c) => [{ ...c }, { ...c }, { ...c }]);
   g.co.units.forEach((u, i) => (u.items = all.slice(i * 5, i * 5 + 5).map((c) => ({ ...c }))));
   return g;
 };
@@ -91,6 +91,32 @@ const fine = async (what: string, q = '.team .man') => {
     n = await rows(q);
   must(!w && n, `${what}: everything can be pressed, and a whole row is in sight (${n})${w && `: ${w}`}`);
 };
+/** Everything there is taken up one after the other, since the longest words are what pushes the rest away: whatever `keys` names has to be in sight without scrolling, however far was scrolled before, and the name of the thing with it. Says what isn't. */
+const every = async (what: string, things: string, keys: string, /** with this in hand a tap on the next one would swap the two */ swaps = false) => {
+  const [n, out] = (await p.evaluate(`(() => {
+    const all = () => [...document.querySelectorAll('${things}')].filter((e) => e.dataset.item), out = [], n = all().length;
+    for (let i = 0; i < n; i++) {
+      const e = all()[i], id = e.dataset.item;
+      document.querySelectorAll('.foot, .held').forEach((q) => (q.scrollTop = 999)); // (whatever had been read about the one before)
+      if (!e.matches('.pick')) e.click();
+      const foot = [...document.querySelectorAll('.foot')].at(-1).getBoundingClientRect(), low = Math.min(foot.bottom, innerHeight) + 1,
+        see = [...document.querySelectorAll('.held .line b, ${keys}')].map((q) => q.getBoundingClientRect()),
+        over = document.querySelector('.held').getBoundingClientRect().bottom - (document.querySelector('.cart .pick:not(.team *)')?.getBoundingClientRect().top ?? 9999),
+        name = document.querySelector('.held .line b').getBoundingClientRect().bottom - Math.min(...[...document.querySelectorAll('.held .btn')].map((q) => q.getBoundingClientRect().top)) - 1;
+      if (see.length < 2 && !all()[i].matches('.cant')) out.push(id + ' has nothing to press');
+      const off = Math.max(...see.map((r) => Math.max(r.bottom - low, foot.top - 1 - r.top)), over, name);
+      if (off > 0) out.push(id + ' by ' + Math.round(off));
+      if (${swaps} && all()[i].matches('.pick')) all()[i].click();
+    }
+    all().find((e) => e.matches('.pick'))?.click();
+    return [n, out];
+  })()`)) as [number, string[]];
+  await go(0.1);
+  must(
+    n >= 8 && !out.length,
+    `${what}: what can be done with each of ${n} things is in sight${out.length ? `, but not for ${out.length}: ${out.slice(0, 4).join(', ')}` : ''}`,
+  );
+};
 const top = () => p.evaluate(`document.querySelectorAll('.team').forEach((e) => (e.scrollTop = 0))`);
 await begin(late());
 for (const [w, h] of [
@@ -110,11 +136,16 @@ for (const [w, h] of [
   await top();
   await fine('with something in hand');
   await shot(`hand-${w}`);
+  await tap('.man .slot.pick');
+  await every('in hand', '.team .man .slot', '.held .btn', true);
+  if (w > h) await every('in the wagon', '.cart .slot', '.cart .pick, .held .btn');
   await tap('.page.tall #close');
   await at('q.goods');
   await tap('#shop');
   await tap('.ware');
   await fine('buying', '.team .ware');
+  await tap('.ware.pick');
+  await every('buying', '.team .ware', '.buyer:first-child');
   const tabs = () => p.evaluate(`Math.round(document.querySelector('.tabs').getBoundingClientRect().top)`) as Promise<number>,
     was = await tabs();
   await tap('#tabsell');
@@ -127,6 +158,7 @@ for (const [w, h] of [
   );
   await top();
   await fine('selling', '.team .cart .slot');
+  await every('selling', '.team .cart .slot', '.held .btn');
   // a pile of three: two buttons
   await tap('.team .cart .slot[data-item=elixir]');
   must(await p.locator('#sellall').isVisible(), 'one of them or all');

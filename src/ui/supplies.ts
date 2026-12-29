@@ -466,6 +466,7 @@ export function suppliesPage(app: App, o: Supplies) {
         : '',
       keys.length ? el('div', 'keys', ...keys) : '',
     );
+    info.scrollTop = 0; // (its name first, also when more had been read about the last one)
     inSight(at === 'wagon' ? cart : team);
     edges();
   };
@@ -687,14 +688,10 @@ export function shopPage(
     // with many people, those who can use it come first
     const order = people.length > 12 ? [...people].sort((a, b) => Number(canUse(b, i)) - Number(canUse(a, i))) : people,
       y = foot.querySelector('.buyers')?.scrollTop ?? 0,
-      buyers = fades(el('div', `buyers${people.length > 6 ? ' many' : ''}`, ...order.map(tile)));
+      buyers = fades(el('div', `buyers${people.length > 6 ? ' many' : ''}`, ...order.map(tile))),
+      words = fades(el('p', {}, isWeapon(i) ? [el('b', {}, weaponFacts(null, { id, uses: i.uses })), el('br'), i.text] : i.text));
     foot.replaceChildren(
-      el(
-        'div',
-        'held',
-        el('div', 'line', itemIcon(id), el('b', {}, i.name), el('small', {}, i.uses > 1 ? `${i.uses} uses` : '')),
-        el('p', {}, isWeapon(i) ? [el('b', {}, weaponFacts(null, { id, uses: i.uses })), el('br'), i.text] : i.text),
-      ),
+      el('div', 'held', el('div', 'line', itemIcon(id), el('b', {}, i.name), el('small', {}, i.uses > 1 ? `${i.uses} uses` : '')), words),
       news() ?? el('h3', dear ? 'low' : '', dear ? `You need ${gold(i.price - purse.gold)} more gold` : `Buy for ${gold(i.price)} gold: tap who gets it`),
       buyers,
       el(
@@ -707,8 +704,10 @@ export function shopPage(
       ),
     );
     if (seen === id) buyers.scrollTop = y;
+    else foot.scrollTop = 0; // (its name first, also when somebody far down had been looked at)
     seen = id;
     edge(buyers);
+    edge(words);
   };
   const selling = () => {
     const price = (c: Carried, from: Carried[], n = 1, k = '') =>
@@ -722,6 +721,7 @@ export function shopPage(
           undo = null;
           sold = sold?.c === c ? null : { c, from, n };
           paint();
+          foot.scrollTop = 0; // (its name first, also when more had been read about the last one)
         },
       });
     const all = piles(purse.convoy),
