@@ -349,7 +349,7 @@ const c19: Def = {
     tiles: [4, 5, 6, 7, 8, 9, 10, 11].map((x): [number, number] => [x, 25]),
   },
   goalText: "Get at least eight of Maule's people off the field",
-  how: "Nobody has to be beaten here. In the first turn Maule's people hold their line, and then they run for the gold tiles in the south, after the foes' turn. The battle goes on until everybody of them who still stands has got away, or no foe is left to stop them. The general of the Sworn can't be stopped by any weapon, but she stands still while one of yours is within two tiles of her, and she never strikes at the company.",
+  how: "Nobody has to be beaten here. In the first turn Maule's people hold their line, and then they run for the gold tiles in the south, after the foes' turn. The battle goes on until everybody of them who still stands has got away. The general of the Sworn can't be stopped by any weapon, but she stands still while one of yours is within two tiles of her, and she never strikes at the company.",
   lose: "Lost if fewer than eight of Maule's people are left, or if Tamsin falls.",
   lostText: 'There is nobody left on the road to the south. Between the old rows of graves somebody has begun to count again.',
   extra: { text: "Every one of Maule's people got away. They have nothing, but one of them had the war chest on his mule: 3,000 gold.", gold: 3000 },

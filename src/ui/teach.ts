@@ -232,7 +232,12 @@ export const LESSONS: Record<string, { sign: string; title: string; text: (b?: B
     sign: 'danger',
     title: 'Whoever is named',
     text: () => [
-      el('p', {}, 'At the start of each of your turns a name is read out. Every foe who can will go for that person, whoever else stands closer.'),
+      el('p', {}, 'At the start of each of your turns a name is read out. Foes who can reach that person go for them, whoever else stands closer.'),
+      el(
+        'p',
+        {},
+        "Don't count on it to the last blow, though: a foe who can't hurt that person, or who sees an easy victory beside them, may choose somebody else.",
+      ),
       el('p', {}, 'The person wears a red mark over their head until the next name is read.'),
     ],
   },
@@ -330,7 +335,11 @@ export const LESSONS: Record<string, { sign: string; title: string; text: (b?: B
     sign: 'danger',
     title: 'The dogs have found a trail',
     text: () => [
-      el('p', {}, 'The dogs follow blood. Every foe goes for whoever has lost the largest part of their health, as soon as a quarter of it is gone.'),
+      el(
+        'p',
+        {},
+        "The dogs follow blood. Foes go for whoever has lost the largest part of their health, as soon as a quarter of it is gone. Only a foe who can't hurt that person, or who sees an easy victory beside them, may choose somebody else.",
+      ),
       el('p', {}, 'That person wears a red mark. Heal them or carry them, and the mark goes to somebody else, or to nobody.'),
       el('p', {}, 'It counts how things stand when your turn ends.'),
     ],

@@ -8,7 +8,7 @@ export type Rule = 'far' | 'bare' | 'turned' | 'one' | 'polite' | 'falls' | 'mir
 /** `sign` = what is written at the door, `short` = the reminder at the top of the screen */
 export const RULES: Record<Rule, { sign: string; short: string }> = {
   far: { sign: 'Only weapons that strike from two tiles away. Staves and bottles may come along, too.', short: 'Only weapons that strike from two tiles away' },
-  bare: { sign: 'Nobody heals anybody. No staves, no bottles.', short: 'No healing' },
+  bare: { sign: 'Nobody heals anybody. No staves, no bottles, and no weapon that heals does it up here.', short: 'No healing' },
   turned: {
     sign: 'The weapon triangle is turned around. Swords beat lances, lances beat axes, and axes beat swords. Magic, too.',
     short: 'The weapon triangle is turned around',
@@ -30,11 +30,11 @@ export const RULES: Record<Rule, { sign: string; short: string }> = {
   once: { sign: 'Everybody may attack Sir Percival once. A second attack does nothing to him.', short: 'Each of you may attack Sir Percival once' },
 };
 const tool = (i: Item) => i.kind !== 'use' && i.kind !== 'key';
-/** what somebody may take upstairs: things to fight with, and bottles. Crests, charms and keys are safer downstairs. */
+/** what somebody may take upstairs: things to fight with, bottles and what opens a lock. Crests and charms are safer downstairs. */
 export function brings(rule: Rule, u: Unit): Carried[] {
   const can = u.items.filter((c) => {
     const i = ITEMS[c.id]!;
-    return canUse(u, i) && (tool(i) || i.use === 'heal' || i.use === 'cure');
+    return canUse(u, i) && (tool(i) || ['heal', 'cure', 'key', 'chest', 'door'].includes(i.use ?? ''));
   });
   if (rule === 'far')
     return can.filter((c) => {

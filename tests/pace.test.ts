@@ -116,7 +116,7 @@ describe('foes who keep up', () => {
           b = start(id, co, null, 1, undefined, g.lost),
           plain = start(id, { ...co, even: true }, null, 1, undefined, g.lost),
           extra = b.units.filter((u) => u.side === 'enemy').length - plain.units.filter((u) => u.side === 'enemy').length,
-          text = harder(n, Math.min(n, d.keen?.length ?? 0));
+          text = harder(outlook(d, co, g.lost).net(), Math.min(n, d.keen?.length ?? 0));
         if (!n) continue;
         expect(text.includes('more of them'), id).toBe(extra > 0);
         if (extra > 0) {
@@ -140,14 +140,14 @@ describe('foes who keep up', () => {
     expect(seen).toBeGreaterThan(300);
     expect(more).toBeGreaterThan(0);
   });
-  it('a company that is ahead and short of people as well reads both halves of it: how many fewer come in all, and that no foe is better by more than the page says', () => {
-    const how = { more: 0, fewer: 0, both: 0 };
+  it('a company that is ahead and short of people as well reads what comes of both together: how many fewer come in all, and what a foe has more than usual on average, which is nothing if missing people count for more', () => {
+    const how = { more: 0, fewer: 0, both: 0, weaker: 0 };
     for (const id of late.filter((q) => PACE[q] && !BATTLES[q]!.rule)) {
       const d = BATTLES[id]!,
         begun = (n: number, even = false) => {
           const ids = [...new Set([...Object.values(d.start), ...Object.keys(CAST)])].filter((h) => CAST[h]).slice(0, n),
             gone = Object.keys(CAST).filter((h) => !ids.includes(h)),
-            co = { ...strong(id, 7, ids), even };
+            co = { ...strong(id, n % 2 ? 2 : 7, ids), even };
           return { co, gone, b: start(id, co, null, 1, undefined, gone) };
         },
         /** everybody of theirs who stands there at first and comes with a turn, whatever the field looks like by then */
@@ -159,24 +159,40 @@ describe('foes who keep up', () => {
         usual = count(begun(99, true).b);
       for (let n = 99; n > 5; n = n > 20 ? 20 : n - 1) {
         const { co, gone, b } = begun(n),
-          { up, short, more } = outlook(d, co, gone),
-          text = harder(up, more, short);
+          { up, short, more, net } = outlook(d, co, gone),
+          text = up ? harder(net(), more) : '';
         expect([b.ahead ?? 0, b.few ?? 0], `${id} ${n}`).toEqual([up, short]);
         // (`Def.post`, boats and people who step in go by other rules, but none of them is one of the crowd)
         expect(more, `${id} ${n}`).toBe(count(b) - usual);
         if (!up) continue;
         if (more > 0) how.more++;
         else expect(text, id).not.toContain('more of them');
-        if (more < 0) {
+        // (where a foe is no better than usual there is nothing to tell)
+        if (more < 0 && text) {
           expect(text, `${id} ${n}`).toContain(`${COUNT[-more] ?? -more} fewer of them`);
           how.fewer++;
         }
-        expect(text.includes('up to'), id).toBe(short > 0);
         if (!short) continue;
-        const most = Number(text.match(/\d+/)![0]);
-        for (const u of begun(99, true).b.units.filter((q) => q.side === 'enemy' && !q.iron)) {
-          const v = b.units.find((q) => q.id === u.id && q.name === u.name && q.cls === u.cls);
-          if (v && !v.boss) expect(v.stats.hp - u.stats.hp, `${id}: ${u.id}`).toBeLessThanOrEqual(most);
+        const pairs = begun(99, true).b.units.flatMap((u) => {
+            const v = b.units.find((q) => q.x === u.x && q.y === u.y && q.side === 'enemy' && q.cls === u.cls && !CAST[q.id]);
+            return u.side === 'enemy' && !u.iron && v ? [[u, v] as const] : [];
+          }),
+          mean = (of: (u: Unit) => number) => pairs.reduce((s, [u, v]) => s + of(v) - of(u), 0) / Math.max(1, pairs.length),
+          hp = Number(/(\d+) more health/.exec(text)?.[1] ?? 0);
+        if (pairs.length < 5) continue;
+        // (the page goes by every kind of foe in the battle, the field by those who stand there now)
+        expect(
+          Math.abs(
+            Math.max(
+              0,
+              mean((u) => u.stats.hp),
+            ) - hp,
+          ),
+          `${id} ${n}: ${text}`,
+        ).toBeLessThanOrEqual(1.5);
+        if (mean(might) < -1) {
+          expect(text, `${id} ${n}`).not.toMatch(/more (health|strength)/);
+          how.weaker++;
         }
         how.both++;
       }
@@ -191,8 +207,30 @@ describe('foes who keep up', () => {
       there = outlook(d, co, gone),
       later = outlook(d, { ...co, back: ids.slice(-2) }, gone);
     expect(there.up).toBeGreaterThan(3);
-    expect(later.up).toBe(there.up - 2);
+    expect(later.up).toBeLessThanOrEqual(there.up - 2);
+    const without = outlook(d, { ...co, units: co.units.filter((u) => !ids.slice(-2).includes(u.id)) }, gone);
+    expect([later.up, later.short, later.more]).toEqual([without.up, without.short, without.more]);
     if (d.crowd) expect(later.short).toBe(there.short + 2);
+  });
+  it('the page before a battle, the look at the field, the battle and the players on paper count the same people, also where some are away and come back', () => {
+    let apart = 0;
+    for (const d of Object.values(BATTLES).filter((q) => q.returns && PACE[q.id])) {
+      const g = party(d.id, 'plain');
+      g.co.even = undefined;
+      for (const [i, u] of g.co.units.entries()) u.stats.skl += PACE[d.id]![0] + (i % 2 ? 40 : 4) - might(u);
+      expect(g.away.length).toBeGreaterThan(2);
+      for (const u of g.away) u.stats.skl += 60;
+      const both = reunited(g, d.id);
+      expect(both.back?.length).toBe(g.away.length);
+      expect(start(d.id, g.co, null, 1, undefined, g.lost).ahead ?? 0).toBe(outlook(d, both, g.lost).up);
+      expect(outlook(d, g.co, g.lost)).toMatchObject({
+        up: outlook(d, both, g.lost).up,
+        short: outlook(d, both, g.lost).short,
+        more: outlook(d, both, g.lost).more,
+      });
+      if (stiffer(d, both, g.lost) !== stiffer(d, { ...both, back: undefined }, g.lost)) apart++;
+    }
+    expect(apart).toBeGreaterThan(0);
   });
   it('a kept battle goes on with the foes it began with', () => {
     const g = party('c17', 'plain');

@@ -969,10 +969,7 @@ export class Fight implements Scene {
       this.top();
       await notice(this.app, 'A village has been burned down.');
     } else if (A.kind === 'loot') {
-      b.flags[`seen:${A.x},${A.y}`] = true;
-      const got = this.def.chests?.[`${A.x},${A.y}`];
-      if (got && u.items.length < 5) u.items.push({ ...carried(got), drop: true });
-      R.setLetter(b, A.x, A.y, 'x');
+      R.rob(b, u, A.x, A.y);
       sfx('chest');
       this.view.field.change(b.rows);
       await notice(this.app, `${u.name} has emptied a chest.`);
@@ -1127,10 +1124,10 @@ export class Fight implements Scene {
         if (u.side === 'player') await this.news(u.id, `${u.name}'s ${x.broke} broke.`);
       }
     if (great && !R.verdict(b)) play(b.phase === 'enemy' && !this.def.friendly ? (this.def.foeSong ?? 'foe') : this.def.song);
-    if (f.drop) {
-      const u = R.byId(b, f.drop.to)!;
-      if (this.brief) await this.news(u.id, this.gotText(u, f.drop.item, f.drop.wagon), f.drop.item);
-      else await this.got(u, f.drop.item, f.drop.wagon);
+    for (const q of f.drops ?? []) {
+      const u = R.byId(b, q.to)!;
+      if (this.brief) await this.news(u.id, this.gotText(u, q.item, q.wagon), q.item);
+      else await this.got(u, q.item, q.wagon);
     }
   }
   /** what somebody has learned, the level it brought and what was put aside; without battle scenes a number over the head has to do */
@@ -2497,6 +2494,7 @@ export class Fight implements Scene {
   }
   private gotText(u: Unit, id: string, wagon?: string) {
     const name = R.item(id).name;
+    if (this.b.aside && wagon === id) return `${u.name} found ${an(name)}. It's waiting in the wagon, downstairs.`;
     return wagon === id
       ? `${u.name}'s hands are full. ${an(name, true)} was sent to the wagon.`
       : `${u.name} got ${an(name)}.${wagon ? ` The ${R.item(wagon).name} went to the wagon to make room.` : ''}`;
@@ -2512,10 +2510,8 @@ export class Fight implements Scene {
       if (--c.uses <= 0) u.items.splice(u.items.indexOf(c), 1);
     }
     const chest = key === 'chestkey';
-    R.setLetter(b, x, y, chest ? 'x' : 'i');
-    const got = chest ? this.def.chests?.[`${x},${y}`] : undefined,
-      sent = got && R.take(b, u, carried(got));
-    if (chest) b.flags[`seen:${x},${y}`] = true;
+    if (!chest) R.setLetter(b, x, y, 'i');
+    const { got, sent } = chest ? R.unlock(b, u, x, y) : {};
     this.seal();
     sfx(chest ? 'chest' : 'door');
     this.view.field.change(b.rows);

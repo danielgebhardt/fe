@@ -203,7 +203,7 @@ export function towerPage(app: App, g: Game, p: Place, go: (id: string, picked: 
       el(
         'p',
         'dim',
-        'Blunted weapons: nobody gets hurt for good, and nothing you bring is used up. Every floor gives experience each time, and its prize once.',
+        'Blunted weapons: nobody gets hurt for good. A weapon can break up there, but afterwards you have everything back as it was. Every floor gives experience each time, and its prize once.',
       ),
       el('div', 'list floors', ...p.floors!.map((id, i) => row(id, i + 1)).reverse()),
     ),
@@ -284,8 +284,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
     must = new Set(fixed.filter((id) => mine.has(id))),
     slots = seats(d, missing(d, g.co.units, g.lost)) + must.size,
     few = all.length > slots,
-    full = everyPlace(d),
-    { up, short, more } = outlook(d, reunited(g, d.id), g.lost);
+    full = everyPlace(d);
   const rule = d.rule,
     on = suggest(g, all, must, slots, rule);
   /** the choice is kept for the next time this page opens, and for the next battle */
@@ -339,6 +338,9 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
         .filter((u) => on.has(u.id))
         .map((u) => ({ u, t: worry(u, rule) }))
         .filter((q) => q.t);
+      // (asked every time: a promotion or a charm on the page of the company changes how strong they are)
+      const { up, more, net } = outlook(d, reunited(g, d.id), g.lost),
+        ahead = up ? harder(net(), more) : '';
       body.replaceChildren(
         el(
           'div',
@@ -359,7 +361,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
               )
             : null,
           el('span', 'losing', quotes(losing(d))),
-          up ? el('span', { class: 'ahead' }, harder(up, more, short)) : null,
+          ahead ? el('span', { class: 'ahead' }, ahead) : null,
         ),
         ...advice(g, d).map((t) => el('div', 'news advice', el('span', {}, quotes(t)))),
         ...(said

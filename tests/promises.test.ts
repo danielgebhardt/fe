@@ -8,6 +8,7 @@ import { ITEMS } from '../src/rules/data.ts';
 import { canName, meeting, musts, pairs } from '../src/rules/names.ts';
 import { best, MOST_AHEAD, might, PACE, STEP } from '../src/rules/pace.ts';
 import { worries } from '../src/rules/ready.ts';
+import { worth } from '../src/rules/supplies.ts';
 import { carried, hero, howAhead, joined, reads, returning, start, stowed, type Company } from '../src/rules/setup.ts';
 import type { Battle, Goal, Unit } from '../src/rules/types.ts';
 import { COUNT } from '../src/rules/words.ts';
@@ -276,7 +277,7 @@ describe('what a guest came with', () => {
     return { g, b, u: byId(b, who)! };
   };
   it('there are some in every kind of place', () => expect(guests.length).toBeGreaterThan(5));
-  it.each(guests)('%s, %s: goes home with them, and another one just like it goes into the wagon', (id, who) => {
+  it.each(guests)('%s, %s: goes home with them, whoever carries it by then, and another one just like it goes into the wagon', (id, who) => {
     const { g, b, u } = there(id, who),
       t = byId(b, 'tamsin')!,
       full = [...u.items].map((c) => ({ id: c.id, uses: ITEMS[c.id]!.uses }));
@@ -292,7 +293,13 @@ describe('what a guest came with', () => {
     homecoming(again, again.battle!);
     expect(again.co.convoy.slice(n).slice(0, full.length)).toEqual(full);
     expect(again.co.convoy).toHaveLength(n + full.length + prize(id));
-    expect(again.co.units.find((q) => q.id === 'tamsin')!.items.slice(1)).toEqual(worn.map(({ id: i }) => ({ id: i, uses: 1 })));
+    expect(again.co.units.find((q) => q.id === 'tamsin')!.items).toHaveLength(1); // (what was lent has gone home with its owner)
+    // nor can it be sold, or left behind in the wagon
+    const sly = there(id, who);
+    for (const c of sly.u.items) expect(worth(c)).toBe(0);
+    sly.b.convoy.push(...sly.u.items.splice(0));
+    homecoming(sly.g, sly.b);
+    expect(sly.g.co.convoy).toHaveLength(prize(id));
     // and what nobody touched stays with them
     const calm = there(id, who);
     homecoming(calm.g, calm.b);

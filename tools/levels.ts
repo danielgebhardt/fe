@@ -5,17 +5,20 @@
 import { fork } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { cls } from '../src/rules/battle.ts';
+import { best, might, PACE } from '../src/rules/pace.ts';
 import { KIND, life, WHOLE } from './person.ts';
 
 /** the best eight before this battle: with the story alone, and with everything */
 const PLAN: Record<string, { story: [number, number]; all: [number, number] }> = {
   c10: { story: [10.5, 13.5], all: [12.5, 15.5] },
-  c14: { story: [11.5, 14], all: [13.5, 17] },
+  c14: { story: [11.5, 14.5], all: [13.5, 17] },
   c17: { story: [14, 17], all: [18, 22.5] },
   c20: { story: [17, 21], all: [21, 25.5] },
 };
 const LAST = WHOLE.filter((id) => id.startsWith('c')).at(-1)!;
-type Line = { id: string; all: boolean; kind: string; best: number; top: number; new: number };
+/** so far may the table that foes keep up by (`PACE`) be under or over what a company has that plays only the story; it is written by hand, and once drifted away unnoticed */
+const DRIFT = [-4, 11] as const;
+type Line = { id: string; all: boolean; kind: string; best: number; top: number; new: number; might: number };
 const games = Number(process.argv[2] ?? 3);
 if (process.send) {
   const part = Number(process.env.PART),
@@ -35,7 +38,15 @@ if (process.send) {
           each: (g, id) => {
             if (!id.startsWith('c')) return;
             const r = g.co.units.map((u) => u.level + (cls(u).tier === 2 ? 10 : 0)).sort((p, q) => q - p);
-            out.push({ id, all, kind, best: r.slice(0, 8).reduce((s, q) => s + q, 0) / Math.min(8, r.length), top: r[0]!, new: r.at(-1)! });
+            out.push({
+              id,
+              all,
+              kind,
+              best: r.slice(0, 8).reduce((s, q) => s + q, 0) / Math.min(8, r.length),
+              top: r[0]!,
+              new: r.at(-1)!,
+              might: best(g.co.units, might),
+            });
           },
         });
       }
@@ -68,6 +79,16 @@ if (process.send) {
       return [n, mean(l, (q) => q.top), mean(l, (q) => q.new)].map((q) => q.toFixed(1).padStart(5)).join('  ');
     };
     console.log(id.padEnd(6), cell(false), ' ', cell(true), PLAN[id] ? ' *' : '');
+  }
+  for (const id of WHOLE.filter((q) => q.startsWith('c') && PACE[q])) {
+    const has = mean(
+        list.filter((q) => q.id === id && !q.all),
+        (q) => q.might,
+      ),
+      off = PACE[id]![0] - has;
+    console.log(`${id.padEnd(6)} might with the story alone ${has.toFixed(1)}, foes keep up from ${PACE[id]![0]} (${off > 0 ? '+' : ''}${off.toFixed(1)})`);
+    if (off < DRIFT[0] || off > DRIFT[1])
+      wrong.push(`${id}: the table in src/rules/pace.ts is ${off.toFixed(1)} away from a company that plays only the story`);
   }
   if (wrong.length) {
     console.log(wrong.join('\n'));

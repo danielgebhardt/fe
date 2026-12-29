@@ -141,7 +141,7 @@ right garrick
 garrick: The gatekeeper saw them go, my lady. Eighty men, three days ago.
 garrick: Every garrison in the Marches has been called to Calloway to swear a new oath to the regent.
 tamsin: What was wrong with the old one?
-garrick: She asked their captain. He looked over his shoulder first, and then he said: "It can be broken."
+garrick: The gatekeeper asked their captain. He looked over his shoulder first, and then he said: "It can be broken."
 fi
 tamsin: How would you even make one that can't be?
 garrick(shut): ...
@@ -374,7 +374,7 @@ garrick|edda|hob|tamsin: Hold your places. She talks because she is late. It is 
   c4c: `
 bg fort green morning
 song none
-> The sky turns grey. Down on the road there is a new sound, and it is not horses.
+> The sky turns gray. Down on the road there is a new sound, and it is not horses.
 left edda
 right garrick
 edda: Those aren't riders. They're on foot. They're all walking in step, and nobody is calling the step.
@@ -872,7 +872,7 @@ black
   c9a: `
 bg n green gold
 song road
-> Saint Avis, six hours after noon. Three grey ships lie in the harbor. The gate is shut, and somebody has pushed a cow against it from the inside.
+> Saint Avis, six hours after noon. Three gray ships lie in the harbor. The gate is shut, and somebody has pushed a cow against it from the inside.
 left finch
 right perpetua
 finch: Mother! Mother Perpetua! It's me!
@@ -927,7 +927,7 @@ fi
   c9c: `
 bg n green dusk
 song home
-> It gets dark. The water runs out of the harbor, and the grey ships go with it, because they have to.
+> It gets dark. The water runs out of the harbor, and the gray ships go with it, because they have to.
 sfx bell
 > Up in the tower, somebody rings the noon bell. It is a quarter past nine.
 left perpetua

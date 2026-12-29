@@ -1,5 +1,8 @@
 /** The panels that say something about a person, a weapon, a tile or a fight to come. */
 import { BATTLES } from '../story/battles.ts';
+import { LAMP } from '../rules/dark.ts';
+import { WARM } from '../rules/names.ts';
+import { COUNT } from '../rules/words.ts';
 import { add, el, quotes, type Kid } from './dom.ts';
 import { chance } from './odds.ts';
 import { sfx } from '../audio/sfx.ts';
@@ -99,7 +102,7 @@ export function unitCard(u: Unit, o: { note?: Kid; /** the battle they are in */
     el(
       'div',
       'who',
-      el('div', 'line', el('b', 'name', u.name), el('span', 'cls', `${cls(u).name} · Lv ${u.level}`)),
+      el('div', 'line', el('b', 'name', u.name), el('span', 'cls', cls(u).name), el('span', 'lv', `Lv ${u.level}`)),
       el('div', 'line', el('span', 'hp', el('small', {}, 'HP'), el('b', {}, u.hp), el('small', {}, `/${u.stats.hp}`)), hpBar(u.hp, u.stats.hp)),
       o.note
         ? el('div', 'line note', o.note)
@@ -142,7 +145,11 @@ export function groundCard(b: Battle, x: number, y: number, far?: string | null)
           : 'RU'.includes(b.rows[y]![x]!)
             ? b.rows[y]![x] === 'R'
               ? 'Whoever stands beside it can light it.'
-              : 'It lights everything within three tiles.'
+              : BATTLES[b.id]?.dark
+                ? `It lights everything within ${COUNT[LAMP]} tiles.`
+                : BATTLES[b.id]?.cold
+                  ? `Whoever is within ${COUNT[WARM]} tiles stays warm.`
+                  : 'It is burning.'
             : no
               ? t.cost.fly < 99
                 ? 'Only fliers can cross'

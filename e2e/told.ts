@@ -78,6 +78,7 @@ async function told(
   /** the news on the map begin again from the first line, nothing else does */ anew: boolean,
   free: string,
   look?: () => Promise<void>,
+  /** the last one, which nothing may leave out */ last = '',
 ): Promise<string[]> {
   const all: string[] = [];
   await open();
@@ -85,7 +86,7 @@ async function told(
     let t = await next(free);
     if (!t) return all;
     // (among the many last pages it is enough to close some)
-    if (shut && (all.length < 5 || all.length % 7 === 0)) {
+    if (shut && (all.length < 5 || all.length % 7 === 0 || t === last)) {
       await open();
       let again = await next(free);
       for (; anew && again !== t && all.includes(again); again = await next(free)) await on();
@@ -102,7 +103,7 @@ const twice = async (g: Game, free: string, what: string, taught: string[] = [],
   await put(g, taught);
   const one = await told(false, anew, free, look);
   await put(g, taught);
-  const two = await told(true, anew, free);
+  const two = await told(true, anew, free, undefined, one.at(-1));
   must(one.length > 0 && JSON.stringify(one) === JSON.stringify(two), `${what}: ${one.length} told, the same when the game is closed at each of them`);
   return one;
 };
@@ -134,7 +135,7 @@ for (const [id, kind] of [
 must(aid && gave, 'both kinds of notices came up');
 
 // 2. the map: the news of a battle, and nothing to tap before they are over
-const map: Game = { ...trial(WHOLE.slice(0, WHOLE.indexOf('c14'))), next: undefined, news: { id: 'c13' } };
+const map: Game = { ...trial(WHOLE.slice(0, WHOLE.indexOf('c14'))), next: undefined, news: { id: 'c13', practiced: [['edda', 9]] } };
 await twice(map, '#company', 'the news after a battle', ['wear', 'friends', 'steep'], async () =>
   must(!(await p.locator('#march, #company, #shop').count()), 'nothing on the map can be tapped yet'),
 );

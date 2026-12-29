@@ -10,6 +10,7 @@ import {
   damaged,
   erase,
   fresh,
+  enter,
   homecoming,
   keep,
   load,
@@ -32,8 +33,9 @@ import { afterPages } from '../ui/after.ts';
 import { recapPage } from '../ui/help.ts';
 import { atHome } from '../story/script.ts';
 import { whyLost, witnessed } from '../rules/battle.ts';
+import { list } from '../rules/words.ts';
 import { ITEMS } from '../rules/data.ts';
-import { carried, hero, start } from '../rules/setup.ts';
+import { carried, hero } from '../rules/setup.ts';
 import { BATTLES } from '../story/battles.ts';
 import { CAST } from '../story/cast.ts';
 import type { Battle } from '../rules/types.ts';
@@ -382,7 +384,8 @@ export class Campaign {
   }
   /** the end of a chapter: who leaves, what was earned */
   private async settle(g: Game, id: string) {
-    const p = byBattle(id);
+    const p = byBattle(id),
+      practiced = g.next?.practiced;
     let came = welcome(g, newcomers(g, id)).at(-1);
     for (const h of p.leaves ?? []) {
       const i = g.co.units.findIndex((u) => u.id === h);
@@ -398,7 +401,7 @@ export class Campaign {
       ring = p.raises && !raised && g.co.units.some((u) => u.id === p.raises) ? 'powerring' : undefined;
     if (ring) g.co.convoy.push(carried(ring)); // a crest did it before, and nothing may be lost by that
     if (!g.done.includes(id)) g.done.push(id);
-    g.news = { id, came, ...(gone.length && { gone }), ...(raised && { raised }), ...(ring && { ring }) };
+    g.news = { id, came, ...(gone.length && { gone }), ...(raised && { raised }), ...(ring && { ring }), ...(practiced && { practiced }) };
     keep(g);
   }
   /** the game was closed for hours: the story so far comes first */
@@ -419,7 +422,7 @@ export class Campaign {
   }
   /** what a battle has brought, one notice after the other */
   private async earned(g: Game) {
-    const { id, came, gone: off, raised, ring } = g.news!;
+    const { id, came, gone: off, raised, ring, practiced } = g.news!;
     const d = BATTLES[id]!,
       p = byBattle(id);
     if (d.gold) await notice(this.app, `The company earned ${d.gold.toLocaleString('en-US')} gold.`);
@@ -450,6 +453,12 @@ export class Campaign {
       ]);
     const gone = (p.leaves ?? []).filter((h) => CAST[h]);
     for (const h of gone) await notice(this.app, `${nameOf(h)} is no longer with the company. The things they carried are in the wagon.`);
+    const now = (practiced ?? []).filter(([h]) => h !== raised && g.co.units.some((u) => u.id === h));
+    if (now.length)
+      await notice(this.app, [
+        el('p', {}, 'Whoever is far behind the others has practiced:'),
+        el('p', {}, `${list(now.map(([h, l]) => `${nameOf(h)} is at level ${l}`))} now.`),
+      ]);
     if (p.goods && p.battle) await notice(this.app, `The shops of ${place(p.id).name} are open to you now.`);
   }
   private battle(g: Game, resume: boolean, picked: string[] | null = null): Promise<'on' | 'title'> {
@@ -457,7 +466,7 @@ export class Campaign {
     return new Promise((done) => {
       const id = resume ? g.battle!.id : g.next!.id,
         who = resume ? (g.picked ?? null) : picked,
-        b = resume ? g.battle! : start(id, g.co, who, (Math.random() * 2 ** 31) | 0, undefined, g.lost);
+        b = resume ? g.battle! : enter(g, id, who, (Math.random() * 2 ** 31) | 0);
       g.picked = who;
       g.next = g.defeat = undefined;
       if (!resume) g.round = g.before = undefined;
@@ -476,10 +485,9 @@ export class Campaign {
           return;
         }
         g.round = g.before = g.defeat = undefined;
-        const { came } = homecoming(g, o.b);
-        g.next = { id, part: 'after', picked: null, saw: witnessed(o.b) };
+        const { practiced } = homecoming(g, o.b);
+        g.next = { id, part: 'after', picked: null, saw: witnessed(o.b), ...(practiced.length && { practiced }) };
         keep(g);
-        void came;
         done('on');
       };
       const f = (this.fight = new Fight(

@@ -19,12 +19,12 @@ What would help before starting, and was left alone on purpose while this game i
 4. **One goal is one piece.** Here the 21 kinds of goals are written separately into who wins, the counter, the line under it, the marks, the foes, the lesson and the paper players, and most serious findings of the last review sat in the gaps between them. Next time a goal is one object that brings its condition, its counter, who and what it needs, its last turn, its "lost if" text, its marks and its lesson, so that a rule without a text can't be built. Then let two or three battles share a goal, the later one building on the first: nearly every late chapter here brings a new one, and that is a lot to read.
 5. **Everybody with a name stands in one list** (company, townspeople, foes, whoever sits in the tower), with one question for scenes, talks, the tower and the last pages: is this one there, and what happened to them? Here a foe on the field and the same person in a scene can have two ids.
 6. **Everything that is said goes through the reader of the scenes**, also notices, last words, recaps and labels, and every text says from when to when it can come up.
-7. `game/fight.ts` in parts: the turn, what can be done, what is told, and one file for each special rule.
+7. `game/fight.ts` in parts: the turn, what can be done, what is told, and one file for each special rule. Everything about this one story (names, places, what a chapter needs) in one folder that the rest never names.
 8. The order of the campaign as data (last chapter, who can be met where, how strong a company should be by then), and what was changed in kept battles as numbered steps instead of a list of repairs.
 9. Foes who keep up with the company, people to protect who keep up as well, from the first chapter on.
 
 ## The order that worked
-1. The outline of the whole story and a table of all battles (goal, what is different, size) before chapter 1. No two battles with the same goal or the same trick next to each other.
+1. The outline of the whole story and a table of all battles (goal, what is different, size) before chapter 1. No two battles with the same goal or the same trick next to each other, and after each battle with a rule of its own a plain one, where the ground alone decides: many new rules in a row are tiring, and it can't be mended afterwards.
 2. For every battle four answers, written down before its map: how it begins, the one thing that gets worse by the turn, whom the goal needs and what counts instead if that person is gone, and what has to have happened before.
 3. The rule and its small test, then the map, then the scenes, then the numbers.
 4. Parts of three to six chapters go live together, each after a review by somebody who hasn't built it.
@@ -41,7 +41,12 @@ What would help before starting, and was left alone on purpose while this game i
 - **Asking of every battle and scene "what did the other one say"**: a text that is read aloud three chapters later has to be the same text, and a date or a number has to agree everywhere. A test that compares the two is short.
 - **Two reviewers who work differently.** Four of them looked at the same finished version: 45 problems, and only 8 were found by more than one. One who plays and looks at pictures and one who calculates and compares find the most between them; one who only reads the code reports things that are meant that way.
 - **Every company, every time.** Five late findings came from earlier fixes, each right for the company it had been tried with. Try a small, a large, a weak and a strong one, and then whole games.
-- **The biggest company on the smallest screen**, for every page, from the first page on: with eight people every page looks fine.
+- **The biggest company on the smallest screen** (24 people, a full wagon, 320 x 484), for every page, from the first page on: with eight people every page looks fine.
+- **A check asks the game, it doesn't imagine it.** The one serious find of the second round sat behind a test that had its own idea of who is missing. What a test needs to know it gets from the function that the game uses.
+- **What stands on the screen, after everything that can be done on that page.** A page and a battle can share one function and still disagree, because the page asked it before the player changed something.
+- **Room, not only sizes**: how many rows of a list can be seen on the smallest screen while something is in hand.
+- **What is it for?** For every item, sign and place one line in a test that something in the game needs it.
+- **A table that is written by hand drifts.** How strong a company is at each chapter is measured and written by a tool, and a check compares it with whole games; never by hand.
 - **Reading why a red check is red** before calling it unlucky: one "the test player is stuck" was a place on the world map that nobody could tap.
 
 ## Lessons about difficulty
@@ -55,6 +60,9 @@ What would help before starting, and was left alone on purpose while this game i
 - Weeks of play later somebody still has a save from the first day. Ids never change, new fields always have a default, and one kept game of every version stays in `tests/kept/`.
 
 - Friendships only by standing side by side come too slowly to be read: count on paper how many talks a whole game opens. Here it was 33 of 123 at first and is 41 now, and that is still for somebody who doesn't aim for it.
+
+- Somebody who is trained has to gain at least as much by coming along as by staying at home, and every step has to be told, or ten levels seem to come from nowhere.
+- One way only to write "somebody who is there says this". Two that look the same and aren't cost the most serious mistake of the last round.
 
 ## Lessons about the screen
 - Two marks on one tile: show both. What is used up looks used up. What will happen next turn is on the map a turn before.

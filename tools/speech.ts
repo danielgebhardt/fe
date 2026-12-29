@@ -6,7 +6,7 @@ import { CAST } from '../src/story/cast.ts';
 const texts: [where: string, text: string, note: boolean][] = [];
 for (const [id, t] of Object.entries(SCENES))
   for (const l of t.split('\n')) {
-    const m = /^(?:(>) |[\w|]+(?:\(\w+\))?: )(.*)$/.exec(l);
+    const m = /^(?:(>) |[\w|!]+(?:\(\w+\))?: )(.*)$/.exec(l);
     if (m) texts.push([id, m[2]!, !!m[1]]);
   }
 for (const d of Object.values(BATTLES)) {

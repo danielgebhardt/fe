@@ -599,7 +599,7 @@ fi
 left tamsin
 tamsin: Your collar is crooked.
 garrick(shock): Is it?
-> She straightens it. It takes her rather a long time.
+> She straightens it. It takes her a long time.
 song home
 > Then she unties the blue ribbon and puts it into his hand.
 tamsin: That one's yours. You don't have to do anything with it.
@@ -614,7 +614,7 @@ else
 fi
 left edda
 right garrick
-garrick: There is a gap at the top of that pole. That was the first one that anybody tied to it.
+garrick: There is a gap at the top of that pole. Nobody tied a ribbon to it before you did.
 edda: I know. I keep looking at it. It's a strange feeling, like walking around without shoes. I could simply go home.
 garrick: Are you going to?
 edda: I've got a drawer full of ribbons at home. I'd have to go there to get one, wouldn't I? ...I don't know yet. Ask me tomorrow.
@@ -1168,7 +1168,7 @@ bg L green dusk
 song home
 left corbin
 right percival
-corbin: I've got an idea. When all of this is over, we'll have a tourney. A real one. Nobody lets anybody win.
+corbin: I've got an idea. One of these days we'll have a tourney. A real one. Nobody lets anybody win.
 percival(glad): With a rule on every sign!
 corbin: Rule one: whoever gets there first has to wait for the others.
 percival(shock): That's a terrible rule for a race!

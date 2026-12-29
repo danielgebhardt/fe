@@ -12,7 +12,7 @@ export function afterPages(app: App, g: Game, back: () => void = () => {}) {
     card = show(veil, el('div', 'page after')),
     time = `${Math.floor(g.seconds / 3600)} hours and ${Math.floor(g.seconds / 60) % 60} minutes`;
   // whoever closed the game or the pages in the middle goes on from there
-  let n = Math.min(g.page ?? 0, pages.length - 1);
+  let n = Math.min(g.page ?? 0, pages.length);
   const from0 = n;
   const end = () => {
       hide(veil);
@@ -22,7 +22,7 @@ export function afterPages(app: App, g: Game, back: () => void = () => {}) {
     more = () => card.scrollTop + card.clientHeight < card.scrollHeight - 8,
     go = (to: number) => {
       n = Math.max(0, to);
-      g.page = n > 0 && n < pages.length ? n : undefined;
+      g.page = n > 0 && n <= pages.length ? n : undefined;
       keep(g);
       if (n > pages.length) end();
       else paint();

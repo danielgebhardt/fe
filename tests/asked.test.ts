@@ -8,6 +8,8 @@ import { BATTLES } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
 import { PLACES } from '../src/story/route.ts';
 import { SCENES } from '../src/story/scenes.ts';
+import { FATES, TOGETHER } from '../src/story/after.ts';
+import { RECAP } from '../src/story/recap.ts';
 
 /** everything `witnessed` could write down about a battle, found out by asking it: everybody who can be there is struck down in turn, and all who are counted one after the other */
 function sights(id: string): Set<string> {
@@ -48,7 +50,14 @@ it('a scene only asks about something that can have happened', () => {
   const seen = new Map<string, Set<string>>(),
     of = (id: string) => seen.get(id) ?? seen.set(id, sights(id)).get(id)!;
   let asked = 0;
-  for (const [id, text] of Object.entries(SCENES)) {
+  // (the last pages and the story so far ask in the same way)
+  const texts = [
+    ...Object.entries(SCENES),
+    ...Object.entries(FATES).map(([id, f]) => [`page of ${id}`, `${f.as}\n${f.text}`] as const),
+    ...Object.entries(TOGETHER).map(([id, t]) => [`page of ${id}`, t] as const),
+    ...Object.entries(RECAP).map(([id, t]) => [`the story so far, ${id}`, JSON.stringify(t)] as const),
+  ];
+  for (const [id, text] of texts) {
     // a scene that names no battle means the one it belongs to
     const own = Object.values(BATTLES).filter((d) =>
       JSON.stringify([d.before, d.opening, d.after, d.waves, d.talks, d.events, d.reads, d.corners, d.held]).includes(`"${id}"`),

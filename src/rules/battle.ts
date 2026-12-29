@@ -194,7 +194,18 @@ export function aid(b: Battle, u: Unit, x = u.x, y = u.y): Aid {
   return a;
 }
 
-export type Odds = { dmg: number; hit: number; crit: number; times: number; can: boolean; tri: -1 | 0 | 1; eff: boolean; as: number; weapon?: Carried };
+export type Odds = {
+  dmg: number;
+  hit: number;
+  crit: number;
+  times: number;
+  can: boolean;
+  tri: -1 | 0 | 1;
+  eff: boolean;
+  as: number;
+  weapon?: Carried;
+  /** the one who strikes gets back what the blow takes */ drain?: boolean;
+};
 export type Forecast = { a: Odds; d: Odds; dist: number };
 /** what each half of a pair gains beside the other */
 export const PAIR = { dmg: 4, hit: 10 };
@@ -236,6 +247,8 @@ function odds(b: Battle, u: Unit, w: Carried | undefined, v: Unit, vw: Carried |
     eff,
     as,
     weapon: w,
+    // (where nobody may heal, a weapon doesn't either)
+    ...(i.drain && b.rule !== 'bare' && { drain: true }),
   };
 }
 /** somebody stands right beside the one who takes half of every blow for them */
@@ -287,18 +300,26 @@ export function spent(b: Battle): boolean {
     bags.some((i) => canUse({ ...u, status: undefined }, i) && (!metBoss(b, u, h) || his.some(([lo, hi]) => i.range![0] <= hi && i.range![1] >= lo))),
   );
 }
+/** somebody has to be talked to (`catch`), and nobody who could do it is left: then this can't be won any more, however long it goes on */
+const speechless = (b: Battle): boolean => {
+  const g = b.goal;
+  return g.kind === 'catch' && !(BATTLES[b.id]!.talks ?? []).some((t) => t.b === g.id && (byId(b, t.a)?.hp ?? 0) > 0);
+};
 /** what is said about a defeat; nothing special if the banner has fallen in earnest */
 export const whyLost = (b: Battle): string | undefined => {
   const d = BATTLES[b.id]!,
     m = meeting(b);
   if (b.units.some((u) => u.lead && u.hp <= 0)) return d.friendly || d.guests ? d.lostText : undefined;
   if (spent(b)) return d.spentText ?? d.lostText;
+  if (speechless(b)) return 'Nobody is left on the field who could talk to her.';
   return m && d.lostText ? `${tooLate(m)} ${d.lostText}` : d.lostText;
 };
 /** the first line at the top of the screen: which turn it is, and how many there are wherever they are counted (`tally` says it for a chair that has to be reached) */
 export const turnLine = (b: Battle): string => {
   const g = b.goal;
-  return 'turns' in g && g.turns && g.kind !== 'seize' ? `Turn ${Math.min(b.turn, g.turns)} of ${g.turns}` : `Turn ${b.turn}`;
+  // (when the time is up it is up: there is no turn after the last one)
+  const n = 'turns' in g && g.turns ? Math.min(b.turn, g.turns) : b.turn;
+  return 'turns' in g && g.turns && g.kind !== 'seize' ? `Turn ${n} of ${g.turns}` : `Turn ${n}`;
 };
 
 export type Blow = { by: 'a' | 'd'; hit: boolean; crit: boolean; dmg: number; hpA: number; hpD: number; broke?: string; heal?: number };
@@ -321,7 +342,11 @@ export type Fight = {
   /** who was woken by the noise */ roused?: string[];
   /** has had enough, and rides off */ left?: string;
   /** a lord who was struck by the other side: that is a good word, too. `won`: it was enough */ stung?: { id: string; won: boolean };
-  drop?: { to: string; item: string; /** the hands were full, and this went to the wagon instead */ wagon?: string };
+  /** everything the one struck down had to give away: what it was sent with, and what it has taken out of a chest */ drops?: {
+    to: string;
+    item: string;
+    /** the hands were full, and this went to the wagon instead */ wagon?: string;
+  }[];
 };
 
 /** how many blows can land at most: a weapon that breaks doesn't strike again, whatever the speed */
@@ -395,11 +420,11 @@ export function toll(f: Forecast, a: Unit, d: Unit): Toll {
       left[by]--;
       out.blows[by]++;
       const dealt = Math.max(0, Math.min(o.dmg, now[to] - floor));
-      if (i.drain && now[by] > 0) now[by] = Math.min(u.stats.hp, now[by] + dealt);
+      if (o.drain && now[by] > 0) now[by] = Math.min(u.stats.hp, now[by] + dealt);
       now[to] -= o.dmg;
       if (floor) now[to] = Math.max(floor, now[to]);
     }
-    if (i.drain && o.hit > 0) most[by] = Math.min(u.stats.hp, most[by] + Math.min(o.dmg * (o.crit > 0 ? 3 : 1), most[to]));
+    if (o.drain && o.hit > 0) most[by] = Math.min(u.stats.hp, most[by] + Math.min(o.dmg * (o.crit > 0 ? 3 : 1), most[to]));
     if (sure) most[to] = Math.max(floor, most[to] - o.dmg);
     if (most[to] <= 0) break;
   }
@@ -447,7 +472,7 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
       dmg = hit ? Math.min(u.mild && !v.lead ? v.hp - 1 : v.hp, o.dmg * (crit ? 3 : 1)) : 0;
     const blow: Blow = { by, hit, crit, dmg: hit ? o.dmg * (crit ? 3 : 1) : 0, hpA: 0, hpD: 0 };
     v.hp -= dmg;
-    if (i.drain && dmg) {
+    if (o.drain && dmg) {
       blow.heal = Math.min(dmg, u.stats.hp - u.hp);
       u.hp += blow.heal;
     }
@@ -490,8 +515,8 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
     if (u.hp <= 0) {
       out.dead.push(u.id);
       const by = u === a ? d : a,
-        loot = u.items.find((c) => c.drop);
-      if (loot && by.side === 'player') out.drop = { to: by.id, item: loot.id, wagon: take(b, by, { id: loot.id, uses: loot.uses }) };
+        loot = by.side === 'player' ? u.items.filter((c) => c.drop) : [];
+      if (loot.length) out.drops = loot.map((c) => ({ to: by.id, item: c.id, wagon: take(b, by, { id: c.id, uses: c.uses }) }));
       fell(b, u);
       const w = wake(b, u);
       if (w.length) out.woke = w;
@@ -509,6 +534,32 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
   if (a.side === 'player' && d.side !== 'player')
     for (const v of b.units) if (v !== a && v.side === 'player' && v.hp > 0 && !v.carriedBy && dist(v, a) <= 1) grow(b, a.id, v.id, 1);
   return out;
+}
+/** a thief empties a chest: whoever strikes them down gets what was in it, however much they carry already */
+export function rob(b: Battle, u: Unit, x: number, y: number) {
+  const got = BATTLES[b.id]!.chests?.[`${x},${y}`];
+  if (got) u.items.push({ id: got, uses: ITEMS[got]!.uses, drop: true });
+  b.flags[`seen:${x},${y}`] = true;
+  setLetter(b, x, y, 'x');
+}
+/** One of the company opens a chest: what was in it, and what went to the wagon for it. In the tower it waits downstairs, since everybody gets back there what they came with and nothing else. */
+export function unlock(b: Battle, u: Unit, x: number, y: number): { got?: string; sent?: string } {
+  const got = BATTLES[b.id]!.chests?.[`${x},${y}`];
+  setLetter(b, x, y, 'x');
+  b.flags[`seen:${x},${y}`] = true;
+  if (!got) return {};
+  const c = { id: got, uses: ITEMS[got]!.uses };
+  if (!b.aside) return { got, sent: take(b, u, c) };
+  b.convoy.push(c);
+  return { got, sent: got };
+}
+/** a floor of the tower that has been won before: whatever was in its chests has been taken */
+export function emptied(b: Battle) {
+  for (const at of Object.keys(BATTLES[b.id]!.chests ?? {})) {
+    const [x, y] = at.split(',').map(Number) as [number, number];
+    setLetter(b, x, y, 'x');
+    b.flags[`seen:${at}`] = true;
+  }
 }
 /** Somebody gets a thing. With full hands it goes to the wagon, which can't be reached in a battle; so a key stays, and what this person needs least goes: never what they fight or heal with, unless there is enough left of it (`spares`). Says what went to the wagon. */
 export function take(b: Battle, u: Unit, c: Carried, /** needed at once, so it stays as a key does */ now = false): string | undefined {
@@ -925,7 +976,7 @@ export function begin(b: Battle, side: Side): Dawn {
     rested(u);
     if (rich.has(u.id)) u.paid = true;
     const t = terrain(b, u.x, u.y);
-    if (t.heal && u.hp < u.stats.hp && !u.carriedBy) {
+    if (t.heal && b.rule !== 'bare' && u.hp < u.stats.hp && !u.carriedBy) {
       const n = Math.min(u.stats.hp - u.hp, Math.max(1, Math.floor((u.stats.hp * t.heal) / 100)));
       u.hp += n;
       out.push({ id: u.id, heal: n });
@@ -1036,7 +1087,7 @@ export function verdict(b: Battle): 'won' | 'lost' | undefined {
   if (g.kind === 'catch') {
     const v = byId(b, g.id);
     if (v?.side === 'player') return 'won';
-    if (!v || v.hp <= 0) return 'lost';
+    if (!v || v.hp <= 0 || speechless(b)) return 'lost';
   }
   if (b.flags.seized || b.flags.escaped) return 'won';
   return;
@@ -1158,7 +1209,7 @@ export function tally(b: Battle): string {
   }
   if (g.kind === 'seize' && g.turns) {
     const n = g.turns - b.turn + 1;
-    return n > 1 ? `${n} turns left` : n === 1 ? 'This is the last turn!' : '';
+    return n > 1 ? `${n} turns left` : n === 1 ? 'This is the last turn!' : 'Time is up';
   }
   const m = meeting(b);
   if (m) return meetingTally(m);

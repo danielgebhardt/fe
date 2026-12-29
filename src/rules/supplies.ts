@@ -29,6 +29,7 @@ export function takeUp(u: Unit, c: Carried) {
 }
 /** what the shop pays for it */
 export const worth = (c: Carried) => {
+  if (c.of) return 0; // (a guest's own things are only lent)
   const i = item(c);
   return i.price ? Math.floor((i.price * (c.uses / i.uses)) / 2) : 0;
 };

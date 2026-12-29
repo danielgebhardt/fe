@@ -63,7 +63,7 @@ export const FATES: Record<string, Fate> = {
     text: 'The college wanted to give him his chair back, and he asked for a table instead, a long one with benches. Anybody may sit down there and say what they need to know. On one day of each week he puts everything down and eats something.',
   },
   rhosyn: {
-    as: 'Rhosyn Dacre, captain of twelve',
+    as: 'Rhosyn Dacre, captain of her own wing',
     text: 'if saw:s13:struck:1|saw:s13:struck:2|saw:s13:struck:3|saw:s13:struck:4\nWhoever is left of her wing came back to her one by one, and each of them had something to say to her first.\nelse\nHer wing came back to her one by one, and each of them had something to say to her first.\nfi\n She stood there and let them say it. They fly along the coast now and look for ships in trouble. Mabyn sings while they do it. Thimble has learned to bear it.',
   },
   perpetua: {
@@ -157,7 +157,7 @@ export const TOGETHER: Record<string, string> = {
   'corbin+jory': 'The song about the egg has nineteen verses now. All of them are true. Corbin insists on that, and does what he can.',
   'jory+ysmay': 'There are two cups on her table. Jory plays slowly, when he comes by, and neither of them tries to make it go away.',
   'idris+nadira':
-    'She sent her mother a contract for a visit, in three copies. It was signed and came back with a cake. In the autumn they rode home together, and he laughed all the way.',
+    'She sent her mother a contract for a visit, in three copies. It was signed and came back with a cake. In the autumn she set out after him. She caught up with him at the second inn, and he laughed all the way home.',
   'idris+wren': 'Wherever he stops, he writes down what faces people make when they open a letter. He sends the best ones to Wren.',
   'idris+wystan':
     'Wystan stands one step to the side now, and next to people. The whole garrison of Dunmere has learned it from him, and he says who showed him.',

@@ -33,6 +33,7 @@ import {
   pipe,
   promote,
   reach,
+  rob,
   setLetter,
   shut,
   spots,
@@ -44,6 +45,7 @@ import {
   verdict,
   views,
   weapons,
+  unlock,
 } from '../src/rules/battle.ts';
 import { HALT, halted, think, threat } from '../src/rules/ai.ts';
 import { asleep } from '../src/rules/column.ts';
@@ -677,11 +679,9 @@ function doAct(b: Battle, u: Unit, p: Pl, c: Ctx, w: W) {
       const i = u.items.find((q) => q.id === 'lockpick' && canUse(u, item(q))) ?? u.items.find((q) => q.id === (X ? 'chestkey' : 'doorkey'))!;
       if (--i.uses <= 0) u.items.splice(u.items.indexOf(i), 1);
     }
-    setLetter(b, at[0], at[1], X ? 'x' : 'i');
-    if (X) {
-      b.flags[`seen:${at[0]},${at[1]}`] = true;
-      const got = d.chests?.[`${at[0]},${at[1]}`];
-      if (got) give(b, u, got);
+    if (!X) setLetter(b, at[0], at[1], 'i');
+    else {
+      unlock(b, u, at[0], at[1]);
       if (R) R.seenAll++;
     }
   }
@@ -735,12 +735,8 @@ function other(b: Battle, u: Unit, c: Ctx) {
       b.flags.razed = true;
       setLetter(b, A.x, A.y, 'r');
     }
-  } else if (A.kind === 'loot') {
-    b.flags[`seen:${A.x},${A.y}`] = true;
-    const got = BATTLES[b.id]!.chests?.[`${A.x},${A.y}`];
-    if (got && u.items.length < 5) u.items.push({ ...carried(got), drop: true });
-    setLetter(b, A.x, A.y, 'x');
-  } else if (A.kind === 'meet') found(b, byId(b, A.target)!, u);
+  } else if (A.kind === 'loot') rob(b, u, A.x, A.y);
+  else if (A.kind === 'meet') found(b, byId(b, A.target)!, u);
   else if (A.kind === 'smash') smash(b, A.x, A.y);
   else if (A.kind === 'leave') {
     if (u.side === 'ally') depart(b, u);

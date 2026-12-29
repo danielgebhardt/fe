@@ -420,6 +420,13 @@ button {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* (a long class name may be cut off, the level never) */
+.cls + .lv {
+  color: #cfc7e2;
+  font-size: 16px;
+  white-space: nowrap;
+  flex: none;
+}
 .hp {
   display: flex;
   align-items: baseline;
@@ -2955,9 +2962,6 @@ button.goal {
   font-size: 13px;
   line-height: 1.1;
 }
-.lean .man .offer em:nth-child(2) {
-  display: none;
-}
 .lean .man .slots {
   gap: 3px;
 }
@@ -3029,7 +3033,60 @@ button.goal {
     justify-content: flex-start;
     align-items: center;
     gap: 8px;
-    min-height: 30px;
+    min-height: 44px;
+  }
+}
+/* Low screens held upright (a small phone, or the browser's own bars above and below): what stands under a list gives way, so that at least one whole row of it can always be seen (measured by `e2e/between.ts`). */
+@media (max-height: 700px) and (orientation: portrait) {
+  .supplies:not(.few) > .team {
+    min-height: 108px;
+  }
+  .supplies:not(.few) > .foot {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 0 1 auto;
+  }
+  .supplies:not(.few) > .foot > * {
+    flex: none;
+  }
+  .supplies.counter > .foot > .buyers.many {
+    flex: 0 1 auto;
+    min-height: 92px;
+    max-height: 31dvh;
+    grid-auto-rows: max-content;
+  }
+  .supplies .held {
+    margin: 5px 0;
+    padding: 6px 9px;
+  }
+  .supplies .held p {
+    font-size: 15px;
+    line-height: 1.2;
+  }
+  .counter .foot > h3 {
+    min-height: 0;
+    margin-bottom: 5px;
+    font-size: 17px;
+  }
+}
+@media (max-height: 540px) and (orientation: portrait) {
+  .supplies.counter:not(.few) > .team {
+    min-height: 62px;
+  }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  .supplies:not(.counter) .held:not(.idle) {
+    min-height: 0;
+  }
+  .supplies .held .keys {
+    margin-top: 4px;
+  }
+  /* while something is in hand the wagon only shows where it can be put */
+  .supplies.inhand .cart .sorts,
+  .supplies.inhand .cart .slots:not(:has(.pick)),
+  .supplies.inhand .cart .slot:not(.pick) {
+    display: none;
   }
 }
 .sorts:empty {

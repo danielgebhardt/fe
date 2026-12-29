@@ -57,7 +57,7 @@ tamsin(sad): The king's army. Emeric said they never left. I thought that was ju
 edda: Somebody has lit a fire in there, and I don't think it was one of these. If she can see us and we can't see her, I want to be standing in the light.
 `,
   c10w: `
-> Behind the chair the whole wall is covered with writing. It isn't neat. The letters get smaller towards the bottom, where somebody ran out of wall.
+> Behind the chair the whole wall is covered with writing. It isn't neat. The letters get smaller toward the bottom, where somebody ran out of wall.
 tamsin: "I am Hale. I was his daughter, and I never swore."
 tamsin: "He was afraid, that was all. When he was dying, he held on to the cloth, and he said: Stay with me."
 tamsin(shock): "And they sat down. All of them, where they stood. I went from one to the next for nine days, and I called them, and nobody got up."
@@ -75,7 +75,7 @@ sfx door
   c10c: `
 bg i tomb tomb
 song tomb
-> The last of the company climbs into the grey light. Behind them the water comes up the gallery, without any hurry.
+> The last of the company climbs into the gray light. Behind them the water comes up the gallery, without any hurry.
 left emeric
 right edda
 emeric(shock): The account book! I put it down on the ledge, to hold the torch! It's got both the dates in it, and nobody will believe us without them!
@@ -245,7 +245,7 @@ magnus(sad): I'd like to stand on a quay for a bit, lass. Just to see if I can.
 else
 if signe
 > Signe walks over to the pole. She has already got her gloves off.
-signe(sad): Butter goes where I point her. I've never once asked her what she thinks about it. I'm going to think about that somewhere else.
+signe(sad): Butter goes where I point him. I've never once asked him what he thinks about it. I'm going to think about that somewhere else.
 else
 left rhosyn
 > Rhosyn walks over to the pole. Everybody makes room for her.
@@ -497,7 +497,7 @@ right tamsin
 tamsin: How does somebody get out of a contract like that?
 orrin: By our house rule. It's three pages. If you want them, you take them one by one, from whoever has got hold of them.
 tamsin: And the others?
-orrin(glad): You needn't bother with the others! But we throw well. It's this or cards on a rainy day, my dear, and nobody here can play cards.
+orrin(glad): Don't bother with the others! But we throw well. It's this or cards on a rainy day, my dear, and nobody here can play cards.
 black
 `,
   s8b: `
@@ -1369,20 +1369,20 @@ bg L green night
 song home
 left idris
 right wren
-idris: You send money home, too. And you don't write your name on it.
-wren: Who told you that?
-idris: You wrap it in a clean cloth. Nobody wraps up money that is for themselves.
-wren: They'd only ask where it came from.
-idris(sad): I was the one who opened the packets. For six years. Do you know what I asked? I asked whether she was warm.
+idris: I've heard about the thirty-six purses. You never put your name on a single one.
+wren: They'd only have asked where they came from.
+idris: Each of them was wrapped in a clean cloth. Nobody does that with money that is for themselves.
+wren: People here talk too much.
+idris(sad): My sister sent money home as well. I was the one who opened the packets. For six years. Do you know what I asked? I asked whether she was warm.
 wren: ...
-wren(sad): I steal the cloths, too, if you must know.
+wren(sad): I stole the cloths, too, if you must know.
 `,
   'idris+wren:3': `
 bg L green dusk
 song home
 left wren
 right idris
-wren: I've written something. Don't laugh. It goes in with the money.
+wren: The little ones at Saint Avis still get a purse every month. This time I've written something. Don't laugh.
 idris: "This is from me. I'm warm. Wren."
 wren: Is it too long?
 if nadira
@@ -1390,7 +1390,7 @@ idris(glad): It's the best letter I have ever read. My sister needs three days f
 else
 idris(glad): It's the best letter I have ever read. My sister needed three days for less.
 fi
-wren: She can't see me from there, can she? If I just put it down and go?
+wren: I could just put it down at the gate and go. That's how I always did it.
 if nadira
 idris: You could wait behind the wall until somebody opens it. That's the part I always wanted to show to Nadira.
 else

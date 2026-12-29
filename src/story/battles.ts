@@ -844,7 +844,7 @@ add({
   houses: {
     '2,13': {
       text: [
-        'Do you hear the crows? They follow the grey sashes. So do I, but at a distance.',
+        'Do you hear the crows? They follow the gray sashes. So do I, but at a distance.',
         "Those soldiers don't rest and they don't run. Light hurts them, I have seen it. Take this and keep warm.",
       ],
       item: 'talisman',
@@ -961,7 +961,7 @@ add({
     '3,12': {
       text: [
         'My lady, the young lord is with you? Then the bells were right.',
-        'We hid this from the grey sashes. It was made for the captain of the guard, back when we had one.',
+        'We hid this from the gray sashes. It was made for the captain of the guard, back when we had one.',
       ],
       item: 'silversword',
     },
@@ -1233,7 +1233,7 @@ add({
         'They eat my bread and use my mill, and they have the nerve to complain about the flour.',
         'It is easy to hide in high wheat, by the way. For you as well as for them.',
       ],
-      item: 'antitoxin',
+      item: 'vulnerary',
     },
     '3,13': { text: ['I hear the thief carries something red and shiny. If somebody quick could get close to him...'] },
   },
@@ -1925,7 +1925,7 @@ add({
   goal: { kind: 'catch', id: 'wren' },
   goalText: 'Finch or Linnet has to talk to the thief',
   how: 'She runs for the boat at the end of the pier, and she goes around everybody in her way. Stand in the streets to slow her down. Only Finch and Linnet can talk to her. No weapon can hit her.',
-  lose: 'Lost if she reaches the boat, or if Tamsin falls.',
+  lose: 'Lost if she reaches the boat, if neither Finch nor Linnet is left to talk to her, or if Tamsin falls.',
   lostText: "The boat is already out on the black water. She doesn't look back. She never did.",
   prize: { item: 'boots', text: "She didn't come with empty hands. There is a pair of Seven-League Boots in the wagon now, and nobody asks." },
   extra: { text: 'No guard saw a thing. The man at the tax house still thinks the cat did it, and a bag of his gold is in the wagon.', gold: 1500 },

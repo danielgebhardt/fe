@@ -129,7 +129,10 @@ describe('things in a fire', () => {
       for (const f of b.units) if (f.side === 'enemy') f.hp = 0;
       expect(verdict(b), id).toBe('won');
       expect(tally(b)).toMatch(/, 0 on the way$/);
-      expect(BATTLES[id]!.how, id).toMatch(/no foe is left/);
+      // (where one of them can't be beaten it would be a promise nobody can keep: `tests/round2.test.ts`)
+      const never = b.units.some((u) => u.side === 'enemy' && u.iron);
+      if (!never) expect(BATTLES[id]!.how, id).toMatch(/no foe is left/);
+      expect(never, id).toBe(id === 'c19');
     }
   });
 });

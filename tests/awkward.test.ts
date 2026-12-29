@@ -15,7 +15,7 @@ import { full, ROOM } from '../src/rules/supplies.ts';
 import type { Battle, Carried, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
-import { WHOLE } from '../src/story/route.ts';
+import { byBattle, open, WHOLE } from '../src/story/route.ts';
 import { FLOORS } from '../src/story/tower.ts';
 import { CASES, OF_THEIR_OWN, party, PARTIES } from './parties.ts';
 import { play } from './sim.ts';
@@ -43,10 +43,24 @@ const battleOf = (id: string, kind: string, seed = 3): { g: Game; b: Battle } =>
 describe('every company in every battle', () => {
   for (const kind of KINDS)
     it(`${kind}: it can begin, it comes back after closing the game, and everybody comes home as themselves`, () => {
+      const shut: string[] = [];
       for (const id of ALL) {
         const { g, b } = battleOf(id, kind),
-          at = `${id} ${kind}`,
-          ours = b.units.filter((u) => u.side === 'player');
+          at = `${id} ${kind}`;
+        // a battle that is lost before it has begun, because nobody is left who could do what it asks for, can't be gone to
+        if (verdict(b) === 'lost') {
+          expect(
+            open(
+              byBattle(id),
+              g.done.filter((q) => q !== id),
+              g.lost,
+            ),
+            at,
+          ).toBe(false);
+          shut.push(at);
+          continue;
+        }
+        const ours = b.units.filter((u) => u.side === 'player');
         expect(ours.filter((u) => u.lead).length, at).toBe(1);
         for (const u of ours) if (!u.guest) expect(g.lost, `${at} ${u.id}`).not.toContain(u.id);
         const spots = b.units.filter((u) => !u.carriedBy).map((u) => `${u.x},${u.y}`);
@@ -92,6 +106,7 @@ describe('every company in every battle', () => {
         }
         for (const id2 of people) expect([...g.co.units, ...g.away].filter((u) => u.id === id2).length, `${at}: ${id2} is home once`).toBe(1);
       }
+      expect(shut.length, `can't be begun at all: ${shut.join(', ')}`).toBeLessThan(2);
     });
   it('whoever is talked into coming along is like everybody else from then on, also in a game that was kept before that was so', () => {
     let n = 0;
