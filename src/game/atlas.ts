@@ -16,7 +16,7 @@ import { shopPage } from '../ui/supplies.ts';
 import { shopAt, talksOpen, toFight } from './between.ts';
 import { campMenu, companyPage, friendsPage, prepare, towerPage } from '../ui/camp.ts';
 import { quotes } from '../ui/dom.ts';
-import { keep, ways } from './save.ts';
+import { keep, lately, ways } from './save.ts';
 import { teach, untold } from '../ui/teach.ts';
 
 const COUNTRY: Def = {
@@ -405,7 +405,7 @@ export class Atlas implements Scene {
         d ? el('div', 'line facts', el('span', {}, el('b', {}, d.goalText)), d.friendly ? el('span', {}, 'Nobody gets hurt for good') : null) : null,
       ),
     );
-    const needs = needy(g.co.units, g.last).length;
+    const needs = needy(g.co.units, lately(g)).length;
     this.dock.replaceChildren(
       card,
       ...(keys.length ? [el('div', 'keys', ...keys)] : []),

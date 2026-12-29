@@ -1551,7 +1551,7 @@ b.max {
   gap: 0 12px;
 }
 .wide .counter .tabs {
-  grid-column: 1 / 3;
+  grid-area: 1 / 1 / 2 / 3;
 }
 .wide .supplies:not(.few) > .rail {
   grid-area: 1 / 1;
@@ -1567,8 +1567,18 @@ b.max {
   scrollbar-width: none;
   grid-area: 1 / 2 / 3;
 }
+/* (at a counter the faces stand beside the list: on a low screen above it there would be nothing left of it) */
+.wide .supplies.counter {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.wide .supplies.counter > .team {
+  grid-area: 2 / 1 / 4;
+}
+.wide .supplies.counter > .rail {
+  grid-area: 2 / 2;
+}
 .wide .supplies.counter > .foot {
-  grid-area: 2 / 2 / 3;
+  grid-area: 3 / 2;
 }
 .wide .supplies .foot {
   display: block;

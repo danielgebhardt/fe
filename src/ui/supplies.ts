@@ -133,8 +133,8 @@ export function suppliesPage(app: App, o: Supplies) {
       id: 'order',
       'aria-label': 'Another order',
       on: () => {
-        const all = Object.keys(ORDERS) as Order[];
-        settings.order = all[(all.indexOf(settings.order) + 1) % all.length]!;
+        const all = (Object.keys(ORDERS) as Order[]).filter((q) => q !== 'last' || o.last!.length);
+        settings.order = all[(all.indexOf(by()) + 1) % all.length]!;
         keepSettings();
         sfx('tap');
         told = ORDERS[settings.order][1];
@@ -144,6 +144,8 @@ export function suppliesPage(app: App, o: Supplies) {
         edge(team);
       },
     });
+  /** (nobody has fought yet: then there is nothing to go by) */
+  const by = (): Order => (settings.order === 'last' && !o.last?.length ? 'joined' : settings.order);
   /** said once, and nothing else is changed by it */
   let told = '';
   const mark = (u: Unit) => (needs.has(u.id) ? el('i', 'bang', '!') : null);
@@ -304,13 +306,13 @@ export function suppliesPage(app: App, o: Supplies) {
   };
   const paint = () => {
     needs = o.needs?.() ?? new Map();
-    const people = turned ? listed(o.units, settings.order, o.last!) : o.units;
+    const people = turned ? listed(o.units, by(), o.last!) : o.units;
     refill(team, ...people.map(row));
     const crowd = o.units.length > CROWD || wide,
       x = rail.scrollLeft;
     rail.style.display = crowd ? '' : 'none';
     rail.replaceChildren(...(turned ? [order] : []), ...(crowd ? people.map(small) : []));
-    order.replaceChildren(el('small', {}, 'By'), el('b', {}, ORDERS[settings.order][0]));
+    order.replaceChildren(el('small', {}, 'By'), el('b', {}, ORDERS[by()][0]));
     rail.scrollLeft = x;
     if (o.wagon) {
       const full1 = piles(o.wagon),

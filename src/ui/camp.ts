@@ -2,7 +2,7 @@
 import type { App } from '../game/app.ts';
 import type { Game } from '../game/save.ts';
 import { deserted, mayClimb, talked, talksOpen, wantedFor } from '../game/between.ts';
-import { keep, reunited } from '../game/save.ts';
+import { keep, lately, reunited } from '../game/save.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import type { Def } from '../story/battles.ts';
 import { BATTLES } from '../story/battles.ts';
@@ -140,8 +140,8 @@ export function companyPage(app: App, g: Game, back: () => void) {
     units: g.co.units,
     wagon: g.co.convoy,
     battle: asBattle(g),
-    needs: () => new Map(needy(g.co.units, g.last).map((q) => [q.u.id, q.t])),
-    last: g.last,
+    needs: () => new Map(needy(g.co.units, lately(g)).map((q) => [q.u.id, q.t])),
+    last: lately(g),
     about,
     changed: () => keep(g),
     back: () => {
@@ -306,6 +306,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
       if (q.target === v) end();
     });
   };
+  const called = (id: string) => all.find((u) => u.id === id)!.name;
   const no = (text: string) => {
     sfx('warn');
     void notice(app, text);
@@ -313,7 +314,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
   let said = '',
     undo: (() => void) | null = null,
     /** who should come although every place is taken: the next tap says who stays at home instead */
-    comes: Unit | null = null,
+    comes: string | null = null,
     whole = false; // more than three warnings: all of them are shown
   /** the page in one line, right above the button: who comes, what is wrong, how strong the foes are */
   const sum = el('button', { type: 'button', class: 'sum', on: () => page.veil.querySelector('.page')!.scrollTo({ top: 0, behavior: 'smooth' }) });
@@ -350,7 +351,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
       // (on a small screen the button can be pressed before anybody has seen the top of the page)
       sum.replaceChildren(
         ...(comes
-          ? [el('b', {}, `Who stays at home for ${comes.name}?`)]
+          ? [el('b', {}, `Who stays at home for ${called(comes)}?`)]
           : [
               el('span', {}, few ? `${on.size} of ${slots} come along` : d.guests ? 'Your company stays at home' : 'Everybody comes along'),
               worries.length ? el('span', 'low', `${worries.length} ${worries.length === 1 ? 'needs' : 'need'} something`) : null,
@@ -434,7 +435,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
               {
                 type: 'button',
                 'data-who': u.id,
-                class: `head${on.has(u.id) ? ' on' : ''}${must.has(u.id) ? ' must' : ''}${comes === u ? ' comes' : comes && on.has(u.id) && !must.has(u.id) ? ' may' : ''}`,
+                class: `head${on.has(u.id) ? ' on' : ''}${must.has(u.id) ? ' must' : ''}${comes === u.id ? ' comes' : comes && on.has(u.id) && !must.has(u.id) ? ' may' : ''}`,
               },
               worries.some((q) => q.u === u) ? el('i', 'bang', '!') : null,
               el('div', 'mug', face(u.id)),
@@ -471,12 +472,12 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
                 }
                 if (on.has(u.id)) {
                   on.delete(u.id);
-                  if (comes) on.add(comes.id);
+                  if (comes) on.add(comes);
                   comes = null;
                 } else if (on.size < slots) on.add(u.id);
                 else {
                   sfx('tap');
-                  comes = comes === u ? null : u;
+                  comes = comes === u.id ? null : u.id;
                   paint();
                   return;
                 }
@@ -523,6 +524,10 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
       button(
         [sign('attack'), 'To battle'],
         () => {
+          if (comes) {
+            no(`${called(comes)} has no place yet. Tap whoever stays at home instead, or tap ${called(comes)} again.`);
+            return;
+          }
           if (few && full && on.size < slots) {
             no(
               `This time every place has to be filled. ${slots - on.size === 1 ? 'One more person has' : `${slots - on.size} more people have`} to come along.`,

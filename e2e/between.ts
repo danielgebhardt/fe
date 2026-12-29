@@ -133,6 +133,7 @@ await shot('labels');
 await tap('.page:last-of-type #close');
 const worn = await p.locator('.head .bang').count();
 must(worn > 4 && (await p.locator('.worry').count()) === 3, 'three warnings at first');
+must((await text('.sum')).includes(`${worn} need something`), `the line above the button counts all of them (${worn})`);
 await tap('#moreworries');
 must((await p.locator('.worry').count()) === worn, 'and all of them with one tap');
 await shot('worries');
@@ -167,11 +168,16 @@ if (out) {
   await tap('.veil.clear');
   await go(0.5);
   must((await on()) === first && /Who stays/.test(await text('.sum')), "whoever has to come can't be the one who stays");
+  await tap('#battle');
+  must(!(await kept()).next && /has no place yet/.test(await text('.notice')), 'and nobody sets out before that is answered');
+  await tap('.veil.clear');
+  await go(0.5);
   const stays = await p.locator('.head.on:not(.must)').last().getAttribute('data-who');
   await middle('.head.on:not(.must)');
   await tap('.head.on:not(.must)');
   const now = await on();
   must(now.includes(out) && !now.includes(stays!) && now.split(',').length === first.split(',').length, 'two taps, and one has taken the place of the other');
+  must(/come along/.test(await text('.sum')), 'and the question is gone');
   // (an orderly way out keeps the game once more, a phone that runs out of memory doesn't: so this looks at what is kept right after the tap)
   must((await kept()).last.includes(out), 'and that is kept with the tap');
   await tap('#close');
@@ -318,6 +324,7 @@ must(!(await until(`!!document.querySelector('.lesson')`)), 'and it was told onl
 const upTo = (id: string): Game => ({ ...trial(WHOLE.slice(0, WHOLE.indexOf(id))), slot: 1, next: undefined, saved: Date.now() }),
   many2 = upTo('c23');
 many2.co.gold = 90000;
+many2.fought = many2.co.units.slice(-3).map((u) => u.id); // (those who joined last, so that the order has something to do)
 many2.co.convoy = Object.values(ITEMS).map((i) => ({ id: i.id, uses: i.uses }));
 many2.co.units.forEach((u, i) => (u.items = many2.co.convoy.slice(i * 5, i * 5 + 5).map((c) => ({ ...c })))); // (and between them they carry one of everything as well)
 const begin2 = async (g: Game) => {
@@ -375,15 +382,7 @@ for (const [sw, sh] of [
   must(/most experienced/.test(await text('.held')), 'and it says so');
   must((await p.evaluate(`[...document.querySelectorAll('.face1')].map((e) => e.dataset.face).join()`)) === byLevel, 'the faces stand in the same order');
   await tap('#order');
-  const lately = await game<string[]>('g.last');
-  must(
-    !lately.length ||
-      (await men())
-        .split(',')
-        .slice(0, lately.length)
-        .every((id) => lately.includes(id)),
-    `those who fought last come first (${lately.length})`,
-  );
+  must((await men()) === [...many2.fought, ...asJoined.split(',').filter((id) => !many2.fought.includes(id))].join(), 'those who fought last come first');
   await tap('#order');
   must((await men()) === asJoined, 'and as they joined');
   if (await p.locator('#all').isVisible()) {
@@ -484,7 +483,45 @@ for (const [sw, sh] of [
   await tap('.page.tall #close, .page:has(#tabsell) #close');
 }
 must(pressed, 'the button was there on one of these screens');
+// held sideways: the faces take nothing from the list, and Buy and Sell stay where they are
+for (const [sw, sh] of [
+  [568, 320],
+  [667, 375],
+  [740, 360],
+] as const) {
+  await reshape(p, sw, sh);
+  await go(0.3);
+  await tap('#shop');
+  const at = () => p.evaluate(`Math.round(document.querySelector('.tabs').getBoundingClientRect().top)`) as Promise<number>,
+    top = await at();
+  await tap('#tabsell');
+  must((await at()) === top, `${sw} x ${sh}: Buy and Sell stay where they are`);
+  const seen = () =>
+    p.evaluate(
+      `(() => { const t = document.querySelector('.team').getBoundingClientRect(); return [...document.querySelectorAll('.team .cart .slot')].filter((e) => { const r = e.getBoundingClientRect(); return r.top >= t.top - 1 && r.bottom <= t.bottom + 1; }).length; })()`,
+    ) as Promise<number>;
+  await p.evaluate(`document.querySelector('.team').scrollTop = 0`);
+  must((await seen()) >= 3, `selling: at least one whole row of goods is in sight (${await seen()} things)`);
+  await tap('.team .cart .slot:not(.cant)');
+  must((await seen()) >= 3 && (await p.locator('#sell').isVisible()), `and with one of them chosen (${await seen()})`);
+  must(
+    await p.evaluate(
+      `(() => { const r = document.querySelector('#sell').getBoundingClientRect(), f = document.querySelector('.foot').getBoundingClientRect(); return r.bottom <= f.bottom + 1; })()`,
+    ),
+    'and its button can be seen',
+  );
+  await shot(`sell-${sw}`);
+  await tap('.page.tall #close, .page:has(#tabsell) #close');
+}
 await reshape(p, w, h);
+// nobody has fought yet: that order isn't offered
+await p.evaluate(`(() => { const g = __bn.game.g; g.fought = []; g.last = []; })()`);
+await tap('#company');
+await tap('#order');
+must(/level/.test(await text('#order')), 'by level');
+await tap('#order');
+must(/joined/.test(await text('#order')), 'and then as they joined: nobody has fought yet');
+await tap('.page.tall #close');
 // what is sold in a pile still says what one of them brings
 const piled = upTo('c23');
 piled.co.convoy = ['steelsword', 'steelsword', 'steelsword', 'steellance'].map((id) => ({ id, uses: ITEMS[id]!.uses }));
@@ -494,6 +531,27 @@ await go(0.3);
 await tap('#shop');
 await tap('#tabsell');
 must(/^[\d,]+ ×3$/.test((await text('.team .cart [data-item=steelsword] b')).trim()), 'a pile says what one of them brings, and how many there are');
+await tap('.page.tall #close, .page:has(#tabsell) #close');
+// the last one of its kind is sold: the whole wagon is shown again
+await p.evaluate(
+  ([l]) => ((window as unknown as { __bn: { game: { g: Game } } }).__bn.game.g.co.convoy = l as Game['co']['convoy']),
+  [
+    ['ironsword', 'ironlance', 'steellance', 'ironaxe', 'steelaxe', 'ironbow', 'steelbow', 'ember', 'heal', 'mend', 'vulnerary', 'elixir'].map((id) => ({
+      id,
+      uses: ITEMS[id]!.uses,
+    })),
+  ],
+);
+await tap('#shop');
+await tap('#tabsell');
+await tap('.team [data-sort=swords]');
+must((await p.locator('.team .cart .slot').count()) === 1, 'one sword in the wagon');
+await tap('.team .cart .slot');
+await tap('#sell');
+must(
+  (await p.locator('.team .cart .slot').count()) === 11 && (await p.locator('.team [data-sort=all].on').count()) === 1,
+  'and once it is sold, everything else is shown',
+);
 await tap('.page.tall #close, .page:has(#tabsell) #close');
 // how much stronger the foes are goes by the company as it is now, also after a visit to its page (somebody can be promoted there)
 await p.evaluate(

@@ -1,10 +1,11 @@
 /** What may be done between two battles: the buttons and the players on paper have to agree, or the difficulty is measured with a company nobody can have. */
 import { describe, expect, it } from 'vitest';
 import { mayClimb, mayFight, rarities, shops, talksOpen, wares } from '../src/game/between.ts';
-import { fresh } from '../src/game/save.ts';
+import { fresh, homecoming, lately } from '../src/game/save.ts';
 import { needy, worry } from '../src/rules/ready.ts';
-import { carried } from '../src/rules/setup.ts';
+import { carried, start } from '../src/rules/setup.ts';
 import { trial } from '../src/game/trial.ts';
+import { BATTLES } from '../src/story/battles.ts';
 import { BONDS } from '../src/story/cast.ts';
 import { place, pressing, WHOLE } from '../src/story/route.ts';
 import { FLOORS } from '../src/story/tower.ts';
@@ -83,5 +84,24 @@ describe('who should be looked after (the number on the button of the company)',
   });
   it('says the same as the page before a battle', () => {
     for (const q of needy(g.co.units, [])) expect(q.t).toBe(worry(q.u));
+  });
+  it('knows who was on the field, also where everybody could come along', () => {
+    const q = trial(['p0', 'c1', 'c2', 'c3']),
+      b = start('c4', q.co, null, 1);
+    q.last = ['tamsin'];
+    homecoming(q, b);
+    const there = b.units.filter((u) => u.side === 'player' && !u.guest).map((u) => u.id);
+    expect(there.length).toBeGreaterThan(4);
+    expect(lately(q)).toEqual(there.filter((id) => q.co.units.some((u) => u.id === id)));
+    // (what the player chose the last time there was a choice stays as it is)
+    expect(q.last).toEqual(['tamsin']);
+  });
+  it('a tale played by other people changes nothing, and an older game goes by the last choice', () => {
+    const q = trial(WHOLE.slice(0, WHOLE.indexOf('c12'))),
+      tale = Object.values(BATTLES).find((d) => d.guests)!;
+    q.last = [q.co.units[2]!.id, 'nobody'];
+    homecoming(q, start(tale.id, q.co, null, 1));
+    expect(q.fought).toEqual([]);
+    expect(lately(q)).toEqual([q.co.units[2]!.id]);
   });
 });
