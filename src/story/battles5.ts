@@ -308,7 +308,7 @@ const c22: Def = {
   goal: { kind: 'meet', need: 8, must: ['maud', 'mabyn'], turns: 12 },
   goalText: 'Help eight people find each other, Maud and Mabyn among them',
   how: "The people from the south have no weapons, and each of them has come for one of the Sworn. A thread shows who belongs to whom. They walk there by themselves after the foes' turn, and as soon as they stand beside each other, both of them are safe. You can also carry somebody and set them down beside the one they are looking for. {must} The battle ends as soon as everybody has found somebody, or when turn 12 is over. Nothing is won here by striking down the Sworn who are being looked for. The others work for Calloway, and they strike at everybody.",
-  lose: 'Lost if fewer than eight people have found each other when turn 12 is over, if Maud or Mabyn is not among them, or if Tamsin falls. It is lost at once when Maud or Mabyn falls, or when too many others can no longer be found.',
+  lose: 'Lost if fewer than eight people have found each other when turn 12 is over, if Maud or Mabyn is not among them, or if Tamsin falls. It is lost at once when too many of them can no longer be found.',
   lostText: 'The bridges are empty. On the stones there are pieces of paper with names on them, and nobody is left to read them out.',
   mood: 'morning',
   song: 'siege',

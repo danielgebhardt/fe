@@ -197,10 +197,10 @@ describe('a goal of the kind meet that is lost before its time', () => {
       expect(why).toContain(`${v.name} had to be among those who are found`);
       for (const o of others) expect(why).not.toContain(o);
       expect(why).not.toContain('Only');
-      // the page before the battle warns of it, by name. If the one who has come for them fell it would be lost as well, so nothing can hurt that one, or the page would have to say so
+      // the page before the battle says who has to be among them, and warns of being lost at once by whoever can fall, and by nobody whom nothing can hurt
       expect(BATTLES.c22!.lose).toContain(`${v.name}`);
-      const from = b.units.find((u) => u.seeks === id);
-      if (from) expect(from.iron || BATTLES.c22!.lose!.includes(from.name), from.name).toBe(true);
+      const atOnce = BATTLES.c22!.lose!.split('It is lost at once')[1]!;
+      for (const u of [v, b.units.find((q) => q.seeks === id)]) if (u) expect(atOnce.includes(u.name), u.name).toBe(!u.iron);
     }
     expect(BATTLES.c22!.lose).toMatch(/at once when/);
     const b = field('c22');
