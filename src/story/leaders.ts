@@ -1,7 +1,7 @@
 /**
  * What the leaders of the battles do when a blow reaches a notch in their health (SPOILERS; the rule is in `rules/notches.ts`): the share of full health, the
  * higher one first, and the answer. One notch for somebody met on the way, two for whoever a chapter is about, and no two chapters in a row with the same two.
- * Whoever holds a place that the battle is about stays there. Whoever lasted two turns or more against a strong company has none. A company that is short of people meets one notch less for every three it is short of (`eased` in `rules/setup.ts`). An empty list = nothing of the kind, on purpose, and why.
+ * Whoever holds a place that the battle is about stays there. Most of those who lasted two turns or more against a strong company have none. A company that is short of people meets one notch less for every three it is short of (`eased` in `rules/setup.ts`). An empty list = nothing of the kind, on purpose, and why.
  */
 import type { Answer } from '../rules/types.ts';
 
@@ -18,7 +18,7 @@ export const LEADERS: Record<string, Record<string, [number, Answer][]>> = {
   s8: { orrin: [] }, // nobody has to fall there but whoever holds the paper
   c14: { first: one('rally'), second: one('swap'), third: one('guard') },
   s9: { rudd: one('guard') },
-  c15: { grool: one('rally') },
+  c15: { grool: two('rally', 'guard') },
   s10: { crimp: [] }, // lasts long enough behind his winch
   c16: { trent: [] }, // rides off at half his health as it is
   s11: { dorian: [] }, // lasts long enough on his throne
@@ -38,7 +38,7 @@ export const LEADERS: Record<string, Record<string, [number, Answer][]>> = {
   t6: { mott: one('swap') },
   t8: { host: [] }, // everybody may attack only once
   t9: { perkin: [] }, // the same
-  t10: { hermit: one('rally') },
+  t10: { hermit: [] }, // lasts long enough, and more foes were too much for a company with worn weapons
   t11: { tansy: one('back') },
   t12: {
     quill: one('back'),
