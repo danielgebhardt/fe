@@ -607,7 +607,7 @@ rhosyn(glad): The *riders* have sworn. Nobody asked the *wyverns*.
   s13b: `
 tamsin: Where is their captain?
 rhosyn: He'll be along. He has to be the last one in the air, so that everybody sees him.
-rhosyn: I have to be right beside them, or they won't hear me! And leave those four alone, do you hear? They're *mine!*
+rhosyn: Don't strike those four! They're my wing! If I get right beside them, I can whistle, and their wyverns will take them home!
 `,
   s13d: `
 stroud: Unknown wing in the south. Keep the line. Bring them... down.
