@@ -4,6 +4,13 @@
 - **The owner plays it without knowing the plot**: keep story out of replies, PR text, commit messages and pictures. The outline is `SPOILERS-story.md` (what happens and why, what has already been told), the framework `SPOILERS-plan.md` (every battle to come, side battles, tower, people, new rules, order of building). Read both before building a chapter.
 - Finished: the whole story (prologue and chapters 1 to 26, with the pages after the end), fifteen side battles and all twelve floors of the tower: about 20 hours for the story and 30 with everything (`tools/length.ts`); no split path (Daniel's picks, 2026-12-26). `SECOND-GAME.md` says what another game of this kind can start from.
 - Dialogue: plain American English, full sentences, short enough for a phone, clear references, no British idioms. A hint about a boss before the battle at most, never during it.
+- **The plot has to be clear** (Daniel, 2026-12-29: "a lot of ambiguity that made it confusing - especially uses of pronouns or 'that thing'"). For every scene, notice, recap and last page:
+  - A fact the plot hangs on is said once in a full sentence by somebody, never only by a pause, a look or a joke. Jokes stay, but none stands in the place of an answer.
+  - One name for one thing: the First Banner (the regent's), Tamsin's banner ("your banner", "my banner"), the strip (the piece of the First Banner in hers), a ribbon (whatever is tied on, also a wick or a page). The pole is only the wood.
+  - No "it", "that", "that thing", "the other one", "he" or "somebody" where two things or people could be meant, or where the name was last said more than a line or two ago. Whoever comes in from another scene is named again.
+  - The first lines of a chapter remind of the problem, and of who somebody is who comes back. Somebody says why the company goes where it goes next.
+  - Whoever unties, gives away or ties on a ribbon says so in words, and what it means.
+  - What a later scene quotes has to stand in the earlier one word for word: look for it before changing a line (`tests/cast.test.ts`, "quotes").
 - TypeScript, Three.js, Vite, Vitest, Playwright; npm with exact versions. No image or audio files: everything is modeled, drawn or played by code. (`docs/` holds the README's four pictures, from chapters 1 and 2 only; nothing of it goes into a build.) When the number of chapters or how to install changes, `README.md` changes too.
 - Changes reach `main` through pull requests; a push to `main` tests, builds and deploys to https://danielgebhardt.github.io/fe/ (`.github/workflows/pages.yml`). The web origin is shared with the owner's other games: keys `banneret.*` and caches `banneret-*` only, also if the working title changes.
 
