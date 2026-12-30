@@ -6,7 +6,7 @@ import { aid, byId, dist, fight, forecast, item, letter, rob, seen, tally, toll,
 import { CLASSES, ITEMS } from '../src/rules/data.ts';
 import { rank } from '../src/rules/pace.ts';
 import { remedies, worry } from '../src/rules/ready.ts';
-import { carried, hero, start, type Company } from '../src/rules/setup.ts';
+import { carried, hero, standing, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { catchUp, enter, home, homecoming, repair, settled, type Game } from '../src/game/save.ts';
 import { FATES } from '../src/story/after.ts';
@@ -256,17 +256,25 @@ describe('practice at home', () => {
 });
 
 describe('whoever the game places', () => {
-  it('stands where they could fall before they have moved only if nobody could change places with them', () => {
+  it('stands where they could fall before they have moved only if nobody could change places with them and no free tile is safe', () => {
     let tight = 0,
-      safe = 0;
-    for (const id of Object.keys(BATTLES).filter((q) => byBattle(q) && !BATTLES[q]!.guests)) {
-      const g = party(id, 'plain'),
-        b = start(id, g.co, null, 1, undefined, g.lost),
-        d = BATTLES[id]!,
+      safe = 0,
+      room = 0;
+    for (const [id, kind] of Object.keys(BATTLES)
+      .filter((q) => byBattle(q) && !BATTLES[q]!.guests)
+      .flatMap((q) => [
+        [q, 'plain'],
+        [q, 'half'],
+      ])) {
+      const g = party(id!, kind!),
+        b = start(id!, g.co, null, 1, undefined, g.lost),
+        d = BATTLES[id!]!,
+        free = standing(b).filter(([x, y]) => !b.units.some((u) => u.x === x && u.y === y)),
+        bank = (y: number) => d.split !== undefined && y < d.split,
         foes = b.units.filter((u) => u.side === 'enemy').map((u) => ({ u, t: threat(b, u) })),
         fixed = Object.values(d.start),
         who = b.units.filter((u) => u.side === 'player' && !fixed.includes(u.id) && !u.guest),
-        bad = (u: Unit, at: Unit) => {
+        bad = (u: Unit, at: { x: number; y: number }) => {
           const n = peril(b, foes, u, at.x, at.y).n - u.hp;
           return n < 0 ? 0 : 20 + n;
         };
@@ -277,10 +285,16 @@ describe('whoever the game places', () => {
         }
         tight++;
         // (what a foe can reach also goes by who stands where, so a few points either way say nothing)
-        for (const v of who) expect(bad(u, v) + bad(v, u), `${id}: ${u.id} and ${v.id}`).toBeGreaterThan(bad(u, u) + bad(v, v) - 12);
+        for (const v of who.filter((q) => bank(q.y) === bank(u.y)))
+          expect(bad(u, v) + bad(v, u), `${id} ${kind}: ${u.id} and ${v.id}`).toBeGreaterThan(bad(u, u) + bad(v, v) - 12);
+        for (const [x, y] of free.filter((q) => bank(q[1]) === bank(u.y))) {
+          expect(bad(u, { x, y }), `${id} ${kind}: ${u.id} at ${x},${y}`).toBeGreaterThan(bad(u, u) - 12);
+          room++;
+        }
       }
     }
     expect(tight).toBeLessThan(safe / 9);
+    expect(room).toBeGreaterThan(0);
   });
   it('is placed by what the foes will really do: nobody strikes who was thought to be too far away, and nobody strikes harder', () => {
     let strikes = 0,

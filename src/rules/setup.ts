@@ -427,14 +427,16 @@ export function start(
   }
   shift(b); // the ground as it is on the first turn: nobody plans a way over what is gone when the battle begins
   const own = units.filter((u) => u.side === 'player' && placed.has(u.id));
-  if (d.split === undefined) shelter(b, own);
-  else
-    for (const north of [true, false])
-      shelter(
-        b,
-        own.filter((u) => u.y < d.split! === north),
-      );
-  spareThem(b, own);
+  // (each bank for itself, or one of the two would be left with fewer people)
+  for (const bank of d.split === undefined ? [() => true] : [(y: number) => y < d.split!, (y: number) => y >= d.split!]) {
+    const who = own.filter((u) => bank(u.y));
+    shelter(b, who);
+    spareThem(
+      b,
+      who,
+      standing(b).filter(([x, y]) => bank(y) && !unitAt(b, x, y)),
+    );
+  }
   return b;
 }
 /** the lead is where the company wanted to get to: it has been read, or somebody is met there and comes along */
@@ -521,42 +523,69 @@ function shelter(b: Battle, who: Unit[]) {
     });
 }
 /**
- * The toughest is not always the one who stands it best (an arrow at a rider of the air, a spell at a knight): nobody stays where they could fall before they have moved, as long as somebody else could stand there.
+ * The toughest is not always the one who stands it best (an arrow at a rider of the air, a spell at a knight): nobody stays where they could fall before they have moved, as long as somebody else could stand there or a tile of the company's is still free (`empty`).
  * Whoever is safe keeps their tile, unless it is needed and there is another one for them.
  */
-function spareThem(b: Battle, who: Unit[]) {
-  const foes = b.units.filter((u) => u.side === 'enemy' && u.ai !== 'none').map((u) => ({ u, t: threat(b, u) })),
-    spots = who.map((u): [number, number] => [u.x, u.y]),
-    /** what is wrong with everybody on every tile: nothing as long as they can't fall there, else by how much, and a trifle for leaving their own */
-    cost = who.map((u, i) =>
-      spots.map((p, t) => {
-        const over = peril(b, foes, u, ...p).n - u.hp;
-        return (over < 0 ? 0 : 20 + over) + (t === i ? 0 : 0.01);
-      }),
-    ),
-    n = who.length;
-  if (cost.every((l, i) => !l[i])) return;
-  // the best there is, worked out person by person for every set of tiles that can be taken by then
-  const sum = new Array<number>(1 << n).fill(Infinity),
-    last = new Array<number>(1 << n).fill(0);
-  sum[0] = 0;
-  for (let m = 0; m < 1 << n; m++) {
-    const i = spots.filter((_, t) => m & (1 << t)).length;
-    if (i < n)
-      for (let t = 0; t < n; t++) {
-        const to = m | (1 << t),
-          s = sum[m]! + cost[i]![t]!;
-        if (to !== m && s < sum[to]!) {
-          sum[to] = s;
-          last[to] = t;
+function spareThem(b: Battle, who: Unit[], empty: [number, number][]) {
+  const spots = [...who.map((u): [number, number] => [u.x, u.y]), ...empty],
+    foes = b.units.filter((u) => u.side === 'enemy' && u.ai !== 'none'),
+    wrong = (n: number, u: Unit) => (n < u.hp ? 0 : 20 + n - u.hp);
+  let best = Infinity,
+    kept = who.map((_, i) => i);
+  // (where a foe gets to also goes by who stands where: so what comes of it is looked at again, and only kept if it is better)
+  for (let round = 0, now = kept; round < 4; round++) {
+    for (const [i, u] of who.entries()) [u.x, u.y] = spots[now[i]!]!;
+    const reach = foes.map((u) => ({ u, t: threat(b, u) })),
+      all = who.reduce((n, u) => n + wrong(peril(b, reach, u).n, u), 0);
+    if (all >= best) break;
+    best = all;
+    kept = now;
+    if (!all) break;
+    // what is wrong with everybody on every tile: nothing as long as they can't fall there, else by how much, and a trifle for leaving their own
+    now = cheapest(who.map((u, i) => spots.map((p, t) => wrong(peril(b, reach, u, ...p).n, u) + (t === now[i] ? 0 : 0.01))));
+  }
+  for (const [i, u] of who.entries()) [u.x, u.y] = spots[kept[i]!]!;
+}
+/** gives everybody one of the tiles (at least as many as people) so that it costs the least all in all, person by person: whoever comes later may push the others on to their next best */
+function cheapest(cost: number[][]): number[] {
+  const m = cost[0]!.length,
+    has: (number | undefined)[] = new Array(m).fill(undefined),
+    less = new Array<number>(m).fill(0), // what each tile is cheaper by, since it is wanted
+    more = new Array<number>(cost.length).fill(0);
+  for (const i of cost.keys()) {
+    const far = new Array<number>(m).fill(Infinity),
+      from = new Array<number>(m).fill(-1),
+      done = new Set<number>();
+    let at = -1,
+      p: number | undefined = i;
+    while (p !== undefined) {
+      if (at >= 0) done.add(at);
+      let next = -1,
+        step = Infinity;
+      for (let t = 0; t < m; t++) {
+        if (done.has(t)) continue;
+        const c = cost[p]![t]! - more[p]! - less[t]!;
+        if (c < far[t]!) {
+          far[t] = c;
+          from[t] = at;
+        }
+        if (far[t]! < step) {
+          step = far[t]!;
+          next = t;
         }
       }
+      more[i]! += step;
+      for (let t = 0; t < m; t++)
+        if (done.has(t)) {
+          more[has[t]!]! += step;
+          less[t]! -= step;
+        } else far[t]! -= step;
+      at = next;
+      p = has[at];
+    }
+    for (; at >= 0; at = from[at]!) has[at] = from[at]! < 0 ? i : has[from[at]!];
   }
-  for (let m = (1 << n) - 1, i = n - 1; i >= 0; i--) {
-    const t = last[m]!;
-    [who[i]!.x, who[i]!.y] = spots[t]!;
-    m &= ~(1 << t);
-  }
+  return cost.map((_, i) => has.indexOf(i));
 }
 const follows = (b: Battle, w: Wave) => `sprung:next${BATTLES[b.id]!.waves!.indexOf(w)}`;
 /** the turn on which a wave arrives; never, as long as what it waits for hasn't happened */
