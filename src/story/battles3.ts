@@ -158,7 +158,7 @@ const c14: Def = {
     ],
   },
   goalText: 'Silence the three bells',
-  how: 'Move somebody onto a bell and choose Silence it. The order is up to you. As long as a bell rings, it calls more of the Sworn every second turn, up to four times, so splitting up is worth a thought.',
+  how: 'Move somebody onto a bell and choose Silence it. The order is up to you. As long as a bell rings, it calls more of the Sworn every second turn, up to four times, so it helps to split up.',
   prize: { item: 'silversword', text: 'The captains kept their quarters very tidy. A silver sword hung on the wall there, and nobody had ever drawn it.' },
   mood: 'night',
   song: 'night',

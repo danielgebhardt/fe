@@ -54,7 +54,8 @@ edda: Hold up the torch. ...Tamsin. There are people sitting over there.
 tamsin: Hello?
 edda: They've got moss on them.
 tamsin(sad): The king's army. Emeric said they never left. I thought that was just how people say it.
-edda: Somebody has lit a fire in there, and I don't think it was one of these. If she can see us and we can't see her, I want to be standing in the light.
+edda: Somebody has lit a fire in there, and it can't have been one of these soldiers. It must be Provost Kerr.
+edda: She can see us, and we can't see her. Let's stay close to the fires, where it's light.
 `,
   c10w: `
 > Behind the chair the whole wall is covered with writing. It isn't neat. The letters get smaller toward the bottom, where somebody ran out of wall.
@@ -196,7 +197,7 @@ edda: There's a gate in the way over here!
 tamsin: There's one here, too! And there's a lever! I can't see what it's for!
 edda: ...Pull it, and I'll tell you!
 tamsin: Rhosyn says that the two sergeants at the ford have never been apart in twenty years!
-edda: Then we ought to see to both of them at once! It would be the *polite* thing to do!
+edda: Then whoever is left alone will be furious! Let's bring them both down at about the same time! It's only *polite!*
 tamsin: But not too fast! If both sides run ahead, nobody can help anybody! One side goes, and the other one holds!
 `,
   c12c: `
@@ -867,8 +868,8 @@ edda: Their eyes are open.
 if finch
 finch: That one's got no shoes on.
 fi
-tamsin: Don't touch them. Don't fight next to them. If one of them wakes up in the middle of this, they'll do what they were told to do last.
-edda: And if we have to?
+tamsin: Don't touch them, and don't fight right next to them. The noise would wake them up, and then they'd have to fight us.
+edda: And if we have to strike one of them?
 tamsin: Then we have to look at who it was. I mean that. Every single time.
 edda: The road is moving, so watch it for a while first. There are gaps. It's like getting onto the ferry at Thorley, only nobody shouts at you.
 `,
