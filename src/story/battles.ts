@@ -15,7 +15,7 @@ import { PART_C } from './battles3.ts';
 import { PART_D } from './battles4.ts';
 import { PART_E } from './battles5.ts';
 import { FLOORS } from './tower.ts';
-import { LEADERS } from './leaders.ts';
+import { LEADERS, TOUGHER } from './leaders.ts';
 
 /** a foe: class, level, what it carries (`!` in front = falls to whoever beats it) */
 export type Foe = {
@@ -42,6 +42,10 @@ export type Foe = {
   leaves?: number;
   clever?: boolean;
   /** where the health bar of a leader has a notch (a share of full health, the higher one first), and what happens there (`rules/notches.ts`) */ notches?: [
+    at: number,
+    does: Answer,
+  ][];
+  /** a leader who has more than other foes against a company that is ahead: defense, resistance, and these notches in place of the others if there are any (`TOUGHER`) */ tougher?: [
     at: number,
     does: Answer,
   ][];
@@ -1962,7 +1966,12 @@ add({
 });
 for (const d of [...LATER, ...PART_C, ...PART_D, ...PART_E]) add(d);
 for (const d of FLOORS) add(d);
-for (const [id, who] of Object.entries(LEADERS)) for (const f of Object.values(BATTLES[id]!.foes)) if (f.id && who[f.id]?.length) f.notches = who[f.id];
+for (const [id, who] of Object.entries(LEADERS))
+  for (const f of Object.values(BATTLES[id]!.foes))
+    if (f.id && who[f.id]?.length) {
+      f.notches = who[f.id];
+      f.tougher = TOUGHER[id]?.[f.id];
+    }
 export const ORDER = [
   'p0',
   'c1',

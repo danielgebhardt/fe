@@ -51,3 +51,34 @@ export const LEADERS: Record<string, Record<string, [number, Answer][]>> = {
     augusta: one('guard'),
   },
 };
+/**
+ * Against a company that is ahead of the story (`Battle.ahead`): who has more defense and resistance than the other foes (`stern` in `rules/pace.ts`), and with how many
+ * notches from `WELL` steps on. With one notch two good people are enough for one turn, however tough the leader is; with two it takes a third. (Daniel, 2026-12-30.)
+ * An empty list = the same notches as ever. Left out: those who have somebody to go for whom the company protects (chapters 18 and 23), because every turn more costs battles
+ * there, and those without a notch. Side battle 15 and floor 6 keep their one notch: they last three turns with it.
+ */
+export const TOUGHER: Record<string, Record<string, [number, Answer][]>> = {
+  c13: { brannoc: [] },
+  c14: { first: two('rally', 'guard'), second: two('swap', 'guard'), third: two('guard', 'back') },
+  s9: { rudd: two('guard', 'back') },
+  c15: { grool: [] },
+  c17: { garrick: [] },
+  s13: { stroud: two('back', 'guard') },
+  c20: { trent: two('rally', 'guard') },
+  c21: { pask: [] },
+  s15: { vane: [] },
+  c22: { trent: [] },
+  c24: { roake: [] },
+  t6: { mott: [] },
+  t11: { tansy: two('back', 'guard') },
+  t12: {
+    quill: two('back', 'guard'),
+    wick: two('rally', 'guard'),
+    ebba: two('back', 'guard'),
+    dobbs: two('guard', 'back'),
+    pym: two('swap', 'guard'),
+    mott: two('swap', 'guard'),
+    tulle: two('back', 'guard'),
+    augusta: two('guard', 'swap'),
+  },
+};

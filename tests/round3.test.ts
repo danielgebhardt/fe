@@ -123,14 +123,16 @@ describe('what the lead has learned', () => {
   });
 });
 describe('the line above the button', () => {
-  const same = (g: { hp: number; skl: number; rest: number }, more: number, lead = { more: 0, of: 0, all: 0 }) => {
+  const same = (g: { hp: number; skl: number; rest: number }, more: number, lead = { more: 0, of: 0, all: 0, notch: false }) => {
     const long = harder(g, more, lead),
       short = briefly(g, more, lead),
       t = `${JSON.stringify(g)} ${more} ${lead.more}`;
     expect(!!short, t).toBe(!!long);
     expect(short, t).not.toMatch(/-\d|\b0\b|undefined/);
     // the first number of the short one is the first one of the long one
-    if (g.hp > 0 || g.skl > 0 || g.rest > 0 || lead.more) expect(long, t).toContain(/^\d+ more \w+/.exec(short)![0]);
+    const said = /^(\d+ more (health|skill|strength|defense)|one more notch)/.exec(short)?.[0];
+    if (g.hp > 0 || g.skl > 0 || g.rest > 0 || lead.more > 0 || lead.notch) expect(said, t).toBeTruthy();
+    expect(long, t).toContain(said ?? '');
     if (long && more) expect(short, t).toContain(more < 0 ? `${-more} fewer` : `${more} more of them`);
     // (some of them come later, so nobody should look for all of them on the field)
     if (long && more) expect(long, t).toMatch(/\bin all\b/i);
@@ -139,7 +141,8 @@ describe('the line above the button', () => {
     for (const hp of [-2, 0, 4])
       for (const skl of [-1, 0, 2])
         for (const rest of [-1, 0, 1])
-          for (const more of [-3, -1, 0, 1, 4]) for (const n of [0, 1, 4]) same({ hp, skl, rest }, more, { more: n, of: 1 + (n % 3), all: 2 });
+          for (const more of [-3, -1, 0, 1, 4])
+            for (const n of [0, 1, 4]) same({ hp, skl, rest }, more, { more: n, of: n ? 1 + (n % 3) : 0, all: 2, notch: n > 1 });
   });
   it('in every battle, with every number of people', () => {
     let fewer = 0;
@@ -155,7 +158,7 @@ describe('the line above the button', () => {
             all.slice(n).map((u) => u.id),
           );
         if (!up) continue;
-        same(net(), more, lead);
+        same(net(), more, lead());
         if (more < 0 && net().hp <= 0) fewer++;
       }
     }

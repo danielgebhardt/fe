@@ -9,7 +9,7 @@ import { CALLS } from './names.ts';
 import { doze, inStep, march } from './column.ts';
 import { bars, shift } from './ground.ts';
 import { called, drift, relief } from './feats.ts';
-import { ahead, harden, lend, missed, stern, unlend } from './pace.ts';
+import { ahead, harden, lend, missed, stern, unlend, WELL, type Lead } from './pace.ts';
 import { checkIn, useful } from './tower.ts';
 import type { Battle, Carried, Side, Unit } from './types.ts';
 
@@ -295,11 +295,7 @@ export const outlook = (
     skl: number;
     rest: number;
   };
-  /** what leaders with a notch have on top of it, defense and resistance alike, how many of them there are, and how many leaders in all */ lead: {
-    more: number;
-    of: number;
-    all: number;
-  };
+  /** what their leaders have on top of it */ lead: () => Lead;
 } => {
   const up = stiffer(d, co, lost),
     short = few(
@@ -317,17 +313,27 @@ export const outlook = (
     return { hp: mean((s) => s.hp), skl: mean((s) => s.skl), rest: mean((s) => (s.pow + s.spd + s.def + s.res) / 4) };
   };
   const come = [d.keen, ...(d.waves ?? []).map((w) => w.keen)].reduce((s, l) => s + Math.min(up, l?.length ?? 0), 0);
-  const theirs = Object.values(d.foes).filter((f) => (f.side ?? 'enemy') === 'enemy'),
-    of = theirs.filter(notched).length;
-  return { up, short, more: come - stay, net, lead: { more: of ? stern(up) : 0, of, all: theirs.filter((f) => f.boss).length } };
+  const lead = (): Lead => {
+    const theirs = Object.values(d.foes).filter((f) => (f.side ?? 'enemy') === 'enemy'),
+      who = up ? theirs.filter((f) => f.tougher) : [],
+      count = (f: Foe) => eased(f, short).notches?.length ?? 0;
+    return {
+      more: who.length ? stern(up) : 0,
+      of: who.length,
+      all: theirs.filter((f) => f.boss).length,
+      notch: who.length > 0 && who.every((f) => count(tougher(f, up)) > count(f)),
+    };
+  };
+  return { up, short, more: come - stay, net, lead };
 };
-/** a leader with a notch, whether or not a company that is short of people meets it */
-const notched = (f: Foe) => !!f.notches?.length;
+/** a leader as a company that is so many steps ahead meets them */
+const tougher = (f: Foe, up = 0): Foe => (f.tougher?.length && up >= WELL ? { ...f, notches: f.tougher } : f);
 /** a foe as this battle has them: weaker where the company is short of people, better where it is ahead of the story. Every place that brings foes goes through here. */
-const enlist = (b: Pick<Battle, 'few' | 'ahead'>, f: Foe, x: number, y: number, key: string): Unit => {
+const enlist = (b: Pick<Battle, 'few' | 'ahead' | 'stern'>, f: Foe, x: number, y: number, key: string): Unit => {
   if (f.hero) return f.side === 'ally' ? lend(foe(f, x, y, key), b.ahead) : foe(f, x, y, key);
-  const u = harden(foe(eased(f, b.few), x, y, key), b.ahead);
-  if (notched(f)) for (const s of ['def', 'res'] as const) u.stats[s] += stern(b.ahead);
+  const more = b.stern && f.tougher ? b.ahead : 0,
+    u = harden(foe(eased(tougher(f, more), b.few), x, y, key), b.ahead);
+  for (const s of ['def', 'res'] as const) u.stats[s] += stern(more);
   return u;
 };
 export function start(
@@ -345,7 +351,7 @@ export function start(
   const { fixed } = places(d),
     units: Unit[] = [],
     { up, short } = outlook(d, co, lost),
-    band = { few: short, ahead: up };
+    band = { few: short, ahead: up, stern: up > 0 };
   const put = (u: Unit, x: number, y: number) => {
     u.x = x;
     u.y = y;
@@ -418,7 +424,7 @@ export function start(
     ranks: { ...co.ranks },
     convoy: d.guests ? [] : co.convoy.map((c) => ({ ...c })), // (nobody in a tale can reach into the wagon)
     ...(short && { few: short }),
-    ...(up && { ahead: up }),
+    ...(up && { ahead: up, stern: true }),
     casual: co.casual,
     ...(d.along && { marked: true }),
     found: [],

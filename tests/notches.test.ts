@@ -14,7 +14,7 @@ import { might, PACE, STEP } from '../src/rules/pace.ts';
 import { arrivals, carried, hero, joined, start, type Company } from '../src/rules/setup.ts';
 import type { Answer, Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
-import { LEADERS } from '../src/story/leaders.ts';
+import { LEADERS, TOUGHER } from '../src/story/leaders.ts';
 import { byBattle, WHOLE } from '../src/story/route.ts';
 
 const ALL = ['tamsin', 'edda', 'hob', 'corbin', 'linnet', 'magnus', 'lucan', 'signe', 'rhosyn', 'finch', 'wystan', 'perpetua', 'emeric', 'nadira'],
@@ -277,18 +277,17 @@ it('every word over a head can be drawn, and none of it as a question mark', () 
 });
 describe('leaders with a notch against a company that is ahead', () => {
   /** the battle for the same company, so many steps ahead of what the story expects */
-  const meets = (id: string, steps: number, gone: string[] = []): Battle => {
-    const c = {
-      ...co(),
-      units: Object.keys(CAST)
+  const leap = (id: string, steps: number, gone: string[] = []): Company => {
+      const units = Object.keys(CAST)
         .filter((h) => !gone.includes(h))
-        .map(hero),
-    };
-    for (const u of c.units) u.stats.skl += (PACE[id]?.[0] ?? 100) + steps * STEP - might(u); // (only the sum counts)
-    return start(id, c, null, 1, undefined, gone);
-  };
+        .map(hero);
+      for (const u of units) u.stats.skl += (PACE[id]?.[0] ?? 100) + steps * STEP - might(u); // (only the sum counts)
+      return { ...co(), units };
+    },
+    meets = (id: string, steps: number, gone: string[] = []): Battle => start(id, leap(id, steps, gone), null, 1, undefined, gone);
   it('have a little more defense and resistance than the others get, and nobody else has: nothing at the level of the story, never more than three', () => {
     let with_ = 0,
+      second = 0,
       without = 0;
     for (const id of Object.keys(PACE)) {
       const usual = meets(id, 0);
@@ -299,15 +298,73 @@ describe('leaders with a notch against a company that is ahead', () => {
           const was = byId(usual, u.id);
           if (!was || CAST[u.id]) continue;
           const more = (['def', 'res'] as const).map((s) => u.stats[s] - was.stats[s] - (u.stats.pow - was.stats.pow)),
-            due = BATTLES[id]!.foes && Object.values(BATTLES[id]!.foes).some((f) => f.id === u.id && f.notches?.length) ? Math.min(3, up) : 0;
+            due = TOUGHER[id]?.[u.id] ? Math.min(3, up) : 0;
           expect(more, `${id} ${steps} ${u.id}`).toEqual([due, due]);
+          // and those who had one notch have a second one from two steps on
+          const list = TOUGHER[id]?.[u.id]?.length && up > 1 ? TOUGHER[id][u.id]! : (LEADERS[id]?.[u.id] ?? []);
+          expect(
+            (u.notches ?? []).map((q) => [q.at, q.does]),
+            `${id} ${steps} ${u.id}`,
+          ).toEqual(list);
+          if (list.length > (LEADERS[id]?.[u.id]?.length ?? 0)) second++;
           if (due) with_++;
           else without++;
         }
       }
     }
     expect(with_).toBeGreaterThan(30);
+    expect(second).toBeGreaterThan(30);
     expect(without).toBeGreaterThan(300);
+  });
+  it('two of the company can never bring one with two notches down in one turn, and a company short of people meets one notch less, as ever', () => {
+    for (const [id, who] of Object.entries(TOUGHER))
+      for (const [k, l] of Object.entries(who)) {
+        expect(LEADERS[id]?.[k]?.length, `${id} ${k} has a notch`).toBeGreaterThan(0);
+        expect(l.length || LEADERS[id]![k]!.length, `${id} ${k}`).toBeGreaterThanOrEqual(LEADERS[id]![k]!.length);
+        if (l.length) expect(LEADERS[id]![k]!.length, `${id} ${k} had only one`).toBe(1);
+      }
+    let fewer = 0;
+    for (const id of Object.keys(TOUGHER)) {
+      const gone = Object.keys(CAST).slice(5),
+        b = meets(id, 14, gone);
+      if (!b.few || b.few < 3 || (b.ahead ?? 0) < 2) continue;
+      for (const u of b.units.filter((q) => TOUGHER[id]![q.id]?.length)) {
+        expect(u.notches?.length ?? 0, `${id} ${u.id}`).toBe(Math.max(0, 2 - Math.floor(b.few / 3)));
+        fewer++;
+      }
+    }
+    expect(fewer).toBeGreaterThan(2);
+  });
+  it('and a battle that began before they were tougher goes on as the page before it said, also for those who come later', () => {
+    let later = 0;
+    for (const id of Object.keys(TOUGHER)) {
+      const come = (old: boolean) => {
+        const b = meets(id, 5);
+        if (old) delete b.stern;
+        while (b.turn < 14) {
+          if (BATTLES[id]!.waves?.some((w) => w.next)) for (const u of b.units) if (u.side === 'enemy') u.hp = 0;
+          b.turn++;
+          shift(b);
+          arrivals(b, 'enemy');
+        }
+        return b;
+      };
+      const [was, is] = [come(true), come(false)],
+        first = meets(id, 5);
+      for (const u of is.units.filter((q) => TOUGHER[id]![q.id] && !byId(first, q.id))) {
+        const v = byId(was, u.id)!;
+        expect([u.stats.def - v.stats.def, u.stats.res - v.stats.res], `${id} ${u.id}`).toEqual([3, 3]);
+        expect(v.notches?.length, `${id} ${u.id}`).toBe(LEADERS[id]![u.id]!.length);
+        later++;
+      }
+      // and opening it doesn't make them so either
+      const g = { ...fresh(1, true), co: leap(id, 5), battle: first } as unknown as Game;
+      delete first.stern;
+      expect(repair(JSON.parse(JSON.stringify(g)), 1)?.battle?.stern, id).toBeUndefined();
+      first.stern = true;
+      expect(repair(JSON.parse(JSON.stringify(g)), 1)?.battle?.stern, id).toBe(true);
+    }
+    expect(later).toBeGreaterThan(3);
   });
   it('and none of them is in the battles before chapter 13, which are as they were', () => {
     for (const id of WHOLE.slice(0, WHOLE.indexOf('c13'))) for (const f of Object.values(BATTLES[id]!.foes)) expect(f.notches, id).toBeUndefined();
@@ -376,80 +433,84 @@ describe('the leaders of the story', () => {
     const came: Record<Answer, number> = { back: 0, swap: 0, rally: 0, guard: 0 },
       own = new Set<string>(),
       roll = dice(5);
-    for (const [id, who] of Object.entries(LEADERS))
-      for (const [k, l] of Object.entries(who)) {
-        if (!l.length) continue;
-        const base = field(id, k);
-        expect(byId(base, k)?.notches?.length, `${id}: ${k} is on the field`).toBe(l.length);
-        for (let i = 0; i < 25; i++) {
-          const b = structuredClone(base),
-            d = byId(b, k)!,
-            team = ours(b);
-          b.phase = 'player';
-          b.seed = i;
-          // everybody somewhere near, some of them finished
-          for (const u of team) {
-            for (let t = 0; t < 30; t++) {
-              const x = d.x + Math.floor(roll() * 11) - 5,
-                y = d.y + Math.floor(roll() * 11) - 5;
-              if (!b.rows[y]?.[x] || unitAt(b, x, y) || terrain(b, x, y).cost[cls(u).type] >= 90) continue;
-              [u.x, u.y] = [x, y];
-              break;
-            }
-            u.done = roll() < 0.5;
+    for (const [id, k, l, more] of [LEADERS, TOUGHER].flatMap((all, more) =>
+      Object.entries(all).flatMap(([id, who]) => Object.entries(who).map(([k, l]) => [id, k, l, more] as const)),
+    )) {
+      if (!l.length) continue;
+      const base = field(id, k);
+      if (more) byId(base, k)!.notches = l.map(([at, does]) => ({ at, does })); // (as a company that is ahead meets them)
+      expect(byId(base, k)?.notches?.length, `${id}: ${k} is on the field`).toBe(l.length);
+      for (let i = 0; i < 25; i++) {
+        const b = structuredClone(base),
+          d = byId(b, k)!,
+          team = ours(b);
+        b.phase = 'player';
+        b.seed = i;
+        // everybody somewhere near, some of them finished
+        for (const u of team) {
+          for (let t = 0; t < 30; t++) {
+            const x = d.x + Math.floor(roll() * 11) - 5,
+              y = d.y + Math.floor(roll() * 11) - 5;
+            if (!b.rows[y]?.[x] || unitAt(b, x, y) || terrain(b, x, y).cost[cls(u).type] >= 90) continue;
+            [u.x, u.y] = [x, y];
+            break;
           }
-          const a = team.sort((p, q) => dist(p, d) - dist(q, d))[0]!;
-          strong(a);
-          a.items = [{ ...carried('ember'), uses: 40 }];
-          Object.assign(a, { cls: 'sage', wexp: { anima: 251 } });
-          for (let n = 0; n < l.length; n++) {
-            // (the second time they have to be found first)
-            const near = b.rows
-              .flatMap((r, y) => [...r].map((_, x) => ({ x, y })))
-              .filter((q) => [1, 2].includes(dist(q, d)) && terrain(b, q.x, q.y).cost.foot < 90 && [undefined, a].includes(unitAt(b, q.x, q.y)));
-            if (!near.length) break;
-            Object.assign(a, near[Math.floor(roll() * near.length)]);
-            const name = `${id} ${k} ${i}.${n}`,
-              foesAt = () => {
-                const all = b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy).map((v) => threat(b, v));
-                return ours(b)
-                  .filter((v) => v.done || v === a)
-                  .map((v) => all.filter((t) => t.has(key(b, v.x, v.y))).length);
-              },
-              was = foesAt(),
-              far = new Map(b.units.map((v) => [v.id, dist(d, v)])),
-              alive = b.units.filter((u) => u.hp > 0).length,
-              still = new Map(b.units.map((u) => [u.id, `${u.x},${u.y}`])),
-              r = fight(b, a, a.items[0]!, d);
-            if (d.iron) break;
-            expect(r.stirred?.id, name).toBe(k);
-            came[r.stirred!.does]++;
-            if (r.stirred!.does === l[n]![1]) own.add(`${id} ${k} ${n}`);
-            for (const v of b.units)
-              if (d.hunts && prey(b, v) && v.hp > 0) expect(dist(d, v), `${name}: no nearer to whom they have come for`).toBeGreaterThanOrEqual(far.get(v.id)!);
-            const moved = new Set(r.stirred!.moved.map((m) => m.id)),
-              here = b.units.filter((u) => u.hp > 0 && !u.carriedBy);
-            for (const u of here) {
-              if (!moved.has(u.id)) expect(`${u.x},${u.y}`, `${name}: ${u.id} stays`).toBe(still.get(u.id));
-              else {
-                expect(u.side, name).toBe('enemy');
-                expect(terrain(b, u.x, u.y).cost[cls(u).type], `${name}: ${u.id} can stand there`).toBeLessThan(90);
-              }
+          u.done = roll() < 0.5;
+        }
+        const a = team.sort((p, q) => dist(p, d) - dist(q, d))[0]!;
+        strong(a);
+        a.items = [{ ...carried('ember'), uses: 40 }];
+        Object.assign(a, { cls: 'sage', wexp: { anima: 251 } });
+        for (let n = 0; n < l.length; n++) {
+          // (the second time they have to be found first)
+          const near = b.rows
+            .flatMap((r, y) => [...r].map((_, x) => ({ x, y })))
+            .filter((q) => [1, 2].includes(dist(q, d)) && terrain(b, q.x, q.y).cost.foot < 90 && [undefined, a].includes(unitAt(b, q.x, q.y)));
+          if (!near.length) break;
+          Object.assign(a, near[Math.floor(roll() * near.length)]);
+          const name = `${id} ${k} ${i}.${n}`,
+            foesAt = () => {
+              const all = b.units.filter((v) => v.side === 'enemy' && v.hp > 0 && !v.carriedBy).map((v) => threat(b, v));
+              return ours(b)
+                .filter((v) => v.done || v === a)
+                .map((v) => all.filter((t) => t.has(key(b, v.x, v.y))).length);
+            },
+            was = foesAt(),
+            far = new Map(b.units.map((v) => [v.id, dist(d, v)])),
+            alive = b.units.filter((u) => u.hp > 0).length,
+            still = new Map(b.units.map((u) => [u.id, `${u.x},${u.y}`])),
+            r = fight(b, a, a.items[0]!, d);
+          if (d.iron) break;
+          expect(r.stirred?.id, name).toBe(k);
+          came[r.stirred!.does]++;
+          if (r.stirred!.does === l[n]![1]) own.add(`${id} ${k} ${n}${more ? ' ahead' : ''}`);
+          for (const v of b.units)
+            if (d.hunts && prey(b, v) && v.hp > 0) expect(dist(d, v), `${name}: no nearer to whom they have come for`).toBeGreaterThanOrEqual(far.get(v.id)!);
+          const moved = new Set(r.stirred!.moved.map((m) => m.id)),
+            here = b.units.filter((u) => u.hp > 0 && !u.carriedBy);
+          for (const u of here) {
+            if (!moved.has(u.id)) expect(`${u.x},${u.y}`, `${name}: ${u.id} stays`).toBe(still.get(u.id));
+            else {
+              expect(u.side, name).toBe('enemy');
+              expect(terrain(b, u.x, u.y).cost[cls(u).type], `${name}: ${u.id} can stand there`).toBeLessThan(90);
             }
-            const g = b.goal,
-              goal = [...('x' in g ? [[g.x, g.y]] : []), ...('tiles' in g ? g.tiles : []), ...coming(b)].map(String);
-            if (r.stirred!.does !== 'swap')
-              for (const m of r.stirred!.moved)
-                expect(goal, `${name}: ${m.id} keeps off the tiles the goal is about and ground that is about to change`).not.toContain(String(m.way.at(-1)));
-            expect(new Set(here.map((u) => key(b, u.x, u.y))).size, `${name}: one on every tile`).toBe(new Set(here.map((u) => u.id)).size);
-            expect(b.units.filter((u) => u.hp > 0).length, name).toBe(alive);
-            foesAt().forEach((n2, j) => expect(n2, `${name}: nobody who has finished can be struck by more foes than before`).toBeLessThanOrEqual(was[j]!));
           }
+          const g = b.goal,
+            goal = [...('x' in g ? [[g.x, g.y]] : []), ...('tiles' in g ? g.tiles : []), ...coming(b)].map(String);
+          if (r.stirred!.does !== 'swap')
+            for (const m of r.stirred!.moved)
+              expect(goal, `${name}: ${m.id} keeps off the tiles the goal is about and ground that is about to change`).not.toContain(String(m.way.at(-1)));
+          expect(new Set(here.map((u) => key(b, u.x, u.y))).size, `${name}: one on every tile`).toBe(new Set(here.map((u) => u.id)).size);
+          expect(b.units.filter((u) => u.hp > 0).length, name).toBe(alive);
+          foesAt().forEach((n2, j) => expect(n2, `${name}: nobody who has finished can be struck by more foes than before`).toBeLessThanOrEqual(was[j]!));
         }
       }
+    }
     for (const [k, n] of Object.entries(came)) expect(n, `answers of the kind: ${k}`).toBeGreaterThan(20);
     // (one that never comes would be a guard for ever, whatever the list says)
-    const all = Object.entries(LEADERS).flatMap(([id, who]) => Object.entries(who).flatMap(([k, l]) => l.map((_, n) => `${id} ${k} ${n}`)));
+    const all = [LEADERS, TOUGHER].flatMap((q, more) =>
+      Object.entries(q).flatMap(([id, who]) => Object.entries(who).flatMap(([k, l]) => l.map((_, n) => `${id} ${k} ${n}${more ? ' ahead' : ''}`))),
+    );
     expect(
       all.filter((q) => !own.has(q)),
       'answers that nobody ever sees',

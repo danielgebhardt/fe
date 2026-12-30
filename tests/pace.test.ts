@@ -76,7 +76,7 @@ describe('foes who keep up', () => {
           const v = structuredClone(q[i]!),
             own = (v.side === 'player' && !v.guest) || v.iron || people.has(v.id) || v.march;
           const like = own ? v : harden(v, n);
-          if (v.notches) {
+          if (!own && Object.values(BATTLES[id]!.foes).some((f) => f.id === v.id && f.tougher)) {
             for (const s of ['def', 'res'] as const) like.stats[s] += stern(n);
             stood++;
           }
@@ -116,7 +116,8 @@ describe('foes who keep up', () => {
   it('are exactly as much better, and as many more, as the page before the battle says', () => {
     let seen = 0,
       more = 0,
-      leaders = 0;
+      leaders = 0,
+      second = 0;
     for (const id of late.filter((q) => PACE[q])) {
       const d = BATTLES[id]!,
         g = party(id, 'plain');
@@ -129,7 +130,7 @@ describe('foes who keep up', () => {
           plain = start(id, { ...co, even: true }, null, 1, undefined, g.lost),
           extra = b.units.filter((u) => u.side === 'enemy').length - plain.units.filter((u) => u.side === 'enemy').length,
           { net, lead } = outlook(d, co, g.lost),
-          text = harder(net(), Math.min(n, d.keen?.length ?? 0), lead);
+          text = harder(net(), Math.min(n, d.keen?.length ?? 0), lead());
         if (!n) continue;
         expect(text.includes('more of them'), id).toBe(extra > 0);
         if (extra > 0) {
@@ -137,8 +138,8 @@ describe('foes who keep up', () => {
           more++;
         }
         const [hp, skl, rest, on = 0] = text.match(/\d+/g)!.map(Number),
-          tough = Object.values(d.foes).filter((f) => f.notches?.length);
-        // (leaders with a notch have more defense and resistance on top of it, and the page says how much, and of how many)
+          tough = Object.values(d.foes).filter((f) => f.tougher);
+        // (most leaders with a notch have more defense and resistance on top of it, and the page says how much, and of how many)
         expect(on, `${id}: ${text}`).toBe(tough.length ? Math.min(3, n) : 0);
         expect(/one of their leaders/i.test(text), id).toBe(tough.length === 1 && Object.values(d.foes).filter((f) => f.boss).length > 1);
         for (const u of plain.units.filter((q) => q.side === 'enemy' && !q.iron)) {
@@ -146,7 +147,12 @@ describe('foes who keep up', () => {
           if (!v || u.id.startsWith('double:') || u.march || Object.values(d.foes).some((f) => f.hero && f.hero === u.id)) continue; // (somebody who can be won over is who they are)
           const own = tough.some((f) => f.id === u.id) ? on : 0,
             more = (['hp', 'skl', 'pow', 'spd', 'def', 'res'] as const).map((s) => v.stats[s] - u.stats[s]);
-          if (own) leaders++;
+          if (own) {
+            leaders++;
+            const notch = (v.notches?.length ?? 0) - (u.notches?.length ?? 0);
+            expect(notch, `${id}: ${u.id}`).toBe(/one more notch/.test(text) ? 1 : 0);
+            second += notch;
+          }
           expect(more, `${id}: ${u.id}`).toEqual([hp, skl, rest, rest, rest! + own, rest! + own]);
           seen++;
         }
@@ -154,10 +160,11 @@ describe('foes who keep up', () => {
     }
     expect(seen).toBeGreaterThan(300);
     expect(leaders).toBeGreaterThan(20);
+    expect(second).toBeGreaterThan(5);
     expect(more).toBeGreaterThan(0);
   });
   it('a company that is ahead and short of people as well reads what comes of both together: how many fewer come in all, and what a foe has more than usual on average, which is nothing if missing people count for more', () => {
-    const how = { more: 0, fewer: 0, both: 0, weaker: 0 };
+    const how = { more: 0, fewer: 0, both: 0, weaker: 0, leaders: 0 };
     for (const id of late.filter((q) => PACE[q] && !BATTLES[q]!.rule)) {
       const d = BATTLES[id]!,
         begun = (n: number, even = false) => {
@@ -176,7 +183,7 @@ describe('foes who keep up', () => {
       for (let n = 99; n > 5; n = n > 20 ? 20 : n - 1) {
         const { co, gone, b } = begun(n),
           { up, short, more, net, lead } = outlook(d, co, gone),
-          text = up ? harder(net(), more, lead) : '';
+          text = up ? harder(net(), more, lead()) : '';
         expect([b.ahead ?? 0, b.few ?? 0], `${id} ${n}`).toEqual([up, short]);
         // (`Def.post`, boats and people who step in go by other rules, but none of them is one of the crowd)
         expect(more, `${id} ${n}`).toBe(count(b) - usual);
@@ -189,6 +196,17 @@ describe('foes who keep up', () => {
           how.fewer++;
         }
         if (!short) continue;
+        // (what is said of their leaders is right as well, where the other foes have less than usual)
+        const tough = b.units.filter((u) => u.side === 'enemy' && !CAST[u.id] && Object.values(d.foes).some((f) => f.id === u.id && f.tougher)),
+          whole = begun(99, true).b,
+          said = (/(\d+) more strength/.exec(text)?.[1] ?? 0) as number,
+          onTop = (/(\d+) more defense/.exec(text)?.[1] ?? 0) as number;
+        if (tough.length) {
+          const has =
+            tough.reduce((q, u) => q + (u.stats.def + u.stats.res - byId(whole, u.id)!.stats.def - byId(whole, u.id)!.stats.res) / 2, 0) / tough.length;
+          expect(Math.abs(Math.max(0, has) - Number(said) - Number(onTop)), `${id} ${n}: ${has}, ${text}`).toBeLessThan(1.6);
+          if (Number(said) === 0 && Number(onTop)) how.leaders++;
+        }
         const pairs = begun(99, true).b.units.flatMap((u) => {
             const v = b.units.find((q) => q.x === u.x && q.y === u.y && q.side === 'enemy' && q.cls === u.cls && !CAST[q.id]);
             return u.side === 'enemy' && !u.iron && v ? [[u, v] as const] : [];
