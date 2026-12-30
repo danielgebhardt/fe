@@ -10,6 +10,7 @@
   - No "it", "that", "that thing", "the other one", "he" or "somebody" where two things or people could be meant, or where the name was last said more than a line or two ago. Whoever comes in from another scene is named again.
   - The first lines of a chapter remind of the problem, and of who somebody is who comes back. Somebody says why the company goes where it goes next.
   - Whoever unties, gives away or ties on a ribbon says so in words, and what it means.
+  - Advice in the last words before a battle says what to do and why ("Every bell that keeps ringing brings more soldiers. Let's split up"), never only what not to do, and no joke stands in the place of the reason. (How to beat a boss stays a hint.)
   - What a later scene quotes has to stand in the earlier one word for word: look for it before changing a line (`tests/cast.test.ts`, "quotes").
 - TypeScript, Three.js, Vite, Vitest, Playwright; npm with exact versions. No image or audio files: everything is modeled, drawn or played by code. (`docs/` holds the README's four pictures, from chapters 1 and 2 only; nothing of it goes into a build.) When the number of chapters or how to install changes, `README.md` changes too.
 - Changes reach `main` through pull requests; a push to `main` tests, builds and deploys to https://danielgebhardt.github.io/fe/ (`.github/workflows/pages.yml`). The web origin is shared with the owner's other games: keys `banneret.*` and caches `banneret-*` only, also if the working title changes.
