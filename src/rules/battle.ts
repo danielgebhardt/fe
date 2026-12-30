@@ -176,7 +176,7 @@ export type Aid = { hit: number; avo: number; crit: number; dodge: number; atk: 
 export function aid(b: Battle, u: Unit, x = u.x, y = u.y): Aid {
   const a: Aid = { hit: 0, avo: 0, crit: 0, dodge: 0, atk: 0, def: 0 };
   for (const v of b.units) {
-    if (v === u || v.hp <= 0 || v.carriedBy || foes(u, v) || dist(v, { x, y }) > 3) continue;
+    if (v.id === u.id || v.hp <= 0 || v.carriedBy || foes(u, v) || dist(v, { x, y }) > 3) continue; // (by name: `peril` asks for a copy of somebody, who is no help to themselves)
     const r = b.ranks[pair(u.id, v.id)] ?? 0;
     if (r) {
       a.hit += 5 * r;
@@ -257,7 +257,7 @@ function odds(b: Battle, u: Unit, w: Carried | undefined, v: Unit, vw: Carried |
 export function shielded(b: Battle, v: Unit): boolean {
   const s = BATTLES[b.id]?.shield,
     by = s && byId(b, s.by);
-  return !!by && by !== v && by.hp > 0 && !by.carriedBy && by.side === v.side && dist(by, v) <= s.range;
+  return !!by && by.id !== v.id && by.hp > 0 && !by.carriedBy && by.side === v.side && dist(by, v) <= s.range;
 }
 /** what a fight would look like, from a given tile */
 export function forecast(b: Battle, a: Unit, w: Carried, d: Unit, x = a.x, y = a.y): Forecast {

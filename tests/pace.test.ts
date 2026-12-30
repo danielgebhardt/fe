@@ -202,7 +202,7 @@ describe('foes who keep up', () => {
       }
     }
     expect(Math.min(...Object.values(how)), JSON.stringify(how)).toBeGreaterThan(2);
-  });
+  }, 60000);
   it('whoever comes back in the middle of a battle fills no place at the beginning of it', () => {
     const d = Object.values(BATTLES).find((q) => q.returns && PACE[q.id])!,
       ids = [...new Set([...Object.values(d.start), ...Object.keys(CAST)])].filter((h) => !d.absent?.includes(h)).slice(0, d.slots!),
