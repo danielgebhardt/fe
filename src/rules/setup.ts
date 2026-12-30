@@ -541,29 +541,31 @@ export function spareThem(b: Battle, who: Unit[], empty: [number, number][]) {
     };
   let best = stand(who.map((_, i) => i));
   // one change after the other: whatever looks better is tried, the best first. Where a foe gets to also goes by who stands where, so it is only kept if it really is better
-  for (let round = 0; round < who.length && best.all; round++) {
-    const { at, reach, all } = best,
-      harm = (i: number, t: number) => wrong(peril(b, reach, who[i]!, ...spots[t]!).n, who[i]!),
-      steps: { at: number[]; n: number }[] = [];
-    for (const i of who.keys()) {
-      const now = harm(i, at[i]!);
-      if (!now) continue;
-      for (const t of spots.keys()) {
-        const j = at.indexOf(t);
-        if (j === i) continue;
-        const n = j < 0 ? harm(i, t) + (t < who.length ? 0 : 0.01) - now : harm(i, t) + harm(j, at[i]!) - now - harm(j, t);
-        if (n < 0) steps.push({ at: at.map((q, k) => (k === i ? t : k === j ? at[i]! : q)), n });
+  // (first only among themselves: the free tile that helps at once would keep them from two changes that help as well and leave no gap)
+  for (const tiles of new Set([who.length, spots.length]))
+    for (let round = 0; round < who.length && best.all; round++) {
+      const { at, reach, all } = best,
+        harm = (i: number, t: number) => wrong(peril(b, reach, who[i]!, ...spots[t]!).n, who[i]!),
+        steps: { at: number[]; n: number }[] = [];
+      for (const i of who.keys()) {
+        const now = harm(i, at[i]!);
+        if (!now) continue;
+        for (let t = 0; t < tiles; t++) {
+          const j = at.indexOf(t);
+          if (j === i) continue;
+          const n = j < 0 ? harm(i, t) - now : harm(i, t) + harm(j, at[i]!) - now - harm(j, t);
+          if (n < 0) steps.push({ at: at.map((q, k) => (k === i ? t : k === j ? at[i]! : q)), n });
+        }
       }
-    }
-    for (const s of steps.sort((p, q) => p.n - q.n)) {
-      const next = stand(s.at);
-      if (next.all < all) {
-        best = next;
-        break;
+      for (const s of steps.sort((p, q) => p.n - q.n)) {
+        const next = stand(s.at);
+        if (next.all < all) {
+          best = next;
+          break;
+        }
       }
+      if (best.all === all) break;
     }
-    if (best.all === all) break;
-  }
   put(best.at);
 }
 const follows = (b: Battle, w: Wave) => `sprung:next${BATTLES[b.id]!.waves!.indexOf(w)}`;

@@ -1,4 +1,5 @@
 /** What the second round of outside reviews found on 2026-12-29, each as the rule behind it and not as the one case they had seen. */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { brings, RULES, type Rule } from '../src/rules/tower.ts';
 import { peril, think, threat } from '../src/rules/ai.ts';
@@ -337,6 +338,19 @@ describe('whoever the game places', () => {
       }
     expect(swapped).toBeGreaterThan(5);
   }, 60000);
+  it('changes places twice rather than leave a gap in front', () => {
+    // (a company from a game on paper: the first change helps only in part, a free tile would help at once, and then the battle is lost)
+    const { co, pick, lost } = JSON.parse(readFileSync(new URL('real/c18-gap.json', import.meta.url), 'utf8')) as {
+        co: Company;
+        pick: string[];
+        lost: string[];
+      },
+      b = start('c18', co, pick, 1, undefined, lost),
+      foes = b.units.filter((u) => u.side === 'enemy').map((u) => ({ u, t: threat(b, u) }));
+    for (const u of b.units.filter((q) => q.side === 'player' && !Object.values(BATTLES.c18!.start).includes(q.id)))
+      expect(peril(b, foes, u).n, u.id).toBeLessThan(u.hp);
+    expect(b.units.some((u) => u.x === 8 && u.y === 10)).toBe(false);
+  });
   it('stays on the bank they were dealt to', () => {
     for (const id of Object.keys(BATTLES).filter((q) => BATTLES[q]!.split !== undefined))
       for (const kind of Object.keys(PARTIES))
