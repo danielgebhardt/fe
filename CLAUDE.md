@@ -4,7 +4,7 @@
 - **The owner plays it without knowing the plot**: keep story out of replies, PR text, commit messages and pictures. The outline is `SPOILERS-story.md` (what happens and why, what has already been told), the framework `SPOILERS-plan.md` (every battle to come, side battles, tower, people, new rules, order of building). Read both before building a chapter.
 - Finished: the whole story (prologue and chapters 1 to 26, with the pages after the end), fifteen side battles and all twelve floors of the tower: about 20 hours for the story and 30 with everything (`tools/length.ts`); no split path (Daniel's picks, 2026-12-26). `SECOND-GAME.md` says what another game of this kind can start from.
 - Dialogue: plain American English, full sentences, short enough for a phone, clear references, no British idioms. A hint about a boss before the battle at most, never during it.
-- TypeScript, Three.js, Vite, Vitest, Playwright; npm with exact versions. No image or audio files: everything is modeled, drawn or played by code.
+- TypeScript, Three.js, Vite, Vitest, Playwright; npm with exact versions. No image or audio files: everything is modeled, drawn or played by code. (`docs/` holds the README's four pictures, from chapters 1 and 2 only; nothing of it goes into a build.) When the number of chapters or how to install changes, `README.md` changes too.
 - Changes reach `main` through pull requests; a push to `main` tests, builds and deploys to https://danielgebhardt.github.io/fe/ (`.github/workflows/pages.yml`). The web origin is shared with the owner's other games: keys `banneret.*` and caches `banneret-*` only, also if the working title changes.
 
 ## Code map
