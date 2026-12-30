@@ -524,68 +524,47 @@ function shelter(b: Battle, who: Unit[]) {
 }
 /**
  * The toughest is not always the one who stands it best (an arrow at a rider of the air, a spell at a knight): nobody stays where they could fall before they have moved, as long as somebody else could stand there or a tile of the company's is still free (`empty`).
- * Whoever is safe keeps their tile, unless it is needed and there is another one for them.
+ * Whoever is safe keeps their tile, unless it is needed and there is another one for them. Changing places comes first where both would do: whoever goes to a free tile leaves a gap in front, and where the company has to stand around somebody that can lose the battle.
  */
-function spareThem(b: Battle, who: Unit[], empty: [number, number][]) {
+export function spareThem(b: Battle, who: Unit[], empty: [number, number][]) {
   const spots = [...who.map((u): [number, number] => [u.x, u.y]), ...empty],
     foes = b.units.filter((u) => u.side === 'enemy' && u.ai !== 'none'),
-    wrong = (n: number, u: Unit) => (n < u.hp ? 0 : 20 + n - u.hp);
-  let best = Infinity,
-    kept = who.map((_, i) => i);
-  // (where a foe gets to also goes by who stands where: so what comes of it is looked at again, and only kept if it is better)
-  for (let round = 0, now = kept; round < 4; round++) {
-    for (const [i, u] of who.entries()) [u.x, u.y] = spots[now[i]!]!;
-    const reach = foes.map((u) => ({ u, t: threat(b, u) })),
-      all = who.reduce((n, u) => n + wrong(peril(b, reach, u).n, u), 0);
-    if (all >= best) break;
-    best = all;
-    kept = now;
-    if (!all) break;
-    // what is wrong with everybody on every tile: nothing as long as they can't fall there, else by how much, and a trifle for leaving their own
-    now = cheapest(who.map((u, i) => spots.map((p, t) => wrong(peril(b, reach, u, ...p).n, u) + (t === now[i] ? 0 : 0.01))));
-  }
-  for (const [i, u] of who.entries()) [u.x, u.y] = spots[kept[i]!]!;
-}
-/** gives everybody one of the tiles (at least as many as people) so that it costs the least all in all, person by person: whoever comes later may push the others on to their next best */
-function cheapest(cost: number[][]): number[] {
-  const m = cost[0]!.length,
-    has: (number | undefined)[] = new Array(m).fill(undefined),
-    less = new Array<number>(m).fill(0), // what each tile is cheaper by, since it is wanted
-    more = new Array<number>(cost.length).fill(0);
-  for (const i of cost.keys()) {
-    const far = new Array<number>(m).fill(Infinity),
-      from = new Array<number>(m).fill(-1),
-      done = new Set<number>();
-    let at = -1,
-      p: number | undefined = i;
-    while (p !== undefined) {
-      if (at >= 0) done.add(at);
-      let next = -1,
-        step = Infinity;
-      for (let t = 0; t < m; t++) {
-        if (done.has(t)) continue;
-        const c = cost[p]![t]! - more[p]! - less[t]!;
-        if (c < far[t]!) {
-          far[t] = c;
-          from[t] = at;
-        }
-        if (far[t]! < step) {
-          step = far[t]!;
-          next = t;
-        }
+    wrong = (n: number, u: Unit) => (n < u.hp ? 0 : 20 + n - u.hp),
+    put = (at: number[]) => {
+      for (const [i, u] of who.entries()) [u.x, u.y] = spots[at[i]!]!;
+    },
+    /** stands everybody there: where the foes get to then, and what is wrong with it all in all */
+    stand = (at: number[]) => {
+      put(at);
+      const reach = foes.map((u) => ({ u, t: threat(b, u) }));
+      return { at, reach, all: who.reduce((n, u) => n + wrong(peril(b, reach, u).n, u), 0) };
+    };
+  let best = stand(who.map((_, i) => i));
+  // one change after the other: whatever looks better is tried, the best first. Where a foe gets to also goes by who stands where, so it is only kept if it really is better
+  for (let round = 0; round < who.length && best.all; round++) {
+    const { at, reach, all } = best,
+      harm = (i: number, t: number) => wrong(peril(b, reach, who[i]!, ...spots[t]!).n, who[i]!),
+      steps: { at: number[]; n: number }[] = [];
+    for (const i of who.keys()) {
+      const now = harm(i, at[i]!);
+      if (!now) continue;
+      for (const t of spots.keys()) {
+        const j = at.indexOf(t);
+        if (j === i) continue;
+        const n = j < 0 ? harm(i, t) + (t < who.length ? 0 : 0.01) - now : harm(i, t) + harm(j, at[i]!) - now - harm(j, t);
+        if (n < 0) steps.push({ at: at.map((q, k) => (k === i ? t : k === j ? at[i]! : q)), n });
       }
-      more[i]! += step;
-      for (let t = 0; t < m; t++)
-        if (done.has(t)) {
-          more[has[t]!]! += step;
-          less[t]! -= step;
-        } else far[t]! -= step;
-      at = next;
-      p = has[at];
     }
-    for (; at >= 0; at = from[at]!) has[at] = from[at]! < 0 ? i : has[from[at]!];
+    for (const s of steps.sort((p, q) => p.n - q.n)) {
+      const next = stand(s.at);
+      if (next.all < all) {
+        best = next;
+        break;
+      }
+    }
+    if (best.all === all) break;
   }
-  return cost.map((_, i) => has.indexOf(i));
+  put(best.at);
 }
 const follows = (b: Battle, w: Wave) => `sprung:next${BATTLES[b.id]!.waves!.indexOf(w)}`;
 /** the turn on which a wave arrives; never, as long as what it waits for hasn't happened */

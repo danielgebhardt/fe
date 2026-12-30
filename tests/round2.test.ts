@@ -6,7 +6,7 @@ import { aid, byId, dist, fight, forecast, item, letter, rob, seen, tally, toll,
 import { CLASSES, ITEMS } from '../src/rules/data.ts';
 import { rank } from '../src/rules/pace.ts';
 import { remedies, worry } from '../src/rules/ready.ts';
-import { carried, hero, standing, start, type Company } from '../src/rules/setup.ts';
+import { carried, hero, spareThem, standing, start, type Company } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { catchUp, enter, home, homecoming, repair, settled, type Game } from '../src/game/save.ts';
 import { FATES } from '../src/story/after.ts';
@@ -15,7 +15,7 @@ import { CAST } from '../src/story/cast.ts';
 import { LESSONS } from '../src/ui/teach.ts';
 import { byBattle, PLACES } from '../src/story/route.ts';
 import { FLOORS } from '../src/story/tower.ts';
-import { party } from './parties.ts';
+import { PARTIES, party } from './parties.ts';
 
 const ALL = Object.keys(CAST),
   co = (ids = ALL): Company => ({ units: ids.map(hero), bonds: {}, ranks: {}, gold: 0, convoy: [], casual: false }),
@@ -271,30 +271,84 @@ describe('whoever the game places', () => {
         d = BATTLES[id!]!,
         free = standing(b).filter(([x, y]) => !b.units.some((u) => u.x === x && u.y === y)),
         bank = (y: number) => d.split !== undefined && y < d.split,
-        foes = b.units.filter((u) => u.side === 'enemy').map((u) => ({ u, t: threat(b, u) })),
+        foes = b.units.filter((u) => u.side === 'enemy'),
         fixed = Object.values(d.start),
         who = b.units.filter((u) => u.side === 'player' && !fixed.includes(u.id) && !u.guest),
-        bad = (u: Unit, at: { x: number; y: number }) => {
-          const n = peril(b, foes, u, at.x, at.y).n - u.hp;
-          return n < 0 ? 0 : 20 + n;
-        };
+        /** everybody the game has placed: what is wrong with where they stand, as the foes would really come */
+        all = () => {
+          const reach = foes.map((u) => ({ u, t: threat(b, u) }));
+          return who.map((u) => peril(b, reach, u).n - u.hp).reduce((n, q) => n + (q < 0 ? 0 : 20 + q), 0);
+        },
+        reach = foes.map((u) => ({ u, t: threat(b, u) })),
+        now = all();
       for (const u of who) {
-        if (!bad(u, u)) {
+        if (peril(b, reach, u).n < u.hp) {
           safe++;
           continue;
         }
         tight++;
-        // (what a foe can reach also goes by who stands where, so a few points either way say nothing)
-        for (const v of who.filter((q) => bank(q.y) === bank(u.y)))
-          expect(bad(u, v) + bad(v, u), `${id} ${kind}: ${u.id} and ${v.id}`).toBeGreaterThan(bad(u, u) + bad(v, v) - 12);
-        for (const [x, y] of free.filter((q) => bank(q[1]) === bank(u.y))) {
-          expect(bad(u, { x, y }), `${id} ${kind}: ${u.id} at ${x},${y}`).toBeGreaterThan(bad(u, u) - 12);
+        const { x, y } = u;
+        for (const v of who.filter((q) => q !== u && bank(q.y) === bank(y))) {
+          [u.x, u.y, v.x, v.y] = [v.x, v.y, x, y];
+          expect(all(), `${id} ${kind}: ${u.id} and ${v.id}`).toBeGreaterThanOrEqual(now);
+          [v.x, v.y, u.x, u.y] = [u.x, u.y, x, y];
+        }
+        for (const p of free.filter((q) => bank(q[1]) === bank(y))) {
+          [u.x, u.y] = p;
+          expect(all(), `${id} ${kind}: ${u.id} at ${p}`).toBeGreaterThanOrEqual(now);
+          [u.x, u.y] = [x, y];
           room++;
         }
       }
     }
     expect(tight).toBeLessThan(safe / 9);
     expect(room).toBeGreaterThan(0);
+  });
+  it('changes places before anybody leaves a gap in front, and never ends up in more danger than before', () => {
+    let swapped = 0,
+      seed = 7;
+    const luck = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (const id of Object.keys(BATTLES).filter((q) => byBattle(q) && !BATTLES[q]!.guests && BATTLES[q]!.split === undefined))
+      for (const kind of ['plain', 'half', 'others', 'high', 'full']) {
+        const g = party(id, kind),
+          b = start(id, g.co, null, 1, undefined, g.lost),
+          fixed = Object.values(BATTLES[id]!.start),
+          mine = (q: Battle) => q.units.filter((u) => u.side === 'player' && !fixed.includes(u.id) && !u.guest),
+          free = standing(b).filter(([x, y]) => !b.units.some((u) => u.x === x && u.y === y)),
+          wrong = (q: Battle) => {
+            const reach = q.units.filter((u) => u.side === 'enemy').map((u) => ({ u, t: threat(q, u) }));
+            return mine(q)
+              .map((u) => peril(q, reach, u).n - u.hp)
+              .reduce((n, m) => n + (m < 0 ? 0 : 20 + m), 0);
+          };
+        // (anyhow at first, or there would be nothing to put right)
+        const spots = mine(b).map((u) => [u.x, u.y] as const);
+        for (const u of mine(b)) [u.x, u.y] = spots.splice(Math.floor(luck() * spots.length), 1)[0]!;
+        const before = wrong(b),
+          some = structuredClone(b),
+          any = structuredClone(b),
+          onFree = () => mine(any).filter((u) => free.some(([x, y]) => u.x === x && u.y === y)).length;
+        spareThem(some, mine(some), []);
+        spareThem(any, mine(any), free);
+        expect(wrong(some), `${id} ${kind}`).toBeLessThanOrEqual(before);
+        expect(wrong(any), `${id} ${kind}, with free tiles`).toBeLessThanOrEqual(wrong(some));
+        if (!wrong(some)) expect(onFree(), `${id} ${kind}: nobody has to leave a gap`).toBe(0);
+        if (before && !wrong(some)) swapped++;
+      }
+    expect(swapped).toBeGreaterThan(5);
+  }, 60000);
+  it('stays on the bank they were dealt to', () => {
+    for (const id of Object.keys(BATTLES).filter((q) => BATTLES[q]!.split !== undefined))
+      for (const kind of Object.keys(PARTIES))
+        for (const seed of [1, 2, 3, 4]) {
+          const g = party(id, kind),
+            b = start(id, g.co, null, seed, undefined, g.lost),
+            who = b.units.filter((u) => u.side === 'player' && !u.guest),
+            north = (l: Unit[]) => l.filter((u) => u.y < BATTLES[id]!.split!).length,
+            heal = who.filter((u) => CLASSES[u.cls]!.kinds.staff);
+          expect(Math.abs(who.length - 2 * north(who)), `${id} ${kind}: as many on both`).toBeLessThanOrEqual(2);
+          if (heal.length > 1) expect([0, heal.length], `${id} ${kind}: somebody who heals on both`).not.toContain(north(heal));
+        }
   });
   it('is placed by what the foes will really do: nobody strikes who was thought to be too far away, and nobody strikes harder', () => {
     let strikes = 0,
