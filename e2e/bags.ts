@@ -104,11 +104,18 @@ const every = async (what: string, things: string, keys: string, /** with this i
         over = document.querySelector('.held').getBoundingClientRect().bottom - (document.querySelector('.cart .pick:not(.team *)')?.getBoundingClientRect().top ?? 9999),
         name = document.querySelector('.held .line b').getBoundingClientRect().bottom - Math.min(...[...document.querySelectorAll('.held .btn')].map((q) => q.getBoundingClientRect().top)) - 1;
       if (see.length < 2 && !all()[i].matches('.cant')) out.push(id + ' has nothing to press');
+      // what is said about it can be read: all of it, or two whole lines that scroll
+      for (const t of document.querySelectorAll('.held > p, .held > div:not(.line, .row, .keys) > p')) {
+        const r = t.getBoundingClientRect(), h = document.querySelector('.held').getBoundingClientRect(), line = parseFloat(getComputedStyle(t).lineHeight),
+          seen = Math.min(r.bottom, h.bottom, low) - Math.max(r.top, h.top, foot.top);
+        if (seen < Math.min(t.scrollHeight, 2 * line) - 1.5) out.push(id + ' shows ' + Math.round(seen) + 'px of its words');
+      }
       const off = Math.max(...see.map((r) => Math.max(r.bottom - low, foot.top - 1 - r.top)), over, name);
       if (off > 0) out.push(id + ' by ' + Math.round(off));
       if (${swaps} && all()[i].matches('.pick')) all()[i].click();
     }
     all().find((e) => e.matches('.pick'))?.click();
+    for (const t of document.querySelectorAll('.team')) if (t.scrollWidth > t.clientWidth + 1) out.push('the list is ' + (t.scrollWidth - t.clientWidth) + 'px too wide');
     return [n, out];
   })()`)) as [number, string[]];
   await go(0.1);
@@ -146,6 +153,17 @@ for (const [w, h] of [
   await fine('buying', '.team .ware');
   await tap('.ware.pick');
   await every('buying', '.team .ware', '.buyer:first-child');
+  // every other shop too, on the lowest screens: each sells something of its own, and the longest words are what counts
+  if (h < 350) {
+    const all = (await p.evaluate(`__bn.game.atlas.flags().filter((q) => q.goods).map((q) => q.id)`)) as string[];
+    must(all.length > 5, `${all.length} shops`);
+    for (const id of all) {
+      await tap('.page.tall #close, .page:has(#tabsell) #close');
+      await at(`q.id === '${id}'`);
+      await tap('#shop');
+      await every(`buying in ${id}`, '.team .ware', '.buyer:first-child');
+    }
+  }
   const tabs = () => p.evaluate(`Math.round(document.querySelector('.tabs').getBoundingClientRect().top)`) as Promise<number>,
     was = await tabs();
   await tap('#tabsell');

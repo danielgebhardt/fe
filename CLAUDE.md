@@ -168,7 +168,7 @@ Whoever has built something doesn't see its gaps. A Claude that has not built it
 - `--ahead=6` in `tools/through.ts` gives the made-up company steel and six levels more, which the simple player needs from chapter 7 on.
 - `npx tsx tools/length.ts`: how long the game takes, live battles measured and the rest as planned.
 - `npx tsx e2e/between.ts [412x892] [dir]`: everything between two battles by touch, also what is missing before a battle and that no button is cut off.
-- `npx tsx e2e/bags.ts [dir]`: the pages about bags and the shop on six small screens, most of them held sideways: every button is whole and big enough, a whole row of the list is in sight, and nothing can be sold or given that isn't in sight.
+- `npx tsx e2e/bags.ts [dir]`: the pages about bags and the shop on six small screens, most of them held sideways: every button is whole and big enough, a whole row of the list is in sight, and nothing can be sold or given that isn't in sight. On the lowest screens it goes through every shop, and at least two whole lines about each thing have to be in sight.
 - `npx tsx e2e/supplies.ts [--size=360x640] [--shots=<dir>]`: giving, swapping, buying and selling by taps.
 - `npx tsx e2e/marks.ts [c1,…]`: every mark can be seen on every kind of ground (all maps, about a minute). Marks are also drawn over trees and houses, by the height of the tile behind them (lower half of the `marks` texture).
 - `npx tsx e2e/turns.ts [412x892] [dir]`: placing, danger, forecast, trade, riders, arrivals, a turned phone, a pinch while the camera moves.
@@ -176,7 +176,7 @@ Whoever has built something doesn't see its gaps. A Claude that has not built it
 - `npx tsx e2e/books.ts`: the slots on the first page, a game as text (`game/transfer.ts`), a second window, an error in a battle, a door without a key.
 - `npx tsx e2e/round.ts`: back to the start of the turn (`Game.round`, a copy of the battle made when the player's turn begins; `Game.before` is the turn before it), also after closing the game and after a defeat (`Game.defeat` until something is chosen), and taking back a wait. Nothing that happens in a battle may be written outside `Battle` before it is over, or going back would not undo it.
 - `npx tsx e2e/told.ts [360x640]`: rules and notices, news on the map and the last pages are told to the end wherever the game is closed; nothing on the map can be tapped before; no text covers the menu.
-- `npx tsx tools/speech.ts`: every line of the story measured in the speech box on four small screens; none may be cut off. After changing a map, read again every line that names a road, a bridge or a direction.
+- `npx tsx tools/speech.ts`: every line of the story measured in the speech box on seven small screens; all of it has to be inside the margins. The box grows upward with a long line (four lines are the least): never give it a fixed height. After changing a map, read again every line that names a road, a bridge or a direction.
 - Heroes before and after a promotion: `/figures.html?set=map&zoom=2&ppt=64&heroes=hob,edda` (SPOILERS).
 - Pictures: `tools/maps.ts <dir> c1 …`, `tools/scenes.ts <dir> c1a …`, `tools/faces.ts out.png "who=…&moods=1"` (all SPOILERS), `tools/bout.ts` (one fight as a strip), `tools/walk.ts <dir> "<url>" "adv 3; tap 5,10; shot a; film f 12 .05"` (any script), `tools/cost.ts` (triangles and time per frame).
 - `npx tsx e2e/top.ts [c1,…]`: on every map the first row can be pulled out from under the goal box, long pages keep their way out in sight, the forecast card.
