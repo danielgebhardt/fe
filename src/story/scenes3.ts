@@ -81,7 +81,8 @@ ringer: Leave the ropes whole, would you, dear? I'm going to need those again.
   c14b: `
 sfx bell
 tamsin: All three bells are ringing. The captains have seen that we're here.
-tamsin: They're calling for more soldiers, and they'll go on calling until we stop them. We'd better not take the towers one after the other.
+tamsin: Every bell that keeps ringing brings more soldiers, so we have to be quick.
+tamsin: Let's split up and go for several towers at once!
 `,
   c14c: `
 bg l green night
@@ -551,9 +552,9 @@ garricktin: This road is closed, my lady.
 tamsin: Garrick! It's me!
 garricktin(sad): I know who it is. I have been told: "Hold the gate, and let nobody through." General Crane was more careful with her words... this time.
 garricktin: She didn't say I have to be quiet about it.
-garricktin: So. A troop comes up the western road on the third turn of the glass. The one from the east comes... later.
+garricktin: So. More of my soldiers come up the western road on the third turn of the glass. The ones from the east come... later.
 garricktin(shut): And the wood of the side doors is old. I have put it in my report. Nobody reads my reports.
-edda(sad): He's *helping*.
+edda(sad): He's telling us how to get in. He's *helping* us.
 garricktin(sad): Please don't come at me one at a time. I have taught most of you. I know what you are going to do.
 `,
   c17t: `
@@ -775,7 +776,7 @@ lucan(shut): I said nobody has to swear to us. I didn't say he could have the go
 right tamsin
 lucan: Dorian has hired some swords. But the others in there are our own people.
 lucan: The cook, and the footmen. He pays their wages now, so they'll do what he says.
-lucan(sad): Agnes taught me how to read, with a cookbook. I'd be very much obliged if nobody hit her.
+lucan(sad): Agnes taught me how to read, with a cookbook. Please don't strike any of them. If I can talk to them, they'll go home.
 `,
   s11b: `
 dorian(glad): Lucan! You might have knocked! We've only just carved the goose!
