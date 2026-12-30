@@ -1,7 +1,7 @@
 /** Every battle (SPOILERS): the ground, who stands where, and what is hidden there. Maps are pictures in letters (`TERRAIN` in rules/data.ts). */
 import type { Column } from '../rules/column.ts';
 import type { Goal } from '../rules/types.ts';
-import type { Ai, Battle, Unit } from '../rules/types.ts';
+import type { Ai, Answer, Battle, Unit } from '../rules/types.ts';
 import { CLASSES } from '../rules/data.ts';
 import type { Flow, Works } from '../rules/ground.ts';
 import type { Rule } from '../rules/tower.ts';
@@ -15,6 +15,7 @@ import { PART_C } from './battles3.ts';
 import { PART_D } from './battles4.ts';
 import { PART_E } from './battles5.ts';
 import { FLOORS } from './tower.ts';
+import { LEADERS } from './leaders.ts';
 
 /** a foe: class, level, what it carries (`!` in front = falls to whoever beats it) */
 export type Foe = {
@@ -40,6 +41,10 @@ export type Foe = {
   hunts?: boolean;
   leaves?: number;
   clever?: boolean;
+  /** where the health bar of a leader has a notch (a share of full health, the higher one first), and what happens there (`rules/notches.ts`) */ notches?: [
+    at: number,
+    does: Answer,
+  ][];
   home?: boolean;
   firm?: boolean;
   /** the id of the one this person has come for */ seeks?: string;
@@ -1957,6 +1962,7 @@ add({
 });
 for (const d of [...LATER, ...PART_C, ...PART_D, ...PART_E]) add(d);
 for (const d of FLOORS) add(d);
+for (const [id, who] of Object.entries(LEADERS)) for (const f of Object.values(BATTLES[id]!.foes)) if (f.id && who[f.id]?.length) f.notches = who[f.id];
 export const ORDER = [
   'p0',
   'c1',

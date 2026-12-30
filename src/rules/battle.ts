@@ -6,6 +6,7 @@ import { gloomed } from './dark.ts';
 import { forsaken, grip, holding, lies, mended, spread } from './corners.ts';
 import { heir, scent, snatch } from './ground.ts';
 import { bereft, beside, found, freeze, meeting, meetingTally, pairs, snuffed, still, missed, tooLate } from './names.ts';
+import { answer, floorOf, scratch, type Stirred } from './notches.ts';
 import { CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
 import { ROOM } from './supplies.ts';
@@ -234,8 +235,9 @@ function odds(b: Battle, u: Unit, w: Carried | undefined, v: Unit, vw: Carried |
     avo = vas * 2 + stat(v, 'lck') + t.avo + g.avo;
   const crit = i.crit! + Math.floor(stat(u, 'skl') / 2) + (cls(u).crit ?? 0) + h.crit + (wrank ? 5 : 0) - stat(v, 'lck') - g.dodge;
   const asleep = v.status?.some((s) => s.kind === 'sleep'),
-    // somebody big stands in front of them, or this floor of the tower wants everybody to fight by themselves
-    half = shielded(b, v) || (b.rule === 'apart' && b.units.some((q) => q !== u && q.hp > 0 && !q.carriedBy && !foes(u, q) && dist(q, at) === 1)),
+    // they have raised their guard, somebody big stands in front of them, or this floor of the tower wants everybody to fight by themselves
+    half =
+      !!v.guarded || shielded(b, v) || (b.rule === 'apart' && b.units.some((q) => q !== u && q.hp > 0 && !q.carriedBy && !foes(u, q) && dist(q, at) === 1)),
     full = Math.max(0, atk - def);
   return {
     dmg: v.iron || (i.kind === 'bow' && v.items.some((c) => item(c).id === 'thedoor')) ? 0 : half ? Math.ceil(full / 2) : full,
@@ -341,6 +343,7 @@ export type Fight = {
   /** the Sworn who woke up because their captain fell */ woke?: string[];
   /** who was woken by the noise */ roused?: string[];
   /** has had enough, and rides off */ left?: string;
+  /** a leader was brought down to a notch, and this is what they did about it */ stirred?: Stirred;
   /** a lord who was struck by the other side: that is a good word, too. `won`: it was enough */ stung?: { id: string; won: boolean };
   /** everything the one struck down had to give away: what it was sent with, and what it has taken out of a chest */ drops?: {
     to: string;
@@ -399,7 +402,7 @@ export type Toll = {
     d: number;
   };
 };
-/** what a fight comes to if every blow lands, one after the other as `fight` does it: whoever is sure to have fallen by then doesn't strike any more */
+/** what a fight comes to if every blow lands, one after the other as `fight` does it: whoever is sure to have fallen by then doesn't strike any more, and at a notch it is over */
 export function toll(f: Forecast, a: Unit, d: Unit): Toll {
   const out: Toll = { a: 0, d: 0, back: false, blows: { a: 0, d: 0 }, tries: { a: 0, d: 0 } },
     // what is left if every blow lands, and the most that can be left however it goes
@@ -412,7 +415,7 @@ export function toll(f: Forecast, a: Unit, d: Unit): Toll {
     const i = item(o.weapon!),
       sure = o.hit >= 100,
       hits = left[by] > 0,
-      floor = u.mild && !v.lead ? 1 : 0;
+      floor = u.mild && !v.lead ? 1 : floorOf(v);
     if (!hits && (sure || i.magic)) continue; // it has broken by now, whatever happened
     out.tries[by]++;
     if (by === 'd') out.back = true;
@@ -426,7 +429,7 @@ export function toll(f: Forecast, a: Unit, d: Unit): Toll {
     }
     if (o.drain && o.hit > 0) most[by] = Math.min(u.stats.hp, most[by] + Math.min(o.dmg * (o.crit > 0 ? 3 : 1), most[to]));
     if (sure) most[to] = Math.max(floor, most[to] - o.dmg);
-    if (most[to] <= 0) break;
+    if (most[to] <= floorOf(v)) break;
   }
   out.a = a.hp - now.a;
   out.d = d.hp - now.d;
@@ -461,7 +464,8 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
   const order = strikes(f);
   let dealtA = 0,
     dealtD = 0,
-    broken: Record<string, boolean> = {};
+    broken: Record<string, boolean> = {},
+    notched: [Unit, Unit] | undefined;
   const learned: Record<string, number> = {};
   for (const by of order) {
     if (a.hp <= 0 || d.hp <= 0 || broken[by]) continue;
@@ -469,7 +473,8 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
       i = item(o.weapon!),
       hit = lands(b, o.hit),
       crit = hit && roll(b) < o.crit,
-      dmg = hit ? Math.min(u.mild && !v.lead ? v.hp - 1 : v.hp, o.dmg * (crit ? 3 : 1)) : 0;
+      stop = floorOf(v),
+      dmg = hit ? Math.min(u.mild && !v.lead ? v.hp - 1 : v.hp - stop, o.dmg * (crit ? 3 : 1)) : 0;
     const blow: Blow = { by, hit, crit, dmg: hit ? o.dmg * (crit ? 3 : 1) : 0, hpA: 0, hpD: 0 };
     v.hp -= dmg;
     if (o.drain && dmg) {
@@ -491,6 +496,10 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
     blow.hpA = a.hp;
     blow.hpD = d.hp;
     out.blows.push(blow);
+    if (stop && v.hp <= stop) {
+      notched = [v, u];
+      break;
+    }
   }
   a.fights = (a.fights ?? 0) + 1;
   d.fights = (d.fights ?? 0) + 1;
@@ -529,6 +538,7 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
       out.left = u.id;
       depart(b, u);
     }
+  if (notched) out.stirred = answer(b, ...notched);
   const roused = a.side === 'player' ? startle(b, [a, d]).map((v) => v.id) : [];
   if (roused.length) out.roused = roused;
   if (a.side === 'player' && d.side !== 'player')
@@ -979,6 +989,7 @@ export function begin(b: Battle, side: Side): Dawn {
   for (const u of b.units) {
     if (u.side !== side || u.hp <= 0) continue;
     rested(u);
+    u.guarded = undefined;
     if (rich.has(u.id)) u.paid = true;
     const t = terrain(b, u.x, u.y);
     if (t.heal && b.rule !== 'bare' && u.hp < u.stats.hp && !u.carriedBy) {
@@ -988,7 +999,7 @@ export function begin(b: Battle, side: Side): Dawn {
     }
     if (u.status) {
       if (u.status.some((s) => s.kind === 'poison')) {
-        const n = Math.min(u.hp - 1, 1 + roll(b, 3));
+        const n = scratch(u, Math.min(u.hp - 1, 1 + roll(b, 3)));
         if (n > 0) {
           u.hp -= n;
           out.push({ id: u.id, hurt: n });

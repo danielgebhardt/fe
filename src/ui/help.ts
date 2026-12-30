@@ -81,6 +81,18 @@ export const TOPICS: Topic[] = [
     ],
   },
   {
+    id: 'leaders',
+    sign: 'fight',
+    title: 'Leaders with a notch',
+    text: () => [
+      p('From chapter 13 on, the health bar of some leaders has a notch in it, or two. No blow takes more than down to the next notch, however hard it is.'),
+      p(
+        'The fight ends there, and the leader answers at once: they fall back, trade places with one of their own, call others to their side, or raise their guard.',
+      ),
+      p('Whoever is on guard takes half the damage until their next turn begins. A notch works only once, and healing never brings it back.'),
+    ],
+  },
+  {
     id: 'after',
     sign: 'next',
     title: 'Riders and thieves',

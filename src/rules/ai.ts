@@ -24,6 +24,7 @@ import {
 import { ebb, floods, lasts, marked } from './ground.ts';
 import { asleep } from './column.ts';
 import { aloof, payday, prey } from './feats.ts';
+import { floorOf } from './notches.ts';
 import { vacant } from './corners.ts';
 import { missed, sought } from './names.ts';
 import { BATTLES } from '../story/battles.ts';
@@ -48,9 +49,10 @@ function worth(b: Battle, u: Unit, w: Carried, v: Unit, x: number, y: number): n
   const f = forecast(b, u, w, v, x, y),
     hits = f.a.times,
     p = f.a.hit / 100,
-    kill = f.a.dmg * hits >= v.hp;
+    whole = !floorOf(v), // (nobody falls at a notch)
+    kill = whole && f.a.dmg * hits >= v.hp;
   if (f.a.dmg <= 0) return f.a.hit > 0 && u.boss !== true ? -5 : -99;
-  let s = Math.min(v.hp, f.a.dmg * hits) * p * 1.6 + (f.a.dmg >= v.hp ? 28 * p : kill ? 18 * p * p : 0) + (f.a.crit / 100) * 8;
+  let s = Math.min(v.hp - floorOf(v), f.a.dmg * hits) * p * 1.6 + (whole && f.a.dmg >= v.hp ? 28 * p : kill ? 18 * p * p : 0) + (f.a.crit / 100) * 8;
   s += v.lead ? 6 : 0;
   s += u.side === 'enemy' && marked(b) === v.id ? 60 : 0;
   s += u.hunts && prey(b, v) ? 50 : 0;

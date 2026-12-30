@@ -76,8 +76,13 @@ export type Unit = {
   /** somebody the story knows by name has grown by so many steps in this battle only, because the company is ahead of it (`rules/pace.ts`) */ grown?: number;
   /** is on the company's side in this battle only, and goes home by themselves afterwards */ guest?: boolean;
   /** stands still until somebody calls them: so many words are still needed */ held?: number;
+  /** a leader's notches that are still to come (`rules/notches.ts`): `at` = the share of full health where the next blow stops, `does` = what they do then */ notches?: Notch[];
+  /** has raised a guard: every blow does half until their next turn begins */ guarded?: boolean;
   /** how many turns somebody has stood in the snow on one tile, and which */ frost?: { n: number; x: number; y: number };
 };
+/** falls back; changes places with one of theirs; calls some of theirs to stand around them; raises a guard */
+export type Answer = 'back' | 'swap' | 'rally' | 'guard';
+export type Notch = { at: number; does: Answer };
 /** `ear`: the one of the company whose word counts twice; `heard`: who has spoken to them already (`*blow` = was struck by the other side) */
 export type Lord = { ear: string; words: number; heard: string[] };
 export type Goal =

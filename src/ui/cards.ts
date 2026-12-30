@@ -2,6 +2,7 @@
 import { BATTLES } from '../story/battles.ts';
 import { LAMP } from '../rules/dark.ts';
 import { WARM } from '../rules/names.ts';
+import { floorOf, marks } from '../rules/notches.ts';
 import { COUNT } from '../rules/words.ts';
 import { add, el, quotes, type Kid } from './dom.ts';
 import { chance } from './odds.ts';
@@ -72,7 +73,7 @@ export const KIND_NAME: Record<Kind, string> = {
   staff: 'Staff',
 };
 
-export function hpBar(hp: number, max: number, o: { after?: number; wide?: boolean } = {}) {
+export function hpBar(hp: number, max: number, o: { after?: number; /** where a leader's notches are (`rules/notches.ts`) */ marks?: number[] } = {}) {
   const p = (n: number) => `${Math.max(0, Math.min(100, (n / max) * 100))}%`,
     low = hp / max <= 0.34;
   return el(
@@ -80,6 +81,7 @@ export function hpBar(hp: number, max: number, o: { after?: number; wide?: boole
     { class: `hpbar${low ? ' low' : ''}` },
     el('i', { style: `width:${p(hp)}` }),
     o.after !== undefined && o.after < hp && el('b', { style: `left:${p(o.after)};width:${((hp - Math.max(0, o.after)) / max) * 100}%` }),
+    ...(o.marks ?? []).map((n) => el('u', { style: `left:${p(n)}` })),
   );
 }
 /** how many uses are left, as it stands beside a thing */
@@ -103,7 +105,12 @@ export function unitCard(u: Unit, o: { note?: Kid; /** the battle they are in */
       'div',
       'who',
       el('div', 'line', el('b', 'name', u.name), el('span', 'cls', cls(u).name), el('span', 'lv', `Lv ${u.level}`)),
-      el('div', 'line', el('span', 'hp', el('small', {}, 'HP'), el('b', {}, u.hp), el('small', {}, `/${u.stats.hp}`)), hpBar(u.hp, u.stats.hp)),
+      el(
+        'div',
+        'line',
+        el('span', 'hp', el('small', {}, 'HP'), el('b', {}, u.hp), el('small', {}, `/${u.stats.hp}`)),
+        hpBar(u.hp, u.stats.hp, { marks: marks(u) }),
+      ),
       o.note
         ? el('div', 'line note', o.note)
         : el(
@@ -116,6 +123,7 @@ export function unitCard(u: Unit, o: { note?: Kid; /** the battle they are in */
               el('em', `st ${s.kind}`, { poison: 'Poisoned', sleep: 'Asleep', silence: 'Silenced', ward: 'Warded', torch: 'Carries a light' }[s.kind]),
             ),
             u.rage && el('em', 'st poison', `Alone for ${u.rage} turn${u.rage > 1 ? 's' : ''}: Strength +${u.rage * RAGE.pow}, Speed +${u.rage * RAGE.spd}`),
+            u.guarded && el('em', 'st', 'On guard: blows do half'),
             u.carries && el('em', 'st', 'Carrying'),
             u.iron && el('em', 'st', "Can't be hurt"),
             o.b?.rule === 'once' && o.b.flags[`met:${u.id}`] && el('em', 'st', 'Has attacked the host'),
@@ -256,7 +264,7 @@ export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
         el('b', {}, u.hp),
         loss ? [el('span', 'to', '→'), el('b', { class: u.hp - loss <= 0 ? 'zero' : loss < 0 ? 'upp' : '' }, Math.max(0, u.hp - loss))] : null,
       ),
-      hpBar(u.hp, u.stats.hp, { after: u.hp - loss }),
+      hpBar(u.hp, u.stats.hp, { after: u.hp - loss, marks: marks(u) }),
     );
   };
   const num = (o: Forecast['a'], k: 'dmg' | 'hit' | 'crit') =>
@@ -266,20 +274,28 @@ export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
   return el(
     'div',
     'forecast',
-    d.iron ? el('p', 'warn', 'No weapon works on this one.') : null,
-    metBoss(b, a, d)
-      ? el('p', 'warn', `${a.name} has attacked ${d.name} once already. Another attack does nothing.`)
-      : b.rule === 'once' && a.side === 'player' && d.boss
-        ? el('p', 'warn', `${a.name} may attack ${d.name} only this one time.`)
+    el(
+      'div',
+      'notes',
+      d.iron ? el('p', 'warn', 'No weapon works on this one.') : null,
+      metBoss(b, a, d)
+        ? el('p', 'warn', `${a.name} has attacked ${d.name} once already. Another attack does nothing.`)
+        : b.rule === 'once' && a.side === 'player' && d.boss
+          ? el('p', 'warn', `${a.name} may attack ${d.name} only this one time.`)
+          : null,
+      breaks
+        ? el(
+            'p',
+            'warn',
+            f.a.weapon!.uses === 1
+              ? `${item(f.a.weapon!).name}: the next hit breaks it.`
+              : `${item(f.a.weapon!).name}: only ${f.a.weapon!.uses} hits are left.`,
+          )
         : null,
-    breaks
-      ? el(
-          'p',
-          'warn',
-          f.a.weapon!.uses === 1 ? `${item(f.a.weapon!).name}: the next hit breaks it.` : `${item(f.a.weapon!).name}: only ${f.a.weapon!.uses} hits are left.`,
-        )
-      : null,
-    ...again.map(([k, u, o]) => el('p', 'warn', `${u.name} can strike up to ${tries[k]} times: a miss doesn't wear the ${item(o.weapon!).name} out.`)),
+      lossD > 0 && floorOf(d) && d.hp - lossD <= floorOf(d) ? el('p', 'warn', 'The fight ends at the notch.') : null,
+      d.guarded ? el('p', 'warn', `${d.name} is on guard: blows do half.`) : null,
+      ...again.map(([k, u, o]) => el('p', 'warn', `${u.name} can strike up to ${tries[k]} times: a miss doesn't wear the ${item(o.weapon!).name} out.`)),
+    ),
     el('div', 'sides', side(d, foe, lossD, false), side(a, f.a, lossA, true)),
     ((g) => asks(g, [[g.children[1] as HTMLElement, truly(d, foe, a, f.a)]]))(el('div', 'nums', r('Damage', 'dmg'), r('Hit %', 'hit'), r('Crit %', 'crit'))),
   );
@@ -363,7 +379,12 @@ export function unitPage(b: Battle | null, u: Unit, extra?: Kid) {
         {},
         el('h2', {}, u.name),
         el('p', {}, `${c.name} · Level ${u.level}`),
-        el('div', 'line', el('span', 'hp', el('small', {}, 'HP'), el('b', {}, u.hp), el('small', {}, `/${u.stats.hp}`)), hpBar(u.hp, u.stats.hp)),
+        el(
+          'div',
+          'line',
+          el('span', 'hp', el('small', {}, 'HP'), el('b', {}, u.hp), el('small', {}, `/${u.stats.hp}`)),
+          hpBar(u.hp, u.stats.hp, { marks: marks(u) }),
+        ),
         u.side === 'player' &&
           (stores(u)
             ? el('div', 'line xp', el('small', {}, `Experience saved up: ${u.stored ?? 0}`))

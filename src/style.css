@@ -477,6 +477,15 @@ button {
   background: repeating-linear-gradient(90deg, #fff6 0 2px, #fff2 2px 4px);
   animation: blink 1s steps(2) infinite;
 }
+.hpbar u {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1px;
+  background: #fff6d8;
+  box-shadow: 0 0 0 1px #0d0b1c;
+}
 @keyframes blink {
   50% {
     opacity: 0.35;
@@ -680,6 +689,39 @@ b.max {
   margin: 0 0 6px;
   color: #ffd98a;
   text-align: center;
+}
+/* a low screen: what is said about a blow stands in a strip along the foot, left of the card, or its first line would be above the edge of the screen: one line only on the lowest ones, more than one on all of them */
+@media (max-height: 440px) and (orientation: landscape) {
+  .wide .forecast {
+    position: relative;
+  }
+  .wide .forecast .notes:has(.warn + .warn) {
+    position: absolute;
+    right: calc(100% + 6px);
+    bottom: -53px; /* (beside the buttons, not over whoever fights) */
+    width: calc(100vw - 366px - var(--sl) - var(--sr));
+    padding: 6px 9px 1px;
+    background: #1b1836ee;
+    border: 1px solid #5a5590;
+    border-radius: 8px;
+    line-height: 1.15;
+  }
+  .wide .forecast .notes .warn + .warn {
+    margin-top: -2px;
+  }
+}
+@media (max-height: 345px) and (orientation: landscape) {
+  .wide .forecast .notes:has(.warn) {
+    position: absolute;
+    right: calc(100% + 6px);
+    bottom: -53px; /* (beside the buttons, not over whoever fights) */
+    width: calc(100vw - 366px - var(--sl) - var(--sr));
+    padding: 6px 9px 1px;
+    background: #1b1836ee;
+    border: 1px solid #5a5590;
+    border-radius: 8px;
+    line-height: 1.15;
+  }
 }
 .nums {
   margin-top: 8px;

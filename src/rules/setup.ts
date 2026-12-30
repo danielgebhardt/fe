@@ -69,6 +69,7 @@ const own = (f: Foe): Partial<Unit> => ({
   ...(f.hunts && { hunts: true }),
   ...(f.leaves && { leaves: f.leaves }),
   ...(f.clever && { clever: true }),
+  ...(f.notches?.length && { notches: f.notches.map(([at, does]) => ({ at, does })) }),
   ...(f.home && { home: true }),
   ...(f.firm && { firm: true }),
   ...(f.seeks && { seeks: f.seeks }),
@@ -213,7 +214,7 @@ export function joined(u: Unit) {
   u.side = 'player';
   u.ai = u.sight = u.to = u.iron = u.mild = u.sworn = undefined;
   u.lord = u.hunts = u.leaves = u.clever = u.home = u.post = u.firm = undefined;
-  u.seeks = u.heeds = u.frost = u.held = undefined;
+  u.seeks = u.heeds = u.frost = u.held = u.notches = u.guarded = undefined;
 }
 /** how many people can be chosen besides those who are there anyway; whoever has fallen for good takes nobody's place */
 export const seats = (d: Def, lost: string[]): number =>
@@ -260,8 +261,11 @@ export const stowed = (b: Battle): string[] =>
         ? [`${who}'s hands are full, so the ${ITEMS[i]!.name} is in the wagon.`]
         : [`${who} has a ${ITEMS[i]!.name} in hand now. The ${ITEMS[out]!.name} is in the wagon.`];
   });
-/** and all the others are a level weaker for each */
-const eased = (f: Foe, short = 0): Foe => (short && !f.hero && (f.side ?? 'enemy') === 'enemy' ? { ...f, lv: Math.max(1, f.lv - short) } : f);
+/** and all the others are a level weaker for each, and their leaders have a notch less for every three: whoever has to do it alone needs a whole turn for each */
+const eased = (f: Foe, short = 0): Foe => {
+  if (!short || f.hero || (f.side ?? 'enemy') !== 'enemy') return f;
+  return { ...f, notches: f.notches?.slice(Math.floor(short / 3)), lv: Math.max(1, f.lv - short) };
+};
 /** how many steps better the foes of this battle are for this company */
 export const stiffer = (d: Def, co: Company, lost: string[]): number =>
   co.even

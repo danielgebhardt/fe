@@ -524,6 +524,19 @@ export const LESSONS: Record<string, { sign: string; title: string; text: (b?: B
       el('p', {}, 'Look at what he carries, and find something he has no answer to.'),
     ],
   },
+  notch: {
+    sign: 'fight',
+    title: 'Leaders with a notch',
+    text: () => [
+      el(
+        'p',
+        {},
+        'From now on the health bar of some leaders has a notch in it, or two. No blow takes more than down to the next notch. The fight ends there, and the leader does something about it at once, each in a way of their own.',
+      ),
+      el('p', {}, 'The forecast tells you when a fight will end at a notch. A notch works only once, and healing never brings it back.'),
+      el('p', {}, 'A big shield beside a leader means a raised guard: blows do half until their next turn begins.'),
+    ],
+  },
   steep: {
     sign: 'fight',
     title: 'It gets harder from here',

@@ -17,6 +17,7 @@ import { BATTLES } from '../src/story/battles.ts';
 import { CAST } from '../src/story/cast.ts';
 import { byBattle, open, WHOLE } from '../src/story/route.ts';
 import { FLOORS } from '../src/story/tower.ts';
+import { marks } from '../src/rules/notches.ts';
 import { CASES, OF_THEIR_OWN, party, PARTIES } from './parties.ts';
 import { play } from './sim.ts';
 
@@ -161,7 +162,7 @@ describe('what the forecast says is what happens', () => {
   it('with any weapon, worn or not, against anybody', () => {
     const d = dice(11),
       // how often each kind of fight came up: luck that never brings one of them up would say nothing about it
-      came = { sure: 0, drain: 0, saved: 0, again: 0, broke: 0 };
+      came = { sure: 0, drain: 0, saved: 0, again: 0, broke: 0, notch: 0 };
     for (let i = 0; i < 12000; i++) {
       const { b } = CACHE(d.one(ALL), d.one(['plain', 'high', 'full'])),
         c = structuredClone(b),
@@ -180,6 +181,8 @@ describe('what the forecast says is what happens', () => {
       if (!w) continue;
       for (const q of [...a.items, ...v.items]) if (d.roll() < 0.4) q.uses = Math.min(q.uses, 1 + Math.floor(d.roll() * 3));
       for (const u of [a, v]) u.hp = 1 + Math.floor(d.roll() * u.stats.hp);
+      // whoever is a leader has at most the notches that are still to come at this health (none is ever passed without being used up)
+      for (const u of [a, v]) u.notches = u.notches?.filter((_, i) => marks(u)[i]! < u.hp);
       // side by side, or as far apart as the weapon goes
       const far = d.one(item(w).range!);
       [a.x, a.y, v.x, v.y] = [2, 2, 2 + far, 2];
@@ -211,6 +214,7 @@ describe('what the forecast says is what happens', () => {
         if (mine.length > t.blows[k]) came.again++;
       }
       if (r.blows.some((x) => x.heal)) came.drain++;
+      if (r.stirred) came.notch++;
       if (r.blows.some((x) => x.broke)) came.broke++;
       if (!t.back) expect(n.d, `${name}: a counter that wasn't announced`).toBe(0);
       if (!one(f.a) || !one(f.d)) continue;
