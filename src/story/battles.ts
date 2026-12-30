@@ -825,7 +825,7 @@ add({
         ['m', 6, 2],
       ],
       crowd: [['m', 4, 2]],
-      note: 'More of them march down from the gate.',
+      note: 'More of the Sworn march down from the gate.',
     },
     {
       turn: 7,
@@ -1680,7 +1680,7 @@ add({
         ['s', 15, 6],
         ['x', 15, 7],
       ],
-      note: 'More of them are coming off the ship.',
+      note: 'More of the Sworn are coming off the ship.',
     },
     {
       turn: 3,

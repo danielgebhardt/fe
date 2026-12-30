@@ -3,7 +3,7 @@ export const PART_D_SCENES: Record<string, string> = {
   c18a: `
 bg : autumn dusk
 song road
-> The letter came with a rider who had no weapon on him. He has waited beside the road for an hour, and he has fed his horse twice.
+> The regent's letter came with a rider who had no weapon on him. He has waited beside the road for an hour, and he has fed his horse twice.
 left lucan
 right tamsin
 lucan: "Miss Hale. You have called back a man of mine, and he is awake. Nobody has ever done that before, and I would like to know how."
@@ -19,34 +19,36 @@ left edda
 edda: I'm coming along. Somebody has to say the rude things.
 left garrick
 right edda
-garrick: It is tomorrow again, by the way. I promised that I would ask.
+garrick: It is tomorrow again, by the way. I promised to ask whether you are going home.
 edda: Ask me tomorrow.
 black
 bg feast keep hall
 song keep
-> Somebody has scrubbed the floor and lit all the candles. At the end of the long table sits a thin man in a gray coat. He has a blanket over his knees.
+> Somebody has scrubbed the floor and lit all the candles. At the end of the long table sits Aldous Veyne, the regent.
+> He is a thin man in a gray coat, with a blanket over his knees.
 left veyne
 right tamsin
 veyne: Miss Hale. Please forgive me if I don't get up. It takes me a long time, and then I have to do it all the other way round.
 veyne: You look like your mother. She never sat down in my presence, either.
-tamsin: Did you give the raiders their axes?
+tamsin: The raiders in Larkmoor and Dunmere had brand new axes. Did you give them those?
 > There is a soup plate in front of him, and he puts down his spoon beside it, very straight.
 veyne: Yes.
 veyne: A town that is afraid asks for protection. If I had sent soldiers first, they would have asked me why.
 veyne: Three people died at Dunmere. Walter Pocock, Anne Pocock, and the night watchman. His name was Lamb. Would you like the others, too?
 left crane
 > The general stands at the door, where she has stood since they came in. She has turned her head.
-crane(shock): ...Those were *ours?*
+crane(shock): ...The raiders were *ours?*
 veyne: They were mine, Isaura. I ought to have told you. You never asked.
 left veyne
 right tamsin
 tamsin(angry): *Why?*
-veyne: Because I have seen three wars. After each of them I had the dead counted. The last one cost sixty thousand.
+veyne: Because I have seen three wars. After each of them I had the dead counted. The last one cost sixty thousand lives.
 veyne: In the spring Lord Maule had a list with six thousand names on it, and a regent with a cough. He was only waiting for the harvest.
 veyne: Somebody who has sworn to me can't be called up by Maule. So I took everybody who can hold a spear, before he could.
-veyne: I bet forty thousand people that I would find your banner before the snow. It was the smaller number, Miss Hale. I still think so.
-tamsin: And if you had lost the bet?
-veyne: I may yet. That's why there are pears.
+veyne: I am dying, as you know, and I have until the snow. If the First Banner is still torn then, forty thousand Sworn die with me.
+veyne: I bet their lives that I would find your strip in time. A war would have cost more. It was the smaller number, Miss Hale. I still think so.
+tamsin: And if you lose the bet?
+veyne: I may. That's why I've asked you here, and that's why there are pears.
 black
 bg feast keep hall
 > Nobody has touched the soup. Outside it has gotten dark.
@@ -62,12 +64,12 @@ tamsin: Did you see them get there?
 veyne(sad): ...The wagons went to the army. That was in July. I signed that as well.
 veyne(sad): I didn't know that anybody was counting at night.
 left emeric
-emeric: Sir. If you die, they'll all sit down, every one of them. We've read it on the wall ourselves.
+emeric: Sir. What makes you think that the strip would save them? It says on the wall in the tomb that they all die with you.
 right veyne
-veyne: While the cloth is torn, Mr. Quill. A whole one needs nobody to hold it. Whoever has sworn would be left as they are, and I could go in peace.
-veyne: Provost Kerr has given it to me in writing. All that I need is the strip.
+veyne: While the banner is torn, Mr. Quill. A whole banner needs nobody to hold it. The Sworn would be left as they are, and I could go in peace.
+veyne: Provost Kerr has read that wall, and she has given it to me in writing. All that I need is the strip from Miss Hale's banner.
 left tamsin
-tamsin: *Kerr* read it to you?
+tamsin: Did *Kerr* read the wall to you?
 veyne: She did.
 tamsin: Did she read you all of it?
 > He opens his mouth. It is the first time tonight that he doesn't have an answer ready.
@@ -78,7 +80,7 @@ edda: That was a lot of soup, and nobody swore.
   c18b: `
 alban: There he is! In the chair! Never mind the others!
 veyne: Ah. That will be Maule's boy. He's early.
-tamsin(shock): If he dies, they *all* die! Get around that chair! Everybody, around the chair!
+tamsin(shock): If the regent dies, the Sworn *all* die! Get around that chair! Everybody, around the chair!
 `,
   c18c: `
 bg feast keep night
@@ -96,10 +98,10 @@ veyne: I know. I've seen his figures. He has forgotten the widows. People always
 veyne: Please find him a dry coat, somebody. He'll be staying with us for a while.
 left tamsin
 out alban
-veyne: You could have stepped aside, Miss Hale. It would have been over in a minute.
-tamsin: Forty thousand.
+veyne: You could have stepped aside, Miss Hale. I would have been dead in a minute.
+tamsin: And forty thousand people with you.
 veyne: Yes. That is the number. ...Thank you.
-veyne(sad): I'm afraid that it changes nothing. I still need what you have there, and I still have to send for it.
+veyne(sad): I'm afraid that it changes nothing. I still need the strip from your banner, and I still have to send my soldiers for it.
 tamsin: I know.
 veyne: You are supposed to be angry.
 tamsin(sad): I am! I'm so angry that I can't feel my feet! I'd just rather be angry at somebody who's alive.
@@ -110,10 +112,10 @@ song night
 > General Crane walks them to the gate herself. She doesn't say a word until they are outside.
 left crane
 right tamsin
-crane: Thirty-one?
+crane: Thirty-one children?
 tamsin: Yes.
-crane: I gave those wagons their escort. I remember it. They were in very good order.
-crane: I didn't ask where they came from. I believe I thought that somebody else must have.
+crane: I gave those food wagons their escort to the army. I remember it. They were in very good order.
+crane: I didn't ask who the food was meant for. I believe I thought that somebody else must have asked.
 if hurt:garrick
 left garrick
 garrick: You told me once why you haven't sworn, General. I was standing beside you, and I couldn't answer.
@@ -123,7 +125,7 @@ garrick: You told me once why you haven't sworn, General. I was sitting on a hor
 fi
 right crane
 crane: Somebody has to be able to say no.
-garrick: I would have liked to ask you then, so I ask you now. Have you?
+garrick: I would have liked to ask you then, so I ask you now. Have you ever said it?
 > She looks at the gate, and then at the key in her hand.
 crane(sad): ...Good night, Sir Garrick.
 `,
@@ -131,33 +133,34 @@ crane(sad): ...Good night, Sir Garrick.
   c19a: `
 bg . autumn mist
 song pass
-> Lord Maule wants his son back. He is marching on Calloway with every man he has, and he has taken the shortest way. It goes over Harrow Field.
+> The regent is holding Lord Maule's son Alban, and Lord Maule wants him back.
+> He is marching on Calloway with every man he has, and he has taken the shortest way. It goes over Harrow Field.
 left lucan
 right tamsin
-lucan(sad): I rode after him and told him he couldn't win. He said he'd noticed. He said it was a matter of principle.
+lucan(sad): I rode after Maule and told him he couldn't win. He said he knew that. He said it was a matter of principle.
 tamsin: How many people has he got?
 lucan: Two thousand. General Crane has nine. They'll meet here in an hour.
 > There isn't much to see. It is a field with a road through it, and a great many small mounds of grass.
 left finch
-finch: Who dug these? They're so *straight*. You could play checkers on them.
+finch: Are those graves? They're so *straight*. You could play checkers on them.
 right garrick
 if hurt:garrick
 > Garrick has come along on the wagon. He has not said anything since the last milestone.
 else
 > Garrick has gotten off his horse. He has not said anything since the last milestone.
 fi
-garrick: Nobody laid them out like that. They were buried where they stood.
+garrick: Those are Lady Rosamund's soldiers, from the war twelve years ago. They were buried where they stood.
 garrick: I was lying over there, under my horse. I could only see their boots. They had begun to run, my lady. All of them. Anybody would have.
 garrick(sad): And then the boots stood still. All at once, in one single line. They stayed like that until the evening.
 left tamsin
-tamsin: What did she say to them?
+tamsin: What did my mother say to them?
 garrick: I don't know. My ears were full of mud. I asked her once. She got up and left the room.
 left perpetua
 right tamsin
 perpetua: There's something you ought to see, child. It isn't a secret. It has stood on our shelf for twelve years, and anybody may read it.
 > It is the burial book of Saint Avis. There are eight hundred names in it, all in the same handwriting, and Tamsin knows it well.
 > After every name there are two words. "In line." "In line." "In line."
-tamsin: That's Mother's writing. She put them all down herself.
+tamsin: That's Mother's writing. She wrote down all of the dead herself.
 song grief
 > She turns the pages faster. On the last one there is a name without the two words after it.
 tamsin(shock): "Edmund Hale. The other way round."
@@ -165,19 +168,21 @@ tamsin(sad): ...That's my father. Ned. Everybody called him Ned.
 perpetua: He lies at the end of the last row, by the hedge.
 black
 bg . autumn mist
-> All the others lie with their heads to the south, one beside the other. He lies with his to the north. He had already turned to go home.
+> All the others lie with their heads to the south, one beside the other. Ned Hale lies with his to the north. He had already turned to go home.
 left tamsin
 right edda
 tamsin: I was seven. They told me he'd been brave. Nobody ever told me he had been on his *way*.
 tamsin: Eight hundred people don't stop running all at once, Edda. Not by themselves.
-tamsin: I know how a word sounds that does that. I've said one.
+tamsin: I know what kind of word can do that. I shouted one at you, in the tomb.
 edda(sad): Tam...
-tamsin(sad): She called "Stand!" That's all. She was afraid that they would leave her there. And they stood.
-> Mother Perpetua looks straight ahead. She says nothing at all, for quite a long time. It is all that she can say.
+tamsin(sad): Mother called "Stand!" She was afraid that they would leave her there. And everybody who had a ribbon on her banner had to stand.
+tamsin(sad): They couldn't run, and so they died. That's what she never forgave herself.
+> Mother Perpetua looks straight ahead, and says nothing at all for quite a long time.
+> She may never repeat what was told to her in confession. But she doesn't say no.
 if won:s12
-tamsin(sad): And it didn't hold him. He hadn't tied one. He was just the driver.
+tamsin(sad): But the word didn't hold my father. He had no ribbon on her banner. He was just the driver.
 else
-tamsin(sad): And it didn't hold him. He hadn't tied one. He told everybody that he'd forgotten to.
+tamsin(sad): But the word didn't hold my father. He had no ribbon on her banner. He told everybody that he'd forgotten to tie one on.
 fi
 black
 bg . autumn mist
@@ -185,13 +190,13 @@ song foe
 > There are horns in the north, and then drums. The ground has begun to hum.
 left lucan
 right tamsin
-lucan: They're here. What do we do? We can't win this one for him.
-tamsin: We're not going to win it. Nobody is going to lie down on this field again. We'll get them out.
+lucan: They're here. What do we do? We can't win this battle for Maule.
+tamsin: We're not going to win it. But nobody is going to die in line on this field again. We'll get his people out.
 `,
   c19b: `
 maule: Hold the line! Nobody takes a step back! *Hold!*
-tamsin(shock): He's telling them to stand. Here. He's really telling them to *stand*.
-tamsin: Get in front of them! And when they turn around, let them! *Let them run!*
+tamsin(shock): Maule is telling them to stand. Here. He's really telling them to *stand*.
+tamsin: Get in front of his people! And when they turn around, let them! *Let them run!*
 `,
   c19t: `
 left tamsin
@@ -211,11 +216,11 @@ song none
 left lucan
 right tamsin
 if saw:broken
-lucan: I counted them on the bridge. It isn't everybody. But it's nearly everybody, Tamsin.
+lucan: I counted Maule's people on the bridge. It isn't everybody. But it's nearly everybody, Tamsin.
 else
-lucan(shock): I've counted them three times on the bridge. They're all there. Tamsin, they're *all* there!
+lucan(shock): I've counted Maule's people three times on the bridge. They're all there. Tamsin, they're *all* there!
 fi
-tamsin: Twelve years ago it was eight hundred.
+tamsin: Twelve years ago eight hundred people never got off this field.
 left maule
 maule: They ran.
 tamsin: Yes.
@@ -229,7 +234,7 @@ song foe
 > On the other side of the river a man in a white cloak has brought the general a letter. She has taken off her gloves to read it.
 left trent
 right crane
-trent: It has your name on it, and his. "Pursue." That's all. He's been getting so short of breath.
+trent: It's from the regent, General. "Pursue." That's all it says. He's been getting so short of breath.
 > She reads it. It is one word, and she reads it twice.
 crane: They're running away.
 trent: Well, yes! That's the best time for it!
@@ -237,10 +242,11 @@ crane: I haven't seen anybody run away in a year. I had forgotten what it looks 
 > She folds the letter along the line where it was folded before.
 crane: No.
 trent(shock): I beg your pardon?
-crane: He asked me once to stay as I am, because somebody has to be able to say no. I've carried that around with me like a medal. I've never used it.
-crane: No, Trent. I won't do it.
+crane: The regent asked me once not to swear, because somebody has to be able to say no.
+crane: I've carried that around with me like a medal. I've never used it.
+crane: No, Trent. I won't hunt them down.
 > It has gotten very quiet. Nine thousand people are looking straight ahead. She undoes the clasp of her cloak, and it falls into the grass.
-trent(glad): Then I'll take that, if you don't mind. I've always thought that gray would suit me.
+trent(glad): Then I'll take your cloak, and your army, if you don't mind. I've always thought that gray would suit me.
 out crane
 trent: Now then. The regent wants that flag before the snow, and the girl is so fond of people. Where does she come from? Some village?
 black
@@ -249,19 +255,20 @@ song home
 > Far to the south, at the fire. Nobody is singing, but nobody has gone to bed, either.
 left garrick
 right tamsin
-garrick: I have thought about it all day. I followed her for eleven years after that, and I never knew what I was following.
-tamsin(sad): Neither did she, I think. That's why she wanted to burn it.
+garrick: I have thought about Harrow Field all day. I followed your mother for eleven years after that, and I never knew what her banner had done.
+tamsin(sad): She didn't know that it could, I think, until that day. That's why she wanted to burn it.
 garrick: If I hadn't been under that horse, would I have stood? I'll never know. I find that I would like to.
-> He takes the blue ribbon out of his pocket. He has some trouble with the knot, and nobody helps him, because he hasn't asked.
+> He takes his blue ribbon out of his pocket and ties it to her banner again.
+> He has some trouble with the knot, but nobody helps him, because he hasn't asked.
 garrick: There. If I run away one of these days, my lady, you will know that it was my own idea.
 tamsin(glad): I'd be *so* proud of you.
 left edda
 right garrick
 > He moves up a little on the log.
-garrick: It is tomorrow, Edda.
-edda: She told me to go to bed an hour ago, did you know that? *Tamsin* did. And I thought about it, and I stayed up for one more log.
+garrick: It is tomorrow, Edda. Are you going home?
+edda: Tamsin told me to go to bed an hour ago, did you know that? And I thought about it, and I stayed up for one more log.
 garrick: And?
-edda: And it was a good log. ...Ask me tomorrow. I've only got the one drawer, and it's at home.
+edda: And it was a good log. ...Ask me tomorrow. My ribbons are all at home in that drawer, anyway.
 `,
   // ================================================================ Chapter 20
   c20a: `
@@ -270,8 +277,9 @@ song home
 > Larkmoor in October. The geese are in the stubble, and there is smoke over every chimney. It all looks a little smaller than it did in June.
 left rhosyn
 right tamsin
-rhosyn: I've seen them from above. Trent has got the command now. He'll be here in an hour, and he has torches with him, and it isn't even dark.
-rhosyn: And he's got a garrison in front, with a captain. They know their way around here. Nobody had to show them the bridge.
+rhosyn: I've seen the Sworn from above. Hollis Trent has got the command now, and he'll be here in an hour.
+rhosyn: He has torches with him, and it isn't even dark.
+rhosyn: And he's sent a garrison ahead, with its captain. They know their way around here. Nobody had to show them the bridge.
 if hob
 left hob
 hob(shock): That's *our* garrison. That's Captain Fennimore! He comes to the shop on Fridays!
@@ -308,17 +316,17 @@ tamsin: General?
 crane: Not any more. I am standing in front of a village. I believe that it is yours.
 tamsin: By *yourself?*
 crane: I had not made any other plans.
-crane: He is coming here because of what I refused to do. That makes it my business. You don't have to thank me, and you don't have to trust me.
+crane: Trent is coming here because I refused an order. That makes it my business. You don't have to thank me, and you don't have to trust me.
 left edda
 right crane
-edda: They've got you down as a scarecrow, you know. The children. There's a bet on whether you'll sneeze.
+edda: The children think that you're a scarecrow, you know. There's a bet on whether you'll sneeze.
 crane: ...I did. At about four in the morning.
 edda(glad): I'll tell them.
 `,
   c20b: `
 trent(glad): What a pretty place! I'll need two men with torches for every house, please, and the rest of you just stay where you are.
 trent: You there, and you! Quicker! I can't stand it when people dawdle.
-crane: He tells two of them to act twice. He always does. He'll have to look at them to do it.
+crane: Trent always picks two of his people and makes them act twice. He has to look at them to do it.
 tamsin: Get to the houses! If somebody stands on the doorstep, they can't light it!
 `,
   c20t: `
@@ -355,7 +363,7 @@ if saw:struck:6
 left dorrit
 right emeric
 dorrit(sad): Billy Marrow owed me for eleven buns. I was going to shout at him about it.
-emeric(sad): There are others like them. In the next garrison, and in the one after that. Somebody only has to call them by their name.
+emeric(sad): There are others like them, in the next garrison and in the one after that. Those can still be called back, by somebody who knows them.
 dorrit: Is that what you did with my Tolly? *He* woke up.
 else
 if saw:struck:5
@@ -370,12 +378,12 @@ right emeric
 emeric: It only lasts for an hour or two. When the next captain comes near, they'll get up, and they'll go. They won't be able to help it.
 fi
 if tolly
-dorrit: And what did you do with my Tolly? *He* stayed.
+dorrit: And what did you do with my Tolly? *He* stayed awake.
 else
 dorrit: And what did you do with my Tolly? *He* stayed awake. He wrote me a letter.
 fi
 fi
-emeric: Somebody who knew him said his name, and gave him a ribbon off that pole. It has to be your own. It works for one person only.
+emeric: Somebody who knew him said his name, and gave him their own ribbon from the banner. One ribbon frees one person, and no more.
 > She looks at him, and then at the pole. She unties her apron.
 dorrit: How long does it have to hang up there?
 emeric(shock): I... I don't think it matters, as long as you mean it.
@@ -392,9 +400,9 @@ song home
 if won:s7
 > Barnaby Tallow gives everybody in the line a candle, and tells them how to hold it. Nobody has asked him.
 fi
-> There is a line in front of the pole that goes all the way to the well. They tie it on, and they take it off again.
+> There is a line in front of the pole that goes all the way to the well. They tie their ribbons on, and they take them off again.
 if saw:struck:6
-> Then they put it in their pockets, and stay where they are, and look up the road to the north.
+> Then they put the ribbons in their pockets, and stay where they are, and look up the road to the north.
 else
 if saw:struck:5
 > Then they all go and get Billy Marrow. There are eleven people around him, and every one of them says his name.
@@ -425,7 +433,7 @@ fi
 fi
 left rhosyn
 right dorrit
-rhosyn: One is missing. The captain. Trent's riders put him across a saddle when they ran. He'll be Sworn again by now.
+rhosyn: One of the garrison is missing, the captain. Trent's riders put him across a saddle when they ran. He'll be Sworn again by now.
 dorrit(sad): Fennimore. ...He isn't from here. I don't think there was anybody who'd have come for him.
 dorrit: He bought two rolls every morning. In four years he never told me who the second one was for. I should have asked.
 left crane
@@ -486,20 +494,20 @@ villager:joan:f2: That's my sister's boy. He was taken from Thorley. He's got a 
 left villager:abel:m3
 villager:abel:m3: My wife. She went in July. I can't write, but I can tell you what she's like, if you've got the time.
 left lucan
-lucan: They're asking who else can be fetched, Tamsin. They want to know *where*.
+lucan: They're asking who else can be called back, Tamsin. They want to know *where* their people are.
 > Tamsin looks along the line. It goes past the well, and the bakery, and out onto the road. There are lanterns on the road.
 tamsin: ...We've always said nobody can free an army.
 right emeric
-emeric: Nobody can. It takes somebody for each of them. We'd need...
+emeric: Nobody can. For each of the Sworn it takes somebody who knows them. We'd need...
 emeric(shock): We'd need *everybody*.
 black
 bg H autumn morning
-> In the morning there is something at the very top of the pole. It is only a hair ribbon. It is green, and it has a small stain on it.
+> In the morning there is a new ribbon at the very top of the pole. It is only a hair ribbon. It is green, and it has a small stain on it.
 left tamsin
 right edda
 tamsin: That's from the drawer.
 edda: It's the second-best one. The best one has got a hole in it.
-edda: Garrick asked me again, and it was tomorrow. So I had a look at how I'd feel. ...Don't you dare cry on it.
+edda: Garrick asked me again whether I'm going home. But I *am* home, and I'd rather go with you. So I tied it on. ...Don't you dare cry on it.
 `,
   // ================================================================ Side battle 12
   s12a: `
@@ -550,15 +558,15 @@ garrick: Ah. He was only hired for the day. He was supposed to unload the wood a
 garrick: On the way down he tried to whistle, to calm the horse. It was the worst whistling that I have ever heard. The horse stopped and looked at him.
 > Tamsin has put down her cup.
 garrick: Your mother laughed so hard that she had to hold on to the cart. I had known her for a whole day, and I'd thought that she couldn't.
-tamsin(sad): ...He was lacing his boots.
+tamsin(sad): ...That was my father. And he was lacing his boots, wasn't he?
 garrick: He was lacing his boots.
 black
 bg L autumn morning
 > In the morning Garrick walks around on the top of the hill with a shovel. He counts his steps, and he gets it wrong twice.
 left garrick
 right tamsin
-garrick: She buried it up here when we left. She said that a hill ought to be paid for. I believe she really only wanted to have an excuse to come back.
-> It is wrapped in a horse blanket. It is a plain sword, and somebody has scratched a very small cart into the pommel.
+garrick: Your mother buried her sword up here when we left. She said that a hill ought to be paid for. I believe she only wanted an excuse to come back.
+> The sword is wrapped in a horse blanket. It is a plain one, and somebody has scratched a very small cart into the pommel.
 tamsin: Did she ever come back for it?
 garrick(sad): No. There was always something. ...So you've come back for it. That will do.
 `,
@@ -569,8 +577,8 @@ song pass
 > The Needles are a handful of rocks that stand around as if they had forgotten what for. Up there is an old stable for wyverns. Its door is open.
 left rhosyn
 right tamsin
-rhosyn: That's ours. That's where we lived. I painted that door.
-rhosyn(sad): They've put my wing under Stroud. He flies them in a straight line, and he spells their names wrong in the log. I've seen it.
+rhosyn: That stable is ours. My wing lived there. I painted that door.
+rhosyn(sad): Now they've given my riders to a captain called Stroud. He flies them in a straight line, and he spells their names wrong in the log. I've seen it.
 if signe
 left signe
 signe: How many of them are up there?
@@ -603,7 +611,7 @@ rhosyn: I have to be right beside them, or they won't hear me! And leave those f
 `,
   s13d: `
 stroud: Unknown wing in the south. Keep the line. Bring them... down.
-rhosyn|tamsin: There he is. If he falls, they'll *all* wake up!
+rhosyn|tamsin: There's their captain. If he falls, they'll *all* wake up!
 `,
   s13c: `
 bg K autumn gold
@@ -622,8 +630,8 @@ fi
 left edda
 right rhosyn
 edda: Are they... sitting on them?
-rhosyn: They've done it before. When Ifan had a fever, he wanted to fly all the same. She sat on him for two days.
-rhosyn: They'll hear the captain call, and they'll want to get up. And they won't get up. You try to argue with a wyvern.
+rhosyn: Wyverns do that. When Ifan had a fever, he wanted to fly all the same. His wyvern sat on him for two days.
+rhosyn: The riders will hear the next captain call, and they'll want to get up. And they won't get up. You try to argue with a wyvern.
 left tamsin
 tamsin: How long can they stay like that?
 rhosyn: As long as somebody brings the fish. There's an old man down at the house who's already gone to buy some.
@@ -633,7 +641,7 @@ else
 > She goes from one to the next, and says something to each pair of boots. Then she stands in front of the empty place, and she says something there, too.
 fi
 left rhosyn
-rhosyn(sad): I should've thought of it that night. I got as far as the riders' door. I never even went to the stable.
+rhosyn(sad): I should've thought of the wyverns the night that I left. I got as far as the riders' door. I never even went to the stable.
 tamsin: You did today.
 rhosyn: Yeah. ...He's going to be unbearable about this. Look at him.
 > Thimble is asleep. He looks unbearable.
@@ -671,7 +679,7 @@ song home
 > The bell hangs in its tower again. It sounds a little of pond. The goose has made a new nest right under it, and nobody has said a word against it.
 left marsh
 right edda
-marsh: I looked in the attic for something else, and there it was. I've no idea how it got there.
+marsh: I looked in the attic for something else, and there was this bow. I've no idea how it got there.
 edda: Dad. That's a poacher's bow.
 marsh: Is it? ...I wouldn't know. I'm the gamekeeper.
 edda: It's got your initials on it.

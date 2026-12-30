@@ -284,7 +284,7 @@ linnet: Be careful with that guard at the kitchen. She brought the children wate
 nadira: Stop there, please. I'm paid to guard this door until midnight. It isn't personal.
 tamsin: What's behind the door?
 nadira: Onions, as far as I know.
-tamsin: There were forty prisoners behind the other one. Did he tell you about them?
+tamsin: There were forty prisoners behind the other door. Did the baron tell you about them?
 nadira: ...I saw children. He said their parents would come for them. The rest of the cellar was "storage".
 tamsin: I've read the contract he gives his guards. On the last page he keeps the right to pay you nothing at all.
 nadira(shock): There is a last page?
@@ -1376,7 +1376,7 @@ right tamsin
 edda: Can I ask you something stupid? You keep telling us we can all leave whenever we like. Do you want me to go?
 tamsin(shock): No! Of course not!
 edda: You look right at me when you say it.
-tamsin(sad): I look at you because if you went, I would go, too. And then there'd be nobody left holding the thing.
+tamsin(sad): I look at you because if you went, I would go, too. And then there'd be nobody left to hold the banner.
 edda: ...That's the worst reason to be a leader I ever heard.
 tamsin: I know.
 edda: It's my hair ribbon, Tamsin. I've got a drawer full of them at home. I didn't tie it on for House Hale.

@@ -200,7 +200,7 @@ export const OTHERS: [face: string, name: string, text: string][] = [
   [
     'kerr',
     'Aldith Kerr',
-    "She came to a lecture of Emeric's and sat in the last row. Afterwards she asked him for the rest of the line, and he read it to her. She was quiet for a long time. Then she asked if she might wash the ink pots, and she has done it every day since.",
+    "She came to a lecture of Emeric's and sat in the last row. Afterwards she asked him for the end of the line that she had left out, and he read it to her. She was quiet for a long time. Then she asked if she might wash the ink pots, and she has done it every day since.",
   ],
   [
     'pomfret',

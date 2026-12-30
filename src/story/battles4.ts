@@ -133,7 +133,7 @@ const c18: Def = {
         ['a', 13, 8],
         ['m', 14, 8],
       ],
-      note: 'And there is the one in the east.',
+      note: 'And now the door in the east.',
     },
     {
       turn: 5,
@@ -301,7 +301,7 @@ const c19: Def = {
         ['n', 0, 6],
         ['n', 16, 6],
       ],
-      note: 'More of them come around both ends of the line.',
+      note: 'More of the Sworn come around both ends of the line.',
     },
     {
       turn: 4,
@@ -316,7 +316,7 @@ const c19: Def = {
         ['k', 7, 1],
         ['c', 10, 0],
       ],
-      note: 'The road from the north is full of them. This field was lost before anybody came to it.',
+      note: 'The road from the north is full of Sworn. This field was lost before anybody came to it.',
     },
     {
       turn: 5,
@@ -534,7 +534,7 @@ const c20: Def = {
         ['f', 17, 16],
         ['f', 17, 17],
       ],
-      note: 'And there are more of them in the east.',
+      note: 'And there are more torches in the east.',
     },
   ],
   goal: { kind: 'save', id: 'trent', most: 2 },

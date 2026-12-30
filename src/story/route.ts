@@ -469,7 +469,7 @@ export const PLACES: Place[] = [
     battle: 'c20',
     needs: ['c19'],
     trusts: { who: 'isaura', most: 3, of: ['c11', 'c20'] },
-    text: "Tamsin's home. Somebody is coming to make an example of it, and he has brought torches.",
+    text: "Tamsin's home. Hollis Trent is coming to make an example of it, and he has brought torches.",
     after: "Tamsin's home. There is a line in front of the well, day and night, and everybody in it knows a name.",
   },
   {
@@ -558,7 +558,7 @@ export const PLACES: Place[] = [
     over: 'calloway',
     battle: 'c23',
     needs: ['c22'],
-    text: 'Somewhere in the palace is a boy who is being kept safe. It is best to go by night, and to bring something that shines.',
+    text: 'Somewhere in the palace is Osric, the king, a boy of ten whom nobody tells anything. It is best to go by night, and to bring something that shines.',
     after: 'The palace of the kings. A lamp is burning in every window.',
   },
   {

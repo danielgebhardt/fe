@@ -122,7 +122,7 @@ const c10: Def = {
         ['x', 15, 7],
         ['b', 18, 6],
       ],
-      note: 'And still more of them. They mean to hold the stair until the water does the rest.',
+      note: 'And still more soldiers. They mean to hold the stair until the water does the rest.',
     },
     {
       turn: 3,
@@ -134,7 +134,7 @@ const c10: Def = {
         ['m', 18, 6],
         ['r', 17, 6],
       ],
-      note: "There are more of them on the mourners' stair.",
+      note: "There are more soldiers on the mourners' stair.",
     },
   ],
   works: {

@@ -4,7 +4,7 @@ export const PART_E_SCENES: Record<string, string> = {
 bg ~ autumn mist
 song road
 > The Ash in November. For a week people have been coming down to the river, from every side, with bundles and with children.
-> Nobody has called them up. Somebody told somebody else: come to Calloway, bring a ribbon, and know a name.
+> Nobody has ordered them to come. They want to call back their own people, who have sworn. All it takes is a ribbon and a name.
 left lucan
 right tamsin
 lucan: I had forty boats promised, and I was very proud of it. There are a hundred and ninety down there. Two of them are bathtubs.
@@ -44,23 +44,23 @@ song grief
 > Emeric has asked Tamsin to come to the end of the landing, where nobody else is. He has two sheets of paper, and he has put a stone on each of them.
 left emeric
 right tamsin
-emeric: This is Provost Kerr's copy of the wall in the tomb. And this is what you told me, that evening on the shore. I've finally put them side by side.
-emeric: "The last word it heard, it keeps." That's where hers stops. In the middle of the line. She signed it there.
+emeric: This is Provost Kerr's copy of the wall in the king's tomb. And this is what you read there, just as you told it to me that evening on the shore.
+emeric: I've finally put the two side by side. "The last word it heard, it keeps." That's where Kerr's copy stops, in the middle of the line.
 tamsin: And how does mine go on?
-emeric(sad): "And made whole, it will say it again." Right away. To everybody who's bound, wherever they are.
-tamsin: ...Stay with me.
-emeric: The regent thinks that a whole banner needs nobody and leaves people as they are. It wouldn't, Tamsin. They'd all sit down.
+emeric(sad): "And made whole, it will say it again." If the strip goes back in, the First Banner says its last word once more, to everybody who's bound.
+tamsin: The first king's last words... "Stay with me."
+emeric: Yes. The regent thinks that a whole banner would leave the Sworn as they are. It wouldn't, Tamsin. They'd all sit down and die.
 tamsin: So we never let him have the strip.
-emeric: No. Only, that part with the corners is in here as well. "Put the loose end back." It's how the thing comes undone, Tamsin. All of it, for good.
-emeric: The strip has the only loose end there is. It would have to go back in, with nobody's ribbon left on it. And then somebody pulls.
+emeric: No. Only, the wall also says how the First Banner can be undone, for good, and the oath with it. "Put the loose end back."
+emeric: The strip has the only loose end there is. It has to go back in, with nobody's ribbon left on it. Then somebody pulls that thread.
 tamsin: And four people hold the corners, who aren't bound by anything.
-emeric: And who have come all the same. ...But the moment it's whole, it speaks.
-tamsin: And until somebody pulls?
+emeric: And who have come all the same. ...But the moment the strip is back in, the banner speaks, and all the Sworn sit down.
+tamsin: And until somebody pulls the thread?
 emeric(sad): They sit. In the snow, probably.
 > Out on the water somebody is teaching the bathtubs to stay in line.
-tamsin: No. That's too many people. I won't do that to them.
-tamsin: Then we do it with names. All of them, if we have to.
-emeric: There are forty thousand, my lady.
+tamsin: No. If anything goes wrong, they all die. I won't do that to them.
+tamsin: We'll call them back by their names. All of them, if we have to.
+emeric: There are forty thousand of them, my lady.
 tamsin: Then it's a good thing that we've brought bathtubs.
 `,
   c21b: `
@@ -74,7 +74,7 @@ else
 pask: It's the same people as at the sands. I have written four pages about them.
 fi
 fi
-bargeman|lucan: He's laid the whole fleet across, boat beside boat, and put planks between them. But he moves the planks. He can't leave anything alone.
+bargeman|lucan: Pask has laid the whole fleet across, boat beside boat, and put planks between them. But he moves the planks. He can't leave anything alone.
 tamsin: Then we'll walk to the other side. Watch the planks!
 `,
   c21c: `
@@ -108,14 +108,14 @@ song road
 > The landing at Calloway is a mile off. They can see the island now, and the towers, and the five white arches of the bridges.
 left perpetua
 right tamsin
-perpetua: He's still reading them out. He has a good voice for it. I'd never have thought so.
+perpetua: The commodore is still reading out his names. He has a good voice for it. I'd never have thought so.
 tamsin: Mother? If somebody comes all this way tomorrow, and doesn't find the one they came for... What do I tell them?
-perpetua: You hold the pole down to them, child, so that they can reach it.
+perpetua: Nothing, child. You hold the pole down to them, so that they can take their ribbon home again.
 left nadira|lucan
 if nadira
-nadira: And before anybody forgets it: whoever goes home with an empty hand takes the ribbon along. It is a loan. I've told them so.
+nadira: And nobody may forget that. A ribbon on your banner must not hold anybody who only came for a day. I've told them so.
 else
-lucan: And they take the ribbon off again before they go home. I've told everybody. It's only a loan.
+lucan: And nobody may forget that. A ribbon on your banner must not hold anybody who only came for a day. I've told everybody.
 fi
 black
 bg ~ autumn night
@@ -169,23 +169,24 @@ rhosyn: Mabyn's up there. In the second row, with her wyvern. I stood in front o
 if hurt:rhosyn
 rhosyn(sad): And I can't even walk. Put me in the cart, right at the end of the bridge. If somebody gets to her, tell her who's sitting there.
 else
-rhosyn: If the others don't like it, I'll go up there by myself.
+rhosyn: I have to get to her. If the others don't like it, I'll go up there by myself.
 tamsin: The others like it fine.
 fi
 left nia
 right tamsin
 nia: I'm coming, too. I'm small, so they'll miss me.
 tamsin(shock): Nia! You can't...
-nia: You said somebody has to know them. I'm the only one who knows her. The others only know she makes good dumplings.
+nia: You said it has to be somebody who knows them. My mom's up there, and I'm the only one who knows her.
+nia: The others only know she makes good dumplings.
 > Tamsin opens her mouth, and closes it again. Then she holds the pole down, very low.
 tamsin: Stay behind Edda.
 nia: I'll stay behind *you*. She keeps running off.
 `,
   c22b: `
-isaura|garrick|edda|tamsin: There they are. Do you see that they look straight ahead? They've seen every one of us. They can't turn their heads.
+isaura|garrick|edda|tamsin: There are the Sworn. Do you see that they look straight ahead? They've seen every one of us. They can't turn their heads.
 > All along the bank people begin to call. It is not a battle cry. It's names, three thousand of them, all at once.
 nia: MOM!
-tamsin: Get them across! Whoever stands beside their own can manage the rest alone!
+tamsin: Get these people across! Whoever reaches the one they came for can do the rest alone!
 `,
   c22m: `
 song grief
@@ -198,7 +199,7 @@ nia: There were thirty-one, and I counted them every night. All of them are ther
 nia(sad): Maud Reeve. That's your name. You can stop now, if you want.
 maud(shock): ...one. Two. Three...
 maud(sad): Nia? How *tall* are you?
-> She counts them again herself, out loud, with her face in the girl's hair. She gets to thirty-one, and then she says: "And you."
+> Maud counts the children once more herself, out loud, with her face in the girl's hair. She gets to thirty-one, and then she says: "And you."
 `,
   c22r: `
 song grief
@@ -264,7 +265,7 @@ villager:joan:f2: They told me he isn't here. He's at the coast, they say. Or he
 villager:joan:f2(sad): I've still got the ribbon up there, my lady. What do I do with it now?
 > Tamsin holds the pole down until the end of it touches the stones.
 tamsin: You take it with you, and you go to the coast. If I'm still allowed to, I'll come along.
-> It takes until dark. One after another they untie them. In the end only those of the company are left, and the pole is so light that it feels wrong.
+> It takes until dark. One after another they untie their ribbons. In the end only those of the company are left, and the pole is so light that it feels wrong.
 left maud
 right nia
 maud: Why have you got only one mitten?
@@ -296,7 +297,8 @@ fi
   c23a: `
 bg : city night
 song keep
-> At midnight they stand behind the palace kitchens. The door is open. The cook has put a stone in it, and has gone home.
+> At midnight the company stands behind the palace kitchens. They have come for Osric, the king.
+> The door is open. The cook has put a stone in it, and has gone home.
 left isaura!|garrick
 right tamsin
 isaura!|garrick: Osric is ten. His parents died when he was four. Aldous Veyne has read to him every evening since then. He does all of the voices.
@@ -381,7 +383,7 @@ garrick(sad): They can, Your Majesty. I was one of them. I would have given an a
 fi
 > Osric thinks about that for quite some time.
 left osric
-osric: Then it was right.
+osric: Then it was right to say it.
 black
 bg i palace night
 > At the top of the stairs there is a window. Something is moving behind the glass, slowly, from above to below.
@@ -394,7 +396,7 @@ tamsin(shock): It's snowing.
   c24a: `
 bg i palace hall
 song none
-> The doctor said: until about the first snow. It is lying on the windowsills by now, as thick as a finger.
+> The doctor gave the regent until about the first snow. By now it is lying on the windowsills, as thick as a finger.
 left thrale
 right tamsin
 if saw:c23:boss
@@ -403,8 +405,8 @@ if saw:c23:boss
 else
 > Mr. Thrale stands in front of the last door, with a lamp in his hand. He has given up putting them out.
 fi
-thrale: He has had himself carried into the hall. He said that he had an appointment with you. I've put a blanket on him, but he won't keep it.
-osric: Mr. Thrale? Is he afraid?
+thrale: The regent has had himself carried into the hall. He said that he had an appointment with you. I've put a blanket on him, but he won't keep it.
+osric: Mr. Thrale? Is my uncle afraid?
 thrale(sad): ...I couldn't say, Your Majesty. He asked me what day it was, and I told him. He said, "Ah."
 > The chamberlain gives the lamp to the boy. He has never let anybody carry one before.
 left isaura!|garrick
@@ -413,12 +415,12 @@ isaura!|garrick: Sir Anselm Roake is in there. He was the first to swear, of all
 tamsin(shock): He *asked?*
 isaura!|garrick: He had not slept since the war. He sleeps very well now. He would do anything so that it stays like that.
 isaura!|garrick: There is an order in the regent's desk, in case he can't speak any more.
-isaura!|garrick: "The two pieces have to come together before I die." Roake knows it by heart.
+isaura!|garrick: "The strip has to be back in the First Banner before I die." Roake knows it by heart.
 left emeric
 right tamsin
-emeric: If he dies before we're with him, Tamsin, they all sit down. If Roake gets the strip to the banner, they all sit down.
-tamsin: And if I get to him first?
-emeric: Then he can still say something. He's the only one they'd listen to.
+emeric: If the regent dies now, all the Sworn die with him. If Roake puts the strip into the First Banner, they all sit down as well.
+tamsin: And if I get to the regent first?
+emeric: Then he can still call Roake off. He's the only one they'd listen to.
 left edda
 edda: So it's a race. Against an old man who's sitting in a chair.
 tamsin: Yes.
@@ -448,11 +450,12 @@ tamsin(sad): ...No. I'm sorry. I'd be good at it. That's just it. I'd be so good
 left emeric
 right veyne
 > Emeric puts two sheets of paper on the blanket, one beside the other. He has to hold them there, because the regent's hands won't do it.
-emeric: That's what Provost Kerr read to you, sir. And that's how the line goes on.
-veyne: "...will say it again."
-> He reads it a second time. He has never in his life been wrong about a number.
+emeric: That's what Provost Kerr read to you, sir. She stopped in the middle of the line. And that's how it goes on.
+veyne: "And made whole, it will say it again."
+emeric: The first king's last words, to everybody who has sworn. If you mend the First Banner, they sit down and die, just as his army did.
+> The regent reads the line a second time. He has never in his life been wrong about a number.
 veyne(shock): All of them. Whole or torn. Whatever I do, it is... all of them.
-veyne(sad): Forty thousand, two hundred and eleven. I had it down as the *smaller* one.
+veyne(sad): Forty thousand, two hundred and eleven. I had it down as the *smaller* number.
 left osric
 right veyne
 osric: Uncle Aldous? I brought the lamp.
@@ -463,8 +466,8 @@ left tamsin
 right veyne
 tamsin: How long can you hold on? If somebody sits here with you?
 veyne: Why?
-tamsin: Because they're standing in line out there, with names. We called hundreds of them yesterday.
-tamsin: We only need time. You don't have to do anything. Just breathe.
+tamsin: Because people are standing in line out there who know the Sworn by name. We called back hundreds of them yesterday.
+tamsin: As long as you live, they live. We only need time. You don't have to do anything. Just breathe.
 tamsin: I'll sit with you. Now I will.
 > She pulls up a stool. It is much too low, and it wobbles. He looks at her for a while, as if she had told him a number that he didn't know.
 veyne: ...Until the morning, perhaps. If somebody reads to me. I've always done all the reading.
@@ -479,11 +482,11 @@ right tamsin
 roake: He's trying to give me an order.
 tamsin: He's telling you that you don't have to do it any more!
 roake: I can't hear it. I'm sorry. I'd rather not hear it.
-> There is something over his arm. It looks like an old blanket. It is very large, and very gray.
+> Something is hanging over his arm. It looks like an old blanket, very large and very gray. It is the First Banner.
 roake(sad): You're all so tired. Look at you. It will be so quiet.
 tamsin(shock): Sir Anselm, *don't*...
-> He doesn't tear anything out of her hand. He only lays the First Banner over the top of the pole, as gently as if it were a child asleep.
-> The threads find each other by themselves.
+> He doesn't tear anything out of her hand. He only lays the First Banner over the top of her pole, as gently as if it were a child asleep.
+> The strip touches the cloth that it was cut from, and the threads find each other by themselves.
 black
 > And in the whole country, in a voice that nobody alive has ever heard, somebody says: "Stay with me."
 `,
@@ -492,24 +495,25 @@ black
 black
 song none
 > It isn't loud. It's the voice of an old man who has been alone for a very long time.
+> But everybody who has sworn can hear it, and they all sit down.
 > At the coast a watchman sits down beside his lamp. On the bridges, forty people sit down in the middle of a step.
 > In the hall of the palace a hundred guards do.
 bg sitting snowcity morning
-> The square in front of the palace. They had run outside, to get away from it. It was a good idea, and it made no difference at all.
+> The square in front of the palace. The company had run outside, to get away from the banner. It was a good idea, and it made no difference at all.
 > Now it is getting light, and nobody has moved.
 left tamsin
-> They are standing in the snow, all of them, wherever they were. They look straight ahead, and there is tin in their eyes.
+> Everybody with a ribbon on Tamsin's banner is standing still in the snow. They look straight ahead, and there is tin in their eyes.
 > Nobody has even had time to be afraid.
 tamsin(shock): Edda?
 right edda
 > Edda has one hand on her braid. She must have been about to say something.
 tamsin(sad): Edda, please. *Please*. I didn't say it. It wasn't me!
-> The gray cloth lies over the whole square. It hangs from her pole, and it is so heavy that she can't lift it any more.
+> The First Banner lies over the whole square. It has grown together with hers, and it is so heavy that she can't lift the pole any more.
 left rhosyn
 right tamsin
-rhosyn(sad): It didn't take me. Mabyn has my ribbon. I gave it to her on the bridge, and I never asked for a new one.
+rhosyn(sad): The banner didn't take me. I have no ribbon on it. I gave mine to Mabyn on the bridge, and I never tied on a new one.
 left osric
-osric: I haven't got one, either. I wanted to ask you, and then there wasn't time.
+osric: I haven't got a ribbon there, either. I wanted to ask you, and then there wasn't time.
 if isaura
 left isaura
 isaura: Nor have I. Nobody offered me one. I find that I'm grateful for it now.
@@ -519,7 +523,7 @@ left maud
 right tamsin
 maud: Four hundred and six. Four hundred and seven... You mustn't stop when somebody talks to you, or you have to start again. Four hundred and eight.
 tamsin: You were set free. Yesterday, on the bridge. It can't touch you.
-maud: It can't touch any of us who were fetched yesterday. They're all over the city, putting blankets on people. They've been told what it's like.
+maud: It can't touch any of us who were called back yesterday. We're all over the city, putting blankets on people. We know what it's like.
 maud(sad): I sat in a line for five months, my lady. I heard every single word that anybody said to me. So don't you stand there and be quiet. *Talk* to them!
 if rhosyn&nadira
 left rhosyn
@@ -538,11 +542,11 @@ lucan(shock): ...Your Majesty...
 fi
 left tamsin
 right osric
-tamsin(shock): They can hear us. It lets go, for a moment! Why does it let go?
-osric: Because they've got a ribbon there, and it's their own. I've looked at all of them. They're tied with a bow. You can untie a bow.
+tamsin(shock): They can hear us. The banner lets go of them for a moment! Why does it let go?
+osric: Because they tied their ribbons on themselves. I've looked at all of them. They're tied with a bow. You can untie a bow.
 `,
   c25b: `
-tamsin: Call them! By their names! It wakes them, and while they're awake they have to undo it *themselves!*
+tamsin: Call them by their names! That wakes them for a moment, and in that moment they have to untie their ribbons *themselves!*
 osric: I know all of them. I asked.
 > At the edge of the square somebody is coming who isn't standing still. There are several. They wear Lord Maule's colors.
 > They came to take the king, and nobody has told them that their lord has gone home. They are looking at the boy.
@@ -551,8 +555,8 @@ osric: I know all of them. I asked.
 song home
 left nadira
 right tamsin
-nadira(shock): Don't talk. I have about one breath. Where is it, where... *there*.
-> She has cold fingers, and it is a merchant's knot. She undoes it with her teeth.
+nadira(shock): Don't talk. I have about one breath. Where is my page, where... *there*.
+> She has cold fingers, and she tied that page on with a merchant's knot. She undoes it with her teeth.
 nadira: Last page. "Either side may leave after breakfast." It is after breakfast.
 > And the tin is gone, and doesn't come back.
 nadira: Well, there you are. I've been telling people for *years* that they ought to read what they tie themselves to. Who's next?
@@ -585,20 +589,20 @@ bg sitting snowcity snow
 song none
 > They stand in a circle around the pole, all of them, and stamp their feet. Nobody is bound to anything.
 if hurt:garrick|hurt:linnet|hurt:finch|hurt:lucan|hurt:emeric|hurt:rhosyn|hurt:perpetua|hurt:ambrose
-> They have been to those as well who were hurt and lay in the houses around the square, and have called them, too.
+> They have also gone to their friends who lay hurt in the houses around the square, and have called them, too.
 fi
-> All over the square the others sit in the snow, and wait.
+> All over the square the Sworn sit in the snow, and wait.
 left maud
 right emeric
-maud: How long can they stay like that? You're the one with the paper.
-emeric(sad): His first army sat for nine days. Then it was over.
+maud: How long can the Sworn stay like that? You're the one with the paper.
+emeric(sad): The first king's army sat for nine days. Then it was over.
 maud: Then don't stand around.
 left emeric
 right tamsin
-emeric: It's whole now. It has said what it had to say, and it doesn't know anything else. And there isn't one ribbon left on the strip.
+emeric: The First Banner is whole now. It has given its one command, and it doesn't know another. And there isn't one ribbon left on the strip.
 tamsin: "Put the loose end back, with nobody's ribbon on it."
-emeric(shock): It's *done*, Tamsin! That's everything she asked for! We never wanted to, and it's done!
-tamsin: Not everything. It's got four corners.
+emeric(shock): It's *done*, Tamsin! That's just what Hale asked for! We never wanted to do it, and it's done!
+tamsin: Not everything. Four people have to hold the corners, and somebody has to pull the thread.
 left veyne
 right osric
 > They have carried the regent's chair out onto the steps. He is still breathing. A lamp stands beside him, and somebody has put the blanket back.
@@ -609,19 +613,20 @@ veyne: ...No, Osric. I think that they need you down there. I'll listen.
   c26a: `
 bg $ snowcity snow
 song none
-> It covers the whole square now, from one side to the other. It is gray, and it is moving a little, like something that is asleep.
+> The First Banner covers the whole square now, from one side to the other. It is moving a little, like something that is asleep.
 > In the middle of it one thread is standing up. It is blue.
 left tamsin
 right edda
-tamsin: That's the end. That's where Hale cut it. Somebody has to pull that, while four people hold the corners.
-tamsin: Four people who aren't bound by anything, and come all the same. So I can't ask you. I mean, I *can't*. It doesn't count if I...
+tamsin: That's the loose end, where Hale cut the strip out. I have to pull that thread, while four people hold the corners.
+tamsin: Then the banner comes undone, and all the Sworn are free.
+tamsin: But it takes people who aren't bound by anything, and come all the same. So I can't ask you. I mean, I *can't*. It doesn't count if I...
 > She stops. She leans the bare pole against the wall of a bakery.
 tamsin: You're free. All of you. You've been fighting since June, and you haven't got a ribbon anywhere. Nobody could say one word if you went home.
 tamsin(sad): I'd understand it. I just wanted to say that. Out loud.
 > She turns around, so that nobody has to look at her. She looks at the cloth. Then she steps on it, all by herself.
 > No. There are footsteps beside her, quite small ones.
 left osric
-osric: I'm coming too. He's my great-great-great-grandfather. There are a lot more greats, but I can't say them all.
+osric: I'm coming too. The first king is my great-great-great-grandfather. There are a lot more greats, but I can't say them all.
 > The cloth begins to move. Threads stand up out of it, and they have arms, and helmets. They remember being an army.
 tamsin(shock): Oh, that's just *unfair*.
 osric: They look sad.
@@ -644,12 +649,13 @@ tamsin: Take the corners! ...I mean...
 edda: We *know* what you mean!
 `,
   c26b: `
-> There are voices at the four corners. One of them is Tamsin's own.
+> The First Banner has no more orders to give. But it remembers old ones, and it says one of them at each of its four corners.
+> One of the voices is Tamsin's own.
 `,
   c26k1: `
 if garrick|perpetua
 left garrick|perpetua
-> On this corner it is a woman's voice. It is hoarse, and very frightened. "Stand!" it says. "Stand! *Stand!*" The whole square can hear it.
+> On this corner it is the voice of Tamsin's mother. It is hoarse, and very frightened. "Stand!" it says. "Stand! *Stand!*" The whole square can hear it.
 if garrick
 garrick: I am standing, my lady. I've stood here for twelve years.
 garrick: I only want to tell you that two thousand people ran across your field this fall. It was the best thing that I ever saw.
@@ -658,7 +664,7 @@ else
 perpetua: I know, Rosamund. You told me. I've never said a word about it, and I won't now. ...It's all right, girl. You may sit down.
 fi
 else
-> On this corner it is a woman's voice. "Stand!" it says. "Stand! *Stand!*" And somebody stands there, because they want to.
+> On this corner it is the voice of Tamsin's mother. "Stand!" it says. "Stand! *Stand!*" And somebody stands there, because they want to.
 fi
 `,
   c26k2: `
@@ -682,7 +688,7 @@ fi
 fi
 `,
   c26k3: `
-> On this corner somebody is speaking very politely. He sounds tired. "Swear," he says. "Please. It's the smaller number."
+> On this corner it is the regent's voice. He is very polite, and he sounds tired. "Swear," he says. "Please. It's the smaller number."
 if tolly
 left tolly
 tolly: I did. I put my hand on it, and you said thank you. You looked me in the face. You were the only one who did.
@@ -699,7 +705,7 @@ maud: No, thank you. Not this time.
 fi
 `,
   c26k4: `
-> On this corner nobody is shouting. An old man is lying there, somewhere under all that gray, and he is talking very quietly. "Stay with me."
+> On this corner nobody is shouting. It is the voice of the first king, and he is talking very quietly. "Stay with me."
 left osric
 osric: I know. It's bad at night.
 osric: I always thought they'd go away if I went to sleep. And then in the morning they were still there. Mostly.
@@ -717,14 +723,14 @@ song none
 left tamsin
 > Tamsin kneels down in the middle of the cloth. The blue thread is as thin as a hair. She winds it around her hand.
 right osric
-osric: Can I tell him?
+osric: Can I say something to the first king?
 tamsin: Yes. You do that.
 > The boy puts his hand flat on the gray cloth.
 osric: You can let go now. They stayed a really long time.
 > She pulls.
 black
 song home
-> It doesn't tear. It runs.
+> The First Banner doesn't tear. It runs.
 > Row after row comes undone, from one end of the square to the other, faster than anybody can look, and there is wool in the air like snow.
 > And somewhere in the middle of it, somebody very old lets out his breath.
 bg : snowcity snowdusk
@@ -734,7 +740,7 @@ bg : snowcity snowdusk
 left roake
 right maud
 > Sir Anselm Roake sits in the snow. Nobody is guarding him.
-roake(sad): I'm awake. ...It's all still there.
+roake(sad): I'm awake. ...And the war is all still there, in my head.
 maud: Yes. It is. Come on, up with you. You can't sit there. There's soup, and I need somebody who can carry a pot.
 black
 bg i palace morning
@@ -785,7 +791,7 @@ black
 bg : snow gold
 song home
 > They ride south in a thaw. The banneret of Larkmoor carries a bare pole across her saddle, and her collar is crooked.
-> On the first evening, when she wants to lean it against a tree, there is something tied to it. It is green, and it has a small stain on it.
+> On the first evening, when she wants to lean it against a tree, there is a ribbon tied to it. It is green, and it has a small stain on it.
 left tamsin
 right edda
 tamsin: You've put it back.
@@ -847,7 +853,7 @@ emeric(shock): That's her writing. That's the same hand as on the wall. That's *
 left tamsin
 right emeric
 tamsin: What does it say?
-emeric: "I have tied the piece to a pole and made a law about it. They think it's about loyalty. I had nobody left to help me, that's all."
+emeric: "I have tied the strip to a pole, and made the law of the ribbons. They think it's about loyalty. I had nobody left to help me, that's all."
 emeric: "Somebody will carry it one day whom everybody can leave. I hope they are good company. I was not. I was always right."
 > Tamsin reads the last line twice. Then she folds the sheet, along the old line, and gives it back to him.
 tamsin: Put it back beside the dumplings. That's where she wanted it.

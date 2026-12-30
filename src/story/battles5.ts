@@ -821,7 +821,7 @@ const c25: Def = {
         ['h', 12, 19],
       ],
       crowd: [['a', 5, 19]],
-      note: 'More of them come up from the bridges. Nobody has told them that the war is over.',
+      note: "More of Lord Maule's men come up from the bridges. Nobody has told them that the war is over.",
     },
     {
       turn: 4,
@@ -994,7 +994,7 @@ const c26: Def = {
         ['p', 0, 8],
         ['p', 17, 8],
       ],
-      note: 'The hem of the cloth moves, and more of them stand up out of it.',
+      note: 'The hem of the First Banner moves, and more of its old soldiers stand up out of it.',
     },
     {
       turn: 5,
@@ -1038,9 +1038,9 @@ const c26: Def = {
   ],
   goal: { kind: 'corners', x: 8, y: 9 },
   goalText: 'Hold all four corners at once, then pull',
-  how: "Somebody of yours has to stand on each of the four gold corners at the same time. Then Tamsin pulls the loose end in the middle. At each corner stands a word that somebody once said, and it gets up again two turns after it was beaten, unless one of yours holds the corner. As long as it stands, it is a danger within two tiles. Stand (southwest): whoever begins the turn there can't leave the tile. Stop (southeast): whoever comes near has only one step left. Swear (northwest): whoever is alone there when your turn ends is hurt. Stay (northeast): it heals the other three. Some of yours have an answer to one of them, and it does nothing to them. On the third turn the rest of the company arrives.",
+  how: "Somebody of yours has to stand on each of the four gold corners at the same time. Then Tamsin pulls the loose end in the middle, and the First Banner comes undone. At each corner stands a word that somebody once said, and it gets up again two turns after it was beaten, unless one of yours holds the corner. As long as it stands, it is a danger within two tiles. Stand (southwest): whoever begins the turn there can't leave the tile. Stop (southeast): whoever comes near has only one step left. Swear (northwest): whoever is alone there when your turn ends is hurt. Stay (northeast): it heals the other three. Some of yours have an answer to one of them, and it does nothing to them. On the third turn the rest of the company arrives.",
   lose: 'Lost if Tamsin falls, or if Osric does.',
-  lostText: 'The cloth is quite calm again. It lies over the square like a good blanket, and it is very easy to lie down under it.',
+  lostText: 'The First Banner is quite calm again. It lies over the square like a good blanket, and it is very easy to lie down under it.',
   mood: 'snow',
   song: 'last',
   before: 'c26a',
@@ -1180,7 +1180,7 @@ const s15: Def = {
         ['s', 15, 11],
       ],
       crowd: [['m', 1, 13]],
-      note: 'More of them have come in through the windows, with empty sacks.',
+      note: 'More of the thieves have come in through the windows, with empty sacks.',
     },
     {
       turn: 5,
