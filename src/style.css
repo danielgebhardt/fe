@@ -698,7 +698,7 @@ b.max {
   .wide .forecast .notes:has(.warn + .warn) {
     position: absolute;
     right: calc(100% + 6px);
-    bottom: -62px; /* (beside the buttons, not over whoever fights) */
+    bottom: -53px; /* (beside the buttons, not over whoever fights) */
     width: calc(100vw - 366px - var(--sl) - var(--sr));
     padding: 6px 9px 1px;
     background: #1b1836ee;
@@ -714,7 +714,7 @@ b.max {
   .wide .forecast .notes:has(.warn) {
     position: absolute;
     right: calc(100% + 6px);
-    bottom: -62px; /* (beside the buttons, not over whoever fights) */
+    bottom: -53px; /* (beside the buttons, not over whoever fights) */
     width: calc(100vw - 366px - var(--sl) - var(--sr));
     padding: 6px 9px 1px;
     background: #1b1836ee;

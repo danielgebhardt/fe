@@ -133,6 +133,7 @@ for (const [width, height] of [
         d = { ...S.hero('hob'), side: 'enemy', name: 'Somebody Longname', x: a.x, y: a.y - 1, ...(guarded && { guarded }), ...(notches && { notches: [{ at: 0.67, does: 'guard' }] }) };
       Object.assign(a.stats, { pow, spd: 40, skl: 1 }); Object.assign(d.stats, { hp: 30, def: 2, spd: 0 }); d.hp = 30; a.items = [{ id: 'ironsword', uses }]; if (theirs) { d.items = [{ id: 'ironsword', uses: 1 }]; Object.assign(d, { cls: 'duelist', wexp: { sword: 251 } }); }
       dock.replaceChildren(forecastCard(b, a, d, R.forecast(b, a, a.items[0], d)), keys);
+      await new Promise((r) => setTimeout(r, 400)); // (the card slides in)
       out.push([...dock.querySelectorAll('.warn')].map((q) => { const r = q.getBoundingClientRect(); return [q.textContent, r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight]; }));
     }
     return out;
