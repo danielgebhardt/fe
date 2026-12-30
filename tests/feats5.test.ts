@@ -308,6 +308,7 @@ describe('a goal with a last turn', () => {
     expect(full).toBeGreaterThan(5);
     put(by, 7, 9);
     expect(shielded(b, v)).toBe(true);
+    expect(shielded(b, { ...by })).toBe(false); // (nobody is a shield to themselves, also when it is asked of a copy)
     expect(forecast(b, t, w, v).a.dmg).toBe(Math.ceil(full / 2));
     by.hp = 0;
     expect(forecast(b, t, w, v).a.dmg).toBe(full);
