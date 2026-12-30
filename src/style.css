@@ -1395,12 +1395,12 @@ b.max {
 }
 .wares {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 5px;
 }
 .ware {
   display: grid;
-  grid-template-columns: 27px 1fr;
+  grid-template-columns: 27px minmax(0, 1fr);
   gap: 0 7px;
   padding: 5px 8px 6px;
   min-height: 46px;
@@ -1416,6 +1416,8 @@ b.max {
 }
 .ware small {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0 4px;
   justify-content: space-between;
   font-size: 14px;
 }
@@ -2289,7 +2291,7 @@ b.max {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(139px + var(--sb));
+  bottom: calc(142px + var(--sb));
   height: 0;
 }
 .stage .who {
@@ -2344,7 +2346,8 @@ b.max {
   left: calc(8px + var(--sl));
   right: calc(8px + var(--sr));
   bottom: calc(8px + var(--sb));
-  height: 132px;
+  /* four lines; a longer text on a narrow phone makes it grow upward */
+  min-height: 135px;
   z-index: 5;
   color: #34202c;
   border: 1px solid #1a1020;
@@ -2432,7 +2435,7 @@ b.max {
   left: 50%;
   right: auto;
   translate: -50% 0;
-  height: 116px;
+  min-height: 116px;
   padding: 22px 34px 12px;
 }
 .wide .stage .cast {
@@ -3124,8 +3127,66 @@ button.goal {
     margin-bottom: 2px;
   }
 }
+/* the lowest screens: two whole lines of what is said about a thing, and only the edge of the second one fades */
+@media (max-height: 350px) and (orientation: landscape) {
+  .wide .supplies.counter > .foot > .held:has(+ h3, + .news) {
+    max-height: 73px;
+    padding: 1px 9px;
+  }
+  /* (a long name takes two low lines beside its picture, and none of the room below) */
+  .wide .supplies.counter > .foot > .held:has(+ h3, + .news) > .line {
+    flex-wrap: nowrap;
+  }
+  .wide .supplies.counter > .foot > .held:has(+ h3, + .news) > .line b {
+    min-width: 0;
+    line-height: 0.95;
+    white-space: normal;
+  }
+  .wide .supplies.counter > .foot > .held:has(+ h3, + .news) > .line small {
+    white-space: nowrap;
+  }
+  /* the face stands beside what would change, which makes room for those words */
+  .wide .buyer {
+    position: relative;
+    min-height: 66px;
+  }
+  .wide .buyer:has(small + small) {
+    min-height: 81px;
+  }
+  .wide .buyer .mug,
+  .wide .many .buyer .mug {
+    position: absolute;
+    left: 3px;
+    top: 20px;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+  }
+  .wide .buyer > :not(.mug, b, small) {
+    margin-left: 30px;
+  }
+  .wide .buyer small + small {
+    margin-top: 0;
+  }
+  .wide .supplies.counter > .foot > .held:has(+ h3, + .news) > .fades.below {
+    mask-image: linear-gradient(#000 calc(100% - 8px), #0006);
+  }
+  .wide .supplies.counter > .foot > .held:has(+ h3, + .news) > .fades.above {
+    mask-image: linear-gradient(#0006, #000 8px);
+  }
+  .wide .supplies.counter > .foot > .held:has(+ h3, + .news) > .fades.above.below {
+    mask-image: linear-gradient(#0006, #000 8px, #000 calc(100% - 8px), #0006);
+  }
+}
 /* a small phone held sideways: only half of it is the list, so the things stand below the name here as well */
 @media (max-width: 720px) and (orientation: landscape) {
+  .wide .ware {
+    grid-template-columns: 24px minmax(0, 1fr);
+    column-gap: 5px;
+    padding-inline: 5px;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
   .wide .held .line {
     flex-wrap: wrap;
     gap: 0 8px;
