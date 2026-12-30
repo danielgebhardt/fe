@@ -431,11 +431,8 @@ export function start(
   for (const bank of d.split === undefined ? [() => true] : [(y: number) => y < d.split!, (y: number) => y >= d.split!]) {
     const who = own.filter((u) => bank(u.y));
     shelter(b, who);
-    spareThem(
-      b,
-      who,
-      standing(b).filter(([x, y]) => bank(y) && !unitAt(b, x, y)),
-    );
+    // (where the company stands around somebody who must not fall, a free tile leaves a gap in the ring, and the battle is lost by it)
+    spareThem(b, who, d.life ? [] : standing(b).filter(([x, y]) => bank(y) && !unitAt(b, x, y)));
   }
   return b;
 }
@@ -524,7 +521,7 @@ function shelter(b: Battle, who: Unit[]) {
 }
 /**
  * The toughest is not always the one who stands it best (an arrow at a rider of the air, a spell at a knight): nobody stays where they could fall before they have moved, as long as somebody else could stand there or a tile of the company's is still free (`empty`).
- * Whoever is safe keeps their tile, unless it is needed and there is another one for them. Changing places comes first where both would do: whoever goes to a free tile leaves a gap in front, and where the company has to stand around somebody that can lose the battle.
+ * Whoever is safe keeps their tile, unless it is needed and there is another one for them. Changing places comes first where both would do: whoever goes to a free tile leaves a gap in front.
  */
 export function spareThem(b: Battle, who: Unit[], empty: [number, number][]) {
   const spots = [...who.map((u): [number, number] => [u.x, u.y]), ...empty],
@@ -541,31 +538,29 @@ export function spareThem(b: Battle, who: Unit[], empty: [number, number][]) {
     };
   let best = stand(who.map((_, i) => i));
   // one change after the other: whatever looks better is tried, the best first. Where a foe gets to also goes by who stands where, so it is only kept if it really is better
-  // (first only among themselves: the free tile that helps at once would keep them from two changes that help as well and leave no gap)
-  for (const tiles of new Set([who.length, spots.length]))
-    for (let round = 0; round < who.length && best.all; round++) {
-      const { at, reach, all } = best,
-        harm = (i: number, t: number) => wrong(peril(b, reach, who[i]!, ...spots[t]!).n, who[i]!),
-        steps: { at: number[]; n: number }[] = [];
-      for (const i of who.keys()) {
-        const now = harm(i, at[i]!);
-        if (!now) continue;
-        for (let t = 0; t < tiles; t++) {
-          const j = at.indexOf(t);
-          if (j === i) continue;
-          const n = j < 0 ? harm(i, t) - now : harm(i, t) + harm(j, at[i]!) - now - harm(j, t);
-          if (n < 0) steps.push({ at: at.map((q, k) => (k === i ? t : k === j ? at[i]! : q)), n });
-        }
+  for (let round = 0; round < who.length && best.all; round++) {
+    const { at, reach, all } = best,
+      harm = (i: number, t: number) => wrong(peril(b, reach, who[i]!, ...spots[t]!).n, who[i]!),
+      steps: { at: number[]; n: number }[] = [];
+    for (const i of who.keys()) {
+      const now = harm(i, at[i]!);
+      if (!now) continue;
+      for (const t of spots.keys()) {
+        const j = at.indexOf(t);
+        if (j === i) continue;
+        const n = j < 0 ? harm(i, t) + (t < who.length ? 0 : 0.01) - now : harm(i, t) + harm(j, at[i]!) - now - harm(j, t);
+        if (n < 0) steps.push({ at: at.map((q, k) => (k === i ? t : k === j ? at[i]! : q)), n });
       }
-      for (const s of steps.sort((p, q) => p.n - q.n)) {
-        const next = stand(s.at);
-        if (next.all < all) {
-          best = next;
-          break;
-        }
-      }
-      if (best.all === all) break;
     }
+    for (const s of steps.sort((p, q) => p.n - q.n)) {
+      const next = stand(s.at);
+      if (next.all < all) {
+        best = next;
+        break;
+      }
+    }
+    if (best.all === all) break;
+  }
   put(best.at);
 }
 const follows = (b: Battle, w: Wave) => `sprung:next${BATTLES[b.id]!.waves!.indexOf(w)}`;
