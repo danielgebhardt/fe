@@ -113,6 +113,8 @@ for (const [what, there] of [
 }
 // whatever is said about a blow stands on the screen, also when there is much of it and the phone is held sideways
 for (const [width, height] of [
+  [932, 430],
+  [844, 390],
   [740, 340],
   [667, 375],
   [568, 320],
@@ -126,17 +128,18 @@ for (const [width, height] of [
     await Promise.all([...document.fonts].map((q) => q.load()));
     const [{ forecastCard }, R, S, { button, el }] = await Promise.all(['/src/ui/cards.ts', '/src/rules/battle.ts', '/src/rules/setup.ts', '/src/ui/dom.ts'].map((q) => import(q)));
     const keys = el('div', 'keys', button('Back', () => {}), button('Next', () => {}), button('Attack', () => {}, { class: 'main go red' })), dock = document.querySelector('.dock'), out = [];
-    for (const [pow, uses, notches] of [[40, 9, true], [40, 1, true], [8, 1, false]]) {
+    for (const [pow, uses, notches, guarded, theirs] of [[40, 9, true, false], [40, 9, true, true], [40, 1, true, true], [8, 1, false, true], [8, 1, false, true, 1]]) {
       const b = S.start('c18', { units: [S.hero('tamsin')], convoy: [], gold: 0, bonds: {}, ranks: {}, casual: true }, null, 1), a = S.hero('tamsin'),
-        d = { ...S.hero('hob'), side: 'enemy', name: 'Somebody Longname', x: a.x, y: a.y - 1, guarded: true, ...(notches && { notches: [{ at: 0.67, does: 'guard' }] }) };
-      Object.assign(a.stats, { pow, spd: 40, skl: 1 }); Object.assign(d.stats, { hp: 30, def: 2, spd: 0 }); d.hp = 30; a.items = [{ id: 'ironsword', uses }];
+        d = { ...S.hero('hob'), side: 'enemy', name: 'Somebody Longname', x: a.x, y: a.y - 1, ...(guarded && { guarded }), ...(notches && { notches: [{ at: 0.67, does: 'guard' }] }) };
+      Object.assign(a.stats, { pow, spd: 40, skl: 1 }); Object.assign(d.stats, { hp: 30, def: 2, spd: 0 }); d.hp = 30; a.items = [{ id: 'ironsword', uses }]; if (theirs) { d.items = [{ id: 'ironsword', uses: 1 }]; Object.assign(d, { cls: 'duelist', wexp: { sword: 251 } }); }
       dock.replaceChildren(forecastCard(b, a, d, R.forecast(b, a, a.items[0], d)), keys);
       out.push([...dock.querySelectorAll('.warn')].map((q) => { const r = q.getBoundingClientRect(); return [q.textContent, r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight]; }));
     }
     return out;
   })()`)) as [string, boolean][][];
   const all = lines.flat(),
-    fine = all.every((q) => q[1]) && lines[0]!.some((q) => q[0] === 'The fight ends at the notch.') && lines[1]!.length > 1 && lines[2]!.length > 2;
+    fine =
+      all.every((q) => q[1]) && lines[0]!.length === 1 && lines[0]![0]![0] === 'The fight ends at the notch.' && lines[1]!.length > 1 && lines[3]!.length > 2;
   if (!fine) bad++;
   console.log(fine ? 'ok' : 'NO', `${width} x ${height}: what is said about a blow`, fine ? '' : JSON.stringify(lines));
 }

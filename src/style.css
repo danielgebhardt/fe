@@ -690,17 +690,33 @@ b.max {
   color: #ffd98a;
   text-align: center;
 }
-/* a low screen: more than one line about a blow stands beside the card, or the first ones would be above the edge of the screen */
-@media (max-height: 400px) and (orientation: landscape) {
+/* a low screen: what is said about a blow stands in a strip along the foot, left of the card, or its first line would be above the edge of the screen: one line only on the lowest ones, more than one on all of them */
+@media (max-height: 440px) and (orientation: landscape) {
   .wide .forecast {
     position: relative;
   }
   .wide .forecast .notes:has(.warn + .warn) {
     position: absolute;
     right: calc(100% + 6px);
-    bottom: 0;
-    width: 200px;
-    padding: 8px 9px 2px;
+    bottom: -62px; /* (beside the buttons, not over whoever fights) */
+    width: calc(100vw - 366px - var(--sl) - var(--sr));
+    padding: 6px 9px 1px;
+    background: #1b1836ee;
+    border: 1px solid #5a5590;
+    border-radius: 8px;
+    line-height: 1.15;
+  }
+  .wide .forecast .notes .warn + .warn {
+    margin-top: -2px;
+  }
+}
+@media (max-height: 345px) and (orientation: landscape) {
+  .wide .forecast .notes:has(.warn) {
+    position: absolute;
+    right: calc(100% + 6px);
+    bottom: -62px; /* (beside the buttons, not over whoever fights) */
+    width: calc(100vw - 366px - var(--sl) - var(--sr));
+    padding: 6px 9px 1px;
     background: #1b1836ee;
     border: 1px solid #5a5590;
     border-radius: 8px;
