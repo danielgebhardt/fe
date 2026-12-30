@@ -2,9 +2,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { drawable } from '../src/game/fx.ts';
+import { fresh, repair, type Game } from '../src/game/save.ts';
 import { STIR } from '../src/game/stir.ts';
 import { CAST } from '../src/story/cast.ts';
-import { threat } from '../src/rules/ai.ts';
+import { think, threat } from '../src/rules/ai.ts';
 import { begin, byId, dist, fight, forecast, heals, key, terrain, toll, unitAt, cls } from '../src/rules/battle.ts';
 import { bruise, prey } from '../src/rules/feats.ts';
 import { coming, shift } from '../src/rules/ground.ts';
@@ -123,6 +124,68 @@ describe('a notch', () => {
       rudd = c.units.find((u) => u.boss && u.side === 'enemy');
     if (rudd && BATTLES.s9!.logs) expect(rudd.hp - bruise(c, rudd)).toBeGreaterThan(floorOf(rudd));
   });
+  it('is not reached by water or a floor that gives way either', () => {
+    // every battle whose ground changes: the leader stands on each tile that is about to change, one point above the notch
+    let washed = 0;
+    for (const [id, who] of Object.entries(LEADERS))
+      for (const k of Object.keys(who)) {
+        const base = field(id, k);
+        if (!byId(base, k)) continue;
+        for (let t = 0; t < 12; t++) {
+          const next = coming(base);
+          for (const [x, y] of next.slice(0, 6)) {
+            const b = structuredClone(base),
+              d = byId(b, k)!;
+            for (const u of b.units) if (u !== d) u.hp = 0;
+            d.notches = [{ at: 0.5, does: 'back' }];
+            [d.x, d.y, d.hp] = [x, y, floorOf(d) + 1 + Math.ceil(d.stats.hp / 2)];
+            d.hp = Math.ceil(d.stats.hp * 0.5) + 1;
+            const was = d.hp;
+            b.turn++;
+            if (!shift(b).washed.some((q) => q.id === k)) continue;
+            washed++;
+            expect(d.hp, `${id} ${k}`).toBe(was);
+          }
+          base.turn++;
+          shift(base);
+        }
+      }
+    expect(washed).toBeGreaterThan(3);
+  });
+  it("is nothing that somebody of nobody's side takes for a leader who is about to fall", () => {
+    const { b, a, d } = duel([[0.5, 'guard']]),
+      v = b.units.find((u) => u.side === 'enemy' && u !== d)!;
+    for (const u of b.units) if (![a, d, v].includes(u)) u.hp = 0;
+    a.side = 'ally';
+    a.ai = 'hold';
+    Object.assign(a.stats, { pow: 45, skl: 200, spd: 0 });
+    for (const u of [d, v]) {
+      Object.assign(u.stats, { hp: 60, def: 0, spd: 0, lck: 0, pow: 0 });
+      u.items = [];
+    }
+    // (a blow would take all 45 from the leader, but for the notch at 30, and about 25 from the other one)
+    [d.hp, v.hp] = [45, 60];
+    v.stats.def = 25;
+    const [x, y] = ([[0, 1], [1, 0], [-1, 0], [0, -1]] as const) // prettier-ignore
+      .map(([i, j]): [number, number] => [a.x + i, a.y + j])
+      .find(([i, j]) => !(i === d.x && j === d.y) && terrain(b, i, j).cost.foot < 90)!;
+    [v.x, v.y] = [x, y];
+    const goes = () => (think(b, a).act as { target?: string }).target;
+    expect(goes(), 'down to the notch is worth less than a whole blow').toBe(v.id);
+    delete d.notches;
+    expect(goes(), 'somebody who can fall is worth more').toBe(d.id);
+  });
+  it('that a damaged save has got wrong is left out, and the game opens', () => {
+    const g = { ...fresh(1, true) } as unknown as Game,
+      b = field('c13', 'brannoc');
+    for (const bad of ['x', 7, [], [{}], [null], [{ at: 2, does: 'back' }], [{ at: 0.5, does: 'fly' }]]) {
+      const kept = structuredClone({ ...g, battle: b });
+      byId(kept.battle, 'brannoc')!.notches = bad as never;
+      const back = repair(kept, 1)!.battle!;
+      expect(byId(back, 'brannoc')!.notches, JSON.stringify(bad)).toBeUndefined();
+    }
+    expect(byId(repair(structuredClone({ ...g, battle: b }), 1)!.battle!, 'brannoc')!.notches).toEqual([{ at: 0.5, does: 'back' }]);
+  });
   it('stays behind when somebody joins the company', () => {
     const { d } = duel([[0.5, 'back']]);
     d.guarded = true;
@@ -172,6 +235,26 @@ describe('an answer', () => {
       r = fight(b, a, w, d);
     expect(r.stirred?.does).toBe('rally');
     expect(beside()).toBe(was + r.stirred!.moved.length);
+  });
+  it('swap and rally: only by those who can be spared, never another leader, a man at a gate or whoever holds the paper', () => {
+    const busy: [string, (b: Battle, v: Unit) => void][] = [
+      ['a leader', (_, v) => (v.boss = true)],
+      ['a man at a gate', (_, v) => (v.post = true)],
+      ['who holds the paper', (b, v) => (b.paper = { by: v.id, got: [] })],
+    ];
+    for (const does of ['swap', 'rally'] as const) {
+      const alone = (id: string, f?: (b: Battle, v: Unit) => void) => {
+        const { b, a, d, w } = duel([[0.5, does]]),
+          v = byId(b, id)!;
+        // (one of theirs is left, and one who has fallen and was no leader)
+        for (const u of b.units) if (u.side === 'enemy' && u !== d && u !== v) u.hp = 0;
+        f?.(b, v);
+        return fight(b, a, w, d).stirred!.does;
+      };
+      const one = duel([[0.5, does]]).b.units.filter((u) => u.side === 'enemy' && !u.boss && alone(u.id) === does);
+      expect(one.length, 'some who can be spared').toBeGreaterThan(0);
+      for (const v of one) for (const [who, f] of busy) expect(alone(v.id, f), `${does}: ${who}`).toBe('guard');
+    }
   });
   it('a guard is raised where nothing else can be done', () => {
     for (const does of ['back', 'swap', 'rally'] as const) {
@@ -230,6 +313,7 @@ describe('the leaders of the story', () => {
   });
   it('answer without breaking anything, wherever they are struck', () => {
     const came: Record<Answer, number> = { back: 0, swap: 0, rally: 0, guard: 0 },
+      own = new Set<string>(),
       roll = dice(5);
     for (const [id, who] of Object.entries(LEADERS))
       for (const [k, l] of Object.entries(who)) {
@@ -279,6 +363,7 @@ describe('the leaders of the story', () => {
             if (d.iron) break;
             expect(r.stirred?.id, name).toBe(k);
             came[r.stirred!.does]++;
+            if (r.stirred!.does === l[n]![1]) own.add(`${id} ${k} ${n}`);
             for (const v of b.units)
               if (d.hunts && prey(b, v) && v.hp > 0) expect(dist(d, v), `${name}: no nearer to whom they have come for`).toBeGreaterThanOrEqual(far.get(v.id)!);
             const moved = new Set(r.stirred!.moved.map((m) => m.id)),
@@ -302,5 +387,11 @@ describe('the leaders of the story', () => {
         }
       }
     for (const [k, n] of Object.entries(came)) expect(n, `answers of the kind: ${k}`).toBeGreaterThan(20);
+    // (one that never comes would be a guard for ever, whatever the list says)
+    const all = Object.entries(LEADERS).flatMap(([id, who]) => Object.entries(who).flatMap(([k, l]) => l.map((_, n) => `${id} ${k} ${n}`)));
+    expect(
+      all.filter((q) => !own.has(q)),
+      'answers that nobody ever sees',
+    ).toEqual([]);
   }, 60000);
 });

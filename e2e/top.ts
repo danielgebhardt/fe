@@ -111,6 +111,35 @@ for (const [what, there] of [
   if (!there) bad++;
   console.log(there ? 'ok' : 'NO', what, there ? '' : rare);
 }
+// whatever is said about a blow stands on the screen, also when there is much of it and the phone is held sideways
+for (const [width, height] of [
+  [740, 340],
+  [667, 375],
+  [568, 320],
+  [360, 640],
+  [320, 484],
+] as const) {
+  await p.setViewportSize({ width, height });
+  await p.goto(`${HOME}/?map=c18&mid`);
+  await p.waitForFunction('window.__bn?.ready');
+  const lines = (await p.evaluate(`(async () => {
+    await Promise.all([...document.fonts].map((q) => q.load()));
+    const [{ forecastCard }, R, S, { button, el }] = await Promise.all(['/src/ui/cards.ts', '/src/rules/battle.ts', '/src/rules/setup.ts', '/src/ui/dom.ts'].map((q) => import(q)));
+    const keys = el('div', 'keys', button('Back', () => {}), button('Next', () => {}), button('Attack', () => {}, { class: 'main go red' })), dock = document.querySelector('.dock'), out = [];
+    for (const [pow, uses, notches] of [[40, 9, true], [40, 1, true], [8, 1, false]]) {
+      const b = S.start('c18', { units: [S.hero('tamsin')], convoy: [], gold: 0, bonds: {}, ranks: {}, casual: true }, null, 1), a = S.hero('tamsin'),
+        d = { ...S.hero('hob'), side: 'enemy', name: 'Somebody Longname', x: a.x, y: a.y - 1, guarded: true, ...(notches && { notches: [{ at: 0.67, does: 'guard' }] }) };
+      Object.assign(a.stats, { pow, spd: 40, skl: 1 }); Object.assign(d.stats, { hp: 30, def: 2, spd: 0 }); d.hp = 30; a.items = [{ id: 'ironsword', uses }];
+      dock.replaceChildren(forecastCard(b, a, d, R.forecast(b, a, a.items[0], d)), keys);
+      out.push([...dock.querySelectorAll('.warn')].map((q) => { const r = q.getBoundingClientRect(); return [q.textContent, r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight]; }));
+    }
+    return out;
+  })()`)) as [string, boolean][][];
+  const all = lines.flat(),
+    fine = all.every((q) => q[1]) && lines[0]!.some((q) => q[0] === 'The fight ends at the notch.') && lines[1]!.length > 1 && lines[2]!.length > 2;
+  if (!fine) bad++;
+  console.log(fine ? 'ok' : 'NO', `${width} x ${height}: what is said about a blow`, fine ? '' : JSON.stringify(lines));
+}
 // what the foes of all battles are called can be read in the forecast, and the turn stands on one line
 for (const [width, height] of [
   [320, 568],

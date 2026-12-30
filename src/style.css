@@ -690,6 +690,23 @@ b.max {
   color: #ffd98a;
   text-align: center;
 }
+/* a low screen: more than one line about a blow stands beside the card, or the first ones would be above the edge of the screen */
+@media (max-height: 400px) and (orientation: landscape) {
+  .wide .forecast {
+    position: relative;
+  }
+  .wide .forecast .notes:has(.warn + .warn) {
+    position: absolute;
+    right: calc(100% + 6px);
+    bottom: 0;
+    width: 200px;
+    padding: 8px 9px 2px;
+    background: #1b1836ee;
+    border: 1px solid #5a5590;
+    border-radius: 8px;
+    line-height: 1.15;
+  }
+}
 .nums {
   margin-top: 8px;
   border-top: 1px solid #5a5590;

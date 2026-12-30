@@ -57,12 +57,14 @@ function watched(b: Battle, by: Unit): Map<string, number> {
 const fair = (b: Battle, by: Unit, was: Map<string, number>) => [...watched(b, by)].every(([id, n]) => n <= was.get(id)!);
 const at = (u: Unit): [number, number] => [u.x, u.y];
 const free = (b: Battle, u: Unit) => b.units.filter((v) => v.side === 'player' && v.hp > 0 && !v.carriedBy).sort((p, q) => dist(p, u) - dist(q, u));
+/** in a battle where all of them are leaders, one can stand in for another */
+const peers = (b: Battle, u: Unit) => b.units.every((v) => v.side !== u.side || v.boss);
 /** one of theirs who can be spared: no other leader, and nobody who has something of their own to do */
 const spare = (b: Battle, u: Unit, v: Unit) =>
   v !== u &&
   v.side === u.side &&
   v.hp > 0 &&
-  !v.boss &&
+  (!v.boss || peers(b, u)) &&
   !v.carriedBy &&
   !v.carries &&
   !v.iron &&

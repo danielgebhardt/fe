@@ -274,22 +274,28 @@ export function forecastCard(b: Battle, a: Unit, d: Unit, f: Forecast) {
   return el(
     'div',
     'forecast',
-    d.iron ? el('p', 'warn', 'No weapon works on this one.') : null,
-    metBoss(b, a, d)
-      ? el('p', 'warn', `${a.name} has attacked ${d.name} once already. Another attack does nothing.`)
-      : b.rule === 'once' && a.side === 'player' && d.boss
-        ? el('p', 'warn', `${a.name} may attack ${d.name} only this one time.`)
+    el(
+      'div',
+      'notes',
+      d.iron ? el('p', 'warn', 'No weapon works on this one.') : null,
+      metBoss(b, a, d)
+        ? el('p', 'warn', `${a.name} has attacked ${d.name} once already. Another attack does nothing.`)
+        : b.rule === 'once' && a.side === 'player' && d.boss
+          ? el('p', 'warn', `${a.name} may attack ${d.name} only this one time.`)
+          : null,
+      breaks
+        ? el(
+            'p',
+            'warn',
+            f.a.weapon!.uses === 1
+              ? `${item(f.a.weapon!).name}: the next hit breaks it.`
+              : `${item(f.a.weapon!).name}: only ${f.a.weapon!.uses} hits are left.`,
+          )
         : null,
-    breaks
-      ? el(
-          'p',
-          'warn',
-          f.a.weapon!.uses === 1 ? `${item(f.a.weapon!).name}: the next hit breaks it.` : `${item(f.a.weapon!).name}: only ${f.a.weapon!.uses} hits are left.`,
-        )
-      : null,
-    lossD > 0 && floorOf(d) && d.hp - lossD <= floorOf(d) ? el('p', 'warn', 'The fight ends at the notch.') : null,
-    d.guarded ? el('p', 'warn', `${d.name} is on guard: blows do half.`) : null,
-    ...again.map(([k, u, o]) => el('p', 'warn', `${u.name} can strike up to ${tries[k]} times: a miss doesn't wear the ${item(o.weapon!).name} out.`)),
+      lossD > 0 && floorOf(d) && d.hp - lossD <= floorOf(d) ? el('p', 'warn', 'The fight ends at the notch.') : null,
+      d.guarded ? el('p', 'warn', `${d.name} is on guard: blows do half.`) : null,
+      ...again.map(([k, u, o]) => el('p', 'warn', `${u.name} can strike up to ${tries[k]} times: a miss doesn't wear the ${item(o.weapon!).name} out.`)),
+    ),
     el('div', 'sides', side(d, foe, lossD, false), side(a, f.a, lossA, true)),
     ((g) => asks(g, [[g.children[1] as HTMLElement, truly(d, foe, a, f.a)]]))(el('div', 'nums', r('Damage', 'dmg'), r('Hit %', 'hit'), r('Crit %', 'crit'))),
   );

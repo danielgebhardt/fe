@@ -18,7 +18,7 @@ export const LEADERS: Record<string, Record<string, [number, Answer][]>> = {
   s8: { orrin: [] }, // nobody has to fall there but whoever holds the paper
   c14: { first: one('rally'), second: one('swap'), third: one('guard') },
   s9: { rudd: one('guard') },
-  c15: { grool: two('rally', 'guard') },
+  c15: { grool: two('back', 'guard') },
   s10: { crimp: [] }, // lasts long enough behind his winch
   c16: { trent: [] }, // rides off at half his health as it is
   s11: { dorian: [] }, // lasts long enough on his throne
@@ -26,7 +26,7 @@ export const LEADERS: Record<string, Record<string, [number, Answer][]>> = {
   s12: { harbottle: [] }, // a tale, played by other people
   c18: { alban: one('guard') },
   s13: { stroud: one('back') },
-  c20: { fennimore: [], trent: two('rally', 'guard') }, // the houses burn while the first of them holds the bridge: with a notch as well there isn't enough time
+  c20: { fennimore: [], trent: one('rally') }, // the villages burn: more notches than one between the two of them, and there isn't enough time
   s14: { goose: [] }, // is somewhere else every turn
   c21: { pask: two('swap', 'guard') },
   s15: { vane: one('swap') },
