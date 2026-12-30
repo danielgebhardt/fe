@@ -4,6 +4,7 @@ import { CAST } from '../story/cast.ts';
 import { byId, depart, dist, fell, key, setLetter, terrain, unitAt, cls, OUT, inside, canRescue, rescue, drop } from './battle.ts';
 import { cornersOf, holder, spread } from './corners.ts';
 import { canCall, canName, found, rouse } from './names.ts';
+import { scratch } from './notches.ts';
 import type { Battle, Unit } from './types.ts';
 
 // ------------------------------------------------------------------ bells
@@ -301,7 +302,7 @@ export const piles = (b: Battle, x: number, y: number): [number, number][] =>
         .filter(([i, j]) => b.rows[j]?.[i] === '&')
     : [];
 /** how much each of them loses: nobody dies of it who is in the company */
-export const bruise = (b: Battle, u: Unit) => Math.min(BATTLES[b.id]?.logs?.hurt ?? 0, u.side === 'enemy' ? u.hp : u.hp - 1);
+export const bruise = (b: Battle, u: Unit) => scratch(u, Math.min(BATTLES[b.id]?.logs?.hurt ?? 0, u.side === 'enemy' ? u.hp : u.hp - 1));
 export function release(b: Battle, x: number, y: number): Roll & { hurt: number[] } {
   const r = rolls(b, x, y),
     hurt = r.hits.map((u) => bruise(b, u));

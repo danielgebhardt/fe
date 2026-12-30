@@ -58,6 +58,10 @@ export function due(b: Battle): string[] {
   if (b.told?.length) say(true, 'orders');
   else say(payday(b).size, 'pays');
   say(first && b.units.some((u) => u.clever && u.side === 'enemy'), 'clever');
+  say(
+    b.units.some((u) => u.notches && u.hp > 0),
+    'notch',
+  );
   say(b.turn === 2 && d.works && !d.works.only, d.split === undefined ? 'levers' : 'gates');
   say(
     ours.some((u) => R.cls(u).plays),

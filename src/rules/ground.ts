@@ -4,6 +4,7 @@ import { byId, cls, dist, fell, inside, key, reach, roll, setLetter, terrain, un
 import { boatsNext, drift } from './feats.ts';
 import { snuffed } from './names.ts';
 import { aboard } from './setup.ts';
+import { scratch } from './notches.ts';
 import type { Battle, Unit } from './types.ts';
 
 /** `rows` is the map in its other state, which begins on turn `first`, lasts `stay[1]` turns, and then the first state comes back for `stay[0]` */
@@ -178,7 +179,7 @@ function become(b: Battle, list: [number, number, string][]): Washed {
       }
       const at = dry(b, u);
       if (!at) continue;
-      const n = Math.min(HURT, u.hp - 1);
+      const n = scratch(u, Math.min(HURT, u.hp - 1));
       u.hp -= n;
       [u.x, u.y] = at;
       if (u.carries) {

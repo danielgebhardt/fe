@@ -46,6 +46,8 @@ import { clearArenas, duel } from './duel.ts';
 import { DZ } from '../gfx/stage.ts';
 import { Fx } from './fx.ts';
 import { due, noticed, notices } from './due.ts';
+import { marks, type Stirred } from '../rules/notches.ts';
+import { STIR } from './stir.ts';
 import { talk } from './talk.ts';
 import { promised } from '../story/route.ts';
 import { voice } from '../story/people.ts';
@@ -240,6 +242,13 @@ export class Fight implements Scene {
         c.fillRect(x0, y0, f, h);
         c.fillStyle = 'rgba(255,255,255,.55)';
         c.fillRect(x0, y0, f, z);
+        for (const n of marks(u)) {
+          const at = x0 + Math.round((n / u.stats.hp) * 20) * z;
+          c.fillStyle = 'rgba(14,10,24,.92)';
+          c.fillRect(at - z, y0 - z, 3 * z, h + 2 * z);
+          c.fillStyle = '#fff6d8';
+          c.fillRect(at, y0 - z, z, h + 2 * z);
+        }
       }
       const top = Y - Math.round(HEIGHT * 32 * 0.86) * z - (p.flies ? 12 * z : 0);
       const badge = (bg: string, fg: string, art: string[], dx = 0, dy = 0) => {
@@ -314,7 +323,8 @@ export class Fight implements Scene {
       if (u.held) badge('#3a3448', '#f0dcff', ['.........', '.##...##.', '.#.#.#.#.', '.##.#.##.', '...#.#...', '..#...#..', '.........'], 0, -9);
       else if (this.b.phase === 'player' && chill(this.b, u))
         badge('#1b3050', '#d8f2ff', ['.......', '.#.#.#.', '..###..', '.#####.', '..###..', '.#.#.#.', '.......'], 0, -9 - T);
-      if (R.shielded(this.b, u)) badge('#33201c', '#e8c9a0', ['.....', '.###.', '.###.', '..#..', '.....'], -9, 10);
+      if (u.guarded) badge('#14304a', '#fff2d8', ['.......', '.#####.', '.##.##.', '.#...#.', '.##.##.', '..###..', '...#...', '.......'], -10, 6);
+      else if (R.shielded(this.b, u)) badge('#33201c', '#e8c9a0', ['.....', '.###.', '.###.', '..#..', '.....'], -9, 10);
       // a bow over the two ends of a thread
       if (tied.has(u.id) && !this.talkTo.has(u.id))
         badge('#5a1c34', tied.get(u.id)!, ['.........', '.##...##.', '.#.#.#.#.', '.##.#.##.', '...###...', '..#...#..', '.........'], 0, -9);
@@ -917,7 +927,7 @@ export class Fight implements Scene {
   private async encore(u: Unit) {
     u.spent = 0;
     if (this.hides(u)) return true;
-    this.fx.number(this.at(u), 'Again!', 'exp');
+    this.fx.number(this.at(u), 'AGAIN!', 'exp');
     sfx('gold');
     await this.app.wait(0.35 / settings.speed);
     return true;
@@ -1057,7 +1067,7 @@ export class Fight implements Scene {
       this.away = true;
       this.bar.classList.add('gone');
       this.dock.classList.add('gone');
-      await duel(this.app, this, { a: A, d: D, f, odds, ground: [R.letter(b, a.x, a.y), R.letter(b, d.x, d.y)] });
+      await duel(this.app, this, { a: A, d: D, f, odds, ground: [R.letter(b, A.x, A.y), R.letter(b, D.x, D.y)] });
       this.away = false;
       this.bar.classList.remove('gone');
       this.dock.classList.remove('gone');
@@ -1084,6 +1094,7 @@ export class Fight implements Scene {
       this.top();
       if (left > 0) await notice(this.app, `That is one page! ${left > 1 ? `The other ${left} go` : 'The last one goes'} to ${R.byId(b, b.paper.by)!.name}.`);
     }
+    if (f.stirred) await this.stir(f.stirred);
     if (f.stung) await this.stung(R.byId(b, f.stung.id)!, f.stung.won);
     if (f.left) {
       const u = R.byId(b, f.left)!,
@@ -1164,6 +1175,23 @@ export class Fight implements Scene {
     if (!list?.length) return;
     await reportPage(this.app, this.b, list);
     delete this.b.report;
+  }
+  /** a leader has been brought down to a notch and answers: a word over the head, and then whoever goes somewhere goes there */
+  private async stir(s: Stirred) {
+    const u = R.byId(this.b, s.id)!;
+    sfx('warn');
+    this.watched = u.id;
+    this.fx.number(this.at(u), STIR[s.does], 'exp');
+    await this.app.wait(0.7 / settings.speed);
+    const to = s.moved[0]?.way.at(-1);
+    if (to) {
+      await this.view.show(u.x, u.y, ...to);
+      await Promise.all(s.moved.map((m) => this.view.pieces.get(m.id)!.walk(m.way)));
+      this.cover();
+      this.view.sync(this.b.units);
+    }
+    await this.app.wait(0.25 / settings.speed);
+    this.watched = null;
   }
   /** a lord has been struck by the wrong people, and thinks about it */
   private async stung(v: Unit, won: boolean) {

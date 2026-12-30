@@ -3,6 +3,7 @@ import { KEY } from '../name.ts';
 import { cls, emptied, gain, grow, pair, perfect, promote, putBy, rested, stores, unstore, verdict, whyLost, witnessed } from '../rules/battle.ts';
 import { carried, hero, joined, mark, MOST_SHORT, onTheWay, returning, start, type Company } from '../rules/setup.ts';
 import { best, MOST_AHEAD, rank } from '../rules/pace.ts';
+import { sane } from '../rules/notches.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
@@ -146,6 +147,7 @@ function person(u: Unit, was: Unit = CAST[u.id] ? hero(u.id) : hero('tamsin')) {
   sound<object>(u, { name, level, exp, stats: { ...stats }, hp, wexp: { ...wexp }, side, x, y, done, spent });
   sound(u.stats, stats);
   if (u.trained !== undefined && !(Number.isInteger(u.trained) && u.trained >= 10 && u.trained <= 20)) delete u.trained;
+  if (u.notches !== undefined && !sane(u.notches)) delete u.notches;
   if (u.stored !== undefined && !(Number.isFinite(u.stored) && u.stored > 0)) delete u.stored;
 }
 /** the battles that must have been won, going by where the company is */

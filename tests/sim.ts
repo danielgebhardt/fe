@@ -199,7 +199,7 @@ export function decide(b: Battle, u: Unit, pass: number): Plan {
         if (!inRange(item(w), n)) continue;
         const q = forecast(b, u, w, v, x, y);
         if (!q.a.dmg) continue;
-        const kill = q.a.dmg * q.a.times >= v.hp,
+        const kill = !v.notches?.length && q.a.dmg * q.a.times >= v.hp,
           p = q.a.hit / 100;
         const s =
           (carts.some((c) => dist(c, v) <= 6) || herd.includes(v) ? 10 : 0) +

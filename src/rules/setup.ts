@@ -69,6 +69,7 @@ const own = (f: Foe): Partial<Unit> => ({
   ...(f.hunts && { hunts: true }),
   ...(f.leaves && { leaves: f.leaves }),
   ...(f.clever && { clever: true }),
+  ...(f.notches && { notches: f.notches.map(([at, does]) => ({ at, does })) }),
   ...(f.home && { home: true }),
   ...(f.firm && { firm: true }),
   ...(f.seeks && { seeks: f.seeks }),
@@ -213,7 +214,7 @@ export function joined(u: Unit) {
   u.side = 'player';
   u.ai = u.sight = u.to = u.iron = u.mild = u.sworn = undefined;
   u.lord = u.hunts = u.leaves = u.clever = u.home = u.post = u.firm = undefined;
-  u.seeks = u.heeds = u.frost = u.held = undefined;
+  u.seeks = u.heeds = u.frost = u.held = u.notches = u.guarded = undefined;
 }
 /** how many people can be chosen besides those who are there anyway; whoever has fallen for good takes nobody's place */
 export const seats = (d: Def, lost: string[]): number =>

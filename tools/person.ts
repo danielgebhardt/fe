@@ -59,6 +59,7 @@ import { mayFight, rarities, talked, talksOpen, wares } from '../src/game/betwee
 import { homecoming, fresh, newcomers, part, raise, reunited, welcome, type Game } from '../src/game/save.ts';
 import { byBattle, WHOLE } from '../src/story/route.ts';
 import { CAST } from '../src/story/cast.ts';
+import { floorOf } from '../src/rules/notches.ts';
 import { ITEMS, CLASSES } from '../src/rules/data.ts';
 import { suggest } from '../src/rules/suggest.ts';
 import { unseen } from '../src/rules/dark.ts';
@@ -133,6 +134,15 @@ export type Rec = {
   seenAll: number;
   /** turns in which nobody struck a blow, and turns after the last blow any of ours took */ quiet: number;
   tail: number;
+  /** every fight of the company's with a boss: who, on which turn, whether they went first, and the boss's health before and after */ bosses: {
+    id: string;
+    by: string;
+    turn: number;
+    first: boolean;
+    from: number;
+    to: number;
+    full: number;
+  }[];
 };
 type Act = { k: string; v?: Unit; w?: Carried; at?: [number, number]; f?: Feat };
 export type Pl = { s: number; x: number; y: number; act: Act };
@@ -494,7 +504,7 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
         if (!inRange(item(q), n)) continue;
         const o = forecast(b, u, q, v, x, y);
         if (!o.a.dmg) continue;
-        const kill = o.a.dmg * o.a.times >= v.hp,
+        const kill = !floorOf(v) && o.a.dmg * o.a.times >= v.hp,
           p = o.a.hit / 100;
         const s =
           (g.kind === 'paper' ? (b.paper?.by === v.id ? 60 : -18) : 0) +
@@ -502,7 +512,7 @@ function decide(M: Mind, u: Unit, pass: number, canto = false): Pl {
           (v.ai === 'raze' && g.kind === 'save' ? 24 : 0) +
           (lives && dist(v, lives) <= 4 ? 14 : 0) +
           (carts.some((c) => dist(c, v) <= 6) ? 10 : 0) +
-          Math.min(v.hp, o.a.dmg * o.a.times) * p * 1.7 +
+          Math.min(v.hp - floorOf(v), o.a.dmg * o.a.times) * p * 1.7 +
           (o.a.crit / 100) * 5 +
           (kill ? 22 * p : 0) -
           w.counter * (o.d.can ? ((o.d.dmg * o.d.times * o.d.hit) / 100) * (o.d.dmg * o.d.times >= u.hp ? 7 : 1) : 0) -
@@ -559,6 +569,12 @@ function strike(b: Battle, a: Unit, w: Carried, v: Unit, c: Ctx, side: string) {
     }
     void q;
   }
+  for (const [p, q, was] of [
+    [a, v, hp0[1]],
+    [v, a, hp0[0]],
+  ] as const)
+    if (q.boss && q.side === 'enemy' && p.side === 'player')
+      R.bosses.push({ id: q.id, by: p.id, turn: b.turn, first: p === a, from: was, to: q.hp, full: q.stats.hp });
   const add = (m: Record<string, number>, k: string, n: number) => {
     m[k] = (m[k] ?? 0) + n;
   };
@@ -833,6 +849,7 @@ export function battle(id: string, co: Company, w: W, seed: number, o: Opt = {})
       seenAll: 0,
       quiet: 0,
       tail: 0,
+      bosses: [],
     },
     c: Ctx = { rec: R, co };
   let blows = 0,

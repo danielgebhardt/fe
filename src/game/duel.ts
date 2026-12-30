@@ -17,6 +17,7 @@ import { MOODS } from './moods.ts';
 import { Fx, type V } from './fx.ts';
 import { settings } from './settings.ts';
 import { el } from '../ui/dom.ts';
+import { marks } from '../rules/notches.ts';
 import { faceOf, hpBar } from '../ui/cards.ts';
 import { itemIcon } from '../art/icons.ts';
 import { sfx } from '../audio/sfx.ts';
@@ -830,11 +831,11 @@ function panel(q: Bout, aLeft: boolean) {
     set: Record<string, (n: number) => void> = {};
   const half = (u: Unit, o: Forecast['a'], w: string | undefined, right: boolean, k: 'a' | 'd', from: number) => {
     const n = el('b', 'num', from);
-    let bar = hpBar(from, u.stats.hp);
+    let bar = hpBar(from, u.stats.hp, { marks: marks(u) });
     const hold = el('div', 'hold', bar);
     set[k] = (v) => {
       n.textContent = String(v);
-      const b = hpBar(v, u.stats.hp);
+      const b = hpBar(v, u.stats.hp, { marks: marks(u) });
       hold.replaceChildren(b);
       bar = b;
     };
