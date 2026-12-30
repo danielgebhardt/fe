@@ -7,6 +7,7 @@ import { CLASSES } from './data.ts';
 import { threat } from './ai.ts';
 import { byId, dist, foes, inside, key, movement, path, reach, terrain, unitAt, unkey, weapons } from './battle.ts';
 import { asleep } from './column.ts';
+import { prey } from './feats.ts';
 import { coming } from './ground.ts';
 import type { Answer, Battle, Notch, Unit } from './types.ts';
 
@@ -77,6 +78,10 @@ const spare = (b: Battle, u: Unit, v: Unit) =>
   weapons(v).length > 0;
 const stands = (b: Battle, u: Unit, x: number, y: number) => terrain(b, x, y).cost[CLASSES[u.cls]!.type] < 90;
 
+/** whoever has come for somebody (`hunts`) must not get any nearer to them by this */
+const nearer = (b: Battle, u: Unit, x: number, y: number) =>
+  !!u.hunts && b.units.some((v) => prey(b, v) && v.hp > 0 && !v.carriedBy && dist(v, { x, y }) < dist(v, u));
+
 function back(b: Battle, u: Unit, by: Unit, was: Map<string, number>): Stirred | undefined {
   const ours = free(b, u),
     no = kept(b),
@@ -89,7 +94,7 @@ function back(b: Battle, u: Unit, by: Unit, was: Map<string, number>): Stirred |
     here = far(...from),
     list = [...stop]
       .map(([k, s]) => ({ k, s: far(...unkey(b, k)) - s.cost * 0.1 }))
-      .filter((q) => q.s > here && !no.has(q.k) && !asleep(u))
+      .filter((q) => q.s > here && !no.has(q.k) && !asleep(u) && !nearer(b, u, ...unkey(b, q.k)))
       .sort((p, q) => q.s - p.s)
       .slice(0, 12);
   for (const { k } of list) {
@@ -107,7 +112,7 @@ function swap(b: Battle, u: Unit, by: Unit, was: Map<string, number>): Stirred |
     near = (v: Unit) => Math.min(...ours.map((q) => dist(q, v))),
     [x, y] = at(u),
     list = b.units
-      .filter((v) => spare(b, u, v) && dist(u, v) <= SWAP && near(v) > near(u) && stands(b, u, v.x, v.y) && stands(b, v, x, y))
+      .filter((v) => spare(b, u, v) && dist(u, v) <= SWAP && near(v) > near(u) && !nearer(b, u, v.x, v.y) && stands(b, u, v.x, v.y) && stands(b, v, x, y))
       .sort((p, q) => near(q) - near(p));
   for (const v of list) {
     const [i, j] = at(v);

@@ -6,7 +6,7 @@ import { STIR } from '../src/game/stir.ts';
 import { CAST } from '../src/story/cast.ts';
 import { threat } from '../src/rules/ai.ts';
 import { begin, byId, dist, fight, forecast, heals, key, terrain, toll, unitAt, cls } from '../src/rules/battle.ts';
-import { bruise } from '../src/rules/feats.ts';
+import { bruise, prey } from '../src/rules/feats.ts';
 import { coming, shift } from '../src/rules/ground.ts';
 import { floorOf, marks, scratch } from '../src/rules/notches.ts';
 import { arrivals, carried, hero, joined, start, type Company } from '../src/rules/setup.ts';
@@ -18,10 +18,11 @@ import { byBattle, WHOLE } from '../src/story/route.ts';
 const ALL = ['tamsin', 'edda', 'hob', 'corbin', 'linnet', 'magnus', 'lucan', 'signe', 'rhosyn', 'finch', 'wystan', 'perpetua', 'emeric', 'nadira'],
   co = (): Company => ({ units: ALL.map(hero), bonds: {}, ranks: {}, gold: 0, convoy: [], casual: false }),
   /** a battle with its leaders on the field, also those who come later */
-  field = (id: string): Battle => {
-    const b = start(id, co(), null, 1),
-      who = Object.values(BATTLES[id]!.foes).filter((f) => f.notches);
-    while (b.turn < 9 && who.some((f) => !byId(b, f.id!))) {
+  field = (id: string, who?: string): Battle => {
+    const b = start(id, co(), null, 1);
+    while (b.turn < 9 && who && !byId(b, who)) {
+      // (some only come once all the others have fallen)
+      if (BATTLES[id]!.waves?.some((w) => w.next)) for (const u of b.units) if (u.side === 'enemy') u.hp = 0;
       b.turn++;
       shift(b);
       arrivals(b, 'enemy');
@@ -38,7 +39,7 @@ const ALL = ['tamsin', 'edda', 'hob', 'corbin', 'linnet', 'magnus', 'lucan', 'si
   ours = (b: Battle) => b.units.filter((u) => u.side === 'player' && u.hp > 0 && !u.carriedBy),
   /** the leader of a battle with these notches, and somebody beside them */
   duel = (does: [number, Answer][], id = 'c13', who = 'brannoc') => {
-    const b = field(id),
+    const b = field(id, who),
       d = byId(b, who)!,
       a = strong(byId(b, 'magnus') ?? ours(b)[0]!);
     d.notches = does.map(([at, q]) => ({ at, does: q }));
@@ -204,6 +205,19 @@ describe('the leaders of the story', () => {
     }
     for (const id of Object.keys(LEADERS)) expect(byBattle(id) ?? /^t\d+$/.test(id), id).toBeTruthy();
   });
+  it('have one notch less for every three people the company is short of, or whoever is left alone would run out of turns', () => {
+    const left = (n: number) => {
+      const all = co(),
+        b = start('c17', { ...all, units: all.units.slice(0, n) }, null, 1, undefined, []);
+      return [b.few ?? 0, byId(b, 'garrick')?.notches?.length ?? 0];
+    };
+    expect(left(14)).toEqual([0, 2]);
+    for (const n of [1, 2, 4, 6, 8]) {
+      const [few, notches] = left(n) as [number, number];
+      expect(notches, `${n} people, ${few} short`).toBe(Math.max(0, 2 - Math.floor(few / 3)));
+    }
+    expect(left(1)[1]).toBe(0);
+  });
   it('have their notches in order, and no two chapters in a row the same two answers', () => {
     const lists = Object.entries(LEADERS).flatMap(([id, who]) => Object.entries(who).map(([k, l]) => ({ id, k, l })));
     for (const { id, k, l } of lists)
@@ -220,7 +234,7 @@ describe('the leaders of the story', () => {
     for (const [id, who] of Object.entries(LEADERS))
       for (const [k, l] of Object.entries(who)) {
         if (!l.length) continue;
-        const base = field(id);
+        const base = field(id, k);
         expect(byId(base, k)?.notches?.length, `${id}: ${k} is on the field`).toBe(l.length);
         for (let i = 0; i < 25; i++) {
           const b = structuredClone(base),
@@ -258,12 +272,15 @@ describe('the leaders of the story', () => {
                   .map((v) => all.filter((t) => t.has(key(b, v.x, v.y))).length);
               },
               was = foesAt(),
+              far = new Map(b.units.map((v) => [v.id, dist(d, v)])),
               alive = b.units.filter((u) => u.hp > 0).length,
               still = new Map(b.units.map((u) => [u.id, `${u.x},${u.y}`])),
               r = fight(b, a, a.items[0]!, d);
             if (d.iron) break;
             expect(r.stirred?.id, name).toBe(k);
             came[r.stirred!.does]++;
+            for (const v of b.units)
+              if (d.hunts && prey(b, v) && v.hp > 0) expect(dist(d, v), `${name}: no nearer to whom they have come for`).toBeGreaterThanOrEqual(far.get(v.id)!);
             const moved = new Set(r.stirred!.moved.map((m) => m.id)),
               here = b.units.filter((u) => u.hp > 0 && !u.carriedBy);
             for (const u of here) {

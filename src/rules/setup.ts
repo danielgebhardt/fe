@@ -69,7 +69,7 @@ const own = (f: Foe): Partial<Unit> => ({
   ...(f.hunts && { hunts: true }),
   ...(f.leaves && { leaves: f.leaves }),
   ...(f.clever && { clever: true }),
-  ...(f.notches && { notches: f.notches.map(([at, does]) => ({ at, does })) }),
+  ...(f.notches?.length && { notches: f.notches.map(([at, does]) => ({ at, does })) }),
   ...(f.home && { home: true }),
   ...(f.firm && { firm: true }),
   ...(f.seeks && { seeks: f.seeks }),
@@ -261,8 +261,12 @@ export const stowed = (b: Battle): string[] =>
         ? [`${who}'s hands are full, so the ${ITEMS[i]!.name} is in the wagon.`]
         : [`${who} has a ${ITEMS[i]!.name} in hand now. The ${ITEMS[out]!.name} is in the wagon.`];
   });
-/** and all the others are a level weaker for each */
-const eased = (f: Foe, short = 0): Foe => (short && !f.hero && (f.side ?? 'enemy') === 'enemy' ? { ...f, lv: Math.max(1, f.lv - short) } : f);
+/** and all the others are a level weaker for each, and their leaders have a notch less for every three: whoever has to do it alone needs a whole turn for each */
+const eased = (f: Foe, short = 0): Foe => {
+  if (!short || (f.side ?? 'enemy') !== 'enemy') return f;
+  const notches = f.notches?.slice(Math.floor(short / 3));
+  return f.hero ? { ...f, notches } : { ...f, notches, lv: Math.max(1, f.lv - short) };
+};
 /** how many steps better the foes of this battle are for this company */
 export const stiffer = (d: Def, co: Company, lost: string[]): number =>
   co.even
@@ -313,7 +317,7 @@ export const outlook = (
 };
 /** a foe as this battle has them: weaker where the company is short of people, better where it is ahead of the story. Every place that brings foes goes through here. */
 const enlist = (b: Pick<Battle, 'few' | 'ahead'>, f: Foe, x: number, y: number, key: string): Unit =>
-  !f.hero ? harden(foe(eased(f, b.few), x, y, key), b.ahead) : f.side === 'ally' ? lend(foe(f, x, y, key), b.ahead) : foe(f, x, y, key);
+  !f.hero ? harden(foe(eased(f, b.few), x, y, key), b.ahead) : f.side === 'ally' ? lend(foe(f, x, y, key), b.ahead) : foe(eased(f, b.few), x, y, key);
 export function start(
   id: string,
   co: Company,
