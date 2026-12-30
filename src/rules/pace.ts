@@ -88,21 +88,39 @@ export const missed = (id: string, gap: number, places: number): number =>
   (PACE[id]?.[0] ?? 0) >= PACE.c16![0] && places >= 10 && gap < 5 ? Math.max(0, gap - 1) : gap;
 /** what so many steps are worth to a foe */
 export const gains = (n: number) => ({ hp: 2 * n, skl: n, rest: Math.sign(n) * Math.ceil(Math.abs(n) / 2) });
+/**
+ * Leaders with a notch (`story/leaders.ts`, from chapter 13 on) have one more defense and resistance for each step on top of that, and never more than this (a fourth changed nothing any more on paper). (Daniel, 2026-12-30,
+ * after the first of them: still down in one turn "with the right 2 people", "but my party is also at the peak strength of anyone that would play this game".) Both of them, or
+ * magic would be the way around it; nothing for a company that is where the story expects it.
+ */
+const STERN = 3;
+export const stern = (n = 0) => Math.min(STERN, Math.max(0, n));
 /** the same in words, what counts most first; nothing where they have no more than usual */
 const better = (g: { hp: number; skl: number; rest: number }): string[] => [
   ...(g.hp > 0 ? [`${g.hp} more health`] : []),
   ...(g.skl > 0 ? [`${g.skl} more skill`] : []),
   ...(g.rest > 0 ? [`${g.rest} more strength, speed, defense and resistance`] : []),
 ];
+/** the leaders that have more than the others: all of theirs, or so many of them */
+const whose = (lead: { of: number; all: number }, their: string): string => {
+  const who = `${their} ${lead.all > 1 ? 'leaders' : 'leader'}`,
+    text = lead.of < lead.all ? `${COUNT[lead.of] ?? lead.of} of ${who}` : who;
+  return text[0]!.toUpperCase() + text.slice(1);
+};
 export const harder = (
   /** what they have more than usual of each, all in all (`outlook`) */ g: { hp: number; skl: number; rest: number },
   /** and so many more of them in all, or fewer */ more = 0,
+  /** what their leaders have on top of it, and how many of how many leaders (`outlook`) */ lead = { more: 0, of: 0, all: 0 },
 ): string => {
   const count = COUNT[Math.abs(more)] ?? Math.abs(more),
     [first, ...others] = better(g);
-  if (!first && more <= 0) return '';
+  if (!first && more <= 0 && !lead.more) return '';
   return `Your company is stronger than most who get this far, and word has gone around.${
     first ? ` The foes here have ${first} than usual${others.length > 1 ? `, ${others[0]}, and ${others[1]}` : others.length ? `, and ${others[0]}` : ''}.` : ''
+  }${
+    lead.more
+      ? ` ${whose(lead, first ? 'their' : "the foes'")} ${lead.of > 1 ? 'have' : 'has'} ${lead.more} more defense and resistance ${first ? 'on top of that' : 'than usual'}.`
+      : ''
   }${
     more > 0
       ? ` ${first ? 'And in' : 'In'} all there ${more > 1 ? `are ${count}` : 'is one'} more of them${first ? '' : ' than usual'}.`
@@ -112,9 +130,17 @@ export const harder = (
   }`;
 };
 /** the same in a few words, for one line: nothing where `harder` says nothing */
-export const briefly = (g: { hp: number; skl: number; rest: number }, more = 0): string => {
+export const briefly = (g: { hp: number; skl: number; rest: number }, more = 0, lead = { more: 0, of: 0, all: 0 }): string => {
   const first = better(g)[0]?.replace('strength, speed, defense and resistance', 'strength and speed');
-  return !first && more <= 0 ? '' : [first, more > 0 ? `${more} more of them` : '', more < 0 ? `${-more} fewer of them` : ''].filter((q) => q).join(', ');
+  return !first && more <= 0 && !lead.more
+    ? ''
+    : [
+        first ?? (lead.more ? `${lead.more} more defense for ${whose(lead, 'their').toLowerCase()}` : ''),
+        more > 0 ? `${more} more of them` : '',
+        more < 0 ? `${-more} fewer of them` : '',
+      ]
+        .filter((q) => q)
+        .join(', ');
 };
 /** what a foe gets for each step: about what somebody of the company learns with a level. People of nobody's side and guests get the same, or a strong company could protect them worse than a weak one. */
 export function harden(u: Unit, n = 0): Unit {

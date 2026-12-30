@@ -123,21 +123,23 @@ describe('what the lead has learned', () => {
   });
 });
 describe('the line above the button', () => {
-  const same = (g: { hp: number; skl: number; rest: number }, more: number) => {
-    const long = harder(g, more),
-      short = briefly(g, more),
-      t = `${JSON.stringify(g)} ${more}`;
+  const same = (g: { hp: number; skl: number; rest: number }, more: number, lead = { more: 0, of: 0, all: 0 }) => {
+    const long = harder(g, more, lead),
+      short = briefly(g, more, lead),
+      t = `${JSON.stringify(g)} ${more} ${lead.more}`;
     expect(!!short, t).toBe(!!long);
     expect(short, t).not.toMatch(/-\d|\b0\b|undefined/);
     // the first number of the short one is the first one of the long one
-    if (g.hp > 0 || g.skl > 0 || g.rest > 0) expect(long, t).toContain(/^\d+ more \w+/.exec(short)![0]);
+    if (g.hp > 0 || g.skl > 0 || g.rest > 0 || lead.more) expect(long, t).toContain(/^\d+ more \w+/.exec(short)![0]);
     if (long && more) expect(short, t).toContain(more < 0 ? `${-more} fewer` : `${more} more of them`);
     // (some of them come later, so nobody should look for all of them on the field)
     if (long && more) expect(long, t).toMatch(/\bin all\b/i);
   };
   it('says the same as the page, whatever is more and whatever is less', () => {
     for (const hp of [-2, 0, 4])
-      for (const skl of [-1, 0, 2]) for (const rest of [-1, 0, 1]) for (const more of [-3, -1, 0, 1, 4]) same({ hp, skl, rest }, more);
+      for (const skl of [-1, 0, 2])
+        for (const rest of [-1, 0, 1])
+          for (const more of [-3, -1, 0, 1, 4]) for (const n of [0, 1, 4]) same({ hp, skl, rest }, more, { more: n, of: 1 + (n % 3), all: 2 });
   });
   it('in every battle, with every number of people', () => {
     let fewer = 0;
@@ -147,13 +149,13 @@ describe('the line above the button', () => {
       const all = g.co.units;
       for (let n = all.length; n > 2; n--) {
         const co = { ...g.co, units: all.slice(0, n), even: undefined },
-          { up, more, net } = outlook(
+          { up, more, net, lead } = outlook(
             BATTLES[id]!,
             co,
             all.slice(n).map((u) => u.id),
           );
         if (!up) continue;
-        same(net(), more);
+        same(net(), more, lead);
         if (more < 0 && net().hp <= 0) fewer++;
       }
     }

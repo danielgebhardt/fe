@@ -2,14 +2,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { drawable } from '../src/game/fx.ts';
-import { fresh, repair, type Game } from '../src/game/save.ts';
+import { fresh, repair, reunited, type Game } from '../src/game/save.ts';
 import { STIR } from '../src/game/stir.ts';
 import { CAST } from '../src/story/cast.ts';
 import { think, threat } from '../src/rules/ai.ts';
-import { begin, byId, dist, fight, forecast, heals, key, terrain, toll, unitAt, cls } from '../src/rules/battle.ts';
+import { begin, byId, dist, fight, forecast, heals, item, key, terrain, toll, unitAt, cls, weapons } from '../src/rules/battle.ts';
 import { bruise, prey } from '../src/rules/feats.ts';
 import { coming, shift } from '../src/rules/ground.ts';
 import { floorOf, marks, scratch } from '../src/rules/notches.ts';
+import { might, PACE, STEP } from '../src/rules/pace.ts';
 import { arrivals, carried, hero, joined, start, type Company } from '../src/rules/setup.ts';
 import type { Answer, Battle, Unit } from '../src/rules/types.ts';
 import { BATTLES } from '../src/story/battles.ts';
@@ -273,6 +274,66 @@ it('every word over a head can be drawn, and none of it as a question mark', () 
   expect(said.length).toBeGreaterThan(4);
   const names = [...Object.values(CAST), ...Object.values(BATTLES).flatMap((d) => Object.values(d.foes))].flatMap((f) => (f.name ? [`${f.name}!`] : []));
   for (const t of [...said, ...Object.values(STIR), ...names, '+100 EXP', '0123456789']) expect(drawable(t) || drawable(t.toUpperCase()), t).toBe(true);
+});
+describe('leaders with a notch against a company that is ahead', () => {
+  /** the battle for the same company, so many steps ahead of what the story expects */
+  const meets = (id: string, steps: number, gone: string[] = []): Battle => {
+    const c = {
+      ...co(),
+      units: Object.keys(CAST)
+        .filter((h) => !gone.includes(h))
+        .map(hero),
+    };
+    for (const u of c.units) u.stats.skl += (PACE[id]?.[0] ?? 100) + steps * STEP - might(u); // (only the sum counts)
+    return start(id, c, null, 1, undefined, gone);
+  };
+  it('have a little more defense and resistance than the others get, and nobody else has: nothing at the level of the story, never more than three', () => {
+    let with_ = 0,
+      without = 0;
+    for (const id of Object.keys(PACE)) {
+      const usual = meets(id, 0);
+      for (const steps of [1, 2, 3, 5, 9]) {
+        const b = meets(id, steps),
+          up = b.ahead ?? 0;
+        for (const u of b.units.filter((q) => q.side === 'enemy' && !q.iron)) {
+          const was = byId(usual, u.id);
+          if (!was || CAST[u.id]) continue;
+          const more = (['def', 'res'] as const).map((s) => u.stats[s] - was.stats[s] - (u.stats.pow - was.stats.pow)),
+            due = BATTLES[id]!.foes && Object.values(BATTLES[id]!.foes).some((f) => f.id === u.id && f.notches?.length) ? Math.min(3, up) : 0;
+          expect(more, `${id} ${steps} ${u.id}`).toEqual([due, due]);
+          if (due) with_++;
+          else without++;
+        }
+      }
+    }
+    expect(with_).toBeGreaterThan(30);
+    expect(without).toBeGreaterThan(300);
+  });
+  it('and none of them is in the battles before chapter 13, which are as they were', () => {
+    for (const id of WHOLE.slice(0, WHOLE.indexOf('c13'))) for (const f of Object.values(BATTLES[id]!.foes)) expect(f.notches, id).toBeUndefined();
+  });
+  it('can still be hurt by most of the best of a real company, in every battle that one was kept for', () => {
+    let seen = 0;
+    for (const id of ['c17', 'c23']) {
+      const g = repair(JSON.parse(readFileSync(new URL(`real/${id}.json`, import.meta.url), 'utf8')), 1)!,
+        c = { ...reunited(g, id), even: undefined },
+        b = start(id, c, null, 1, undefined, g.lost);
+      expect(b.ahead, id).toBeGreaterThan(3);
+      for (const d of b.units.filter((u) => u.notches)) {
+        const able = [...c.units]
+          .sort((p, q) => might(q) - might(p))
+          .slice(0, 10)
+          .filter((u) =>
+            weapons(u).some(
+              (w) => forecast({ ...b, units: [...b.units.filter((q) => q.id !== u.id), u] }, u, w, d, d.x, d.y + (item(w).range![0] > 1 ? 2 : 1)).a.dmg > 4,
+            ),
+          );
+        expect(able.length, `${id} ${d.id}`).toBeGreaterThan(4);
+        seen++;
+      }
+    }
+    expect(seen).toBeGreaterThan(1);
+  });
 });
 describe('the leaders of the story', () => {
   const late = WHOLE.slice(WHOLE.indexOf('c13')).concat(Object.keys(BATTLES).filter((id) => /^t([5-9]|1\d)$/.test(id)));

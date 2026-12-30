@@ -9,7 +9,7 @@ import { CALLS } from './names.ts';
 import { doze, inStep, march } from './column.ts';
 import { bars, shift } from './ground.ts';
 import { called, drift, relief } from './feats.ts';
-import { ahead, harden, lend, missed, unlend } from './pace.ts';
+import { ahead, harden, lend, missed, stern, unlend } from './pace.ts';
 import { checkIn, useful } from './tower.ts';
 import type { Battle, Carried, Side, Unit } from './types.ts';
 
@@ -295,6 +295,11 @@ export const outlook = (
     skl: number;
     rest: number;
   };
+  /** what leaders with a notch have on top of it, defense and resistance alike, how many of them there are, and how many leaders in all */ lead: {
+    more: number;
+    of: number;
+    all: number;
+  };
 } => {
   const up = stiffer(d, co, lost),
     short = few(
@@ -312,11 +317,19 @@ export const outlook = (
     return { hp: mean((s) => s.hp), skl: mean((s) => s.skl), rest: mean((s) => (s.pow + s.spd + s.def + s.res) / 4) };
   };
   const come = [d.keen, ...(d.waves ?? []).map((w) => w.keen)].reduce((s, l) => s + Math.min(up, l?.length ?? 0), 0);
-  return { up, short, more: come - stay, net };
+  const theirs = Object.values(d.foes).filter((f) => (f.side ?? 'enemy') === 'enemy'),
+    of = theirs.filter(notched).length;
+  return { up, short, more: come - stay, net, lead: { more: of ? stern(up) : 0, of, all: theirs.filter((f) => f.boss).length } };
 };
+/** a leader with a notch, whether or not a company that is short of people meets it */
+const notched = (f: Foe) => !!f.notches?.length;
 /** a foe as this battle has them: weaker where the company is short of people, better where it is ahead of the story. Every place that brings foes goes through here. */
-const enlist = (b: Pick<Battle, 'few' | 'ahead'>, f: Foe, x: number, y: number, key: string): Unit =>
-  !f.hero ? harden(foe(eased(f, b.few), x, y, key), b.ahead) : f.side === 'ally' ? lend(foe(f, x, y, key), b.ahead) : foe(f, x, y, key);
+const enlist = (b: Pick<Battle, 'few' | 'ahead'>, f: Foe, x: number, y: number, key: string): Unit => {
+  if (f.hero) return f.side === 'ally' ? lend(foe(f, x, y, key), b.ahead) : foe(f, x, y, key);
+  const u = harden(foe(eased(f, b.few), x, y, key), b.ahead);
+  if (notched(f)) for (const s of ['def', 'res'] as const) u.stats[s] += stern(b.ahead);
+  return u;
+};
 export function start(
   id: string,
   co: Company,

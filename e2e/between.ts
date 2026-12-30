@@ -542,6 +542,8 @@ must(
   'the line above the button says the same as the page',
 );
 must((await stronger()) > before, `the foes on the page grow with the company (${before} to ${await stronger()} more health)`);
+must((await text('.page')).includes('leader has 3 more defense and resistance on top of that'), 'it says what a leader with a notch has on top of it');
+await shot('stronger');
 await grow(-60);
 await tap('#close');
 await begin2(upTo('c25'));
