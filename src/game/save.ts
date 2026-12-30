@@ -198,6 +198,7 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
   sound(out, base);
   // (how short of people the company was is only known from the day it set out: some may be on their way, and more may have fallen since)
   out.ahead = typeof b.ahead === 'number' && b.ahead > 0 ? Math.min(MOST_AHEAD, b.ahead) : undefined; // (their men are on the field already: kept before 2026-12-28, they are as they were)
+  out.stern = b.stern === true ? true : undefined; // (whoever comes later is as the page before that battle said)
   out.few = typeof b.few === 'number' && b.few > 0 ? Math.min(MOST_SHORT, b.few) : undefined;
   if (!['player', 'enemy', 'ally'].includes(out.phase)) out.phase = 'player';
   if (!out.goal.kind || out.goal.kind === base.goal.kind) out.goal = base.goal; // (a battle goes by its rules as they are now)

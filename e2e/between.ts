@@ -544,6 +544,19 @@ must(
 must((await stronger()) > before, `the foes on the page grow with the company (${before} to ${await stronger()} more health)`);
 await grow(-60);
 await tap('#close');
+// (one of the battles whose leaders are tougher as well)
+await begin2(upTo('c14'));
+await p.evaluate(
+  `(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.battle === 'c14'); a.paint(); __bn.game.g.co.even = undefined; for (const u of __bn.game.g.co.units) u.stats.skl += 20; })()`,
+);
+await go(0.3);
+await tap('#march');
+must(await until(`!!document.querySelector('.crowd')`), 'the page before a battle with tougher leaders');
+must(
+  (await text('.page')).includes('On top of that, their leaders have 3 more defense and resistance and one more notch.'),
+  'it says what the leaders have on top of it',
+);
+await shot('stronger');
 await begin2(upTo('c25'));
 // a battle that counts the company itself: nobody can make it shorter by leaving places empty
 await p.evaluate(`(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.battle === 'c25'); a.paint(); })()`);

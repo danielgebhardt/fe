@@ -355,8 +355,8 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
     paint = () => {
       const worries = wrong();
       // (asked every time: a promotion or a charm on the page of the company changes how strong they are)
-      const { up, more, net } = outlook(d, reunited(g, d.id), g.lost),
-        ahead = up ? harder(net(), more) : '';
+      const { up, more, net, lead } = outlook(d, reunited(g, d.id), g.lost),
+        ahead = up ? harder(net(), more, lead()) : '';
       // (on a small screen the button can be pressed before anybody has seen the top of the page)
       sum.replaceChildren(
         ...(comes
@@ -364,7 +364,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
           : [
               el('span', {}, few ? `${on.size} of ${slots} come along` : d.guests ? 'Your company stays at home' : 'Everybody comes along'),
               worries.length ? el('span', 'low', `${worries.length} ${worries.length === 1 ? 'needs' : 'need'} something`) : null,
-              ahead ? el('span', 'ahead', `Foes: ${briefly(net(), more)}`) : null,
+              ahead ? el('span', 'ahead', `Foes: ${briefly(net(), more, lead())}`) : null,
             ].filter((q) => q !== null)),
       );
       sum.className = `sum${comes ? ' asks' : ''}`;

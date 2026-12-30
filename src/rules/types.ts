@@ -144,6 +144,7 @@ export type Battle = {
   convoy: Carried[];
   /** how many people the company was short of when this battle began; there are fewer and weaker foes for it (`Def.crowd`) */ few?: number;
   /** how many steps better the foes are, because the company is ahead of the story (`rules/pace.ts`) */ ahead?: number;
+  /** their leaders are tougher as well (`Foe.tougher`); a battle that began before there was such a thing goes on without it */ stern?: boolean;
   casual: boolean;
   /** the things of guests say whose they are (`Carried.of`); battles kept before 2026-12-28 don't */ marked?: boolean;
   turnsTotal?: number;
