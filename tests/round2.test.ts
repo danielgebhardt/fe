@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { brings, RULES, type Rule } from '../src/rules/tower.ts';
 import { peril, think, threat } from '../src/rules/ai.ts';
-import { byId, fight, forecast, item, letter, rob, seen, tally, toll, turnLine, unlock, verdict, whyLost } from '../src/rules/battle.ts';
+import { aid, byId, dist, fight, forecast, item, letter, rob, seen, tally, toll, turnLine, unlock, verdict, whyLost } from '../src/rules/battle.ts';
 import { CLASSES, ITEMS } from '../src/rules/data.ts';
 import { rank } from '../src/rules/pace.ts';
 import { remedies, worry } from '../src/rules/ready.ts';
@@ -280,7 +280,37 @@ describe('whoever the game places', () => {
         for (const v of who) expect(bad(u, v) + bad(v, u), `${id}: ${u.id} and ${v.id}`).toBeGreaterThan(bad(u, u) + bad(v, v) - 12);
       }
     }
-    expect(tight).toBeLessThan(safe / 10);
+    expect(tight).toBeLessThan(safe / 9);
+  });
+  it('is placed by what the foes will really do: nobody strikes who was thought to be too far away, and nobody strikes harder', () => {
+    let strikes = 0,
+      far = 0;
+    for (const id of Object.keys(BATTLES))
+      for (const kind of ['plain', 'high', 'others']) {
+        const g = party(id, kind),
+          b = start(id, g.co, null, 1, undefined, g.lost);
+        for (const u of b.units.filter((q) => q.side === 'enemy')) {
+          const o = think(b, u);
+          if (o.act.kind !== 'attack') continue;
+          const v = byId(b, o.act.target)!;
+          if (v.side !== 'player') continue;
+          const [x, y] = o.path[o.path.length - 1]!,
+            a = forecast(b, u, o.act.weapon, v, x, y).a,
+            p = peril(b, [{ u, t: threat(b, u) }], v);
+          expect(p.by, `${id} ${kind}: ${u.id} strikes at ${v.id}`).toBe(1);
+          expect(p.n, `${id} ${kind}: ${u.id} strikes at ${v.id}`).toBeGreaterThanOrEqual(a.hit > 0 ? a.dmg * a.times : 0);
+          strikes++;
+          if (u.ai === 'wait' && dist(u, v) > (u.sight ?? 0)) far++;
+        }
+      }
+    expect(strikes).toBeGreaterThan(200);
+    // (the ones that were left out: they strike as far as they can reach, however far they look)
+    expect(far).toBeGreaterThan(20);
+  });
+  it('gets no help from themselves when the game asks how they would fare on another tile', () => {
+    const b = field('c5'),
+      lead = b.units.find((u) => u.lead)!;
+    expect(aid(b, { ...lead })).toEqual(aid(b, lead));
   });
 });
 

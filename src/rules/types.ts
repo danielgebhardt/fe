@@ -46,7 +46,7 @@ export type Unit = {
   carriedBy?: string;
   status?: Status[];
   ai?: Ai;
-  /** wakes up when somebody comes this near */ sight?: number;
+  /** sets out when somebody comes this near (one with `wait`; whoever is within reach is struck in any case) */ sight?: number;
   boss?: boolean;
   lead?: boolean;
   look?: string;

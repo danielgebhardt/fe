@@ -402,7 +402,8 @@ export function peril(b: Battle, foes: { u: Unit; t: Set<number> }[], u: Unit, x
   let n = 0,
     by = 0;
   for (const f of foes) {
-    if (!f.t.has(key(b, x, y)) || (f.u.ai === 'wait' && dist(f.u, at) > (f.u.sight ?? 0))) continue;
+    // (whoever waits strikes at everybody within reach as well, however far they look: `sight` only says when they set out, see `think`)
+    if (!f.t.has(key(b, x, y))) continue;
     const ws = weapons(f.u);
     if (!ws.length) continue;
     by++;
