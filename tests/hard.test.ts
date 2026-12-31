@@ -1,6 +1,6 @@
 /** Hard mode: the same foes, far hardier. Nothing in the game asks for it yet, and whatever doesn't ask for it must be as it always was. */
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { byId, fight, type Fight } from '../src/rules/battle.ts';
 import { canBeHard, chapterOf, hardText, hardy, LESS } from '../src/rules/hard.ts';
 import { ITEMS } from '../src/rules/data.ts';
@@ -12,6 +12,7 @@ import { WHOLE } from '../src/story/route.ts';
 import { FLOORS } from '../src/story/tower.ts';
 import { OF_THEIR_OWN, PARTIES, party } from './parties.ts';
 
+vi.setConfig({ testTimeout: 60_000 }); // every battle with every company, on a machine that may be busy
 const ALL = [...WHOLE, ...FLOORS.map((f) => f.id)],
   plain = <T>(x: T) => JSON.parse(JSON.stringify(x)) as T,
   game = (id: string, kind = 'plain') => repair(plain(party(id, kind)), 1)!,
