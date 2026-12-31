@@ -34,6 +34,11 @@ export function hear(who: string, text: string) {
   list.push({ who, text });
   if (list.length > MOST) list.splice(0, list.length - MOST);
 }
+/** the game was left without being kept: what was said last isn't part of the one that stands in the slot */
+export function drop() {
+  of = null;
+  list = [];
+}
 export function keepSaid() {
   // (never beside a game that isn't kept or that another window has replaced: it would tell what comes later)
   if (of && holds(of))

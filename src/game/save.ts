@@ -4,7 +4,7 @@ import { cls, emptied, gain, grow, pair, perfect, promote, putBy, rested, stores
 import { carried, hero, joined, mark, MOST_SHORT, onTheWay, returning, start, type Company } from '../rules/setup.ts';
 import { best, MOST_AHEAD, rank } from '../rules/pace.ts';
 import { NOTICES } from './due.ts';
-import { forget } from './said.ts';
+import { drop, forget } from './said.ts';
 import { sane } from '../rules/notches.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
@@ -386,6 +386,7 @@ export function plays(g: Game) {
 }
 /** the player has left the game, whether it is kept or not */
 export function left() {
+  if (pending) drop(); // (what was said since the last save goes with it)
   mine = null;
   free();
 }

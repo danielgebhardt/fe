@@ -319,6 +319,21 @@ it('what was said is never written beside a game that it does not belong to', ()
   recall(load(1)!);
   expect(said()).toEqual([]);
 });
+it('nor when somebody leaves a game that could not be kept', () => {
+  const g = game('p0');
+  keep(g);
+  recall(g);
+  hear('tamsin', 'Early.');
+  keepSaid();
+  onTrouble((bad) => bad || keepSaid()); // (as `ui/keeping.ts` does)
+  full = (k) => k.includes('.save1.');
+  keep(g);
+  hear('tamsin', 'Later.');
+  left();
+  keepSaid(); // (and once more as the page is closed)
+  recall(load(1)!);
+  expect(said().map((l) => l.text)).toEqual(['Early.']);
+});
 it('nor is it taken for the past of an earlier copy when it is written only after that one came back', () => {
   const g = game('p0');
   keep(g);
