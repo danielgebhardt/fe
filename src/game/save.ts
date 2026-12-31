@@ -197,12 +197,13 @@ function heirloom(
 /** a kept battle with everything a battle needs, or nothing: what is missing is as it is when that battle begins */
 function whole(b: Battle | undefined, g: Game): Battle | undefined {
   if (!b || !BATTLES[b.id] || !Array.isArray(b.units) || !b.units.some((u) => u.lead) || b.units.some((u) => !CLASSES[u?.cls])) return undefined;
-  const base = start(b.id, g.co, null),
+  const base = start(b.id, { ...g.co, hard: b.hard === true }, null),
     out = { ...base, ...b };
   sound(out, base);
   // (how short of people the company was is only known from the day it set out: some may be on their way, and more may have fallen since)
   out.ahead = typeof b.ahead === 'number' && b.ahead > 0 ? Math.min(MOST_AHEAD, b.ahead) : undefined; // (their men are on the field already: kept before 2026-12-28, they are as they were)
   out.stern = b.stern === true ? true : undefined; // (whoever comes later is as the page before that battle said)
+  out.hard = base.hard;
   out.few = typeof b.few === 'number' && b.few > 0 ? Math.min(MOST_SHORT, b.few) : undefined;
   if (!['player', 'enemy', 'ally'].includes(out.phase)) out.phase = 'player';
   if (!out.goal.kind || out.goal.kind === base.goal.kind) out.goal = base.goal; // (a battle goes by its rules as they are now)
@@ -553,8 +554,14 @@ export const ways = (g: Game): Place[] => {
   return PLACES.filter((p) => open(p, g.done, missing) && latest(p, g.done, missing) === p);
 };
 /** a battle begins as this game has it: with those who are there, and in the tower without what has been taken from a floor before */
-export function enter(g: Game, id: string, picked: string[] | null, seed: number): Battle {
-  const b = start(id, g.co, picked, seed, undefined, g.lost);
+export function enter(
+  g: Game,
+  id: string,
+  picked: string[] | null,
+  seed: number,
+  /** hard mode, for this battle only (`rules/hard.ts`): nothing asks for it yet */ hard = false,
+): Battle {
+  const b = start(id, { ...g.co, hard }, picked, seed, undefined, g.lost);
   if (b.rule)
     emptied(
       b,

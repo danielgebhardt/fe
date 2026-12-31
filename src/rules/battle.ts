@@ -6,6 +6,7 @@ import { gloomed } from './dark.ts';
 import { forsaken, grip, holding, lies, mended, spread } from './corners.ts';
 import { heir, scent, snatch } from './ground.ts';
 import { bereft, beside, found, freeze, meeting, meetingTally, pairs, snuffed, still, missed, tooLate } from './names.ts';
+import { lesson } from './hard.ts';
 import { answer, floorOf, scratch, type Stirred } from './notches.ts';
 import { CAST } from '../story/cast.ts';
 import { BATTLES } from '../story/battles.ts';
@@ -515,7 +516,7 @@ export function fight(b: Battle, a: Unit, w: Carried, d: Unit): Fight {
     }
     if (v.hp <= 0) u.wins = (u.wins ?? 0) + 1;
     if (u.side !== 'player') continue;
-    const n = !x || slept ? 0 : v.back ? 1 : expFor(u, v, dealt > 0, v.hp <= 0); // nobody learns anything from striking a sleeper, and little from somebody who gets up again and again
+    const n = !x || slept ? 0 : v.back ? 1 : lesson(b.hard, expFor(u, v, dealt > 0, v.hp <= 0), v.hp <= 0); // nobody learns anything from striking a sleeper, and little from somebody who gets up again and again
     const e = earn(b, u, n);
     if (e.exp || e.stored) out.exp.push({ id: u.id, n: e.exp, from: e.from, ...(e.stored && { stored: e.stored }) });
     if (e.up) out.ups.push(e.up);

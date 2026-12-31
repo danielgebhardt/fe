@@ -156,7 +156,7 @@ describe('every company in every battle', () => {
 
 it('every battle is closed and opened again on every pull request', () => {
   expect([...new Set(CASES.map((c) => c.split(':')[0]))].sort()).toEqual([...ALL].sort());
-  for (const c of CASES) expect([...Object.keys(PARTIES), 'kept', 'real']).toContain(c.split(':')[1]);
+  for (const c of CASES) expect([...Object.keys(PARTIES), 'kept', 'real', 'hard']).toContain(c.split(':')[1]);
 });
 describe('what the forecast says is what happens', () => {
   it('with any weapon, worn or not, against anybody', () => {

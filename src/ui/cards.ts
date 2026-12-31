@@ -361,7 +361,7 @@ export function unitPage(b: Battle | null, u: Unit, extra?: Kid) {
       'stat',
       el('span', {}, s === 'pow' ? powName(u) : STAT_NAME[s]),
       el('b', { class: v >= cap[s] ? 'max' : v < was ? 'down' : v > was ? 'upp' : '' }, v),
-      el('div', 'bar', el('i', { style: `width:${(v / 27) * 100}%` }), el('u', { style: `left:${(cap[s] / 27) * 100}%` })),
+      el('div', 'bar', el('i', { style: `width:${Math.min(1, v / 27) * 100}%` }), el('u', { style: `left:${(cap[s] / 27) * 100}%` })),
     );
   });
   const n = (k: string, v: Kid) => el('div', 'big', el('b', {}, v), el('span', {}, k));
