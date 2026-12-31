@@ -8,6 +8,7 @@ import { owed, rising } from './corners.ts';
 import { CALLS } from './names.ts';
 import { doze, inStep, march } from './column.ts';
 import { bars, shift } from './ground.ts';
+import { brace, canBeHard, soften, toughen } from './hard.ts';
 import { called, drift, relief } from './feats.ts';
 import { ahead, harden, lend, missed, stern, unlend, WELL, type Lead } from './pace.ts';
 import { checkIn, useful } from './tower.ts';
@@ -129,9 +130,10 @@ export function foe(f: Foe, x: number, y: number, key: string): Unit {
   };
 }
 /** somebody out of a tale (`Def.guests`) or of another story (`Def.along`), on the company's side for as long as it lasts */
-function guest(d: Def, id: string, /** steps the foes are better by: a strong company must not find it harder to protect them */ up = 0): Unit {
+function guest(d: Def, id: string, /** steps the foes are better by: a strong company must not find it harder to protect them */ up = 0, hard = false): Unit {
   const { lead, ...f } = (d.guests ?? d.along)![id]!,
     u = harden({ ...foe({ ...f, id, face: f.face ?? id }, 0, 0, id), ...(d.along && { guest: true, ai: undefined }) }, up);
+  toughen(u, hard ? d.id : undefined);
   if (d.along) mark(d, u);
   return { ...u, side: 'player', lead, grow: { ...CLASSES[f.cls]!.grow } };
 }
@@ -154,6 +156,7 @@ export type Company = {
   casual: boolean;
   /** those who come back in this battle */ back?: string[];
   /** a made-up company: the foes are as they are written down, whatever its levels are */ even?: boolean;
+  /** this battle is to be a hard one; asked anew for every battle, and never kept with the company */ hard?: boolean;
 };
 /** the places where people may stand at the start: the fixed ones and the free ones */
 export function places(d: Def): { fixed: Record<string, [number, number]>; free: [number, number][] } {
@@ -206,6 +209,7 @@ export const joins = (d: Def) =>
 /** somebody who stood against the company, or ran from it, is one of its people now: nothing they only had for that battle stays with them */
 export function joined(u: Unit) {
   unlend(u);
+  soften(u);
   if (u.to || u.iron || u.mild) {
     // (what they have learned to walk since is theirs)
     const slow = Object.values(BATTLES).flatMap((d) => Object.values(d.foes).filter((f) => f.hero === u.id && f.mov))[0]?.mov ?? 0;
@@ -329,12 +333,13 @@ export const outlook = (
 /** a leader as a company that is so many steps ahead meets them */
 const tougher = (f: Foe, up = 0): Foe => (f.tougher?.length && up >= WELL ? { ...f, notches: f.tougher } : f);
 /** a foe as this battle has them: weaker where the company is short of people, better where it is ahead of the story. Every place that brings foes goes through here. */
-const enlist = (b: Pick<Battle, 'few' | 'ahead' | 'stern'>, f: Foe, x: number, y: number, key: string): Unit => {
-  if (f.hero) return f.side === 'ally' ? lend(foe(f, x, y, key), b.ahead) : foe(f, x, y, key);
+const enlist = (b: Pick<Battle, 'id' | 'few' | 'ahead' | 'stern' | 'hard'>, f: Foe, x: number, y: number, key: string): Unit => {
+  const hard = b.hard ? b.id : undefined;
+  if (f.hero) return f.side === 'ally' ? brace(lend(foe(f, x, y, key), b.ahead), hard) : foe(f, x, y, key);
   const more = b.stern && f.tougher ? b.ahead : 0,
     u = harden(foe(eased(tougher(f, more), b.few), x, y, key), b.ahead);
   for (const s of ['def', 'res'] as const) u.stats[s] += stern(more);
-  return u;
+  return toughen(u, hard);
 };
 export function start(
   id: string,
@@ -351,7 +356,8 @@ export function start(
   const { fixed } = places(d),
     units: Unit[] = [],
     { up, short } = outlook(d, co, lost),
-    band = { few: short, ahead: up, stern: up > 0 };
+    hard = !!co.hard && canBeHard(d),
+    band = { id, few: short, ahead: up, stern: up > 0, hard };
   const put = (u: Unit, x: number, y: number) => {
     u.x = x;
     u.y = y;
@@ -364,7 +370,7 @@ export function start(
     units.push(u);
   };
   for (const [h, [x, y]] of Object.entries(fixed))
-    if (d.guests || d.along?.[h]) put(guest(d, h, up), x, y);
+    if (d.guests || d.along?.[h]) put(guest(d, h, up, hard), x, y);
     else if (!lost.includes(h)) put(structuredClone(co.units.find((u) => u.id === h) ?? hero(h)), x, y);
     // whoever has to be called last stands there also if they are too badly hurt to fight, and only for this: nothing of it comes home
     else if (heldLast(d, h)) put({ ...hero(h), items: [], guest: true }, x, y);
@@ -400,8 +406,8 @@ export function start(
   );
   for (const [c, x, y] of [...crowd(d.crowd, short), ...(d.keen ?? []).slice(0, up)]) units.push(enlist(band, d.foes[c]!, x, y, c));
   for (const [c, x, y] of d.aid?.who.slice(0, helpers(d.aid, short)) ?? [])
-    if (d.along?.[c]) put(guest(d, c, up), x, y);
-    else units.push(foe(d.foes[c]!, x, y, c));
+    if (d.along?.[c]) put(guest(d, c, up, hard), x, y);
+    else units.push(toughen(foe(d.foes[c]!, x, y, c), hard ? id : undefined));
   if (d.column)
     d.column.lanes.forEach((y, l) => {
       for (let x = 0; x < d.rows[0]!.length; x++)
@@ -425,6 +431,7 @@ export function start(
     convoy: d.guests ? [] : co.convoy.map((c) => ({ ...c })), // (nobody in a tale can reach into the wagon)
     ...(short && { few: short }),
     ...(up && { ahead: up, stern: true }),
+    ...(hard && { hard }),
     casual: co.casual,
     ...(d.along && { marked: true }),
     found: [],
@@ -466,7 +473,7 @@ export function reads(b: Battle): Unit | undefined {
   b.read = b.turn;
   if (!f) return;
   const at = beside(b, ...f.at) ?? f.at,
-    u = guest(d, f.id, b.ahead);
+    u = guest(d, f.id, b.ahead, b.hard);
   Object.assign(u, { x: at[0], y: at[1] });
   b.units.push(u);
   return u;
@@ -504,7 +511,7 @@ function doubles(b: Battle, d: Def, co: Company) {
     // (they have only been practicing for two weeks)
     v.hp = v.stats.hp = Math.round(v.stats.hp * 0.75);
     v.stats.pow = Math.round(v.stats.pow * 0.9);
-    b.units.push(v);
+    b.units.push(toughen(v, b.hard ? b.id : undefined));
   }
 }
 /** two banks: healers, those who are hard to hurt and all the others are dealt out one by one, so that neither side is helpless. The player can still change it. */
@@ -701,7 +708,7 @@ export function arrivals(b: Battle, side: 'enemy' | 'player', co?: Company): Arr
     const more = owed(b).flatMap((c, i) => {
       const at = beside(b, ...d.rest!.at[i % d.rest!.at.length]!);
       if (!at) return [];
-      const u = foe(d.foes[c.else]!, ...at, `${c.else}o${b.turn}`);
+      const u = toughen(foe(d.foes[c.else]!, ...at, `${c.else}o${b.turn}`), b.hard ? b.id : undefined);
       b.units.push(u);
       return [u];
     });

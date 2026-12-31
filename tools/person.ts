@@ -143,6 +143,14 @@ export type Rec = {
     to: number;
     full: number;
   }[];
+  /** every fight of the company's with somebody who is no boss: who went first, what the foe had before and after, and what it cost ours */ clashes: {
+    first: boolean;
+    from: number;
+    to: number;
+    full: number;
+    lost: number;
+    health: number;
+  }[];
 };
 type Act = { k: string; v?: Unit; w?: Carried; at?: [number, number]; f?: Feat };
 export type Pl = { s: number; x: number; y: number; act: Act };
@@ -575,6 +583,8 @@ function strike(b: Battle, a: Unit, w: Carried, v: Unit, c: Ctx, side: string) {
   ] as const)
     if (q.boss && q.side === 'enemy' && p.side === 'player')
       R.bosses.push({ id: q.id, by: p.id, turn: b.turn, first: p === a, from: was, to: q.hp, full: q.stats.hp });
+    else if (q.side === 'enemy' && p.side === 'player')
+      R.clashes.push({ first: p === a, from: was, to: q.hp, full: q.stats.hp, lost: Math.max(0, hp0[p === a ? 0 : 1] - p.hp), health: p.stats.hp });
   const add = (m: Record<string, number>, k: string, n: number) => {
     m[k] = (m[k] ?? 0) + n;
   };
@@ -850,6 +860,7 @@ export function battle(id: string, co: Company, w: W, seed: number, o: Opt = {})
       quiet: 0,
       tail: 0,
       bosses: [],
+      clashes: [],
     },
     c: Ctx = { rec: R, co };
   let blows = 0,

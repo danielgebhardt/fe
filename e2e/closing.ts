@@ -1,5 +1,5 @@
 /**
- * Closes the game after everything that is ever kept, and opens it again: `npx tsx e2e/closing.ts c2:full:3 [c5:half …]` (battle, company from `tests/parties.ts`, `kept` = a game of an older version from `tests/kept/`, `real` = a company from a whole game on paper from `tests/real/`, dice; needs `npm run dev`).
+ * Closes the game after everything that is ever kept, and opens it again: `npx tsx e2e/closing.ts c2:full:3 [c5:half …]` (battle, company from `tests/parties.ts`, `kept` = a game of an older version from `tests/kept/`, `real` = a company from a whole game on paper from `tests/real/`, `hard` = the same in hard mode, dice; needs `npm run dev`).
  *
  * A player who tries out everything (`tests/whim.ts`) plays a battle, what follows it and the way to the next one. What they tap depends only on what is kept.
  * Whoever closes the game goes on from the last thing that was kept; so for each of these the page is opened again and played on until one more thing is kept,
@@ -12,7 +12,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import type { Page } from 'playwright';
 import { HOME, launch } from './browser.ts';
 import { differs, plain } from './same.ts';
-import type { Game } from '../src/game/save.ts';
+import { enter, repair, type Game } from '../src/game/save.ts';
 import { stores } from '../src/rules/battle.ts';
 import type { Unit } from '../src/rules/types.ts';
 import { KEY } from '../src/name.ts';
@@ -100,6 +100,13 @@ function older(id: string): string {
 }
 /** a company that has really come this far, played on paper with every side battle (`tests/real/`): the only kind for which foes grow (`rules/pace.ts`) */
 const real = (id: string): string => readFileSync(new URL(`../tests/real/${id}.json`, import.meta.url), 'utf8');
+/** the same company in a battle in hard mode that has just begun (`rules/hard.ts`): nothing on the screen asks for one yet */
+function hard(id: string, seed: number): string {
+  const g = repair(JSON.parse(real(id)), 1)!;
+  g.battle = enter(g, id, null, seed, true);
+  g.next = undefined;
+  return JSON.stringify(g);
+}
 /** the lead as this kept game has her, in a battle or at home */
 function leadOf(text: string): Unit {
   const g = JSON.parse(text) as Game;
@@ -111,7 +118,7 @@ for (const c of cases) {
   const [id, kind = 'plain', s = '1'] = c.split(':') as [string, string?, string?],
     t0 = Date.now(),
     first: Kept = {
-      text: kind === 'kept' ? older(id) : kind === 'real' ? real(id) : JSON.stringify(party(id, kind)),
+      text: kind === 'kept' ? older(id) : kind === 'real' ? real(id) : kind === 'hard' ? hard(id, Number(s)) : JSON.stringify(party(id, kind)),
       tries: 0,
       rounds: 0,
       when: 'the beginning',
@@ -124,6 +131,14 @@ for (const c of cases) {
   for (const w of whole.wrong) say(`${c}: ${w}`);
   for (const k of whole.kept) for (const w of k.wrong) say(`${c}: ${w} (${k.when})`);
   for (const e of one.errors) say(`${c}: ${e}`);
+  // (a battle begun anew as a usual one would be won as one, and say nothing about hard mode)
+  if (kind === 'hard')
+    for (const k of whole.kept) {
+      const g = JSON.parse(k.text) as Game,
+        there = [g.battle, g.round, g.before, g.defeat, g.next?.part === 'before' ? g.next : undefined].filter((q) => q?.id === id);
+      if (there.some((q) => !q!.hard)) say(`${c}: it isn't hard any more (${k.when})`);
+      if (g.battle && g.battle.id !== id && g.battle.hard) say(`${c}: the next battle is hard as well (${k.when})`);
+    }
   if (whole.end !== 'won') say(`${c}: ${id} was not won: ${whole.end}\n         ${whole.log.join(' | ')}`);
   // whoever learns from a blow of their own gets better with the weapon too, so a lead who did has put something aside (a floor may leave her without a weapon)
   const before = leadOf(first.text),
