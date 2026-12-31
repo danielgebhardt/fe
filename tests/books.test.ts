@@ -238,9 +238,11 @@ describe('a game that cannot be kept', () => {
     const g = game('p0');
     keep(g);
     const mine = { ...plain(g), turns: 5 };
-    full = (k) => k === key(1);
+    let once = true; // (there would be room to put the old one back)
+    full = (k) => k === key(1) && once;
     then = (k) => {
-      if (k === key(1)) box.set(k, JSON.stringify({ ...g, turns: 77, saved: g.saved + 1 }));
+      if (k === key(1) && once) box.set(k, JSON.stringify({ ...g, turns: 77, saved: g.saved + 1 }));
+      if (k === key(1)) once = false;
     };
     expect(settle(mine, 1)).toBe(false);
     then = () => {};
