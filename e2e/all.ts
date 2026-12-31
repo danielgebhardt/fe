@@ -13,6 +13,8 @@ const CHECKS: Record<string, string[]> = {
   'turns-wide': ['e2e/turns.ts', '740x360'],
   round: ['e2e/round.ts'],
   books: ['e2e/books.ts'],
+  saving: ['e2e/saving.ts', '360x640'],
+  'saving-wide': ['e2e/saving.ts', '740x360'],
   pace: ['e2e/pace.ts', '360x640'],
   between: ['e2e/between.ts', '412x892'],
   'between-small': ['e2e/between.ts', '360x640'],
