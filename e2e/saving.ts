@@ -180,6 +180,35 @@ await room(null);
 await click('#tryagain');
 must(await until(`!!document.querySelector('#continue')`), 'once it is saved, leaving goes on by itself');
 
+// the phone goes away just as somebody leaves: one page about it, not two
+await put({ ...map, saved: Date.now() + 25000 });
+await open();
+await click('#continue');
+await until(`!!document.querySelector('#company')`);
+await click('#menu');
+await room('.');
+await p.evaluate(`(() => { document.querySelector('#totitle').click(); __bn.app.frame(.05, false);
+  Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; })()`);
+must((await there('.saving')) === 1, 'the phone goes away on the way out, and it is said that the game cannot be saved');
+must(await until(`!!document.querySelector('#anyway')`), 'then leaving asks');
+await p.waitForTimeout(300);
+must((await there('.saving')) === 1, 'in the place of the first page, not above it');
+await click('#anyway');
+must((await until(`!!document.querySelector('#continue')`)) && !(await there('.saving')), 'and nothing of it is left on the first page');
+await room(null);
+// two real windows
+await put({ ...old, saved: Date.now() + 26000 });
+await open();
+await click('#continue');
+await until(idle);
+const q = await ctx.newPage();
+await q.goto(`${HOME}/src/name.ts`);
+await q.evaluate(([k, t]) => localStorage.setItem(k!, t!), [`${KEY}.save1.v1`, JSON.stringify({ ...old, turns: 80, saved: (await get(1))!.saved })]);
+await q.close();
+must(await until(`!!document.querySelector('#mine')`), 'a write of another window is noticed at once, also one of the same moment');
+await click('#mine');
+await open();
+
 // ------------------------------------------------------------------ brought in without room
 await click('#load');
 await click('#bring');

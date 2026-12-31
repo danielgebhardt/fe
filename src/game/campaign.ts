@@ -17,6 +17,7 @@ import {
   mended,
   welcome,
   newest,
+  plays,
   raw,
   reunited,
   settle,
@@ -329,6 +330,7 @@ export class Campaign {
     atHome(...told(g, field));
   }
   private async play(g: Game) {
+    plays(g);
     recall(g);
     expectCountry(this.app, g.done); // (another game than the newest one may be in another season)
     // (nothing of the game that was played before this one)
