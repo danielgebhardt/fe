@@ -30,7 +30,7 @@ function question(text: string, ...keys: HTMLElement[]) {
 const copyKey = () => button('Copy this game as text', () => void (unsaved() && sendOut(app, unsaved()!)), { id: 'copygame' });
 
 /** The game isn't kept. `leave` = somebody is about to leave it: true if they may. */
-function trouble(leave: boolean): Promise<boolean> {
+function trouble(leave: boolean, /** instead of going on: something has gone wrong, and this only leads back there */ stuck = false): Promise<boolean> {
   done?.(false); // (never two of them: only the newest would close)
   return new Promise((r) => {
     const end = (ok: boolean) => {
@@ -60,10 +60,12 @@ function trouble(leave: boolean): Promise<boolean> {
           button('Stay', () => end(false), { id: 'no', sound: 'back' }),
         )
       : question(
-          "This browser won't let the game save. Perhaps there is no room left on this device. You can go on playing, but until it can be saved, closing the game loses everything since the last save.",
+          stuck
+            ? "This browser won't let the game save. Perhaps there is no room left on this device. Until it can be saved, loading it again loses everything since the last save."
+            : "This browser won't let the game save. Perhaps there is no room left on this device. You can go on playing, but until it can be saved, closing the game loses everything since the last save.",
           again,
           copyKey(),
-          button('Go on', () => end(false), { id: 'no', sound: 'back' }),
+          button(stuck ? 'Back' : 'Go on', () => end(false), { id: 'no', sound: 'back' }),
         );
     done = end;
   });
@@ -72,6 +74,8 @@ function trouble(leave: boolean): Promise<boolean> {
 export const unkept = () => {
   if (!done) void trouble(false);
 };
+/** and from the page that comes after an error */
+export const unkeptThere = () => trouble(false, true);
 /** in a menu: whether the game is saved. It is put right by itself when that changes. */
 export const savedLine = () =>
   unsaved()

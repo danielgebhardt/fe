@@ -154,6 +154,18 @@ describe('a game that cannot be kept', () => {
     expect(insist()).toBe(true);
     expect([load(1)!.done, aside()!.done, unsaved()]).toEqual([['p0'], ['p0', 'c1'], null]);
   });
+  it('is not written over a newer one by trying again either', () => {
+    const g = game('p0');
+    keep(g);
+    let asked = 0;
+    onClash(() => asked++);
+    full = () => true;
+    keep(g);
+    full = () => false;
+    box.set(key(1), JSON.stringify({ ...load(1)!, turns: 77, saved: g.saved + 5 }));
+    expect(retry()).toBe(false);
+    expect([load(1)!.turns, asked]).toEqual([77, 1]);
+  });
   it('is asked about when two windows write in the same moment, and nothing is gone', () => {
     for (const tie of [false, true]) {
       box.clear();

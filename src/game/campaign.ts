@@ -489,10 +489,15 @@ export class Campaign {
       f.dawn = () => g.round;
       f.eve = () => g.before;
       f.canChoose = g.done.length > 0;
-      f.onLeave = (why) => {
+      f.onLeave = (why, early) => {
         this.fight = null;
         if (why === 'title') {
-          g.battle = f.b;
+          // (a battle that hasn't begun isn't kept as one that has: whoever stays or comes back gives people their places)
+          if (early) {
+            this.heard = id;
+            g.battle = undefined;
+            g.next = { id, part: 'before', picked: who };
+          } else g.battle = f.b;
           done('title'); // (`leaving` keeps it)
         } else if (why === 'map') {
           this.heard = id;

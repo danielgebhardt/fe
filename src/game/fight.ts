@@ -2959,10 +2959,11 @@ export class Fight implements Scene {
         c.y = u.y;
       }
     } // (a walk without a deed isn't kept)
+    const early = this.early;
     this.close();
-    this.onLeave?.(why);
+    this.onLeave?.(why, early);
   }
-  onLeave?: (why: Leave) => void;
+  onLeave?: (why: Leave, /** people were still being given their places */ early: boolean) => void;
   /** the battle is lost for certain: only `check` says so */
   onLost?: () => void;
   /** how everything stood when the player's turn began, if that is known */
