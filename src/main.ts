@@ -4,10 +4,10 @@ import { Fight } from './game/fight.ts';
 import { Campaign } from './game/campaign.ts';
 import { hero, start } from './rules/setup.ts';
 import { CAST } from './story/cast.ts';
-import { ask } from './ui/ask.ts';
+import { keeping, unkeptThere } from './ui/keeping.ts';
 import { phone } from './ui/phone.ts';
 import { GAME_NAME } from './name.ts';
-import { keep, onClash, onTrouble } from './game/save.ts';
+import { keep, unsaved } from './game/save.ts';
 import { button, el, quotes, show } from './ui/dom.ts';
 if (import.meta.env.PROD && 'serviceWorker' in navigator) window.addEventListener('load', () => void navigator.serviceWorker.register('sw.js').catch(() => {}));
 /** no picture without the graphics card: say so, in words that don't need it */
@@ -55,51 +55,50 @@ function rescue() {
   const leave = (next: boolean) => () => {
     g!.next = next ? { id: id!, part: 'before', picked: g!.picked ?? null } : undefined;
     g!.battle = g!.round = g!.before = g!.defeat = undefined;
-    keep(g!);
-    location.reload();
+    if (keep(g!)) location.reload();
+    else if (unsaved()) stuck(); // (opened again, the game would only be where it was)
   };
-  veil.append(
-    el(
-      'div',
-      'ask',
-      el('p', {}, quotes('Something went wrong. Your game is safe: it was saved a moment ago.')),
-      el(
-        'div',
-        'keys col',
-        button('Load it again', () => location.reload(), { class: 'main', id: 'reload' }),
-        ...(g && id
-          ? [button('Start the battle over', leave(true), { id: 'over' }), g.done.length ? button('Back to the map', leave(false), { id: 'tomap' }) : null]
-          : [
-              button(
-                'Go on',
-                () => {
-                  fell = false;
-                  veil.remove();
-                },
-                { id: 'no' },
-              ),
-            ]),
-      ),
-    ),
-  );
+  // (whatever comes of it, this page says how it stands afterwards)
+  const stuck = () => void unkeptThere().then(fill),
+    fill = () =>
+      veil.replaceChildren(
+        el(
+          'div',
+          'ask',
+          el(
+            'p',
+            {},
+            quotes(
+              unsaved()
+                ? "Something went wrong, and your game isn't saved, because this browser won't let it be. If you load it again, everything since the last save is lost."
+                : 'Something went wrong. Your game is safe: it was saved a moment ago.',
+            ),
+          ),
+          el(
+            'div',
+            'keys col',
+            button('Load it again', () => location.reload(), { class: 'main', id: 'reload' }),
+            unsaved() ? button('Try to save it, or copy it', stuck, { id: 'unkept' }) : null,
+            ...(g && id
+              ? [button('Start the battle over', leave(true), { id: 'over' }), g.done.length ? button('Back to the map', leave(false), { id: 'tomap' }) : null]
+              : [
+                  button(
+                    'Go on',
+                    () => {
+                      fell = false;
+                      veil.remove();
+                    },
+                    { id: 'no' },
+                  ),
+                ]),
+          ),
+        ),
+      );
+  fill();
 }
-// an older game in this window must not be written over a newer one from another
-onClash(
-  (g) =>
-    void ask(
-      app,
-      'This game was changed in another window. Load that one, or go on with the game in this window? The other one would be lost.',
-      'Load that one',
-      'Go on here',
-    ).then((ok) => {
-      if (ok) location.reload();
-      else keep(g, true);
-    }),
-);
+keeping(app);
 window.addEventListener('error', (e) => oops(e.error ?? e.message));
 window.addEventListener('unhandledrejection', (e) => oops(e.reason));
-// a full or forbidden storage is told once, not found out later
-onTrouble(() => void ask(app, "This browser won't let the game save. If you close it now, your progress since the last save is lost.", 'All right', 'Go on'));
 await Promise.all([document.fonts.load('600 20px "Grenze Gotisch"'), document.fonts.load('700 15px "Alegreya Sans"')]);
 if ((window as unknown as { __manual?: boolean }).__manual) app.manual = true;
 if (q.has('map')) await bench();

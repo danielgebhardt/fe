@@ -7,7 +7,7 @@ import { Groundwork, type MapPicture } from '../world/field.ts';
 import { LAND, latest, nextOf, ones, place, season, shopOf, type Place } from '../story/route.ts';
 import { BATTLES, type Def } from '../story/battles.ts';
 import type { Game } from './save.ts';
-import { button, edge, el, fades } from '../ui/dom.ts';
+import { button, clear, edge, el, fades } from '../ui/dom.ts';
 import { picture as portrait } from '../art/faces.ts';
 import { sign } from '../art/icons.ts';
 import { sfx } from '../audio/sfx.ts';
@@ -117,7 +117,7 @@ export class Atlas implements Scene {
     const p = this.view.pieces.get(L.id)!;
     p.keen = false;
     app.scene = this;
-    app.ui.replaceChildren(this.bar, this.dock);
+    clear(app.ui, this.bar, this.dock);
     this.resize();
     this.view.look(...this.at.at, true);
     play('road');
@@ -426,7 +426,7 @@ export class Atlas implements Scene {
     edge(card);
   }
   close() {
-    this.app.ui.replaceChildren();
+    clear(this.app.ui);
     this.view.dispose();
     const s = this.app.stage,
       was = s.leave();

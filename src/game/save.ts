@@ -3,6 +3,8 @@ import { KEY } from '../name.ts';
 import { cls, emptied, gain, grow, pair, perfect, promote, putBy, rested, stores, unstore, verdict, whyLost, witnessed } from '../rules/battle.ts';
 import { carried, hero, joined, mark, MOST_SHORT, onTheWay, returning, start, type Company } from '../rules/setup.ts';
 import { best, MOST_AHEAD, rank } from '../rules/pace.ts';
+import { NOTICES } from './due.ts';
+import { drop, forget } from './said.ts';
 import { sane } from '../rules/notches.ts';
 import type { Battle, Carried, Unit } from '../rules/types.ts';
 import { BONDS, CAST } from '../story/cast.ts';
@@ -19,6 +21,7 @@ export type Game = {
   turns: number;
   born: number;
   saved: number;
+  /** a new number whenever a game is put into a slot, so that nothing said in one that went on from the same beginning is taken for this one's past */ branch: number;
   /** on the way into or out of a battle: what has to be told next */ next?: {
     id: string;
     part: 'before' | 'after';
@@ -61,6 +64,7 @@ export const fresh = (slot: number, casual: boolean): Game => ({
   turns: 0,
   born: Date.now(),
   saved: 0,
+  branch: 0,
   seen: [],
   lost: [],
   away: [],
@@ -204,7 +208,7 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
   if (!out.goal.kind || out.goal.kind === base.goal.kind) out.goal = base.goal; // (a battle goes by its rules as they are now)
   if (out.rows.length !== base.rows.length || out.rows.some((r) => typeof r !== 'string' || r.length !== base.rows[0]!.length)) out.rows = base.rows;
   out.report = Array.isArray(out.report) ? out.report.filter((n) => n && out.units.some((u) => u.id === n.who) && (!n.item || ITEMS[n.item])) : undefined;
-  out.untold = Array.isArray(out.untold) ? out.untold.filter((k) => /^(aid|gave):\d+$/.test(String(k))) : undefined;
+  out.untold = Array.isArray(out.untold) ? out.untold.filter((k) => Object.hasOwn(NOTICES, String(k).replace(/:\d+$/, ''))) : undefined;
   if (!out.untold?.length) delete out.untold;
   // the stair of the tomb was two tiles farther east until 2026-12-26
   if (out.id === 'c10' && out.rows[7]![18] === 'u') out.rows = out.rows.map((r, y) => (y === 7 ? r.slice(0, 16) + 'uii' + r.slice(19) : r));
@@ -259,10 +263,13 @@ const parse = (t: string | null, slot: number) => {
 };
 /** a text that can't be read is copied before anything can be written over it */
 const spoiled = (slot: number) => `${KEY}.damaged.${slot}.v1`;
+/** the text of a game as this window read or wrote it last. Never read again later: by then it may be another window's. */
+const stood = new WeakMap<Game, string>();
 export function load(slot: number): Game | null {
   const t = read(key(slot)),
     g = parse(t, slot);
   if (t && !g && read(spoiled(slot)) !== t) write(spoiled(slot), t);
+  if (t && g) stood.set(g, t);
   return g;
 }
 /** there is something in this slot, but it can't be read */
@@ -270,17 +277,33 @@ export const damaged = (slot: number) => !!read(key(slot)) && !load(slot);
 
 // when each slot was last written, by whatever window did it: a second window with an older game must not write over a newer one
 const stamp = (slot: number) => `${KEY}.stamp.${slot}.v1`;
-let trouble = false,
-  tell = () => {},
-  clash: ((g: Game) => void) | null = null,
-  stopped: Game | null = null;
-export const onTrouble = (f: () => void) => {
+/** a game that couldn't be kept, as it was then (whoever tries again later may be in the middle of a step); `clash` = because another window has gone on with it */
+let pending: { g: Game; copy: Game; clash: boolean } | null = null,
+  /** the game that is being played here */ mine: Game | null = null,
+  tell: (bad: boolean) => void = () => {},
+  clash = () => {};
+/** what isn't kept, or nothing if everything is */
+export const unsaved = (): Game | null => pending?.copy ?? null;
+/** told when the storage begins to refuse, and again when the game is kept (or given up) */
+export const onTrouble = (f: (bad: boolean) => void) => {
   tell = f;
 };
-/** somebody else has written in this slot since this window did; nothing more is written until `keep(g, true)` */
-export const onClash = (f: (g: Game) => void) => {
+/** somebody else has written in this slot since this window did; nothing more is written until `insist` */
+export const onClash = (f: () => void) => {
   clash = f;
 };
+function hold(g: Game, by: boolean, text = JSON.stringify(g)) {
+  const was = pending;
+  pending = { g, copy: JSON.parse(text) as Game, clash: by };
+  if (was?.g === g && was.clash === by) return;
+  if (by) clash();
+  else tell(true);
+}
+function free() {
+  if (!pending) return;
+  pending = null;
+  tell(false);
+}
 /** when this slot was last written or erased. The time stands in the game itself as well: the two are written one after the other, and the second one may fail. */
 function written(slot: number): number {
   let own = 0;
@@ -291,47 +314,110 @@ function written(slot: number): number {
   }
   return Math.max(own, Number(read(stamp(slot))) || 0);
 }
-export function keep(g: Game, /** whatever is there now */ over = false): boolean {
-  const last = written(g.slot);
-  if (!over && g.slot && last > g.saved) {
-    if (stopped !== g) {
-      stopped = g;
-      clash?.(g);
-    }
+/** writes it, whatever is there now */
+function put(g: Game): boolean {
+  const was = g.saved;
+  g.saved = Math.max(Date.now(), written(g.slot) + 1);
+  const text = JSON.stringify(g);
+  if (!write(key(g.slot), text)) {
+    g.saved = was;
     return false;
   }
-  stopped = null;
-  g.saved = Math.max(Date.now(), last + 1);
-  if (write(key(g.slot), JSON.stringify(g))) {
-    write(stamp(g.slot), String(g.saved)); // (the game is kept, whether there is room for this or not)
-    trouble = false;
-    return true;
+  stood.set(g, text);
+  write(stamp(g.slot), String(g.saved)); // (the game is kept, whether there is room for this or not)
+  return true;
+}
+const overtaken = (g: Game) => !!g.slot && written(g.slot) > g.saved;
+/** true only if it stands in its slot now */
+export function keep(g: Game): boolean {
+  const late = overtaken(g) || (pending?.clash === true && pending.g === g);
+  if (late || !put(g)) {
+    hold(g, late);
+    return false;
   }
-  if (!trouble) tell();
-  trouble = true;
-  return false;
+  mine = g;
+  free();
+  return true;
+}
+/** may anything that belongs to this game be written beside it? Not as long as the game itself isn't kept, nor once another one stands in its place. */
+export const holds = (g: Game) => pending?.g !== g && !overtaken(g);
+/**
+ * Something was written by another window. Looking at the time and writing are two steps, so two windows that do it in the same moment can both get through (there is no lock that doesn't make
+ * everybody wait): whichever of them doesn't stand in the slot afterwards hears of it here and still has its game, and asks. Only a window that is closed before it hears of it can lose what it wrote.
+ */
+export function elsewhere() {
+  if (!mine?.slot || pending?.clash) return;
+  const text = stood.get(mine);
+  if (read(key(mine.slot)) !== (text ?? null)) hold(mine, true, pending ? JSON.stringify(pending.copy) : text);
+}
+function stands(q: NonNullable<typeof pending>) {
+  q.g.saved = q.copy.saved;
+  q.g.branch = q.copy.branch;
+  stood.set(q.g, stood.get(q.copy)!);
+  mine = q.g;
+  free();
+}
+/** once more what couldn't be written */
+export function retry(): boolean {
+  const q = pending;
+  if (!q) return true;
+  if (q.clash) return false;
+  if (overtaken(q.g)) {
+    q.clash = true;
+    clash();
+    return false;
+  }
+  if (!put(q.copy)) return false;
+  stands(q);
+  return true;
+}
+/** this window's game and not the one from another window, which is set aside; false = there is no room for that, and nothing was replaced */
+export function insist(): boolean {
+  const q = pending;
+  if (!q) return true;
+  if (!settle(q.copy, q.copy.slot)) return false;
+  stands(q);
+  return true;
+}
+/** the player goes on with this game; another window may have done so since it was read */
+export function plays(g: Game) {
+  mine = g;
+  elsewhere();
+}
+/** the player has left the game, whether it is kept or not */
+export function left() {
+  if (pending) drop(); // (what was said since the last save goes with it)
+  mine = null;
+  free();
 }
 export function erase(slot: number) {
   const when = written(slot);
   write(key(slot), null);
   write(stamp(slot), String(Math.max(Date.now(), when + 1)));
+  forget(slot);
 }
 
 // one game that a new one took the place of can be brought back
 const ASIDE = `${KEY}.before.v1`;
 export const aside = (): Game | null => parse(read(ASIDE), 1);
-/** puts a game into a slot. The one that was there is set aside first; if there is no room for that, nothing is replaced (false). */
+/** Puts a game into a slot. The one that was there is set aside first; if there is no room for that or for the new one, nothing is replaced. True only if the new one stands there. */
 export function settle(g: Game, slot: number): boolean {
   const text = read(key(slot)),
     old = load(slot) ? text : null,
-    was = read(ASIDE);
+    was = read(ASIDE),
+    branch = g.branch;
   if (text && !old && read(spoiled(slot)) !== text) return false;
   if (old && !(write(ASIDE, old) && read(ASIDE) === old)) return false;
   g.slot = slot;
-  if (keep(g, true) || !text) return true;
-  // not even the old one can be put back: then it stays set aside, and the new one has its place
-  if (read(key(slot)) !== text && !write(key(slot), text)) return true;
-  if (old) write(ASIDE, was);
+  g.branch = Math.floor(Math.random() * 2 ** 50) + 1;
+  if (put(g)) {
+    forget(slot); // (what was said there belongs to another game, or to a later part of this one)
+    return true;
+  }
+  g.branch = branch;
+  if (!text) g.saved = written(slot); // (an empty slot remembers when it was erased, and that isn't another window)
+  // (A write that fails changes nothing. If something else stands there now, another window has just put it there: it is left alone, and so is what was set aside.)
+  if (old && read(key(slot)) === text && read(ASIDE) === old) write(ASIDE, was);
   return false;
 }
 /** what stands in a slot, as it is */

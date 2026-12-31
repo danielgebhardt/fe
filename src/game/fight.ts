@@ -2,7 +2,7 @@
 import { RULES } from '../rules/tower.ts';
 import type { App, Scene } from './app.ts';
 import { below, HEIGHT, MapView, type Tint } from './mapview.ts';
-import { button, el, hide, quotes, show, type Kid } from '../ui/dom.ts';
+import { button, clear, el, hide, quotes, show, type Kid } from '../ui/dom.ts';
 import { act, faceOf, forecastCard, groundCard, tooFar, itemRow, unitCard, unitPage, usesOf, weaponFacts } from '../ui/cards.ts';
 import { itemIcon, sign } from '../art/icons.ts';
 import { sfx } from '../audio/sfx.ts';
@@ -117,7 +117,7 @@ export class Fight implements Scene {
     this.fx = new Fx(app.stage);
     this.cover();
     app.scene = this;
-    app.ui.replaceChildren(this.bar, this.dock);
+    clear(app.ui, this.bar, this.dock);
     this.resize();
     this.top();
     const s = this.first();
@@ -2896,7 +2896,7 @@ export class Fight implements Scene {
   close() {
     this.app.top.onpointerdown = this.app.top.onpointerup = this.app.top.onpointercancel = null;
     this.app.haste = 1;
-    this.app.ui.replaceChildren();
+    clear(this.app.ui);
     this.view.dispose();
     this.fx.dispose();
     clearArenas(this.app.stage);
@@ -2959,10 +2959,11 @@ export class Fight implements Scene {
         c.y = u.y;
       }
     } // (a walk without a deed isn't kept)
+    const early = this.early;
     this.close();
-    this.onLeave?.(why);
+    this.onLeave?.(why, early);
   }
-  onLeave?: (why: Leave) => void;
+  onLeave?: (why: Leave, /** people were still being given their places */ early: boolean) => void;
   /** the battle is lost for certain: only `check` says so */
   onLost?: () => void;
   /** how everything stood when the player's turn began, if that is known */
