@@ -28,11 +28,12 @@ export type Game = {
     picked: string[] | null;
     /** what happened in the battle that the scene afterwards asks about (`if saw:awake`) */ saw?: string[];
     /** who has practiced in the meantime, and what level they are at now */ practiced?: [id: string, level: number][];
+    /** this battle is fought in hard mode (`rules/hard.ts`): so far only one that began so and is begun anew */ hard?: boolean;
   };
   battle?: Battle;
   /** the same battle as it stood when the player's turn began, to go back to */ round?: Battle;
   /** and as it stood one turn before that */ before?: Battle;
-  /** lost, and nothing chosen yet: the way back is still open */ defeat?: { id: string; picked: string[] | null; why?: string };
+  /** lost, and nothing chosen yet: the way back is still open */ defeat?: { id: string; picked: string[] | null; why?: string; hard?: boolean };
   picked?: string[] | null;
   /** what has been said or shown once */ seen: string[];
   /** who came along the last time there was a choice, and who had been asked by then: a new face is always suggested once */ last: string[];
@@ -87,6 +88,7 @@ export function repair(q: unknown, slot: number): Game | null {
   out.away = out.away.filter((u) => u && CLASSES[u.cls] && !out.co.units.some((v) => v.id === u.id));
   for (const u of [...out.co.units, ...out.away]) {
     person(u);
+    delete u.braced; // (only ever for the time of a battle, and nobody at home has the numbers that went with it)
     joined(u); // Wren once kept what she only had while she ran away
     rested(u); // older versions kept what was left of somebody's last turn
   }
@@ -107,7 +109,7 @@ export function repair(q: unknown, slot: number): Game | null {
   // versions before 2026-12-28 could keep a turn that began with the battle lost already: it is a defeat, and the turn before it is the one to go back to
   if (out.battle && !out.battle.over && verdict(out.battle) === 'lost') {
     const q = out.battle;
-    out.defeat = { id: q.id, picked: out.picked ?? null, why: whyLost(q) };
+    out.defeat = { id: q.id, picked: out.picked ?? null, why: whyLost(q), ...asHard(q) };
     out.battle = out.next = undefined;
   }
   for (let i = 0; i < 2; i++)
@@ -115,6 +117,7 @@ export function repair(q: unknown, slot: number): Game | null {
       out.round = out.before;
       out.before = undefined;
     }
+  for (const q of [out.next, out.defeat]) if (q && q.hard !== true) delete q.hard;
   const now = out.battle ?? (out.defeat && out.round);
   if (out.round && (out.round.id !== (out.battle?.id ?? out.defeat?.id) || out.round.turn !== (now?.turn ?? 0) - (now?.dawn ? 1 : 0))) out.round = undefined;
   if (out.before && (out.before.id !== out.round?.id || out.before.turn !== out.round.turn - 1)) out.before = undefined;
@@ -217,6 +220,7 @@ function whole(b: Battle | undefined, g: Game): Battle | undefined {
   for (const u of out.units) {
     const was = base.units.find((v) => v.id === u.id);
     person(u, was);
+    if (u.braced !== undefined && !(out.hard && u.braced === out.id)) delete u.braced;
     if (u.lord && !(Array.isArray(u.lord.heard) && typeof u.lord.words === 'number')) u.lord = was?.lord;
     if (was?.post) u.post = true; // (kept before 2026-12-28, the first men at a gate weren't counted among those who hold it)
     if (u.side === 'player') {
@@ -553,6 +557,8 @@ export const ways = (g: Game): Place[] => {
   if (now?.now) return [now];
   return PLACES.filter((p) => open(p, g.done, missing) && latest(p, g.done, missing) === p);
 };
+/** a battle that was hard is hard again when it is begun anew, whatever way leads back to its beginning */
+export const asHard = (b: Battle): { hard?: true } => (b.hard ? { hard: true } : {});
 /** a battle begins as this game has it: with those who are there, and in the tower without what has been taken from a floor before */
 export function enter(
   g: Game,

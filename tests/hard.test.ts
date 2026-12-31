@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { byId, fight, type Fight } from '../src/rules/battle.ts';
 import { canBeHard, chapterOf, hardText, hardy, LESS } from '../src/rules/hard.ts';
 import { ITEMS } from '../src/rules/data.ts';
-import { arrivals, joined, start } from '../src/rules/setup.ts';
+import { arrivals, joined, reads, start } from '../src/rules/setup.ts';
 import type { Battle, Unit } from '../src/rules/types.ts';
 import { enter, homecoming, repair, reunited, type Game } from '../src/game/save.ts';
 import { BATTLES } from '../src/story/battles.ts';
@@ -37,9 +37,11 @@ describe('hard mode', () => {
   it('brings the same people to the same places with the same things, and every foe has more of what the page would say, whenever and however they come', () => {
     let foes = 0,
       later = 0,
-      friends = 0;
+      friends = 0,
+      met = 0,
+      kinds = new Set<string>();
     for (const id of ALL)
-      for (const kind of ['plain', 'high', 'half']) {
+      for (const kind of ['plain', 'high', 'half', 'alone']) {
         const g = game(id, kind),
           a = begin(g, id),
           b = begin(g, id, true);
@@ -49,6 +51,8 @@ describe('hard mode', () => {
         }
         expect(b.hard, id).toBe(true);
         for (let t = 0; t < 14; t++) {
+          // (somebody who is met on the way comes along as well)
+          if (t === 1 && BATTLES[id]!.finds) for (const q of [a, b]) met += +!!reads(q);
           const now = b.units.filter((u) => u.side !== 'player');
           expect(
             now.map((u) => u.id),
@@ -58,13 +62,19 @@ describe('hard mode', () => {
             const was = byId(a, u.id)!,
               where = `${id} ${kind} turn ${t}: ${u.id}`;
             expect([u.level, u.items, u.notches, u.hp], where).toEqual([was.level, was.items, was.notches, u.stats.hp]);
-            if ((u.side === 'player' && !u.guest) || u.iron || (u.side === 'enemy' && u.level && g.co.units.concat(g.away).some((v) => v.id === u.id))) {
+            if (
+              (u.side === 'player' && !(u.guest && BATTLES[id]!.along?.[u.id])) ||
+              u.iron ||
+              (u.side === 'enemy' && u.level && g.co.units.concat(g.away).some((v) => v.id === u.id))
+            ) {
               expect(more(u, was), where).toEqual({});
               continue;
             }
             const asleep = !!u.march,
               own = u.side === 'enemy' && !!Object.values(BATTLES[id]!.foes).find((f) => f.hero === u.id);
-            expect(more(u, was), where).toEqual(asleep || own ? {} : hardy(id));
+            expect(more(u, was), where).toEqual(asleep || own ? {} : Object.fromEntries(Object.entries(hardy(id)).filter(([, n]) => n)));
+            if (/o\d+$/.test(u.id)) kinds.add('corner');
+            if (u.guest && BATTLES[id]!.aid?.who.some((q) => q[0] === u.id)) kinds.add('aid');
             if (u.side === 'enemy') foes++;
             else friends++;
             if (t) later++;
@@ -78,6 +88,9 @@ describe('hard mode', () => {
     expect(foes).toBeGreaterThan(2000);
     expect(later).toBeGreaterThan(500);
     expect(friends).toBeGreaterThan(20);
+    expect(met).toBeGreaterThan(1);
+    // (these come only to a company that is short of people)
+    expect([...kinds].sort()).toEqual(['aid', 'corner']);
   });
   it('asks more from chapter to chapter, and what is said about it is what they have', () => {
     const story = ALL.filter((id) => id.startsWith('c') && !LESS[id]);
@@ -90,7 +103,7 @@ describe('hard mode', () => {
       expect(chapterOf(id), id).toBeLessThanOrEqual(26);
       const { hp, pow, skl, def, res } = hardy(id);
       expect(def).toBe(res);
-      expect(hardText(id).match(/\d+/g)!.map(Number), id).toEqual([hp, def, pow, skl]);
+      expect(hardText(id).match(/\d+/g)!.map(Number), id).toEqual([hp, def, pow, skl].filter((n) => n));
     }
     expect([chapterOf('p0'), chapterOf('c9'), chapterOf('s14'), chapterOf('t1'), chapterOf('t5'), chapterOf('t12')]).toEqual([0, 9, 21, 10, 16, 22]);
   });
@@ -109,6 +122,34 @@ describe('hard mode', () => {
         (k.battle as { hard: unknown }).hard = no;
         expect(repair(k, 1)!.battle!.hard, id).toBeFalsy();
       }
+    }
+  });
+  it('stays when the battle is begun anew: with the way back to its beginning, and with a defeat', () => {
+    const g = { ...game('c17'), battle: undefined };
+    for (const hard of [true, undefined, 'yes', 1])
+      for (const k of ['next', 'defeat'] as const) {
+        const q = { ...plain(g), next: undefined, defeat: undefined, [k]: { id: 'c17', part: 'before', picked: null, hard } };
+        expect(repair(plain(q), 1)![k]!.hard, `${k} ${hard}`).toBe(hard === true ? true : undefined);
+      }
+    // a battle that was kept lost is a defeat, and a hard one is still a hard one
+    for (const hard of [true, undefined]) {
+      const b = begin(game('c17'), 'c17', hard);
+      b.units.find((u) => u.lead)!.hp = 0;
+      expect(repair(plain({ ...g, battle: b }), 1)!.defeat, String(hard)).toMatchObject({ id: 'c17', ...(hard && { hard }) });
+    }
+  });
+  it('costs nobody a game or a number when the mark of it is damaged', () => {
+    for (const braced of [7, true, {}, [], null, 'c17', 'nonsense']) {
+      const g = game('c17');
+      const was = plain(g.co.units.map((u) => u.stats));
+      (g.co.units[1] as { braced: unknown }).braced = braced;
+      g.battle = begin(game('c17'), 'c17');
+      const stats = plain(g.battle.units.map((u) => u.stats));
+      for (const u of g.battle.units) (u as { braced: unknown }).braced = braced;
+      const h = repair(plain(g), 1)!;
+      expect(h.co.units.map((u) => u.stats)).toEqual(was);
+      expect(h.battle!.units.map((u) => u.stats)).toEqual(stats);
+      expect([...h.co.units, ...h.battle!.units].some((u) => 'braced' in u)).toBe(false);
     }
   });
   it('is gone from everybody who comes along or comes home', () => {

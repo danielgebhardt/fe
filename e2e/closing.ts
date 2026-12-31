@@ -131,6 +131,14 @@ for (const c of cases) {
   for (const w of whole.wrong) say(`${c}: ${w}`);
   for (const k of whole.kept) for (const w of k.wrong) say(`${c}: ${w} (${k.when})`);
   for (const e of one.errors) say(`${c}: ${e}`);
+  // (a battle begun anew as a usual one would be won as one, and say nothing about hard mode)
+  if (kind === 'hard')
+    for (const k of whole.kept) {
+      const g = JSON.parse(k.text) as Game,
+        there = [g.battle, g.round, g.before, g.defeat, g.next?.part === 'before' ? g.next : undefined].filter((q) => q?.id === id);
+      if (there.some((q) => !q!.hard)) say(`${c}: it isn't hard any more (${k.when})`);
+      if (g.battle && g.battle.id !== id && g.battle.hard) say(`${c}: the next battle is hard as well (${k.when})`);
+    }
   if (whole.end !== 'won') say(`${c}: ${id} was not won: ${whole.end}\n         ${whole.log.join(' | ')}`);
   // whoever learns from a blow of their own gets better with the weapon too, so a lead who did has put something aside (a floor may leave her without a weapon)
   const before = leadOf(first.text),

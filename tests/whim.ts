@@ -264,6 +264,10 @@ function page(e: HTMLElement): string {
   paged = true;
   if (visible('#battle', e).length) {
     const r = luck();
+    // (enough of this page. If somebody still has no place, or a place that has to be filled is empty, the battle doesn't begin before that is settled.)
+    const [on, slots] = (/(\d+) of (\d+), and every place/.exec(e.textContent ?? '') ?? []).slice(1).map(Number),
+      settle = visible('.crowd .head.may', e)[0] ?? (on! < slots! ? visible('.crowd .head:not(.on)', e)[0] : undefined);
+    if (taps > 25 && settle) return click(settle);
     if (r < 0.45 || taps > 25) return click(visible('#battle', e)[0]);
     const worry = visible('.worry', e),
       list = worry.length && luck() < 0.7 ? worry : visible('.worry, .crowd .head', e);

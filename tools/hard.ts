@@ -1,8 +1,9 @@
 /**
- * What hard mode (`rules/hard.ts`) does to a battle, with a company like the owner's: `npx tsx tools/hard.ts [ids|all] [fights] [--kind=planner] [--games=4] [--live=hard|usual]`
+ * What hard mode (`rules/hard.ts`) does to a battle, with a company like the owner's: `npx tsx tools/hard.ts [ids|all] [fights] [--kind=planner] [--games=4] [--live=hard|usual] [--from=p0]`
  * A company from a whole game (`tests/real/c10.json`: everything on the side, nobody promoted before level 20) is played on to the end on paper. Every battle on the way is fought
  * a few times as usual and as often in hard mode, with the same people and the same dice. Columns, usual > hard: won, turns, people down, how many foes who have not been hurt yet fall to one of the company alone,
  * how many fights it takes to bring one down, the share of their health our people lose when a foe attacks them, and what the company learns.
+ * `--from=p0` = the whole game instead, with a company that begins at the prologue: chapters 1 to 9 are measured only so.
  * `--live=hard` = the company plays its whole way in hard mode instead (`usual` = as usual, for comparing), and the last line compares how strong it is at the end: hard battles must not make it stronger than usual ones.
  */
 import { fork } from 'node:child_process';
@@ -11,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { mayFight } from '../src/game/between.ts';
 import { repair, reunited } from '../src/game/save.ts';
 import { best, might } from '../src/rules/pace.ts';
-import { after, battle, before, camp, choose, KIND, way, type Life, type Rec } from './person.ts';
+import { after, battle, before, camp, choose, KIND, way, newLife, type Life, type Rec } from './person.ts';
 
 type Line = {
   id: string;
@@ -54,21 +55,23 @@ function line(id: string, hard: boolean, g: Life, r: Rec): Line {
 if (process.send) {
   const seed = Number(process.env.SEED),
     out: Done = { lines: [], might: 0, levels: 0 },
-    g = {
-      ...repair(JSON.parse(readFileSync(new URL('../tests/real/c10.json', import.meta.url), 'utf8')), 1)!,
-      log: [],
-      bought: {},
-      spent: 0,
-      earned: 0,
-      promoted: {},
-    } as Life,
+    g: Life = opt('from')
+      ? newLife(true)
+      : ({
+          ...repair(JSON.parse(readFileSync(new URL('../tests/real/c10.json', import.meta.url), 'utf8')), 1)!,
+          log: [],
+          bought: {},
+          spent: 0,
+          earned: 0,
+          promoted: {},
+        } as Life),
     w = { ...KIND.careful!, crest: 20 },
     who = { ...KIND[opt('kind') ?? 'careful']!, crest: 20 };
   g.co.even = undefined;
   const ids = want === 'all' ? undefined : want.split(',');
   for (const id of way({ sides: true, tower: true })) {
     if (g.done.includes(id) || !mayFight(g, id)) continue;
-    camp(g, w, id);
+    if (id !== 'p0') camp(g, w, id);
     before(g, id);
     const go = (hard: boolean, n: number, by = w) =>
       battle(id, { ...reunited(structuredClone(g), id), hard }, by, seed * 7919 + n * 104729 + id.charCodeAt(1) * 1013 + id.length, {

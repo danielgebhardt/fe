@@ -10,6 +10,7 @@ import {
   damaged,
   erase,
   fresh,
+  asHard,
   enter,
   home,
   keep,
@@ -447,14 +448,14 @@ export class Campaign {
     return new Promise((done) => {
       const id = resume ? g.battle!.id : g.next!.id,
         who = resume ? (g.picked ?? null) : picked,
-        b = resume ? g.battle! : enter(g, id, who, (Math.random() * 2 ** 31) | 0);
+        b = resume ? g.battle! : enter(g, id, who, (Math.random() * 2 ** 31) | 0, g.next!.hard);
       g.picked = who;
       g.next = g.defeat = undefined;
       if (!resume) g.round = g.before = undefined;
       // what to do now is asked again if the game is closed after this
       const fell = (q: Battle) => {
         g.battle = g.next = undefined;
-        g.defeat = { id, picked: who, why: whyLost(q) };
+        g.defeat = { id, picked: who, why: whyLost(q), ...asHard(q) };
         keep(g);
       };
       const over = async (o: Outcome) => {
@@ -496,7 +497,7 @@ export class Campaign {
           if (early) {
             this.heard = id;
             g.battle = undefined;
-            g.next = { id, part: 'before', picked: who };
+            g.next = { id, part: 'before', picked: who, ...asHard(b) };
           } else g.battle = f.b;
           done('title'); // (`leaving` keeps it)
         } else if (why === 'map') {
@@ -507,7 +508,7 @@ export class Campaign {
         } else if (why === 'round' || why === 'before') void this.again(g, why === 'round' ? g.round! : g.before!).then(done);
         else {
           g.battle = undefined;
-          g.next = { id, part: 'before', picked: who };
+          g.next = { id, part: 'before', picked: who, ...asHard(b) };
           void this.battle(g, false, who).then(done);
         }
       };
@@ -552,7 +553,7 @@ export class Campaign {
               'Start the battle over',
               () =>
                 end(() => {
-                  g.next = { id, part: 'before', picked };
+                  g.next = { id, part: 'before', picked, ...(g.defeat?.hard && { hard: true }) };
                   void this.battle(g, false, picked).then(done);
                 }),
               { class: round ? '' : 'main', id: 'retry' },

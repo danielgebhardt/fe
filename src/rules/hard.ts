@@ -10,9 +10,9 @@ import type { Unit } from './types.ts';
 /** what a foe has more of from chapter 16 on */
 export const HARDY = { hp: 9, pow: 5, skl: 3, def: 7, res: 7 } as const;
 /** and before that so much of it in each chapter, from the prologue on: little as long as hardly anybody is promoted, more and more after chapter 9 */
-const SHARE = [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.35, 0.35, 0.55, 0.65, 0.75, 0.85, 0.9, 0.95];
+const SHARE = [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.3, 0.35, 0.35, 0.55, 0.65, 0.75, 0.85, 0.9, 0.95];
 /** where a clock runs, somebody has to be protected, or everybody meets their own double, all of it would lose most of the battles rather than make them hard (`tools/hard.ts`) */
-export const LESS: Record<string, number> = { t7: 0.35, s14: 0.3, c21: 0.85, t12: 0.75, s15: 0.7, c24: 0.65, c25: 0.8 };
+export const LESS: Record<string, number> = { c5: 0.15, c6: 0.15, t7: 0.35, s14: 0.3, c21: 0.85, t12: 0.75, s15: 0.7, c24: 0.4, c25: 0.8 };
 /** the chapter a battle belongs to: a side battle and a floor of the tower count as the one that can be played next */
 export const chapterOf = (id: string): number => {
   if (id === 'p0') return 0;
@@ -55,5 +55,5 @@ export const lesson = (hard: boolean | undefined, n: number, felled: boolean): n
 /** the same in words, for the page before a battle */
 export const hardText = (id: string): string => {
   const g = hardy(id);
-  return `Hard: every foe has ${g.hp} more health, ${g.def} more defense and resistance, ${g.pow} more strength and ${g.skl} more skill than usual. No more of them come.`;
+  return `Hard: the foes have ${g.hp} more health, ${g.def} more defense and resistance${g.skl ? `, ${g.pow} more strength and ${g.skl} more skill` : ` and ${g.pow} more strength`} than usual. No more of them come.`;
 };
