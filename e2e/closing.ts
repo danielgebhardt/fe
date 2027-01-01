@@ -100,7 +100,7 @@ function older(id: string): string {
 }
 /** a company that has really come this far, played on paper with every side battle (`tests/real/`): the only kind for which foes grow (`rules/pace.ts`) */
 const real = (id: string): string => readFileSync(new URL(`../tests/real/${id}.json`, import.meta.url), 'utf8');
-/** the same company in a battle in hard mode that has just begun (`rules/hard.ts`): nothing on the screen asks for one yet */
+/** the same company in a battle in hard mode that has just begun (`rules/hard.ts`) */
 function hard(id: string, seed: number): string {
   const g = repair(JSON.parse(real(id)), 1)!;
   g.battle = enter(g, id, null, seed, true);
@@ -137,7 +137,6 @@ for (const c of cases) {
       const g = JSON.parse(k.text) as Game,
         there = [g.battle, g.round, g.before, g.defeat, g.next?.part === 'before' ? g.next : undefined].filter((q) => q?.id === id);
       if (there.some((q) => !q!.hard)) say(`${c}: it isn't hard any more (${k.when})`);
-      if (g.battle && g.battle.id !== id && g.battle.hard) say(`${c}: the next battle is hard as well (${k.when})`);
     }
   if (whole.end !== 'won') say(`${c}: ${id} was not won: ${whole.end}\n         ${whole.log.join(' | ')}`);
   // whoever learns from a blow of their own gets better with the weapon too, so a lead who did has put something aside (a floor may leave her without a weapon)

@@ -378,7 +378,8 @@ export class Campaign {
           await this.news(g);
         });
       if (way !== 'title') {
-        g.next = { id: way.go, part: 'before', picked: way.picked };
+        g.next = { id: way.go, part: 'before', picked: way.picked, ...asHard(way) };
+        delete g.hard;
         keep(g);
       }
       await this.app.fade(1, 0.45);
@@ -503,6 +504,7 @@ export class Campaign {
         } else if (why === 'map') {
           this.heard = id;
           g.battle = g.next = g.round = g.before = undefined;
+          if (b.hard) g.hard = id; // (the same people are still chosen on its page, and so is this)
           keep(g);
           done('on');
         } else if (why === 'round' || why === 'before') void this.again(g, why === 'round' ? g.round! : g.before!).then(done);
@@ -543,6 +545,9 @@ export class Campaign {
           'div',
           'ask',
           el('p', {}, quotes(why)),
+          g.defeat?.hard
+            ? el('p', 'dim', `Hard mode stays on for this battle.${g.done.length ? ' To turn it off, go back to the map.' : ''}`)
+            : (null as never),
           el(
             'div',
             'keys col',

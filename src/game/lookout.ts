@@ -29,7 +29,7 @@ class Lookout implements Scene {
       this.view.veil(seen, lost);
     }
     this.view.sync(b.units);
-    box.append(el('div', 'bar', el('div', 'goal', el('b', {}, quotes(d.goalText)))), this.dock);
+    box.append(el('div', 'bar', el('div', 'goal', el('b', {}, quotes(d.goalText)), b.hard ? el('i', 'tough', 'Hard') : null)), this.dock);
     this.dock.append(
       el('div', 'card tip', el('span', {}, 'Drag the map to look around. Tap somebody or a tile to see more.')),
       el('div', 'keys', button([sign('back'), 'Back'], end, { class: 'main', sound: 'back', id: 'lookend' })),
@@ -84,7 +84,14 @@ class Lookout implements Scene {
     });
   }
 }
-export function fieldView(app: App, g: Game, d: Def, picked: string[] | null, back: () => void) {
+export function fieldView(
+  app: App,
+  g: Game,
+  d: Def,
+  picked: string[] | null,
+  back: () => void,
+  /** in hard mode, as the page before the battle has it */ hard = false,
+) {
   const before = app.scene,
     s = app.stage;
   let here: Lookout | null = null,
@@ -94,7 +101,7 @@ export function fieldView(app: App, g: Game, d: Def, picked: string[] | null, ba
     await app.fade(1, 0.2);
     was = s.leave();
     app.ui.append(box);
-    here = new Lookout(app, enter(g, d.id, picked, 1), d, box, () => void end());
+    here = new Lookout(app, enter(g, d.id, picked, 1, hard), d, box, () => void end());
     app.scene = here;
     await app.fade(0, 0.3);
   })();

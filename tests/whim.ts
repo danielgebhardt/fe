@@ -268,7 +268,11 @@ function page(e: HTMLElement): string {
     const [on, slots] = (/(\d+) of (\d+), and every place/.exec(e.textContent ?? '') ?? []).slice(1).map(Number),
       settle = visible('.crowd .head.may', e)[0] ?? (on! < slots! ? visible('.crowd .head:not(.on)', e)[0] : undefined);
     if (taps > 25 && settle) return click(settle);
-    if (r < 0.45 || taps > 25) return click(visible('#battle', e)[0]);
+    if (r < 0.45 || taps > 25) {
+      // (one time in three in hard mode. The switch is off again whenever the page is opened, so it must not hang on luck that an earlier tap has used.)
+      const flip = visible('#hard:not(.on)', e)[0];
+      return click(flip && hash(last) % 3 === 0 ? flip : visible('#battle', e)[0]);
+    }
     const worry = visible('.worry', e),
       list = worry.length && luck() < 0.7 ? worry : visible('.worry, .crowd .head', e);
     return click(one(list.length ? list : visible('#battle', e)));

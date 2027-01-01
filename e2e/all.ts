@@ -19,6 +19,7 @@ const CHECKS: Record<string, string[]> = {
   between: ['e2e/between.ts', '412x892'],
   'between-small': ['e2e/between.ts', '360x640'],
   bags: ['e2e/bags.ts'],
+  hard: ['e2e/hard.ts', '360x640'],
   supplies: ['e2e/supplies.ts', '--size=360x640'],
   told: ['e2e/told.ts', '360x640'],
   marks: ['e2e/marks.ts'],

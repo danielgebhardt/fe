@@ -10,6 +10,7 @@ import { BONDS, CAST } from '../story/cast.ts';
 import { everyPlace, howAhead, hurt, joins, missing, outlook, seats } from '../rules/setup.ts';
 import { advice } from './advice.ts';
 import { equip, makesRoom, needy, remedies, worry } from '../rules/ready.ts';
+import { canBeHard, hardText, hardy } from '../rules/hard.ts';
 import { briefly, harder } from '../rules/pace.ts';
 import { suggest } from '../rules/suggest.ts';
 import { snapshot } from '../rules/supplies.ts';
@@ -158,7 +159,7 @@ export function companyPage(
   });
 }
 /** the floors of the tower, one above the other: what the sign says, what can be won, and which one to climb to next */
-export function towerPage(app: App, g: Game, p: Place, go: (id: string, picked: string[] | null) => void, back: () => void) {
+export function towerPage(app: App, g: Game, p: Place, go: (id: string, picked: string[] | null, hard: boolean) => void, back: () => void) {
   const won = (id: string) => g.done.includes(id),
     next = p.floors!.find((id) => !won(id));
   const row = (id: string, n: number) => {
@@ -197,7 +198,7 @@ export function towerPage(app: App, g: Game, p: Place, go: (id: string, picked: 
         app,
         g,
         d,
-        (picked) => go(id, picked),
+        (picked, hard) => go(id, picked, hard),
         () => towerPage(app, g, p, go, back),
       );
     });
@@ -284,7 +285,7 @@ function remedyPage(app: App, g: Game, u: Unit, rule: Rule | undefined, given: (
   );
 }
 /** who goes into a battle */
-export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null) => void, back: () => void) {
+export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null, hard: boolean) => void, back: () => void) {
   const later = joins(d),
     ill = hurt(d, g.co.units),
     all = d.guests ? [] : g.co.units.filter((u) => !later.has(u.id) && u.id !== ill),
@@ -328,7 +329,9 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
     undo: (() => void) | null = null,
     /** who should come although every place is taken: the next tap says who stays at home instead */
     comes: string | null = null,
-    whole = false; // more than three warnings: all of them are shown
+    whole = false, // more than three warnings: all of them are shown
+    /** hard mode, for this battle only: off when the page is opened, unless somebody has just come back from there to bring others */ hard =
+      g.hard === d.id && canBeHard(d);
   /** the page in one line, right above the button: who comes, what is wrong, how strong the foes are */
   const sum = el('button', { type: 'button', class: 'sum', on: () => page.veil.querySelector('.page')!.scrollTo({ top: 0, behavior: 'smooth' }) });
   const body = el('div', 'prep'),
@@ -357,7 +360,11 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
       const worries = wrong();
       // (asked every time: a promotion or a charm on the page of the company changes how strong they are)
       const { up, more, net, lead } = outlook(d, reunited(g, d.id), g.lost),
-        ahead = up ? harder(net(), more, lead()) : '';
+        ahead = up ? harder(net(), more, lead()) : '',
+        // (the line above the button says what it all comes to: also what the foes have less for a company that has lost people, which the page doesn't tell)
+        plus = hard ? hardy(d.id) : { hp: 0, skl: 0 },
+        usual = ahead || hard ? net() : { hp: 0, skl: 0, rest: 0 },
+        brief = briefly({ hp: usual.hp + plus.hp, skl: usual.skl + plus.skl, rest: usual.rest }, ahead ? more : 0, ahead ? lead() : undefined);
       // (on a small screen the button can be pressed before anybody has seen the top of the page)
       sum.replaceChildren(
         ...(comes
@@ -365,7 +372,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
           : [
               el('span', {}, few ? `${on.size} of ${slots} come along` : d.guests ? 'Your company stays at home' : 'Everybody comes along'),
               worries.length ? el('span', 'low', `${worries.length} ${worries.length === 1 ? 'needs' : 'need'} something`) : null,
-              ahead ? el('span', 'ahead', `Foes: ${briefly(net(), more, lead())}`) : null,
+              brief ? el('span', 'ahead', `Foes: ${brief}`) : null,
             ].filter((q) => q !== null)),
       );
       sum.className = `sum${comes ? ' asks' : ''}`;
@@ -390,6 +397,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
             : null,
           el('span', 'losing', quotes(losing(d))),
           ahead ? el('span', { class: 'ahead' }, ahead) : null,
+          hard ? el('span', { class: 'ahead', id: 'hardtext' }, hardText(d.id)) : null,
         ),
         ...advice(g, d).map((t) => el('div', 'news advice', el('span', {}, quotes(t)))),
         ...(said
@@ -513,13 +521,41 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
     };
   const look = () => {
     page.veil.style.display = 'none';
-    fieldView(app, g, d, few ? [...on] : null, () => {
-      page.veil.style.display = '';
-    });
+    fieldView(
+      app,
+      g,
+      d,
+      few ? [...on] : null,
+      () => {
+        page.veil.style.display = '';
+      },
+      hard,
+    );
   };
+  const flip = button(
+    [el('i'), 'Hard mode'],
+    () => {
+      hard = !hard;
+      if (g.hard) {
+        delete g.hard;
+        keep(g);
+      }
+      stands();
+      paint();
+      // (what it does stands above the company, and may be out of sight)
+      body.querySelector('#hardtext')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    },
+    { class: 'flip', id: 'hard' },
+  );
+  const stands = () => {
+    flip.classList.toggle('on', hard);
+    flip.setAttribute('aria-pressed', String(hard));
+  };
+  stands();
   const page = sheet(app, d.name, body, back, {
     foot: [
       sum,
+      canBeHard(d) ? flip : null,
       button(
         'Company',
         () =>
@@ -551,7 +587,7 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null)
           }
           page.close();
           note();
-          go(few ? [...on] : null);
+          go(few ? [...on] : null, hard);
         },
         { class: 'red go', id: 'battle' },
       ),

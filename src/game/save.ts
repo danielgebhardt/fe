@@ -28,13 +28,14 @@ export type Game = {
     picked: string[] | null;
     /** what happened in the battle that the scene afterwards asks about (`if saw:awake`) */ saw?: string[];
     /** who has practiced in the meantime, and what level they are at now */ practiced?: [id: string, level: number][];
-    /** this battle is fought in hard mode (`rules/hard.ts`): so far only one that began so and is begun anew */ hard?: boolean;
+    /** this battle is fought in hard mode (`rules/hard.ts`) */ hard?: boolean;
   };
   battle?: Battle;
   /** the same battle as it stood when the player's turn began, to go back to */ round?: Battle;
   /** and as it stood one turn before that */ before?: Battle;
   /** lost, and nothing chosen yet: the way back is still open */ defeat?: { id: string; picked: string[] | null; why?: string; hard?: boolean };
   picked?: string[] | null;
+  /** the battle that somebody came back from to bring others while people were being given their places, if it was a hard one: its page still has the switch on, until they set out or turn it off */ hard?: string;
   /** what has been said or shown once */ seen: string[];
   /** who came along the last time there was a choice, and who had been asked by then: a new face is always suggested once */ last: string[];
   /** who was on the field in the last battle, whether there was a choice or not */ fought: string[];
@@ -118,6 +119,7 @@ export function repair(q: unknown, slot: number): Game | null {
       out.before = undefined;
     }
   for (const q of [out.next, out.defeat]) if (q && q.hard !== true) delete q.hard;
+  if (out.hard !== undefined && (!BATTLES[out.hard] || out.battle || out.next || out.defeat)) delete out.hard;
   const now = out.battle ?? (out.defeat && out.round);
   if (out.round && (out.round.id !== (out.battle?.id ?? out.defeat?.id) || out.round.turn !== (now?.turn ?? 0) - (now?.dawn ? 1 : 0))) out.round = undefined;
   if (out.before && (out.before.id !== out.round?.id || out.before.turn !== out.round.turn - 1)) out.before = undefined;
@@ -558,14 +560,14 @@ export const ways = (g: Game): Place[] => {
   return PLACES.filter((p) => open(p, g.done, missing) && latest(p, g.done, missing) === p);
 };
 /** a battle that was hard is hard again when it is begun anew, whatever way leads back to its beginning */
-export const asHard = (b: Battle): { hard?: true } => (b.hard ? { hard: true } : {});
+export const asHard = (b: { hard?: boolean }): { hard?: true } => (b.hard ? { hard: true } : {});
 /** a battle begins as this game has it: with those who are there, and in the tower without what has been taken from a floor before */
 export function enter(
   g: Game,
   id: string,
   picked: string[] | null,
   seed: number,
-  /** hard mode, for this battle only (`rules/hard.ts`): nothing asks for it yet */ hard = false,
+  /** hard mode, for this battle only (`rules/hard.ts`) */ hard = false,
 ): Battle {
   const b = start(id, { ...g.co, hard }, picked, seed, undefined, g.lost);
   if (b.rule)
