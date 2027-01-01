@@ -126,6 +126,7 @@ export function unitCard(u: Unit, o: { note?: Kid; /** the battle they are in */
             u.guarded && el('em', 'st', 'On guard: blows do half'),
             u.carries && el('em', 'st', 'Carrying'),
             u.iron && el('em', 'st', "Can't be hurt"),
+            o.b && u.home && u.side === 'enemy' && el('em', 'st', `Belongs to ${BATTLES[o.b.id]?.house?.of ?? 'the household'}`),
             o.b?.rule === 'once' && o.b.flags[`met:${u.id}`] && el('em', 'st', 'Has attacked the host'),
           ),
     ),

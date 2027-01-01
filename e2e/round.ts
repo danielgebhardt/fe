@@ -417,6 +417,29 @@ must(
   hall.battle.units.some((u) => u.home && u.name === tag),
   `and is called what their card says (${tag})`,
 );
+// the house over somebody of the household lies on their own head, and not on the chest of whoever stands behind them
+const houses = (await p.evaluate(`(() => {
+  const f = ${F}, a = f.b.units.find((q) => q.home && !q.carriedBy), g = f.b.units.find((q) => q.cls === 'general'), c = __bn.app.g, out = [],
+    low = () => {
+      // (the top of its dark ground, in small pixels above the feet of the one it belongs to)
+      const was = c.fillRect, ys = [], z = __bn.app.stage.zoom;
+      c.fillRect = function (x, y, w, h) { if (c.fillStyle === '#20304a') ys.push(y); return was.call(c, x, y, w, h); };
+      const others = f.b.units.filter((q) => q.home && q !== a), old = others.map((q) => q.home);
+      others.forEach((q) => (q.home = undefined));
+      f.view.sync(f.b.units); __bn.app.frame(.001, true);
+      c.fillRect = was; others.forEach((q, i) => (q.home = old[i]));
+      const q = f.view.pieces.get(a.id), at = __bn.app.stage.screenAt(q.x + .5, q.y + .7, f.view.field.land.height(q.x + .5, q.y + .7) + f.view.deck(q.x, q.y));
+      return (at[1] * devicePixelRatio - Math.min(...ys)) / z;
+    };
+  out.push(low());
+  for (const q of f.b.units) if (q.x === a.x && q.y === a.y - 1) q.carriedBy = '*road';
+  [g.x, g.y] = [a.x, a.y - 1];
+  out.push(low());
+  return out; })()`)) as [number, number];
+must(
+  houses[0] > 40 && houses[1] <= 38,
+  `the house over a servant comes down onto their own head when a general stands right behind (${houses.map(Math.round).join(' to ')})`,
+);
 // somebody stands where one who has fallen for good would have stood, and can be given another place like anybody else
 const herd: Game = { ...trial(before('s9'), 's9'), slot: 1 };
 herd.co.casual = false;
