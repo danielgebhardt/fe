@@ -94,146 +94,162 @@ const isHard = async (p: Page, yes: boolean, when: string) => {
   );
 };
 
-const p = await phone(w, h, real),
-  shot = async (t: string) => {
-    if (!dir) return;
-    await p.evaluate('__bn.app.frame(.001, true)');
-    await p.waitForTimeout(300);
-    await p.screenshot({ path: `${dir}/hard-${t}.png` });
-  };
-await open(p);
-await march(p);
-must(!(await on(p)) && !(await p.locator('#hardtext').count()), 'the switch is off');
-await shot('off');
-const usual = Number(/(\d+) more health/.exec(await text(p, '.sum'))?.[1] ?? 0);
-await tap(p, '#field');
-await until(p, `!!document.querySelector('.lookout .goal')`, 'a look at the field');
-const plain = await foes(p, '__bn.app.scene.b');
-must(!(await p.locator('.lookout .tough').count()), 'the field as usual');
-await tap(p, '#lookend');
-await until(p, `!document.querySelector('.lookout')`, 'back from the field');
-await tap(p, '#hard');
-await p.waitForTimeout(500);
-must((await on(p)) && (await text(p, '#hardtext')) === hardText(ID), 'a tap turns it on, and the page says what it adds');
-must(
-  await p.evaluate(
-    `(() => { const r = document.querySelector('#hardtext').getBoundingClientRect(), f = document.querySelector('.page > .keys').getBoundingClientRect(); return r.top >= 0 && r.bottom <= f.top + 12; })()`,
-  ),
-  'what it adds is in sight',
-);
-must(Number(/(\d+) more health/.exec(await text(p, '.sum'))![1]) === usual + hardy(ID).hp, 'the line above the button counts both');
-await shot('on');
-await tap(p, '#field');
-await until(p, `!!document.querySelector('.lookout .tough')`, 'the look at the field says that it is hard');
-const shown = await foes(p, '__bn.app.scene.b'),
-  more = hardy(ID);
-must(
-  Object.keys(shown).length === Object.keys(plain).length &&
-    Object.entries(shown).some(([id, s]) => s.hp! > plain[id]!.hp!) &&
-    Object.entries(shown).every(([id, s]) => s.hp === plain[id]!.hp || Object.entries(more).every(([k, n]) => s[k] === plain[id]![k]! + n)),
-  'and the foes there have as much more as the page says',
-);
-await shot('field');
-await tap(p, '#lookend');
-await until(p, `!document.querySelector('.lookout')`, 'back from the field');
-must(await on(p), 'it is still on after that');
-await tap(p, '#close');
-await march(p);
-must(!(await on(p)), 'whoever goes back to the map finds it off');
-await tap(p, '#hard');
-await tap(p, '#battle');
-must((await kept(p)).next?.hard === true, 'it is kept with setting out');
-await p.reload();
-await open(p);
-await placing(p);
-await isHard(p, true, 'set out, closed and opened');
-must(JSON.stringify(await foes(p, `${F}.b`)) === JSON.stringify(shown), 'the foes are those of the look at the field');
-await shot('battle');
-await tap(p, '#menu');
-must((await text(p, '.goalbox .tougher')) === hardText(ID), 'the menu says what it adds');
-await shot('menu');
-await tap(p, '#leave');
-await p.reload();
-await open(p);
-await placing(p);
-await isHard(p, true, 'left while people were given their places');
-await tap(p, '#begin');
-await until(p, `${F}.state === 'idle' && !${F}.early`, 'the first turn');
-await isHard(p, true, 'the first turn');
-await tap(p, '#menu');
-await tap(p, '#again');
-await tap(p, '#yes');
-await placing(p);
-await isHard(p, true, 'begun anew from the menu');
-/** the lead falls, and the turn is over */
-const lose = async () => {
-  await tap(p, '#begin');
-  await until(p, `${F}.state === 'idle' && !${F}.early`, 'the first turn');
-  await p.evaluate(`${F}.b.units.find((u) => u.lead).hp = 0`);
-  await p.evaluate(`document.querySelector('#end').click()`);
-  for (let i = 0; i < 60 && !(await p.locator('#retry').count()); i++) {
-    await p.evaluate(`document.querySelector('#yes, .veil.clear:not(.out), .dim:not(.out)')?.click()`);
-    await go(p, 0.5);
-  }
+const shot = async (p: Page, t: string) => {
+  if (!dir) return;
+  await p.evaluate('__bn.app.frame(.001, true)');
+  await p.waitForTimeout(300);
+  await p.screenshot({ path: `${dir}/hard-${t}.png` });
+};
+/** the switch itself, and the ways back to the beginning of a battle */
+const ways = async () => {
+  const p = await phone(w, h, real);
+  await open(p);
+  await march(p);
+  must(!(await on(p)) && !(await p.locator('#hardtext').count()), 'the switch is off');
+  await shot(p, 'off');
+  const usual = Number(/(\d+) more health/.exec(await text(p, '.sum'))?.[1] ?? 0);
+  await tap(p, '#field');
+  await until(p, `!!document.querySelector('.lookout .goal')`, 'a look at the field');
+  const plain = await foes(p, '__bn.app.scene.b');
+  must(!(await p.locator('.lookout .tough').count()), 'the field as usual');
+  await tap(p, '#lookend');
+  await until(p, `!document.querySelector('.lookout')`, 'back from the field');
+  await tap(p, '#hard');
+  await p.waitForTimeout(500);
+  must((await on(p)) && (await text(p, '#hardtext')) === hardText(ID), 'a tap turns it on, and the page says what it adds');
+  must(
+    await p.evaluate(
+      `(() => { const r = document.querySelector('#hardtext').getBoundingClientRect(), f = document.querySelector('.page > .keys').getBoundingClientRect(); return r.top >= 0 && r.bottom <= f.top + 12; })()`,
+    ),
+    'what it adds is in sight',
+  );
+  must(Number(/(\d+) more health/.exec(await text(p, '.sum'))![1]) === usual + hardy(ID).hp, 'the line above the button counts both');
+  await shot(p, 'on');
+  await tap(p, '#field');
+  await until(p, `!!document.querySelector('.lookout .tough')`, 'the look at the field says that it is hard');
+  const shown = await foes(p, '__bn.app.scene.b'),
+    more = hardy(ID);
+  must(
+    Object.keys(shown).length === Object.keys(plain).length &&
+      Object.entries(shown).some(([id, s]) => s.hp! > plain[id]!.hp!) &&
+      Object.entries(shown).every(([id, s]) => s.hp === plain[id]!.hp || Object.entries(more).every(([k, n]) => s[k] === plain[id]![k]! + n)),
+    'and the foes there have as much more as the page says',
+  );
+  await shot(p, 'field');
+  await tap(p, '#lookend');
+  await until(p, `!document.querySelector('.lookout')`, 'back from the field');
+  must(await on(p), 'it is still on after that');
+  await tap(p, '#close');
+  await march(p);
+  must(!(await on(p)), 'whoever goes back to the map finds it off');
+  await tap(p, '#hard');
+  await tap(p, '#battle');
+  must((await kept(p)).next?.hard === true, 'it is kept with setting out');
   await p.reload();
   await open(p);
-  await until(p, `!!document.querySelector('#retry')`, 'the defeat is asked about');
+  await placing(p);
+  await isHard(p, true, 'set out, closed and opened');
+  must(JSON.stringify(await foes(p, `${F}.b`)) === JSON.stringify(shown), 'the foes are those of the look at the field');
+  await shot(p, 'battle');
+  await tap(p, '#menu');
+  must((await text(p, '.goalbox .tougher')) === hardText(ID), 'the menu says what it adds');
+  await shot(p, 'menu');
+  await tap(p, '#leave');
+  await p.reload();
+  await open(p);
+  await placing(p);
+  await isHard(p, true, 'left while people were given their places');
+  await tap(p, '#begin');
+  await until(p, `${F}.state === 'idle' && !${F}.early`, 'the first turn');
+  await isHard(p, true, 'the first turn');
+  await tap(p, '#menu');
+  await tap(p, '#again');
+  await tap(p, '#yes');
+  await placing(p);
+  await isHard(p, true, 'begun anew from the menu');
+  await p.context().close();
 };
-await lose();
-must(/Hard mode stays on/.test(await text(p, '.ask')), 'after a defeat it says that hard mode stays on');
-await shot('defeat');
-await tap(p, '#retry');
-await placing(p);
-await isHard(p, true, 'begun anew after a defeat');
-await lose();
-await tap(p, '#tomap');
-await march(p);
-must(!(await on(p)), 'over the map it is off again');
-await tap(p, '#battle');
-await placing(p);
-await isHard(p, false, 'set out without it');
-await tap(p, '#menu');
-must(!(await p.locator('.goalbox .tougher').count()), 'and the menu says nothing');
-await p.context().close();
-
+/** and after a defeat */
+const defeats = async () => {
+  const p = await phone(w, h, real);
+  await open(p);
+  await march(p);
+  await tap(p, '#hard');
+  await tap(p, '#battle');
+  await placing(p);
+  /** the lead falls, and the turn is over */
+  const lose = async () => {
+    await tap(p, '#begin');
+    await until(p, `${F}.state === 'idle' && !${F}.early`, 'the first turn');
+    await p.evaluate(`${F}.b.units.find((u) => u.lead).hp = 0`);
+    await p.evaluate(`document.querySelector('#end').click()`);
+    for (let i = 0; i < 60 && !(await p.locator('#retry').count()); i++) {
+      await p.evaluate(`document.querySelector('#yes, .veil.clear:not(.out), .dim:not(.out)')?.click()`);
+      await go(p, 0.5);
+    }
+    await p.reload();
+    await open(p);
+    await until(p, `!!document.querySelector('#retry')`, 'the defeat is asked about');
+  };
+  await lose();
+  must(/Hard mode stays on/.test(await text(p, '.ask')), 'after a defeat it says that hard mode stays on');
+  await shot(p, 'defeat');
+  await tap(p, '#retry');
+  await placing(p);
+  await isHard(p, true, 'begun anew after a defeat');
+  await lose();
+  await tap(p, '#tomap');
+  await march(p);
+  must(!(await on(p)), 'over the map it is off again');
+  await tap(p, '#battle');
+  await placing(p);
+  await isHard(p, false, 'set out without it');
+  await tap(p, '#menu');
+  must(!(await p.locator('.goalbox .tougher').count()), 'and the menu says nothing');
+  await p.context().close();
+};
 // the tower has a page of its own in between, and a tale is played by people who are always the same
-const t = await phone(w, h, real);
-await open(t);
-await until(t, `!!document.querySelector('#march')`, 'the map');
-await t.evaluate(`(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.floors); a.paint(); })()`);
-await march(t, '#tower');
-await tap(t, '.floors .floor:not(.none)');
-await until(t, `!!document.querySelector('.crowd')`, 'the page before a floor');
-await tap(t, '#hard');
-await tap(t, '#battle');
-const up = (await kept(t)).next;
-must(up?.hard === true && up.id.startsWith('t'), `a floor of the tower in hard mode (${up?.id})`);
-await t.context().close();
-const s = await phone(w, h, { ...trial(WHOLE.slice(0, WHOLE.indexOf('s12'))), slot: 1, next: undefined, saved: Date.now() });
-await open(s);
-await until(s, `!!document.querySelector('#march')`, 'the map');
-await s.evaluate(`(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.battle === 's12'); a.paint(); })()`);
-await march(s);
-must((await s.locator('#battle').count()) && !(await s.locator('#hard').count()), 'a tale has no switch');
-await s.context().close();
-
+const tower = async () => {
+  const t = await phone(w, h, real);
+  await open(t);
+  await until(t, `!!document.querySelector('#march')`, 'the map');
+  await t.evaluate(`(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.floors); a.paint(); })()`);
+  await march(t, '#tower');
+  await tap(t, '.floors .floor:not(.none)');
+  await until(t, `!!document.querySelector('.crowd')`, 'the page before a floor');
+  await tap(t, '#hard');
+  await tap(t, '#battle');
+  const up = (await kept(t)).next;
+  must(up?.hard === true && up.id.startsWith('t'), `a floor of the tower in hard mode (${up?.id})`);
+  await t.context().close();
+};
+const tale = async () => {
+  const s = await phone(w, h, { ...trial(WHOLE.slice(0, WHOLE.indexOf('s12'))), slot: 1, next: undefined, saved: Date.now() });
+  await open(s);
+  await until(s, `!!document.querySelector('#march')`, 'the map');
+  await s.evaluate(`(() => { const a = __bn.game.atlas; a.at = a.sel = a.flags().find((q) => q.battle === 's12'); a.paint(); })()`);
+  await march(s);
+  must((await s.locator('#battle').count()) && !(await s.locator('#hard').count()), 'a tale has no switch');
+  await s.context().close();
+};
 // the page on small, low and large screens
-await Promise.all(
-  (
-    [
-      [320, 568],
-      [375, 553],
-      [412, 892],
-      [568, 320],
-      [740, 360],
-      [1280, 720],
-    ] as const
-  ).map(async ([x, y]) => {
-    const q = await phone(x, y, real);
-    await open(q);
-    await march(q);
-    for (const now of ['off', 'on']) {
-      const wrong = (await q.evaluate(`(() => {
+const screens = () =>
+  Promise.all(
+    (
+      [
+        [320, 568],
+        [375, 553],
+        [412, 892],
+        [568, 320],
+        [740, 360],
+        [1280, 720],
+      ] as const
+    ).map(async ([x, y]) => {
+      const q = await phone(x, y, real);
+      await open(q);
+      await march(q);
+      for (const now of ['off', 'on']) {
+        const wrong = (await q.evaluate(`(() => {
         const r = (e) => e.getBoundingClientRect(), page = r(document.querySelector('.page:has(.prep)')), body = r(document.querySelector('.prep')), all = [...document.querySelectorAll('.page > .keys > *')], out = [];
         for (const e of all) {
           const a = r(e), id = e.id || e.className;
@@ -246,11 +262,12 @@ await Promise.all(
         if (room < 100) out.push('only ' + room + ' pixels for the company');
         return out;
       })()`)) as string[];
-      must(!wrong.length, `${x}x${y}, ${now}: every button is whole${wrong.map((e) => `; ${e}`).join('')}`);
-      if (now === 'off') await tap(q, '#hard');
-    }
-    await q.context().close();
-  }),
-);
+        must(!wrong.length, `${x}x${y}, ${now}: every button is whole${wrong.map((e) => `; ${e}`).join('')}`);
+        if (now === 'off') await tap(q, '#hard');
+      }
+      await q.context().close();
+    }),
+  );
+await Promise.all([ways(), defeats(), tower().then(tale), screens()]);
 await b.close();
 console.log('all well');
