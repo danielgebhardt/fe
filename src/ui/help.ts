@@ -85,6 +85,21 @@ export const TOPICS: Topic[] = [
     ],
   },
   {
+    id: 'hard',
+    sign: 'attack',
+    title: 'Hard mode',
+    text: () => [
+      p(
+        'The page before a battle has a switch for hard mode. It counts for that one battle and is off again for the next. Nobody has to use it: what you win is the same either way.',
+      ),
+      p(
+        'The same foes come, but they have more health, defense, resistance and strength, and a little more skill. The page says how much. Early in the story it is a point or two, and later a lot. People you have to protect get the same.',
+      ),
+      p('A fight that a foe survives teaches half as much as usual.'),
+      p('A hard battle stays hard when you start it over. To turn hard mode off, go back to the map and set out again.'),
+    ],
+  },
+  {
     id: 'leaders',
     sign: 'fight',
     title: 'Leaders with a notch',

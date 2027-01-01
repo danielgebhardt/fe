@@ -1,6 +1,6 @@
 /**
- * Hard mode: the same battle with the same foes, each of them far hardier. It is asked for battle by battle (`Company.hard`, kept as `Battle.hard`) and never by itself:
- * nothing in the game asks for it yet. (Daniel, 2026-12-31: "more numbers is wrong ... they die in one hit and don't do much damage"; everything is to be ready but the switch.)
+ * Hard mode: the same battle with the same foes, each of them far hardier. It is asked for battle by battle on the page before it (`Company.hard`, kept as `Battle.hard`) and never by itself.
+ * (Daniel, 2026-12-31: "more numbers is wrong ... they die in one hit and don't do much damage".)
  * Never more foes, since those only teach the company more, and no more speed, which would mean more misses and fewer second blows instead of tougher foes.
  */
 import type { Def } from '../story/battles.ts';
@@ -65,8 +65,8 @@ function add(u: Unit, g: Hardy, by: 1 | -1) {
 }
 /** Tougher foes take more fights each, and a fight teaches something every time: half as much where the foe still stands, or hard battles would make the company stronger still. */
 export const lesson = (hard: boolean | undefined, n: number, felled: boolean): number => (hard && !felled ? Math.ceil(n / 2) : n);
-/** the same in words, for the page before a battle */
+/** the same in words, for the page before a battle and the menu in it: what hard mode adds, whatever else makes the foes of a strong company better */
 export const hardText = (id: string): string => {
   const g = hardy(id);
-  return `Hard: the foes have ${g.hp} more health, ${g.def} more defense and resistance${g.skl ? `, ${g.pow} more strength and ${g.skl} more skill` : ` and ${g.pow} more strength`} than usual. No more of them come.`;
+  return `Hard mode adds ${g.hp} health, ${g.def} defense and resistance${g.skl ? `, ${g.pow} strength and ${g.skl} skill` : ` and ${g.pow} strength`} to the foes. No more of them come, and a fight that a foe survives teaches half as much.`;
 };

@@ -1,4 +1,4 @@
-/** Hard mode: the same foes, far hardier. Nothing in the game asks for it yet, and whatever doesn't ask for it must be as it always was. */
+/** Hard mode: the same foes, far hardier. Whatever doesn't ask for it must be as it always was. (The switch itself: `e2e/hard.ts`.) */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { byId, fight, type Fight } from '../src/rules/battle.ts';

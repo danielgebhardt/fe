@@ -378,7 +378,7 @@ export class Campaign {
           await this.news(g);
         });
       if (way !== 'title') {
-        g.next = { id: way.go, part: 'before', picked: way.picked };
+        g.next = { id: way.go, part: 'before', picked: way.picked, ...asHard(way) };
         keep(g);
       }
       await this.app.fade(1, 0.45);
@@ -543,6 +543,9 @@ export class Campaign {
           'div',
           'ask',
           el('p', {}, quotes(why)),
+          g.defeat?.hard
+            ? el('p', 'dim', `Hard mode stays on for this battle.${g.done.length ? ' To turn it off, go back to the map.' : ''}`)
+            : (null as never),
           el(
             'div',
             'keys col',

@@ -385,6 +385,7 @@ export class Fight implements Scene {
         'button',
         { class: 'goal', type: 'button', id: 'goal', on: () => this.menu() },
         el('b', {}, R.turnLine(b)),
+        b.hard ? el('i', 'tough', 'Hard') : null,
         el('span', {}, (this.b.read !== undefined && this.def.thenText) || this.def.goalText),
         R.tally(b) ? el('em', 'flow', R.tally(b)) : null,
         who.length ? el('em', 'flow musts', ...who.map((m) => el('span', m.state, `${m.name}${m.by ? ` (call: ${m.by})` : ''}`))) : null,

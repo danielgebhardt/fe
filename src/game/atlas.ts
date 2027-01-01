@@ -51,7 +51,7 @@ const FLAG = [
   'oo......',
 ];
 const BAG = ['..oo...', '.obbo..', '..oo...', '.oaao..', 'oaaaao.', 'oabbao.', 'oaaaao.', '.oooo..'];
-type Pick = { go: string; picked: string[] | null } | 'title';
+type Pick = { go: string; picked: string[] | null; /** in hard mode, for this battle only */ hard: boolean } | 'title';
 /** The land takes long to work out, so that is done once, bit by bit while nobody is waiting (`expectCountry`), and kept as long as the game is open. */
 let kept: { ground: Groundwork; work: Generator<void, Groundwork> | null } | null = null;
 const fits = (m: MapPicture) => {
@@ -334,7 +334,7 @@ export class Atlas implements Scene {
                 this.app,
                 g,
                 d,
-                (picked) => this.end({ go: d.id, picked }),
+                (picked, hard) => this.end({ go: d.id, picked, hard }),
                 () => this.paint(),
               );
             }),
@@ -352,7 +352,7 @@ export class Atlas implements Scene {
                 this.app,
                 g,
                 p,
-                (go, picked) => this.end({ go, picked }),
+                (go, picked, hard) => this.end({ go, picked, hard }),
                 () => this.paint(),
               );
             }),

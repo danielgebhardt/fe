@@ -10,6 +10,7 @@ import { settingsList } from './settings.ts';
 import { unitCard, unitPage } from './cards.ts';
 import { sfx } from '../audio/sfx.ts';
 import { aided } from '../rules/setup.ts';
+import { hardText } from '../rules/hard.ts';
 import { howOf, type Def } from '../story/battles.ts';
 import type { Unit } from '../rules/types.ts';
 
@@ -44,6 +45,7 @@ export function battleMenu(f: Fight, part: typeof last = 'goal') {
       d.how ? el('span', {}, howOf(d, b)) : null,
       aided(d, b) ? el('span', {}, aided(d, b)!) : null,
       el('span', 'losing', losing(d)),
+      b.hard ? el('span', 'tougher', hardText(b.id)) : null,
     ),
     el(
       'div',
