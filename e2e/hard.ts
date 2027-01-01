@@ -1,5 +1,5 @@
 /**
- * The switch for hard mode, by touch: `npx tsx e2e/hard.ts [360x640] [folder for pictures]` (needs `npm run dev`).
+ * The switch for hard mode, by touch: `npx tsx e2e/hard.ts [360x640] [folder for pictures] [ways|defeats|wins|few|tower|tale|screens]` (needs `npm run dev`).
  * It is off whenever the page before a battle is opened; what the page says is what the look at the field and the battle have; the battle says that it is a hard one; every way back to its beginning begins
  * a hard one again, also with the game closed in between, and the way over the map turns it off. Then the page on six screens.
  */
@@ -11,6 +11,9 @@ import type { Game } from '../src/game/save.ts';
 import { KEY } from '../src/name.ts';
 import { hardText, hardy } from '../src/rules/hard.ts';
 import { WHOLE } from '../src/story/route.ts';
+import { BATTLES } from '../src/story/battles.ts';
+import { foe } from '../src/rules/setup.ts';
+import { party } from '../tests/parties.ts';
 import { LESSONS } from '../src/ui/teach.ts';
 
 const [w, h] = (process.argv[2] ?? '360x640').split('x').map(Number) as [number, number],
@@ -159,6 +162,28 @@ const ways = async () => {
   await open(p);
   await placing(p);
   await isHard(p, true, 'left while people were given their places');
+  await tap(p, '#menu');
+  await tap(p, '#others');
+  await p.reload();
+  await open(p);
+  await march(p);
+  must((await on(p)) && (await text(p, '#hardtext')) === hardText(ID), 'back on the map to bring others, closed and opened: the switch is still on');
+  await tap(p, '#hard');
+  await tap(p, '#close');
+  await p.reload();
+  await open(p);
+  await march(p);
+  must(!(await on(p)) && !(await kept(p)).hard, 'and turned off there it stays off');
+  await tap(p, '#hard');
+  await tap(p, '#battle');
+  await placing(p);
+  await isHard(p, true, 'turned on again');
+  must(
+    await p.evaluate(
+      `(() => { const g = document.querySelector('#goal'), t = g.querySelector('.tough'), h = g.offsetHeight, r = t.getBoundingClientRect(), x = document.createRange(); x.selectNodeContents(g.querySelector('span')); const over = x.getBoundingClientRect().bottom > r.top + 4; t.style.display = 'none'; const same = g.offsetHeight === h; t.style.display = ''; return same && !over; })()`,
+    ),
+    'the sign takes no room from the goal and lies over none of its words',
+  );
   await tap(p, '#begin');
   await until(p, `${F}.state === 'idle' && !${F}.early`, 'the first turn');
   await isHard(p, true, 'the first turn');
@@ -208,6 +233,32 @@ const defeats = async () => {
   must(!(await p.locator('.goalbox .tougher').count()), 'and the menu says nothing');
   await p.context().close();
 };
+/** and after a victory */
+const wins = async () => {
+  const p = await phone(w, h, real);
+  await open(p);
+  await march(p);
+  await tap(p, '#hard');
+  await tap(p, '#battle');
+  await placing(p);
+  await tap(p, '#begin');
+  await until(p, `${F}.state === 'idle' && !${F}.early`, 'the first turn');
+  await p.evaluate(`${F}.b.units.find((u) => u.boss).hp = 0`);
+  await p.evaluate(`document.querySelector('#end').click()`);
+  for (let i = 0; i < 200 && !(await kept(p)).done.includes(ID); i++) {
+    await p.evaluate(`document.querySelector('#yes, #skip, .veil.clear:not(.out), .dim:not(.out), .veil:not(.out) .main')?.click()`);
+    await go(p, 0.5);
+  }
+  await p.reload();
+  await open(p);
+  await until(p, `!!document.querySelector('#march')`, 'the map after the victory');
+  const g = await kept(p);
+  must(g.done.includes(ID) && !/"(hard|braced)":/.test(JSON.stringify(g)), 'a hard battle is won, and nothing of it is left in the game');
+  await march(p);
+  must((await p.locator('#hard').count()) === 1 && !(await on(p)), 'and the switch is off for the next one');
+  await p.context().close();
+};
+
 // the tower has a page of its own in between, and a tale is played by people who are always the same
 const tower = async () => {
   const t = await phone(w, h, real);
@@ -232,6 +283,28 @@ const tale = async () => {
   must((await s.locator('#battle').count()) && !(await s.locator('#hard').count()), 'a tale has no switch');
   await s.context().close();
 };
+/** a company that has lost everybody it can: the foes have less for that, and the line above the button counts it */
+const few = async () => {
+  const p = await phone(w, h, { ...party('c12', 'alone'), next: undefined, battle: undefined, saved: Date.now() });
+  await open(p);
+  await march(p);
+  await tap(p, '#field');
+  await until(p, `!!document.querySelector('.lookout .goal')`, 'a look at the field');
+  const them = await foes(p, '__bn.app.scene.b');
+  await tap(p, '#lookend');
+  await until(p, `!document.querySelector('.lookout')`, 'back from the field');
+  await tap(p, '#hard');
+  const all = Object.values(BATTLES.c12!.foes).filter((f) => !f.hero && !f.iron && (f.side ?? 'enemy') === 'enemy'),
+    mean = (l: number[]) => l.reduce((n, q) => n + q, 0) / l.length,
+    less = mean(all.map((f) => foe(f, 0, 0, 'q').stats.hp)) - mean(Object.values(them).map((q) => q.hp!)),
+    says = Number(/(\d+) more health/.exec(await text(p, '.sum'))?.[1] ?? 0);
+  must(
+    less > 2 && Math.abs(says - Math.max(0, hardy('c12').hp - less)) <= 3 && says < hardy('c12').hp,
+    `for a company of few people the line says what it comes to (${says}, and not ${hardy('c12').hp})`,
+  );
+  await p.context().close();
+};
+
 // the page on small, low and large screens
 const screens = () =>
   Promise.all(
@@ -255,6 +328,8 @@ const screens = () =>
           const a = r(e), id = e.id || e.className;
           if (a.left < body.left - 1 || a.right > body.right + 1 || a.bottom > page.bottom || a.bottom > innerHeight) out.push(id + ' sticks out');
           if (e.scrollWidth > e.clientWidth + 1) out.push(id + ' is cut off');
+          const x = document.createRange(); x.selectNodeContents(e); const q = x.getBoundingClientRect();
+          if (e.matches('.btn') && (q.left < a.left + 3 || q.right > a.right - 3)) out.push(id + ' has words at its edge');
           if (e.matches('.btn') && (a.height < 44 || a.width < 44)) out.push(id + ' is too small');
           for (const f of all) { const c = r(f); if (e !== f && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1) out.push(id + ' lies over ' + (f.id || f.className)); }
         }
@@ -268,6 +343,7 @@ const screens = () =>
       await q.context().close();
     }),
   );
-await Promise.all([ways(), defeats(), tower().then(tale), screens()]);
+const PARTS: Record<string, () => Promise<unknown>> = { ways, defeats, wins, few, tower, tale, screens };
+await Promise.all((process.argv[4] ? [process.argv[4]] : Object.keys(PARTS)).map((k) => PARTS[k]!()));
 await b.close();
 console.log('all well');

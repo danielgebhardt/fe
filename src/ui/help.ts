@@ -96,7 +96,7 @@ export const TOPICS: Topic[] = [
         'The same foes come, but they have more health, defense, resistance and strength, and a little more skill. The page says how much. Early in the story it is a point or two, and later a lot. People you have to protect get the same.',
       ),
       p('A fight that a foe survives teaches half as much as usual.'),
-      p('A hard battle stays hard when you start it over. To turn hard mode off, go back to the map and set out again.'),
+      p('A hard battle stays hard when you start it over. To turn hard mode off, go back to the map: the page before the battle has the switch.'),
     ],
   },
   {

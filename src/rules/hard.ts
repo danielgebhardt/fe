@@ -68,5 +68,5 @@ export const lesson = (hard: boolean | undefined, n: number, felled: boolean): n
 /** the same in words, for the page before a battle and the menu in it: what hard mode adds, whatever else makes the foes of a strong company better */
 export const hardText = (id: string): string => {
   const g = hardy(id);
-  return `Hard mode adds ${g.hp} health, ${g.def} defense and resistance${g.skl ? `, ${g.pow} strength and ${g.skl} skill` : ` and ${g.pow} strength`} to the foes. No more of them come, and a fight that a foe survives teaches half as much.`;
+  return `Hard mode adds ${g.hp} health, ${g.def} defense and resistance${g.skl ? `, ${g.pow} strength and ${g.skl} skill` : ` and ${g.pow} strength`} to each foe. There are no more foes than usual, and a fight that a foe survives teaches half as much.`;
 };

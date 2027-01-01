@@ -330,7 +330,8 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null,
     /** who should come although every place is taken: the next tap says who stays at home instead */
     comes: string | null = null,
     whole = false, // more than three warnings: all of them are shown
-    /** hard mode, for this battle only: off whenever the page is opened */ hard = false;
+    /** hard mode, for this battle only: off when the page is opened, unless somebody has just come back from there to bring others */ hard =
+      g.hard === d.id && canBeHard(d);
   /** the page in one line, right above the button: who comes, what is wrong, how strong the foes are */
   const sum = el('button', { type: 'button', class: 'sum', on: () => page.veil.querySelector('.page')!.scrollTo({ top: 0, behavior: 'smooth' }) });
   const body = el('div', 'prep'),
@@ -360,14 +361,10 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null,
       // (asked every time: a promotion or a charm on the page of the company changes how strong they are)
       const { up, more, net, lead } = outlook(d, reunited(g, d.id), g.lost),
         ahead = up ? harder(net(), more, lead()) : '',
-        // (the line above the button says both together: what a strong company meets anyway, as far as the page tells it, and what hard mode adds)
+        // (the line above the button says what it all comes to: also what the foes have less for a company that has lost people, which the page doesn't tell)
         plus = hard ? hardy(d.id) : { hp: 0, skl: 0 },
-        usual = ahead ? net() : { hp: 0, skl: 0, rest: 0 },
-        brief = briefly(
-          { hp: Math.max(0, usual.hp) + plus.hp, skl: Math.max(0, usual.skl) + plus.skl, rest: usual.rest },
-          ahead ? more : 0,
-          ahead ? lead() : undefined,
-        );
+        usual = ahead || hard ? net() : { hp: 0, skl: 0, rest: 0 },
+        brief = briefly({ hp: usual.hp + plus.hp, skl: usual.skl + plus.skl, rest: usual.rest }, ahead ? more : 0, ahead ? lead() : undefined);
       // (on a small screen the button can be pressed before anybody has seen the top of the page)
       sum.replaceChildren(
         ...(comes
@@ -539,15 +536,22 @@ export function prepare(app: App, g: Game, d: Def, go: (picked: string[] | null,
     [el('i'), 'Hard mode'],
     () => {
       hard = !hard;
-      flip.classList.toggle('on', hard);
-      flip.setAttribute('aria-pressed', String(hard));
+      if (g.hard) {
+        delete g.hard;
+        keep(g);
+      }
+      stands();
       paint();
       // (what it does stands above the company, and may be out of sight)
       body.querySelector('#hardtext')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     },
     { class: 'flip', id: 'hard' },
   );
-  flip.setAttribute('aria-pressed', 'false');
+  const stands = () => {
+    flip.classList.toggle('on', hard);
+    flip.setAttribute('aria-pressed', String(hard));
+  };
+  stands();
   const page = sheet(app, d.name, body, back, {
     foot: [
       sum,

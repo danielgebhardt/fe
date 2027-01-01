@@ -379,6 +379,7 @@ export class Campaign {
         });
       if (way !== 'title') {
         g.next = { id: way.go, part: 'before', picked: way.picked, ...asHard(way) };
+        delete g.hard;
         keep(g);
       }
       await this.app.fade(1, 0.45);
@@ -503,6 +504,7 @@ export class Campaign {
         } else if (why === 'map') {
           this.heard = id;
           g.battle = g.next = g.round = g.before = undefined;
+          if (b.hard) g.hard = id; // (the same people are still chosen on its page, and so is this)
           keep(g);
           done('on');
         } else if (why === 'round' || why === 'before') void this.again(g, why === 'round' ? g.round! : g.before!).then(done);

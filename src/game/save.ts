@@ -35,6 +35,7 @@ export type Game = {
   /** and as it stood one turn before that */ before?: Battle;
   /** lost, and nothing chosen yet: the way back is still open */ defeat?: { id: string; picked: string[] | null; why?: string; hard?: boolean };
   picked?: string[] | null;
+  /** the battle that somebody came back from to bring others while people were being given their places, if it was a hard one: its page still has the switch on, until they set out or turn it off */ hard?: string;
   /** what has been said or shown once */ seen: string[];
   /** who came along the last time there was a choice, and who had been asked by then: a new face is always suggested once */ last: string[];
   /** who was on the field in the last battle, whether there was a choice or not */ fought: string[];
@@ -118,6 +119,7 @@ export function repair(q: unknown, slot: number): Game | null {
       out.before = undefined;
     }
   for (const q of [out.next, out.defeat]) if (q && q.hard !== true) delete q.hard;
+  if (out.hard !== undefined && (!BATTLES[out.hard] || out.battle || out.next || out.defeat)) delete out.hard;
   const now = out.battle ?? (out.defeat && out.round);
   if (out.round && (out.round.id !== (out.battle?.id ?? out.defeat?.id) || out.round.turn !== (now?.turn ?? 0) - (now?.dawn ? 1 : 0))) out.round = undefined;
   if (out.before && (out.before.id !== out.round?.id || out.before.turn !== out.round.turn - 1)) out.before = undefined;
